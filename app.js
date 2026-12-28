@@ -1,0 +1,1565 @@
+/* EmitRun static site: zero-dependency 3D Swarm Viewer + client-side STL/ZIP analyzer */
+(function () {
+  "use strict";
+
+  var $ = function (id) { return document.getElementById(id); };
+  var dropzone = $("dropzone"), fileInput = $("fileInput"), browseBtn = $("browseBtn");
+  var planEmpty = $("planEmpty"), planBody = $("planBody"), toast = $("toast");
+  var canvas = $("swarmCanvas"), ctx = canvas ? canvas.getContext("2d") : null;
+  var routingRail = document.querySelector(".routing-rail");
+  var quorumBadge = $("quorumBadge");
+  var toggleExplodeBtn = $("toggleExplode"), explodeLabel = $("explodeLabel");
+  var hudModelName = $("hudModelName"), hudPhase = $("hudPhase"), hudPayoutTicker = $("hudPayoutTicker");
+
+  var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var currentRole = "buyer";
+
+  /* ---------- helpers ---------- */
+  function fmtBytes(n) {
+    if (n < 1024) return n + " B";
+    if (n < 1024 * 1024) return (n / 1024).toFixed(1) + " KB";
+    return (n / 1024 / 1024).toFixed(2) + " MB";
+  }
+  function num(n, d) { return Number(n).toLocaleString("en-US", { maximumFractionDigits: d == null ? 1 : d }); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function extOf(name) { var m = /\.([a-z0-9]+)$/i.exec(name || ""); return m ? m[1].toLowerCase() : ""; }
+  var FORMAT_LABEL = { stl: "STL mesh", step: "STEP CAD (ISO 10303)", stp: "STEP CAD (ISO 10303)", "3mf": "3MF package", obj: "OBJ mesh", zip: "ZIP archive" };
+
+  var toastTimer;
+  function showToast(msg) {
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 2300);
+  }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? resolve() : reject(new Error("copy failed")); } catch (e) { reject(e); }
+      document.body.removeChild(ta);
+    });
+  }
+
+  /* ---------- Two-Sided Role Toggle ---------- */
+  var buyerSpotlight = $("buyerSpotlight"), makerSpotlight = $("makerSpotlight"), heroLead = $("heroLead");
+  document.querySelectorAll(".role-btn").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      currentRole = btn.dataset.role;
+      document.querySelectorAll(".role-btn").forEach(function (b) {
+        var active = b === btn;
+        b.classList.toggle("active", active);
+        b.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      if (currentRole === "maker") {
+        buyerSpotlight.classList.add("hidden");
+        makerSpotlight.classList.remove("hidden");
+        heroLead.textContent = "Own a 3D printer or CNC? Join free as a Founding Maker — early-access pilot, nothing to install, first in line as pilot jobs open.";
+      } else {
+        makerSpotlight.classList.add("hidden");
+        buyerSpotlight.classList.remove("hidden");
+        heroLead.textContent = "Drop a 3D file to preview it free in your browser, or request a free pilot quote. Printer or CNC owners can join free as Founding Makers.";
+      }
+    });
+  });
+
+  /* ---------- Procedural 3D Mesh Builders (Zero External Libs) ---------- */
+  function pushBox(tris, cx, cy, cz, sx, sy, sz, color, partIdx) {
+    var x0 = cx - sx / 2, x1 = cx + sx / 2;
+    var y0 = cy - sy / 2, y1 = cy + sy / 2;
+    var z0 = cz - sz / 2, z1 = cz + sz / 2;
+    var faces = [
+      [[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]],
+      [[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]],
+      [[x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]],
+      [[x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]],
+      [[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]],
+      [[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]]
+    ];
+    for (var i = 0; i < faces.length; i++) {
+      var f = faces[i];
+      tris.push({ a: f[0], b: f[1], c: f[2], color: color, part: partIdx });
+      tris.push({ a: f[0], b: f[2], c: f[3], color: color, part: partIdx });
+    }
+  }
+  function pushCylinder(tris, cx, cy, cz, r, h, segs, color, partIdx) {
+    var y0 = cy - h / 2, y1 = cy + h / 2;
+    for (var i = 0; i < segs; i++) {
+      var a0 = (i / segs) * Math.PI * 2, a1 = ((i + 1) / segs) * Math.PI * 2;
+      var x0 = cx + Math.cos(a0) * r, z0 = cz + Math.sin(a0) * r;
+      var x1 = cx + Math.cos(a1) * r, z1 = cz + Math.sin(a1) * r;
+      tris.push({ a: [cx, y1, cz], b: [x1, y1, z1], c: [x0, y1, z0], color: color, part: partIdx });
+      tris.push({ a: [cx, y0, cz], b: [x0, y0, z0], c: [x1, y0, z1], color: color, part: partIdx });
+      tris.push({ a: [x0, y0, z0], b: [x0, y1, z0], c: [x1, y1, z1], color: color, part: partIdx });
+      tris.push({ a: [x0, y0, z0], b: [x1, y1, z1], c: [x1, y0, z1], color: color, part: partIdx });
+    }
+  }
+
+  var NODE_COLORS = ["#F6821F", "#2563EB", "#0D9488", "#94A3B8"];
+  var EXPLODE_VECTORS = [
+    [-1.45, 0.55, 0.35],
+    [-0.48, -0.85, 0.55],
+    [0.58, 0.72, -0.45],
+    [1.48, -0.35, -0.35]
+  ];
+
+  function buildSensorEnclosureScene() {
+    var tris = [];
+    // Part 0 (Printer 1 - Orange): Sensor Housing Top
+    pushCylinder(tris, 0, 0.75, 0, 0.72, 0.24, 14, NODE_COLORS[0], 0);
+    pushBox(tris, 0, 0.92, 0, 0.52, 0.14, 0.52, NODE_COLORS[0], 0);
+    // Part 1 (Printer 2 - Blue): Cable Gland Carrier
+    pushBox(tris, 0, 0.35, 0, 1.32, 0.18, 0.84, NODE_COLORS[1], 1);
+    pushCylinder(tris, -0.48, 0.18, 0.26, 0.12, 0.22, 10, NODE_COLORS[1], 1);
+    pushCylinder(tris, 0.48, 0.18, 0.26, 0.12, 0.22, 10, NODE_COLORS[1], 1);
+    pushCylinder(tris, -0.48, 0.18, -0.26, 0.12, 0.22, 10, NODE_COLORS[1], 1);
+    pushCylinder(tris, 0.48, 0.18, -0.26, 0.12, 0.22, 10, NODE_COLORS[1], 1);
+    // Part 2 (Printer 3 - Teal): PCB Cradle
+    pushBox(tris, 0, -0.45, 0.12, 0.86, 0.62, 0.64, NODE_COLORS[2], 2);
+    pushCylinder(tris, 0, -0.45, 0.48, 0.24, 0.22, 12, "#14B8A6", 2);
+    // Part 3 (CNC Mill - Silver): 6061-T6 Mounting Bracket
+    pushBox(tris, 0, -0.02, -0.42, 1.56, 0.20, 0.22, NODE_COLORS[3], 3);
+    pushBox(tris, -0.68, -0.46, -0.14, 0.20, 0.92, 0.68, NODE_COLORS[3], 3);
+    pushBox(tris, 0.68, -0.46, -0.14, 0.20, 0.92, 0.68, NODE_COLORS[3], 3);
+    return {
+      label: "Sensor Enclosure · 4 sub-parts · 3D + CNC",
+      tris: tris,
+      nodes: [
+        { part: "Sensor Housing Top", spec: "PETG-CF · 0.2mm", pay: 24, rate: "~€58/hr est." },
+        { part: "Cable Gland Carrier", spec: "ASA · 0.16mm", pay: 19, rate: "~€62/hr est." },
+        { part: "PCB Cradle", spec: "PETG · 0.2mm", pay: 16, rate: "~€55/hr est." },
+        { part: "6061-T6 Mounting Bracket", spec: "3-Axis CNC · ±0.05mm", pay: 44, rate: "~€86/hr est." }
+      ]
+    };
+  }
+
+  function buildLampScene() {
+    var tris = [];
+    // Part 0: Weighted Base
+    pushCylinder(tris, 0, -0.92, 0, 0.92, 0.26, 16, NODE_COLORS[0], 0);
+    // Part 1: Lower Articulated Arm
+    pushBox(tris, -0.18, -0.24, 0, 0.22, 1.15, 0.22, NODE_COLORS[1], 1);
+    pushCylinder(tris, -0.18, 0.36, 0, 0.20, 0.28, 12, NODE_COLORS[1], 1);
+    // Part 2: Upper Arm + Faceted Shade
+    pushBox(tris, 0.22, 0.56, 0, 0.88, 0.18, 0.20, NODE_COLORS[2], 2);
+    pushCylinder(tris, 0.62, 0.34, 0, 0.52, 0.36, 10, NODE_COLORS[2], 2);
+    // Part 3: CNC Heat-Sink Collar + Pivot Pin
+    pushCylinder(tris, 0.62, 0.62, 0, 0.24, 0.22, 14, NODE_COLORS[3], 3);
+    pushCylinder(tris, 0, -0.72, 0, 0.32, 0.18, 14, NODE_COLORS[3], 3);
+    return {
+      label: "6-Part Modular Desk Lamp · Parallel Swarm",
+      tris: tris,
+      nodes: [
+        { part: "Weighted Base + Lid", spec: "PLA Matte · 0.2mm", pay: 22, rate: "~€56/hr est." },
+        { part: "Articulated Arms (×2)", spec: "PETG · 0.2mm", pay: 26, rate: "~€61/hr est." },
+        { part: "Faceted Shade + Diffuser", spec: "PLA Translucent", pay: 21, rate: "~€54/hr est." },
+        { part: "CNC Heat-Sink Collar", spec: "6061-T6 · 3-Axis", pay: 32, rate: "~€78/hr est." }
+      ]
+    };
+  }
+
+  function buildEnclosureScene() {
+    var tris = [];
+    // Part 0: Main Chassis + Rails
+    pushBox(tris, 0, -0.18, 0, 1.65, 0.72, 1.05, NODE_COLORS[0], 0);
+    // Part 1: Top Lid + Vent Grilles
+    pushBox(tris, 0, 0.34, 0, 1.68, 0.16, 1.08, NODE_COLORS[1], 1);
+    pushBox(tris, -0.36, 0.45, 0, 0.48, 0.06, 0.64, "#3B82F6", 1);
+    pushBox(tris, 0.36, 0.45, 0, 0.48, 0.06, 0.64, "#3B82F6", 1);
+    // Part 2: 4 Corner Bumpers + Front Bezel
+    pushBox(tris, -0.82, -0.18, 0.50, 0.20, 0.78, 0.20, NODE_COLORS[2], 2);
+    pushBox(tris, 0.82, -0.18, 0.50, 0.20, 0.78, 0.20, NODE_COLORS[2], 2);
+    pushBox(tris, -0.82, -0.18, -0.50, 0.20, 0.78, 0.20, NODE_COLORS[2], 2);
+    pushBox(tris, 0.82, -0.18, -0.50, 0.20, 0.78, 0.20, NODE_COLORS[2], 2);
+    // Part 3: CNC Rear I/O Faceplate
+    pushBox(tris, 0, -0.18, -0.60, 1.48, 0.58, 0.12, NODE_COLORS[3], 3);
+    return {
+      label: "12-Part Enclosure Assembly · Parallel Swarm",
+      tris: tris,
+      nodes: [
+        { part: "Chassis + 2 DIN Rails", spec: "ASA · 0.2mm (3 parts)", pay: 28, rate: "~€64/hr est." },
+        { part: "Top Lid + 2 Vent Grilles", spec: "PETG · 0.2mm (3 parts)", pay: 24, rate: "~€59/hr est." },
+        { part: "4 Bumpers + Front Bezel", spec: "TPU/PETG (5 parts)", pay: 22, rate: "~€57/hr est." },
+        { part: "CNC Rear I/O Plate", spec: "Alu 5052 · ±0.05mm", pay: 38, rate: "~€84/hr est." }
+      ]
+    };
+  }
+
+  var SCENES = {
+    enclosure4: buildSensorEnclosureScene(),
+    lamp: buildLampScene(),
+    enclosure: buildEnclosureScene()
+  };
+
+  /* ---------- Interactive 3D Canvas Swarm Renderer ---------- */
+  var activeScene = SCENES.enclosure4;
+  var rotY = 0.55, rotX = 0.38;
+  var dragging = false, lastX = 0, lastY = 0;
+  var explodeT = 0, targetExplode = 0;
+  var manualOverride = false;
+  var autoStart = performance.now();
+
+  function updateNodeCards(scene, isRouting, isVerified) {
+    for (var i = 0; i < 4; i++) {
+      var n = scene.nodes[i] || scene.nodes[scene.nodes.length - 1];
+      var pEl = $("mnodePart" + i), sEl = $("mnodeSpec" + i), payEl = $("mnodePay" + i), rEl = $("mnodeRate" + i);
+      if (pEl) pEl.textContent = n.part;
+      if (sEl) sEl.textContent = n.spec;
+      if (payEl) payEl.textContent = "€" + n.pay + " est.";
+      if (rEl) rEl.textContent = n.rate;
+      var card = document.querySelector('.mnode[data-node="' + i + '"]');
+      if (card) {
+        card.classList.toggle("routing", !!isRouting);
+        card.classList.toggle("verified", !!isVerified);
+      }
+    }
+    if (routingRail) routingRail.classList.toggle("active", !!isRouting);
+    if (quorumBadge) quorumBadge.classList.toggle("show", !!isVerified);
+  }
+
+  function setScene(scene) {
+    activeScene = scene;
+    if (hudModelName) hudModelName.textContent = scene.label;
+    updateNodeCards(scene, targetExplode > 0.5, false);
+  }
+
+  function totalPayout(scene) {
+    var s = 0;
+    for (var i = 0; i < scene.nodes.length; i++) s += scene.nodes[i].pay;
+    return s;
+  }
+
+  function hexToRgb(hex) {
+    var h = hex.replace("#", "");
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+
+  function renderFrame(now) {
+    if (!canvas || !ctx) return;
+
+    // Resize for HiDPI cleanly
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var rect = canvas.getBoundingClientRect();
+    var w = Math.max(300, Math.round(rect.width));
+    var h = Math.max(240, Math.round(rect.height));
+    if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    // Gentle auto-play swarm cycle unless user toggled manually or prefers reduced motion
+    var isRouting = false, isVerified = false;
+    var sumPay = totalPayout(activeScene);
+    var displayPay = 0;
+
+    if (!reducedMotion && !manualOverride) {
+      var cycle = ((now - autoStart) / 1000) % 10.0;
+      if (cycle < 2.2) {
+        targetExplode = 0;
+        if (hudPhase) hudPhase.textContent = "Assembled · Inspecting geometry";
+        displayPay = 0;
+      } else if (cycle < 6.2) {
+        targetExplode = 1;
+        isRouting = true;
+        var prog = Math.min(1, (cycle - 2.2) / 2.8);
+        displayPay = sumPay * prog;
+        if (hudPhase) hudPhase.textContent = "Exploded Swarm · Routing to 4 local nodes";
+      } else if (cycle < 7.6) {
+        targetExplode = 0;
+        displayPay = sumPay;
+        if (hudPhase) hudPhase.textContent = "Reassembling · Running 3-peer photo check";
+      } else {
+        targetExplode = 0;
+        isVerified = true;
+        displayPay = sumPay;
+        if (hudPhase) hudPhase.textContent = "Quorum Verified ✓ · Ready for handover";
+      }
+      if (toggleExplodeBtn) {
+        toggleExplodeBtn.setAttribute("aria-pressed", targetExplode > 0.5 ? "true" : "false");
+        if (explodeLabel) explodeLabel.textContent = targetExplode > 0.5 ? "Reassemble Part" : "Explode & Route Swarm";
+      }
+    } else {
+      isRouting = targetExplode > 0.5;
+      isVerified = !isRouting && explodeT < 0.05;
+      displayPay = sumPay * (isRouting ? Math.max(0.35, explodeT) : 1);
+      if (hudPhase) {
+        hudPhase.textContent = isRouting
+          ? "Exploded Swarm · 4 local machines active"
+          : "Assembled · Quorum Verified ✓";
+      }
+    }
+
+    explodeT += (targetExplode - explodeT) * (reducedMotion ? 1 : 0.085);
+    if (!dragging && !reducedMotion) rotY += 0.0065;
+
+    // Whole euros so the settled overlay equals the exact sum of the 4 node cards (e.g. "€103 est.").
+    if (hudPayoutTicker) hudPayoutTicker.textContent = "€" + Math.round(displayPay) + " est.";
+    updateNodeCards(activeScene, isRouting && explodeT > 0.25, isVerified);
+
+    // Clear canvas
+    ctx.clearRect(0, 0, w, h);
+
+    // Subtle floor grid
+    ctx.save();
+    ctx.strokeStyle = "rgba(148,163,184,0.10)";
+    ctx.lineWidth = 1;
+    var cyFloor = h * 0.74;
+    for (var gx = -5; gx <= 5; gx++) {
+      ctx.beginPath();
+      ctx.moveTo(w / 2 + gx * 36, cyFloor - 26);
+      ctx.lineTo(w / 2 + gx * 74, cyFloor + 54);
+      ctx.stroke();
+    }
+    for (var gy = 0; gy < 4; gy++) {
+      var yLine = cyFloor - 18 + gy * 20;
+      ctx.beginPath();
+      ctx.moveTo(w * 0.12, yLine);
+      ctx.lineTo(w * 0.88, yLine);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Soft ground shadow
+    var grad = ctx.createRadialGradient(w / 2, h * 0.74, 8, w / 2, h * 0.74, Math.min(w, h) * 0.34);
+    grad.addColorStop(0, "rgba(0,0,0,0.45)");
+    grad.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.ellipse(w / 2, h * 0.74, Math.min(w, h) * 0.34, 24, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Project & depth-sort triangles
+    var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+    var cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+    var scale = Math.min(w, h) * (explodeT > 0.3 ? 0.25 : 0.285);
+    var cx = w / 2, cy = h * 0.48;
+    var light = [0.42, 0.75, 0.51];
+    var projected = [];
+    var tris = activeScene.tris;
+
+    function xform(p, ex) {
+      var x = p[0] + ex[0], y = p[1] + ex[1], z = p[2] + ex[2];
+      var rx = x * cosY - z * sinY;
+      var rz = x * sinY + z * cosY;
+      var ry = y * cosX - rz * sinX;
+      var rz2 = y * sinX + rz * cosX;
+      var persp = 5.4 / (5.4 - rz2);
+      return [cx + rx * scale * persp, cy - ry * scale * persp, rz2, rx, ry];
+    }
+
+    for (var i = 0; i < tris.length; i++) {
+      var t = tris[i];
+      var ev = EXPLODE_VECTORS[t.part % 4];
+      var ex = [ev[0] * explodeT * 0.85, ev[1] * explodeT * 0.65, ev[2] * explodeT * 0.65];
+      var pa = xform(t.a, ex), pb = xform(t.b, ex), pc = xform(t.c, ex);
+      // 3D normal in view space
+      var ux = pb[3] - pa[3], uy = pb[4] - pa[4], uz = pb[2] - pa[2];
+      var vx = pc[3] - pa[3], vy = pc[4] - pa[4], vz = pc[2] - pa[2];
+      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      var nl = Math.hypot(nx, ny, nz) || 1;
+      nx /= nl; ny /= nl; nz /= nl;
+      var diff = Math.max(0, nx * light[0] + ny * light[1] + nz * light[2]);
+      var rim = Math.max(0, -nz) * 0.22;
+      var shade = 0.34 + diff * 0.66 + rim;
+      projected.push({
+        pa: pa, pb: pb, pc: pc,
+        depth: (pa[2] + pb[2] + pc[2]) / 3,
+        color: t.color,
+        shade: Math.min(1.18, shade)
+      });
+    }
+
+    projected.sort(function (a, b) { return a.depth - b.depth; });
+
+    for (var j = 0; j < projected.length; j++) {
+      var q = projected[j];
+      var rgb = hexToRgb(q.color);
+      var r = Math.min(255, Math.round(rgb[0] * q.shade));
+      var g = Math.min(255, Math.round(rgb[1] * q.shade));
+      var b = Math.min(255, Math.round(rgb[2] * q.shade));
+      ctx.beginPath();
+      ctx.moveTo(q.pa[0], q.pa[1]);
+      ctx.lineTo(q.pb[0], q.pb[1]);
+      ctx.lineTo(q.pc[0], q.pc[1]);
+      ctx.closePath();
+      ctx.fillStyle = "rgb(" + r + "," + g + "," + b + ")";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(15,23,42,0.22)";
+      ctx.lineWidth = 0.7;
+      ctx.stroke();
+    }
+
+    if (!reducedMotion) requestAnimationFrame(renderFrame);
+  }
+
+  if (canvas) {
+    canvas.addEventListener("pointerdown", function (e) {
+      dragging = true; lastX = e.clientX; lastY = e.clientY;
+      try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
+    });
+    canvas.addEventListener("pointermove", function (e) {
+      if (!dragging) return;
+      var dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      rotY += dx * 0.011;
+      rotX = Math.max(-1.1, Math.min(1.1, rotX + dy * 0.011));
+      if (reducedMotion) renderFrame(performance.now());
+    });
+    var stopDrag = function () { dragging = false; };
+    canvas.addEventListener("pointerup", stopDrag);
+    canvas.addEventListener("pointercancel", stopDrag);
+  }
+
+  if (toggleExplodeBtn) {
+    toggleExplodeBtn.addEventListener("click", function () {
+      manualOverride = true;
+      targetExplode = targetExplode > 0.5 ? 0 : 1;
+      toggleExplodeBtn.setAttribute("aria-pressed", targetExplode > 0.5 ? "true" : "false");
+      if (explodeLabel) explodeLabel.textContent = targetExplode > 0.5 ? "Reassemble Part" : "Explode & Route Swarm";
+      if (reducedMotion) renderFrame(performance.now());
+    });
+  }
+
+  /* ---------- Real STL Parsing (Binary + ASCII) + Live 3D Upload Viewer ---------- */
+  function looksBinaryStl(buf) {
+    if (buf.byteLength < 84) return false;
+    var n = new DataView(buf).getUint32(80, true);
+    return 84 + n * 50 === buf.byteLength;
+  }
+
+  function parseStl(buf) {
+    var tris = [], min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity], vol6 = 0, degenerate = 0;
+    function add(ax, ay, az, bx, by, bz, cx, cy, cz) {
+      if (!isFinite(ax + ay + az + bx + by + bz + cx + cy + cz)) { degenerate++; return; }
+      var pts = [[ax, ay, az], [bx, by, bz], [cx, cy, cz]];
+      for (var i = 0; i < 3; i++) {
+        for (var k = 0; k < 3; k++) {
+          if (pts[i][k] < min[k]) min[k] = pts[i][k];
+          if (pts[i][k] > max[k]) max[k] = pts[i][k];
+        }
+      }
+      vol6 += ax * (by * cz - bz * cy) - ay * (bx * cz - bz * cx) + az * (bx * cy - by * cx);
+      tris.push(pts);
+    }
+
+    if (looksBinaryStl(buf)) {
+      var dv = new DataView(buf), count = dv.getUint32(80, true);
+      for (var i = 0; i < count; i++) {
+        var o = 84 + i * 50;
+        add(
+          dv.getFloat32(o + 12, true), dv.getFloat32(o + 16, true), dv.getFloat32(o + 20, true),
+          dv.getFloat32(o + 24, true), dv.getFloat32(o + 28, true), dv.getFloat32(o + 32, true),
+          dv.getFloat32(o + 36, true), dv.getFloat32(o + 40, true), dv.getFloat32(o + 44, true)
+        );
+      }
+    } else {
+      var text = new TextDecoder("utf-8", { fatal: false }).decode(buf);
+      var re = /vertex\s+([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\s+([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\s+([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)/g;
+      var m, batch = [];
+      while ((m = re.exec(text)) !== null) {
+        batch.push([parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3])]);
+        if (batch.length === 3) {
+          add(batch[0][0], batch[0][1], batch[0][2], batch[1][0], batch[1][1], batch[1][2], batch[2][0], batch[2][1], batch[2][2]);
+          batch = [];
+        }
+      }
+    }
+    var dims = tris.length ? [max[0] - min[0], max[1] - min[1], max[2] - min[2]] : [0, 0, 0];
+    var volCm3 = Math.abs(vol6 / 6) / 1000;
+    return { triangles: tris.length, dims: dims, min: min, max: max, volumeCm3: volCm3, degenerate: degenerate, rawTris: tris };
+  }
+
+  function stlToScene(name, parsed, payoutLow) {
+    if (!parsed.rawTris || !parsed.rawTris.length) return null;
+    var cx = (parsed.min[0] + parsed.max[0]) / 2;
+    var cy = (parsed.min[1] + parsed.max[1]) / 2;
+    var cz = (parsed.min[2] + parsed.max[2]) / 2;
+    var maxSpan = Math.max(parsed.dims[0], parsed.dims[1], parsed.dims[2], 1e-4);
+    var norm = 2.0 / maxSpan;
+    var step = Math.max(1, Math.floor(parsed.rawTris.length / 900));
+    var out = [];
+    for (var i = 0; i < parsed.rawTris.length; i += step) {
+      var t = parsed.rawTris[i];
+      var mx = ((t[0][0] + t[1][0] + t[2][0]) / 3 - cx) * norm;
+      var my = ((t[0][1] + t[1][1] + t[2][1]) / 3 - cy) * norm;
+      var pIdx = (mx >= 0 ? 1 : 0) + (my >= 0 ? 2 : 0);
+      out.push({
+        a: [(t[0][0] - cx) * norm, (t[0][2] - cz) * norm, (t[0][1] - cy) * norm],
+        b: [(t[1][0] - cx) * norm, (t[1][2] - cz) * norm, (t[1][1] - cy) * norm],
+        c: [(t[2][0] - cx) * norm, (t[2][2] - cz) * norm, (t[2][1] - cy) * norm],
+        color: NODE_COLORS[pIdx],
+        part: pIdx
+      });
+    }
+    var share = Math.max(8, Math.round((payoutLow || 48) / 4));
+    return {
+      label: name + " · " + num(parsed.triangles, 0) + " tris",
+      tris: out,
+      nodes: [
+        { part: "Section A (Front-L)", spec: "FDM · 0.2mm", pay: share, rate: "~€56/hr est." },
+        { part: "Section B (Front-R)", spec: "FDM · 0.2mm", pay: share, rate: "~€58/hr est." },
+        { part: "Section C (Rear-L)", spec: "PETG · 0.2mm", pay: share, rate: "~€55/hr est." },
+        { part: "Section D (Interface)", spec: "CNC / Precision", pay: Math.round(share * 1.4), rate: "~€76/hr est." }
+      ]
+    };
+  }
+
+  /* ---------- ZIP Central Directory Parser ---------- */
+  function parseZipEntries(buf) {
+    var dv = new DataView(buf), len = buf.byteLength;
+    var eocd = -1;
+    for (var i = len - 22; i >= Math.max(0, len - 65557); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+    }
+    if (eocd < 0) return [];
+    var total = dv.getUint16(eocd + 10, true), offset = dv.getUint32(eocd + 16, true);
+    var entries = [], dec = new TextDecoder("utf-8", { fatal: false });
+    for (var k = 0; k < total && offset + 46 <= len; k++) {
+      if (dv.getUint32(offset, true) !== 0x02014b50) break;
+      var nLen = dv.getUint16(offset + 28, true), eLen = dv.getUint16(offset + 30, true), cLen = dv.getUint16(offset + 32, true);
+      var name = dec.decode(new Uint8Array(buf, offset + 46, nLen));
+      if (name.slice(-1) !== "/" && name.indexOf("__MACOSX/") !== 0) entries.push({ name: name, ext: extOf(name) });
+      offset += 46 + nLen + eLen + cLen;
+    }
+    return entries;
+  }
+
+  /* ---------- Production Plan Builder ---------- */
+  function buildPlan(a) {
+    var parts = Math.max(1, a.parts || 1);
+    var maxDim = a.dims ? Math.max(a.dims[0], a.dims[1], a.dims[2]) : 0;
+    var process, reason;
+
+    if (a.hint === "hybrid") {
+      process = "Hybrid 3D + CNC";
+      reason = "Load-bearing aluminum interface paired with lightweight printed brackets.";
+    } else if (a.ext === "step" || a.ext === "stp") {
+      process = "3-axis CNC (5-axis if undercuts)";
+      reason = "STEP solids usually come from CAD with machined tolerances.";
+    } else if (parts >= 4) {
+      process = "FDM 3D Print · Parallel Swarm";
+      reason = parts + " parts split across several local nodes simultaneously to cut wall-clock time.";
+    } else if (parts >= 2) {
+      process = "FDM 3D Print · Parallel Swarm";
+      reason = parts + " parts split across 2 parallel local nodes so both pieces print at the same time.";
+    } else if (a.volumeCm3 != null && a.volumeCm3 < 3 && a.triangles > 20000) {
+      process = "SLA Resin 3D Print";
+      reason = "Small, highly detailed geometry suited to resin.";
+    } else {
+      process = "FDM 3D Print";
+      reason = "Single functional part suited to calibrated local FDM.";
+    }
+    if (maxDim && maxDim > 256 && process.indexOf("CNC") < 0) {
+      reason += " Larger than a 256 mm bed, so it may be split into keyed sections.";
+    }
+
+    var nodes = 1;
+    if (parts >= 12) nodes = 4; else if (parts >= 6) nodes = 5; else if (parts >= 4) nodes = 3; else if (parts >= 2) nodes = 2;
+    if (a.hint === "hybrid") nodes = 4;
+
+    var vol = a.volumeCm3;
+    var low, high, basis;
+    if (vol != null && vol > 0) {
+      var grams = vol * 1.27 * 0.35;
+      var hours = Math.max(0.4, grams / 14);
+      var base = 18 + grams * 0.08 + hours * 6.5;
+      if (process.indexOf("Hybrid") === 0) base = base * 1.6 + 25;
+      if (process.indexOf("CNC") === 0) base = Math.max(69, 45 + grams * 2.7 * 0.25 + hours * 38);
+      low = Math.max(process.indexOf("CNC") === 0 ? 69 : 29, Math.round(base * 0.9));
+      high = Math.round(base * 1.35);
+      if (high < low) high = Math.round(low * 1.3);
+      basis = "geometry";
+    } else {
+      var per = (process.indexOf("CNC") >= 0 && process.indexOf("Hybrid") !== 0) ? [69, 140] : [29, 49];
+      low = per[0] * Math.max(1, Math.round(parts * 0.6));
+      high = per[1] * parts;
+      basis = "format and part count";
+    }
+    var makerLow = Math.round(low * 0.74), makerHigh = Math.round(high * 0.74);
+
+    return {
+      process: process,
+      reason: reason,
+      nodes: nodes,
+      parts: parts,
+      partsPerNode: Math.max(1, Math.ceil(parts / nodes)),
+      cost: [low, high],
+      makerPayout: [makerLow, makerHigh],
+      basis: basis
+    };
+  }
+
+  function renderPlan(a, plan) {
+    if (!planEmpty || !planBody) return;
+    planEmpty.classList.add("hidden");
+    planBody.classList.remove("hidden");
+
+    var dispatch = {
+      protocol: "emitrun.dispatch.v0-draft",
+      status: "instant_estimate",
+      source: {
+        file_name: a.name,
+        format: a.ext.toUpperCase(),
+        size_bytes: a.size,
+        parts: plan.parts,
+        triangles: a.triangles || undefined,
+        estimated_volume_cm3: a.volumeCm3 != null ? Number(a.volumeCm3.toFixed(1)) : undefined
+      },
+      plan: {
+        process: plan.process,
+        parallel_swarm_nodes: plan.nodes,
+        parts_per_node: plan.partsPerNode,
+        estimated_unit_cost_eur: plan.cost,
+        estimated_maker_payout_eur: plan.makerPayout
+      },
+      verification: { method: "decentralized_quorum", passport: "hashed_job_evidence" },
+      royalties: { mode: "automatic_value_chain_split", maker_nodes_pct_default: 74 },
+      note: "Instant estimate. Not a binding quote or an order."
+    };
+
+    var dimsStr = a.dims ? (num(a.dims[0], 0) + " × " + num(a.dims[1], 0) + " × " + num(a.dims[2], 0) + " mm") : "CAD / archive";
+    var triStr = a.triangles ? num(a.triangles, 0) + " tris" : plan.parts + " part" + (plan.parts > 1 ? "s" : "");
+
+    planBody.innerHTML =
+      '<div class="plan-head">' +
+        '<span class="plan-file">' + esc(a.name) + '</span>' +
+        '<span class="plan-fmt">' + esc(FORMAT_LABEL[a.ext] || a.ext.toUpperCase()) + ' · ' + esc(fmtBytes(a.size)) + '</span>' +
+      '</div>' +
+      '<div class="metrics">' +
+        '<div class="metric"><span>Recommended process</span><strong>' + esc(plan.process) + '</strong></div>' +
+        '<div class="metric"><span>Est. unit cost (instant)</span><strong>€' + plan.cost[0] + '–' + plan.cost[1] + '</strong></div>' +
+        '<div class="metric"><span>Est. maker payout (74%)</span><strong>€' + plan.makerPayout[0] + '–' + plan.makerPayout[1] + '</strong></div>' +
+      '</div>' +
+      '<div class="plan-rows">' +
+        '<div class="plan-row"><b>Parallel Swarm split:</b><span>' + plan.nodes + ' parallel node' + (plan.nodes > 1 ? 's' : '') + ' (' + plan.parts + ' part' + (plan.parts > 1 ? 's' : '') + ')</span></div>' +
+        '<div class="plan-row"><b>Geometry:</b><span>' + esc(dimsStr) + ' · ' + esc(triStr) + (a.volumeCm3 ? ' · ~' + num(a.volumeCm3, 1) + ' cm³' : '') + '</span></div>' +
+        '<div class="plan-row"><b>Why:</b><span>' + esc(plan.reason) + '</span></div>' +
+      '</div>' +
+      '<div class="plan-actions">' +
+        '<button type="button" class="btn-primary" id="copyDispatchBtn">Copy Agent Dispatch JSON</button>' +
+        '<a class="btn-ghost" id="sendPlanBtn" href="#intake?tab=buyer">Send this plan to Pilot Quote ↓</a>' +
+      '</div>' +
+      '<p class="plan-disclaimer">Instant estimate based on ' + esc(plan.basis) + '. Early access — not a binding quote or order.</p>';
+
+    lastPlanSummary = { line: planSummaryLine(a, plan), name: a.name, process: processFromPlan(plan) };
+    var sendBtn = $("sendPlanBtn");
+    if (sendBtn) sendBtn.addEventListener("click", function (e) { e.preventDefault(); sendPlanToIntake(); });
+
+    var copyBtn = $("copyDispatchBtn");
+    if (copyBtn) {
+      copyBtn.addEventListener("click", function () {
+        copyText(JSON.stringify(dispatch, null, 2)).then(
+          function () { showToast("Agent Dispatch JSON copied."); },
+          function () { showToast("Could not copy Dispatch JSON."); }
+        );
+      });
+    }
+  }
+
+  function showPlanError(msg) {
+    if (dfmCard) dfmCard.classList.add("hidden");
+    if (!planEmpty || !planBody) return;
+    planEmpty.classList.add("hidden");
+    planBody.classList.remove("hidden");
+    planBody.innerHTML = '<div class="plan-err">' + esc(msg) + '</div>';
+  }
+
+  function analyze(name, buf, hint, forcedParts, sampleKey, silentBoot) {
+    var ext = extOf(name);
+    if (!FORMAT_LABEL[ext]) {
+      showPlanError("Unsupported file type (." + (ext || "unknown") + "). Please drop an STL, STEP, 3MF, OBJ, or ZIP file.");
+      return;
+    }
+    var a = { name: name, ext: ext, size: buf.byteLength, hint: hint, parts: forcedParts || 1, sampleKey: sampleKey || null };
+    if (ext === "stl") {
+      var parsed = parseStl(buf);
+      a.triangles = parsed.triangles;
+      a.dims = parsed.dims;
+      a.volumeCm3 = parsed.volumeCm3 > 0 ? parsed.volumeCm3 : null;
+      var plan = buildPlan(a);
+      renderPlan(a, plan);
+      var dfmRes = renderDfm(a, buf, parsed);
+      syncDropViewer(name, ext, parsed, dfmRes, !silentBoot);
+      if (sampleKey && SCENES[sampleKey]) {
+        setScene(SCENES[sampleKey]);
+      } else {
+        var customScene = stlToScene(name, parsed, plan.makerPayout[0]);
+        if (customScene) setScene(customScene);
+      }
+      return;
+    }
+    if (ext === "zip") {
+      var entries = parseZipEntries(buf);
+      var models = entries.filter(function (e) { return e.ext === "stl" || e.ext === "step" || e.ext === "stp" || e.ext === "3mf" || e.ext === "obj"; });
+      a.parts = forcedParts || Math.max(1, models.length);
+      var zPlan = buildPlan(a);
+      renderPlan(a, zPlan);
+      renderDfm(a, buf, null);
+      syncDropViewer(name, ext, null, null, !silentBoot);
+      if (sampleKey && SCENES[sampleKey]) setScene(SCENES[sampleKey]);
+      return;
+    }
+    var planOther = buildPlan(a);
+    renderPlan(a, planOther);
+    renderDfm(a, buf, null);
+    syncDropViewer(name, ext, null, null, !silentBoot);
+  }
+
+  /* ---------- Synthetic Sample Buffers ---------- */
+  function makeSampleStlBuffer(w, h, d) {
+    var tris = [];
+    pushBox(tris, 0, 0, 0, w, h, d, "#F6821F", 0);
+    var buf = new ArrayBuffer(84 + tris.length * 50);
+    var dv = new DataView(buf);
+    dv.setUint32(80, tris.length, true);
+    for (var i = 0; i < tris.length; i++) {
+      var o = 84 + i * 50, t = tris[i];
+      dv.setFloat32(o + 12, t.a[0], true); dv.setFloat32(o + 16, t.a[1], true); dv.setFloat32(o + 20, t.a[2], true);
+      dv.setFloat32(o + 24, t.b[0], true); dv.setFloat32(o + 28, t.b[1], true); dv.setFloat32(o + 32, t.b[2], true);
+      dv.setFloat32(o + 36, t.c[0], true); dv.setFloat32(o + 40, t.c[1], true); dv.setFloat32(o + 44, t.c[2], true);
+    }
+    return buf;
+  }
+
+  var SAMPLES = {
+    enclosure4: function () {
+      var buf = (window.EmitRunRepair && window.EmitRunRepair.makeSampleMeshBuffer)
+        ? window.EmitRunRepair.makeSampleMeshBuffer("enclosure4")
+        : makeSampleStlBuffer(140, 80, 36);
+      return Promise.resolve({ name: "sensor-enclosure-4-part-hybrid.stl", buf: buf, hint: "hybrid", parts: 4, key: "enclosure4" });
+    },
+    lamp: function () {
+      var buf = (window.EmitRunRepair && window.EmitRunRepair.makeSampleMeshBuffer)
+        ? window.EmitRunRepair.makeSampleMeshBuffer("lamp")
+        : makeSampleStlBuffer(140, 95, 70);
+      return Promise.resolve({ name: "modular-desk-lamp-6-parts.stl", buf: buf, hint: "swarm", parts: 6, key: "lamp" });
+    },
+    enclosure: function () { return Promise.resolve({ name: "custom-enclosure-assembly-12-parts.zip", buf: new ArrayBuffer(128400), hint: "swarm", parts: 12, key: "enclosure" }); }
+  };
+
+  /* ---------- Dropzone + Sample Wiring ---------- */
+  function handleFile(file) {
+    if (!file) return;
+    file.arrayBuffer().then(function (buf) {
+      document.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
+      analyze(file.name, buf, null, null, null);
+    });
+  }
+
+  var dropViewer = null;
+  var viewerFileLabel = $("viewerFileLabel");
+  var viewerPlatePill = $("viewerPlatePill");
+  var viewerLegendPill = $("viewerLegendPill");
+  var viewerScanOverlay = $("viewerScanOverlay");
+  var viewerScanStep = $("viewerScanStep");
+  var viewerScanFill = $("viewerScanFill");
+  var viewerNonStlNote = $("viewerNonStlNote");
+  var viewerNonStlTitle = $("viewerNonStlTitle");
+  var nonStlUploadBtn = $("nonStlUploadBtn");
+  var toggleOverhangsBtn = $("toggleOverhangsBtn");
+  var toggleOpenEdgesBtn = $("toggleOpenEdgesBtn");
+  var toggleSpinBtn = $("toggleSpinBtn");
+  var resetViewBtn = $("resetViewBtn");
+  var scanTimers = [];
+
+  function clearScanTimers() {
+    while (scanTimers.length) clearTimeout(scanTimers.pop());
+  }
+
+  function runScanAnimation(triCount, isStl) {
+    if (!viewerScanOverlay || !viewerScanStep || !viewerScanFill) return;
+    clearScanTimers();
+    if (reducedMotion) {
+      viewerScanOverlay.classList.add("hidden");
+      return;
+    }
+    var steps = isStl ? [
+      { t: 0,   pct: "26%", text: "Reading geometry… (" + num(triCount || 0, 0) + " tris)" },
+      { t: 135, pct: "56%", text: "Checking overhangs…" },
+      { t: 275, pct: "84%", text: "Scanning mesh edges…" },
+      { t: 410, pct: "100%", text: "Fitting printer beds… Ready ✓" }
+    ] : [
+      { t: 0,   pct: "35%", text: "Reading local file metadata…" },
+      { t: 190, pct: "78%", text: "Estimating envelope & process…" },
+      { t: 360, pct: "100%", text: "Ready ✓" }
+    ];
+    viewerScanOverlay.classList.remove("hidden");
+    steps.forEach(function (st) {
+      scanTimers.push(setTimeout(function () {
+        viewerScanStep.textContent = st.text;
+        viewerScanFill.style.width = st.pct;
+      }, st.t));
+    });
+    scanTimers.push(setTimeout(function () {
+      viewerScanOverlay.classList.add("hidden");
+      viewerScanFill.style.width = "0%";
+    }, isStl ? 560 : 480));
+  }
+
+  function updateLegendVisibility() {
+    if (!viewerLegendPill || !dropViewer) return;
+    var st = dropViewer.getState();
+    viewerLegendPill.classList.toggle("hidden", !st.showOverhangs && !st.showOpenEdges);
+  }
+
+  function initDropViewer() {
+    var vCanvas = $("dropViewerCanvas");
+    if (!vCanvas || !window.EmitRunViewer3D) return;
+    dropViewer = window.EmitRunViewer3D.create(vCanvas, {
+      onPlateStatus: function (plate, fits) {
+        if (!viewerPlatePill) return;
+        viewerPlatePill.textContent = plate.label + " · " + (fits ? "Fits" : "Exceeds bed");
+        viewerPlatePill.classList.toggle("plate-exceeds", !fits);
+      }
+    });
+    document.querySelectorAll("[data-plate]").forEach(function (btn) {
+      btn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        document.querySelectorAll("[data-plate]").forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("active", on);
+          b.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        if (dropViewer) dropViewer.setPlate(btn.getAttribute("data-plate"));
+      });
+    });
+    if (toggleOverhangsBtn) {
+      toggleOverhangsBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var next = toggleOverhangsBtn.getAttribute("aria-pressed") !== "true";
+        toggleOverhangsBtn.setAttribute("aria-pressed", next ? "true" : "false");
+        toggleOverhangsBtn.classList.toggle("active", next);
+        if (dropViewer) dropViewer.setShowOverhangs(next);
+        updateLegendVisibility();
+      });
+    }
+    if (toggleOpenEdgesBtn) {
+      toggleOpenEdgesBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        var next = toggleOpenEdgesBtn.getAttribute("aria-pressed") !== "true";
+        toggleOpenEdgesBtn.setAttribute("aria-pressed", next ? "true" : "false");
+        toggleOpenEdgesBtn.classList.toggle("active", next);
+        if (dropViewer) dropViewer.setShowOpenEdges(next);
+        updateLegendVisibility();
+      });
+    }
+    if (toggleSpinBtn) {
+      if (reducedMotion) {
+        toggleSpinBtn.setAttribute("aria-pressed", "false");
+        toggleSpinBtn.textContent = "Spin";
+      }
+      toggleSpinBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (!dropViewer) return;
+        var next = !dropViewer.isSpinning();
+        dropViewer.setSpinning(next);
+        toggleSpinBtn.setAttribute("aria-pressed", next ? "true" : "false");
+        toggleSpinBtn.textContent = next ? "Pause" : "Spin";
+      });
+    }
+    if (resetViewBtn) {
+      resetViewBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (dropViewer) dropViewer.resetView();
+      });
+    }
+  }
+  initDropViewer();
+
+  function syncDropViewer(name, ext, parsed, dfm, shouldScan) {
+    if (viewerFileLabel) viewerFileLabel.textContent = name;
+    var isStlMesh = ext === "stl" && parsed && parsed.triangles > 0;
+    if (viewerNonStlNote) {
+      viewerNonStlNote.classList.toggle("hidden", isStlMesh);
+      if (!isStlMesh && viewerNonStlTitle) {
+        viewerNonStlTitle.textContent = name + " (" + ext.toUpperCase() + ") loaded locally";
+      }
+    }
+    if (dropViewer && isStlMesh) {
+      dropViewer.setMesh(parsed);
+      /* Enable X-Ray pills by default when issues exist, keep user-toggleable */
+      if (toggleOverhangsBtn && dfm) {
+        var hasOver = dfm.overhangPct > 0.5;
+        toggleOverhangsBtn.setAttribute("aria-pressed", hasOver ? "true" : "false");
+        toggleOverhangsBtn.classList.toggle("active", hasOver);
+        dropViewer.setShowOverhangs(hasOver);
+      }
+      if (toggleOpenEdgesBtn && dfm) {
+        var hasEdges = dfm.openEdges > 0;
+        toggleOpenEdgesBtn.setAttribute("aria-pressed", hasEdges ? "true" : "false");
+        toggleOpenEdgesBtn.classList.toggle("active", hasEdges);
+        dropViewer.setShowOpenEdges(hasEdges);
+      }
+      updateLegendVisibility();
+    }
+    if (shouldScan) runScanAnimation(parsed ? parsed.triangles : 0, isStlMesh);
+  }
+
+  if (dropzone && fileInput) {
+    if (browseBtn) browseBtn.addEventListener("click", function (e) { e.stopPropagation(); fileInput.click(); });
+    if (nonStlUploadBtn) nonStlUploadBtn.addEventListener("click", function (e) { e.stopPropagation(); fileInput.click(); });
+    fileInput.addEventListener("change", function () { handleFile(fileInput.files && fileInput.files[0]); fileInput.value = ""; });
+    ["dragenter", "dragover"].forEach(function (ev) {
+      dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.add("drag"); });
+    });
+    ["dragleave", "drop"].forEach(function (ev) {
+      dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.remove("drag"); });
+    });
+    dropzone.addEventListener("drop", function (e) { handleFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
+  }
+  window.addEventListener("dragover", function (e) { e.preventDefault(); });
+  window.addEventListener("drop", function (e) { e.preventDefault(); });
+
+  document.querySelectorAll(".chip").forEach(function (chip) {
+    chip.addEventListener("click", function (e) {
+      e.stopPropagation();
+      document.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
+      chip.classList.add("active");
+      var key = chip.dataset.sample;
+      SAMPLES[key]().then(function (s) { analyze(s.name, s.buf, s.hint, s.parts, s.key); });
+    });
+  });
+
+  /* ---------- Agent Prompt Copy ---------- */
+  var promptCache = {};
+  function loadPrompt(src) {
+    if (promptCache[src]) return Promise.resolve(promptCache[src]);
+    return fetch(src).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); }).then(function (t) { promptCache[src] = t; return t; });
+  }
+  document.querySelectorAll("[data-copy-src]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      loadPrompt(btn.getAttribute("data-copy-src")).then(copyText).then(function () {
+        showToast("Prompt copied ✓");
+        var lbl = btn.querySelector(".pill-btn-label");
+        if (lbl) { var prev = lbl.textContent; lbl.textContent = "Copied ✓"; setTimeout(function () { lbl.textContent = prev; }, 1800); }
+      }, function () { showToast("Could not copy. Open prompt.md and copy it manually."); });
+    });
+  });
+
+
+  /* ---------- Early-Access Intake (Maker / Buyer) ---------- */
+  var lastPlanSummary = null;
+  var intakeTabs = Array.prototype.slice.call(document.querySelectorAll(".intake-tab"));
+  var formMaker = $("formMaker"), formBuyer = $("formBuyer"), intakeConfirm = $("intakeConfirm");
+
+  function setIntakeTab(role, focus) {
+    role = role === "maker" ? "maker" : "buyer";
+    intakeTabs.forEach(function (t) {
+      var on = t.dataset.tab === role;
+      t.classList.toggle("active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      if (on && focus) t.focus();
+    });
+    if (formMaker) formMaker.classList.toggle("hidden", role !== "maker");
+    if (formBuyer) formBuyer.classList.toggle("hidden", role !== "buyer");
+    if (intakeConfirm) intakeConfirm.classList.add("hidden");
+  }
+  function scrollToIntake(role) {
+    setIntakeTab(role, false);
+    var sec = $("intake");
+    if (sec) sec.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    try { history.replaceState(null, "", "#intake"); } catch (e) {}
+  }
+  intakeTabs.forEach(function (t, idx) {
+    t.addEventListener("click", function () { setIntakeTab(t.dataset.tab, false); });
+    t.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        e.preventDefault();
+        var next = intakeTabs[(idx + 1) % intakeTabs.length];
+        setIntakeTab(next.dataset.tab, true);
+      }
+    });
+  });
+  document.querySelectorAll("[data-intake-tab]").forEach(function (el) {
+    el.addEventListener("click", function (e) {
+      e.preventDefault();
+      scrollToIntake(el.getAttribute("data-intake-tab"));
+    });
+  });
+  if (location.hash === "#join") setIntakeTab("maker", false);
+  function applyHashTab(isInitialLoad) {
+    var h = location.hash || "";
+    var m = h.match(/^#intake\?(?:.*&)?tab=(buyer|maker)(?:&.*)?$/);
+    if (m) setIntakeTab(m[1], false);
+    else if (h === "#intake-buyer") setIntakeTab("buyer", false);
+    else if (h === "#intake-maker" || h === "#join") setIntakeTab("maker", false);
+    if (/^#intake(\?|-buyer$|-maker$|$)/.test(h)) scrollHashToIntake(isInitialLoad === true);
+  }
+  function scrollHashToIntake(initial) {
+    var sec = $("intake");
+    if (!sec) return;
+    var go = function () { sec.scrollIntoView({ behavior: initial || reducedMotion ? "auto" : "smooth", block: "start" }); };
+    if (initial) {
+      // Wait for layout/tab switch, then correct again after full load (fonts, 3D scene) in case the browser resets scroll.
+      requestAnimationFrame(function () { requestAnimationFrame(go); });
+      if (document.readyState !== "complete") window.addEventListener("load", function () { setTimeout(go, 50); }, { once: true });
+      else setTimeout(go, 50);
+    } else {
+      requestAnimationFrame(go);
+    }
+  }
+  applyHashTab(true);
+  window.addEventListener("hashchange", function () { applyHashTab(false); });
+
+  function planSummaryLine(a, plan) {
+    var bits = [a.name, FORMAT_LABEL[a.ext] || a.ext.toUpperCase(), fmtBytes(a.size)];
+    bits.push(plan.parts + " part" + (plan.parts > 1 ? "s" : ""));
+    if (a.dims) bits.push(num(a.dims[0], 0) + " x " + num(a.dims[1], 0) + " x " + num(a.dims[2], 0) + " mm");
+    bits.push("Suggested: " + plan.process);
+    bits.push(plan.nodes + " parallel node" + (plan.nodes > 1 ? "s" : ""));
+    bits.push("Instant est. EUR " + plan.cost[0] + "-" + plan.cost[1]);
+    return bits.join(" | ");
+  }
+  function processFromPlan(plan) {
+    if (/hybrid/i.test(plan.process)) return "Hybrid 3D + CNC Swarm";
+    if (/cnc/i.test(plan.process)) return "CNC Machining";
+    return "3D Print";
+  }
+  function sendPlanToIntake() {
+    if (!lastPlanSummary || !formBuyer) return;
+    var fileEl = $("buyerFile"), hint = $("buyerFileHint"), proj = $("buyerProject");
+    fileEl.value = lastPlanSummary.line;
+    if (hint) hint.hidden = false;
+    if (proj && (!proj.value.trim() || proj.dataset.autofilled === "1")) {
+      proj.value = lastPlanSummary.name.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ");
+      proj.dataset.autofilled = "1";
+    }
+    var radio = formBuyer.querySelector('input[name="process"][value="' + lastPlanSummary.process + '"]');
+    if (radio) radio.checked = true;
+    scrollToIntake("buyer");
+    try { history.replaceState(null, "", "#intake?tab=buyer"); } catch (e) {}
+    var region = $("buyerRegion");
+    setTimeout(function () { (region || fileEl).focus({ preventScroll: true }); }, reducedMotion ? 0 : 650);
+  }
+
+  (function () {
+    var proj = $("buyerProject");
+    if (proj) proj.addEventListener("input", function () { delete proj.dataset.autofilled; });
+  })();
+
+  function setFieldError(input, errEl, msg) {
+    if (errEl) { errEl.textContent = msg || ""; errEl.hidden = !msg; }
+    if (input) { if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid"); }
+  }
+  function val(form, name) { var el = form.elements[name]; return el && typeof el.value === "string" ? el.value.trim() : ""; }
+
+  function validateIntake(form) {
+    var role = form.dataset.role, errors = [], payload;
+    if (role === "maker") {
+      var cats = Array.prototype.slice.call(form.querySelectorAll('input[name="categories"]:checked')).map(function (c) { return c.value; });
+      var fs = $("makerCategories");
+      setFieldError(null, $("errMakerCategories"), cats.length ? "" : "Pick at least one machine category.");
+      if (fs) fs.classList.toggle("fieldset-invalid", !cats.length);
+      if (!cats.length) errors.push(fs);
+      var models = val(form, "models");
+      setFieldError($("makerModels"), $("errMakerModels"), models ? "" : "Tell us which machine model(s) you run.");
+      if (!models) errors.push($("makerModels"));
+      var region = val(form, "region");
+      setFieldError($("makerRegion"), $("errMakerRegion"), region ? "" : "Add your city and country.");
+      if (!region) errors.push($("makerRegion"));
+      payload = { categories: cats, models: models, materials: val(form, "materials"), region: region, hourly_rate: val(form, "hourly_rate") };
+    } else {
+      var project = val(form, "project");
+      setFieldError($("buyerProject"), $("errBuyerProject"), project ? "" : "Add a part or project name.");
+      if (!project) errors.push($("buyerProject"));
+      var qty = parseInt(val(form, "quantity"), 10);
+      var qtyOk = qty >= 1 && qty <= 100000;
+      setFieldError($("buyerQty"), $("errBuyerQty"), qtyOk ? "" : "Quantity must be at least 1.");
+      if (!qtyOk) errors.push($("buyerQty"));
+      var proc = form.querySelector('input[name="process"]:checked');
+      var bregion = val(form, "region");
+      setFieldError($("buyerRegion"), $("errBuyerRegion"), bregion ? "" : "Add a target delivery region.");
+      if (!bregion) errors.push($("buyerRegion"));
+      payload = { project: project, quantity: qtyOk ? qty : null, process: proc ? proc.value : "", region: bregion, timeline: val(form, "timeline"), file_details: val(form, "file_details") };
+    }
+    var terms = form.elements["pilot_terms_accepted"];
+    var termsOk = !!(terms && terms.checked);
+    setFieldError(terms, $(role === "maker" ? "errMakerTerms" : "errBuyerTerms"), termsOk ? "" : "Please tick the early-access pilot acceptance box to continue.");
+    if (!termsOk) errors.push(terms);
+    payload.pilot_terms_accepted = termsOk;
+    payload.pilot_terms_version = "pilot-v0.2";
+
+    var contact = val(form, "contact");
+    var cErr = role === "maker" ? $("errMakerContact") : $("errBuyerContact");
+    var cEl = role === "maker" ? $("makerContact") : $("buyerContact");
+    setFieldError(cEl, cErr, contact.length >= 3 ? "" : "Add an email, X handle, or GitHub handle so we can reply.");
+    if (contact.length < 3) errors.push(cEl);
+    return { ok: !errors.length, first: errors[0], body: { role: role, contact: contact, website_url: val(form, "website_url"), pilot_terms_accepted: payload.pilot_terms_accepted, data: payload } };
+  }
+
+  [formMaker, formBuyer].forEach(function (form) {
+    if (!form) return;
+    form.addEventListener("input", function (e) {
+      var t = e.target;
+      if (t && t.getAttribute("aria-invalid") === "true") t.removeAttribute("aria-invalid");
+    });
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var status = form.querySelector(".intake-status");
+      var btn = form.querySelector(".intake-submit");
+      var v = validateIntake(form);
+      if (!v.ok) {
+        status.textContent = "Please fix the highlighted fields.";
+        status.classList.add("err");
+        if (v.first && v.first.focus) v.first.focus();
+        else if (v.first) { var inp = v.first.querySelector("input"); if (inp) inp.focus(); }
+        return;
+      }
+      status.classList.remove("err");
+      status.textContent = "Sending...";
+      btn.disabled = true;
+      var label = btn.textContent;
+      btn.textContent = "Sending...";
+      fetch("/api/intake", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify(v.body)
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
+      }).then(function (res) {
+        if (res.status === 201 && res.body && res.body.ok && res.body.id) {
+          var role = form.dataset.role;
+          $("confirmTitle").textContent = role === "maker" ? "Your machine is registered for early access" : "Your pilot quote request is in";
+          $("confirmText").textContent = role === "maker"
+            ? "Thanks for joining as a founding maker. We will reach out to the contact you shared before the first routed jobs."
+            : "Thanks. We will review your part and reply to the contact you shared with a pilot quote.";
+          $("confirmId").textContent = res.body.id;
+          formMaker.classList.add("hidden");
+          formBuyer.classList.add("hidden");
+          intakeConfirm.classList.remove("hidden");
+          intakeConfirm.dataset.role = role;
+          intakeConfirm.focus({ preventScroll: true });
+          form.reset();
+          status.textContent = "";
+        } else if (res.status === 200 && res.body && res.body.ok) {
+          status.textContent = "Thanks.";
+        } else {
+          status.textContent = (res.body && res.body.error) || "Something went wrong. Please check your details and try again.";
+          status.classList.add("err");
+        }
+      }).catch(function () {
+        status.textContent = "Could not reach the server. Please check your connection and try again.";
+        status.classList.add("err");
+      }).then(function () {
+        btn.disabled = false;
+        btn.textContent = label;
+      });
+    });
+  });
+  var confirmReset = $("confirmReset");
+  if (confirmReset) confirmReset.addEventListener("click", function () {
+    setIntakeTab(intakeConfirm.dataset.role || "maker", false);
+    var first = (intakeConfirm.dataset.role === "buyer" ? formBuyer : formMaker);
+    var inp = first && first.querySelector("input:not([type=hidden])");
+    if (inp) inp.focus();
+  });
+
+
+  /* ---------- v12: In-Browser DFM & Machine Fit Check + Day-1 Job Card (client-side only) ---------- */
+  var dfmCard = $("dfmCard"), dfmBody = $("dfmBody");
+  var lastDfm = null;
+
+  function dfmAnalyzeMesh(parsed) {
+    var tris = parsed.rawTris || [], n = tris.length;
+    var t0 = performance.now();
+    var minZ = parsed.min[2], zSpan = parsed.dims[2] || 0;
+    var bedTol = Math.max(0.05, zSpan * 0.002);
+    var downArea = 0, overArea = 0, bedArea = 0;
+    var maxTris = 600000;
+    var step = n > maxTris ? Math.ceil(n / maxTris) : 1;
+    var COS45 = Math.SQRT1_2;
+    for (var i = 0; i < n; i += step) {
+      var t = tris[i];
+      var ux = t[1][0] - t[0][0], uy = t[1][1] - t[0][1], uz = t[1][2] - t[0][2];
+      var vx = t[2][0] - t[0][0], vy = t[2][1] - t[0][1], vz = t[2][2] - t[0][2];
+      var nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+      var len = Math.sqrt(nx * nx + ny * ny + nz * nz);
+      if (!len) continue;
+      var area = len / 2;
+      if (nz >= 0) continue; /* upward or vertical faces never need supports */
+      var onBed = (t[0][2] - minZ) <= bedTol && (t[1][2] - minZ) <= bedTol && (t[2][2] - minZ) <= bedTol;
+      if (onBed) { bedArea += area; continue; }
+      downArea += area;
+      /* overhang steeper than 45° from vertical  <=>  normal more than 45° below horizontal */
+      if ((-nz / len) > COS45 + 1e-9) overArea += area;
+    }
+    var overhangPct = downArea > 0 ? (overArea / downArea) * 100 : 0;
+
+    /* Manifold / open-edge check on quantized vertices */
+    var scale = 1e4; /* 0.0001 mm grid */
+    var edges = new Map();
+    var timedOut = false, checked = 0;
+    for (var j = 0; j < n; j++) {
+      if ((j & 4095) === 0 && performance.now() - t0 > 140) { timedOut = true; break; }
+      var q = tris[j], keys = [];
+      for (var k = 0; k < 3; k++) keys.push(Math.round(q[k][0] * scale) + "," + Math.round(q[k][1] * scale) + "," + Math.round(q[k][2] * scale));
+      for (var e = 0; e < 3; e++) {
+        var a = keys[e], b = keys[(e + 1) % 3];
+        if (a === b) continue;
+        var key = a < b ? a + "|" + b : b + "|" + a;
+        edges.set(key, (edges.get(key) || 0) + 1);
+      }
+      checked++;
+    }
+    var openEdges = 0, nonManifold = 0;
+    edges.forEach(function (c) { if (c === 1) openEdges++; else if (c > 2) nonManifold++; });
+
+    var d = parsed.dims.slice().sort(function (x, y) { return x - y; });
+    var minDim = d[0];
+    var minXY = Math.min(parsed.dims[0], parsed.dims[1]);
+    var ratio = minXY > 0 ? parsed.dims[2] / minXY : 0;
+    var thin = minDim > 0 && minDim < 1.2;
+    var tall = ratio > 8;
+
+    return {
+      ms: Math.round((performance.now() - t0) * 10) / 10,
+      overhangPct: overhangPct, overhangSampled: step > 1,
+      openEdges: openEdges, nonManifold: nonManifold, edgeCheckPartial: timedOut, edgeTrisChecked: checked,
+      minDim: minDim, tallRatio: ratio, thin: thin, tall: tall
+    };
+  }
+
+  var MACHINES = [
+    { name: "Bambu X1C / P1S", env: "256³ mm", bed: [256, 256, 256] },
+    { name: "Voron 2.4 / Trident", env: "350³ mm", bed: [350, 350, 350] },
+    { name: "Prusa XL", env: "360³ mm", bed: [360, 360, 360] },
+    { name: "3-Axis Desktop CNC", env: "300×200×80 mm", bed: [300, 200, 80] }
+  ];
+  function perms3(a) { return [[a[0],a[1],a[2]],[a[0],a[2],a[1]],[a[1],a[0],a[2]],[a[1],a[2],a[0]],[a[2],a[0],a[1]],[a[2],a[1],a[0]]]; }
+  function fitsBed(dims, bed) {
+    var ps = perms3(dims), bs = bed.slice().sort(function (x, y) { return y - x; });
+    for (var i = 0; i < ps.length; i++) {
+      var p = ps[i].slice().sort(function (x, y) { return y - x; });
+      if (p[0] <= bs[0] + 1e-6 && p[1] <= bs[1] + 1e-6 && p[2] <= bs[2] + 1e-6) return true;
+    }
+    /* axis-aligned orientations only for CNC would be stricter; allow any 90° rotation for both */
+    return false;
+  }
+
+  function objBounds(buf) {
+    var text = new TextDecoder("utf-8", { fatal: false }).decode(buf);
+    var re = /^v\s+([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\s+([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)\s+([+-]?\d*\.?\d+(?:[eE][+-]?\d+)?)/gm;
+    var m, min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity], count = 0;
+    while ((m = re.exec(text)) !== null) {
+      for (var k = 0; k < 3; k++) { var v = parseFloat(m[k + 1]); if (v < min[k]) min[k] = v; if (v > max[k]) max[k] = v; }
+      count++;
+    }
+    return count ? { vertices: count, dims: [max[0] - min[0], max[1] - min[1], max[2] - min[2]] } : null;
+  }
+  function stepBounds(buf) {
+    var text = new TextDecoder("utf-8", { fatal: false }).decode(buf);
+    var unit = /SI_UNIT\s*\(\s*\.MILLI\.\s*,\s*\.METRE\./.test(text) ? "mm" : (/CONVERSION_BASED_UNIT\s*\(\s*'INCH'/.test(text) ? "inch" : "model units");
+    var re = /CARTESIAN_POINT\s*\(\s*'[^']*'\s*,\s*\(([^)]*)\)/g;
+    var m, min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity], count = 0;
+    while ((m = re.exec(text)) !== null) {
+      var parts = m[1].split(",");
+      if (parts.length !== 3) continue;
+      for (var k = 0; k < 3; k++) { var v = parseFloat(parts[k]); if (!isFinite(v)) continue; if (v < min[k]) min[k] = v; if (v > max[k]) max[k] = v; }
+      count++;
+    }
+    return count ? { points: count, unit: unit, dims: [max[0] - min[0], max[1] - min[1], max[2] - min[2]] } : null;
+  }
+
+  function dimsText(d) { return num(d[0], 1) + " × " + num(d[1], 1) + " × " + num(d[2], 1) + " mm"; }
+
+  function pill(kind, text) { return '<span class="dfm-pill dfm-' + kind + '">' + esc(text) + '</span>'; }
+
+  function machineBadges(dims) {
+    return MACHINES.map(function (mc) {
+      var ok = dims ? fitsBed(dims, mc.bed) : null;
+      return '<li class="dfm-machine">' +
+        '<span class="dfm-machine-name">' + esc(mc.name) + ' <small>(' + esc(mc.env) + ')</small></span>' +
+        (ok === null ? pill("muted", "Unknown size") : ok ? pill("ok", "Fits") : pill("muted", "Exceeds bed")) +
+        '</li>';
+    }).join("");
+  }
+
+  var meshSession = null;
+
+  function downloadRepairedStl() {
+    if (!meshSession || !meshSession.repairedParsed || !window.EmitRunRepair) return;
+    var buf = window.EmitRunRepair.exportBinaryStl(meshSession.repairedParsed.rawTris, "EmitRun repaired binary STL");
+    var blob = new Blob([buf], { type: "application/octet-stream" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    var base = (meshSession.a.name || "part").replace(/\.stl$/i, "").replace(/[^a-z0-9_-]+/gi, "-").replace(/^-+|-+$/g, "") || "part";
+    link.href = url;
+    link.download = base + "-repaired.stl";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    showToast("Repaired STL downloaded (" + base + "-repaired.stl)");
+  }
+
+  function runInBrowserRepair() {
+    if (!meshSession || !meshSession.originalParsed || !window.EmitRunRepair) return;
+    var btn = $("repairMeshBtn");
+    if (btn) { btn.disabled = true; btn.textContent = "Repairing mesh…"; }
+    setTimeout(function () {
+      var rep = window.EmitRunRepair.repairStlMesh(meshSession.originalParsed.rawTris);
+      var repDfm = dfmAnalyzeMesh(rep);
+      meshSession.repairedParsed = rep;
+      meshSession.repairedDfm = repDfm;
+      meshSession.repairStats = rep.stats;
+      meshSession.showingRepaired = true;
+      renderDfmView();
+      if (dropViewer) {
+        dropViewer.setMesh(rep);
+        var hasEdges = repDfm.openEdges > 0;
+        if (toggleOpenEdgesBtn) {
+          toggleOpenEdgesBtn.setAttribute("aria-pressed", hasEdges ? "true" : "false");
+          toggleOpenEdgesBtn.classList.toggle("active", hasEdges);
+        }
+        dropViewer.setShowOpenEdges(hasEdges);
+        updateLegendVisibility();
+      }
+      var beforeOpen = meshSession.originalDfm.openEdges;
+      var afterOpen = repDfm.openEdges;
+      showToast(afterOpen === 0
+        ? "Mesh repaired: " + beforeOpen + " → 0 open edges (Watertight ✓)"
+        : "Closed " + Math.max(0, beforeOpen - afterOpen) + " open edges (" + afterOpen + " remain)");
+    }, 30);
+  }
+
+  function toggleRepairBeforeAfter() {
+    if (!meshSession || !meshSession.repairedParsed) return;
+    meshSession.showingRepaired = !meshSession.showingRepaired;
+    renderDfmView();
+    if (dropViewer) {
+      var activeParsed = meshSession.showingRepaired ? meshSession.repairedParsed : meshSession.originalParsed;
+      var activeDfm = meshSession.showingRepaired ? meshSession.repairedDfm : meshSession.originalDfm;
+      dropViewer.setMesh(activeParsed);
+      var hasEdges = activeDfm.openEdges > 0;
+      if (toggleOpenEdgesBtn) {
+        toggleOpenEdgesBtn.setAttribute("aria-pressed", hasEdges ? "true" : "false");
+        toggleOpenEdgesBtn.classList.toggle("active", hasEdges);
+      }
+      dropViewer.setShowOpenEdges(hasEdges);
+      updateLegendVisibility();
+    }
+  }
+
+  function renderDfmView() {
+    if (!dfmCard || !dfmBody || !meshSession) return;
+    var a = meshSession.a;
+    var buf = meshSession.buf;
+    var isRep = !!(meshSession.repairedParsed && meshSession.showingRepaired);
+    var parsed = isRep ? meshSession.repairedParsed : meshSession.originalParsed;
+    var dfm = isRep ? meshSession.repairedDfm : meshSession.originalDfm;
+
+    var rec = {
+      name: a.name,
+      format: FORMAT_LABEL[a.ext] || a.ext.toUpperCase(),
+      size: a.size,
+      dims: parsed && parsed.triangles ? parsed.dims : null,
+      triangles: parsed && parsed.triangles ? parsed.triangles : null,
+      volume: parsed && parsed.volumeCm3 > 0 ? parsed.volumeCm3 : null,
+      checks: [],
+      machines: [],
+      notes: [],
+      sample: !!a.sampleKey,
+      repairNote: null
+    };
+
+    var head =
+      '<div class="dfm-head">' +
+        '<div><p class="plan-kicker">In-browser DFM &amp; machine fit check</p>' +
+        '<h3 class="dfm-file">' + esc(a.name) + ' <span class="plan-fmt">' + esc(rec.format) + ' · ' + esc(fmtBytes(a.size)) + '</span></h3></div>' +
+        '<span class="dfm-privacy">Checked locally · file never uploaded</span>' +
+      '</div>';
+
+    var html = "";
+    var needsRepair = false;
+    if (a.ext === "stl" && parsed && parsed.triangles > 0 && dfm) {
+      var checks = [];
+      var overOk = dfm.overhangPct < 15;
+      checks.push({ label: "Steep overhangs (>45°)", value: num(dfm.overhangPct, 1) + "% of downward area" + (dfm.overhangSampled ? " (sampled)" : ""), kind: overOk ? "ok" : "warn", pill: overOk ? "Pass" : "Supports likely" });
+      var manifoldOk = !dfm.edgeCheckPartial && dfm.openEdges === 0 && dfm.nonManifold === 0;
+      needsRepair = !dfm.edgeCheckPartial && (meshSession.originalDfm.openEdges > 0 || meshSession.originalDfm.nonManifold > 0);
+      checks.push({
+        label: "Mesh edges",
+        value: dfm.edgeCheckPartial
+          ? "Partial check (" + num(dfm.edgeTrisChecked, 0) + " triangles) · " + num(dfm.openEdges, 0) + " open edges"
+          : num(dfm.openEdges, 0) + " open edge" + (dfm.openEdges === 1 ? "" : "s") + (dfm.nonManifold ? " · " + num(dfm.nonManifold, 0) + " non-manifold" : ""),
+        kind: dfm.edgeCheckPartial ? "muted" : manifoldOk ? "ok" : "warn",
+        pill: dfm.edgeCheckPartial ? "Partial" : manifoldOk ? "Watertight" : "Check mesh edges",
+        isMeshRow: true
+      });
+      var shapeOk = !dfm.thin && !dfm.tall;
+      checks.push({ label: "Thin / tall shape", value: "Min. dimension " + num(dfm.minDim, 2) + " mm · height ÷ min. width " + num(dfm.tallRatio, 1), kind: shapeOk ? "ok" : "warn", pill: shapeOk ? "Pass" : (dfm.thin ? "Thin walls < 1.2 mm" : "Tall & thin") });
+      rec.checks = checks.map(function (c) { return c.label + ": " + c.pill + " (" + c.value + ")"; });
+      rec.dfm = dfm;
+
+      var repairBanner = "";
+      if (meshSession.repairedParsed && meshSession.repairedDfm) {
+        var bOpen = meshSession.originalDfm.openEdges;
+        var aOpen = meshSession.repairedDfm.openEdges;
+        var closed = Math.max(0, bOpen - aOpen);
+        var st = meshSession.repairStats || {};
+        var bannerMsg = aOpen === 0
+          ? "<strong>" + num(bOpen, 0) + " → 0 open edges · Watertight ✓</strong> (" + num(st.holesFilled || 0, 0) + " hole" + (st.holesFilled === 1 ? "" : "s") + " closed, " + num(st.addedFaces || 0, 0) + " faces added in " + num(st.ms || 0, 1) + " ms)"
+          : "<strong>" + num(bOpen, 0) + " → " + num(aOpen, 0) + " open edges</strong> — Closed " + num(closed, 0) + " open edges in-browser; " + num(aOpen, 0) + " complex gaps remain — finish in OrcaSlicer / PrusaSlicer before printing.";
+        rec.repairNote = "In-browser mesh repair: " + bOpen + " -> " + aOpen + " open edges (" + (aOpen === 0 ? "Watertight" : aOpen + " complex gaps remain") + ", " + (st.holesFilled || 0) + " holes filled).";
+        repairBanner =
+          '<div class="dfm-repair-banner ' + (aOpen === 0 ? 'is-ok' : 'is-warn') + '" id="dfmRepairBanner">' +
+            '<div class="dfm-repair-text">' + bannerMsg + '</div>' +
+            '<div class="dfm-repair-controls">' +
+              '<button type="button" class="btn-ghost btn-sm" id="toggleRepairViewBtn">' + (isRep ? 'Viewing: Repaired (show Original)' : 'Viewing: Original (show Repaired)') + '</button>' +
+              '<button type="button" class="btn-primary btn-sm" id="downloadRepairedBtn">Download repaired .stl</button>' +
+            '</div>' +
+          '</div>';
+      }
+
+      html = head +
+        repairBanner +
+        '<div class="dfm-metrics">' +
+          '<div class="metric"><span>Bounding box (X × Y × Z)</span><strong id="dfmDims">' + esc(dimsText(parsed.dims)) + '</strong></div>' +
+          '<div class="metric"><span>Triangles</span><strong id="dfmTris">' + num(parsed.triangles, 0) + '</strong></div>' +
+          '<div class="metric"><span>Solid volume (mesh)</span><strong id="dfmVol">' + (parsed.volumeCm3 > 0 ? num(parsed.volumeCm3, 1) + " cm³" : "n/a") + '</strong></div>' +
+        '</div>' +
+        (a.sampleKey ? '<p class="dfm-note">Built-in procedural sample mesh: drop your own .stl above to inspect &amp; repair your real part.</p>' : '') +
+        '<ul class="dfm-checks" id="dfmChecks">' + checks.map(function (c) {
+          var inlineRepair = (c.isMeshRow && needsRepair && !meshSession.repairedParsed)
+            ? '<button type="button" class="btn-repair-inline" id="repairMeshBtn">Repair mesh (in-browser)</button>'
+            : '';
+          return '<li><span class="dfm-check-label">' + esc(c.label) + '</span><span class="dfm-check-value">' + esc(c.value) + inlineRepair + '</span>' + pill(c.kind, c.pill) + '</li>';
+        }).join("") + '</ul>' +
+        '<p class="dfm-sub">Machine bed-fit (any 90° orientation)</p>' +
+        '<ul class="dfm-machines" id="dfmMachines">' + machineBadges(parsed.dims) + '</ul>';
+      rec.machines = MACHINES.map(function (mc) { return mc.name + " (" + mc.env + "): " + (fitsBed(parsed.dims, mc.bed) ? "Fits" : "Exceeds bed"); });
+    } else {
+      var notes = [];
+      var dims = null;
+      if (a.ext === "stl") notes.push("No readable triangles found in this STL. Re-export it as binary or ASCII STL.");
+      if (a.ext === "3mf" || a.ext === "zip") {
+        var entries = [];
+        try { entries = parseZipEntries(buf); } catch (e) { entries = []; }
+        var models = entries.filter(function (e) { return ["stl", "step", "stp", "3mf", "obj", "model"].indexOf(e.ext) >= 0; });
+        if (entries.length) {
+          notes.push("Archive index read: " + entries.length + " file" + (entries.length === 1 ? "" : "s") + ", " + models.length + " 3D model file" + (models.length === 1 ? "" : "s") + ".");
+          entries.slice(0, 8).forEach(function (e) { notes.push("· " + e.name); });
+          if (entries.length > 8) notes.push("· … " + (entries.length - 8) + " more");
+        } else {
+          notes.push(a.sampleKey ? "Built-in sample placeholder (" + (a.parts || 1) + " parts) — no real archive inside. Drop your own ZIP or 3MF to list its contents." : "Could not read an archive index (the file may be corrupt or not a ZIP container).");
+        }
+        notes.push((a.ext === "3mf" ? "3MF" : "ZIP") + " geometry is not unpacked in the browser yet, so overhang, edge and exact bed-fit checks need an STL export of each part.");
+      } else if (a.ext === "step" || a.ext === "stp") {
+        var sb = stepBounds(buf);
+        if (sb) { dims = sb.unit === "mm" ? sb.dims : null; notes.push("STEP points scanned: " + num(sb.points, 0) + " · envelope ≈ " + num(sb.dims[0], 1) + " × " + num(sb.dims[1], 1) + " × " + num(sb.dims[2], 1) + " " + sb.unit + " (control points, so the true solid can be slightly smaller)."); }
+        else notes.push("STEP file received (" + fmtBytes(a.size) + "). No readable geometry points found for an envelope estimate.");
+        notes.push("Mesh checks (overhangs, open edges, volume) need an STL export. STEP solids are usually reviewed for CNC.");
+      } else if (a.ext === "obj") {
+        var ob = objBounds(buf);
+        if (ob) { dims = ob.dims; notes.push("OBJ vertices scanned: " + num(ob.vertices, 0) + " · envelope " + dimsText(ob.dims) + " (assuming mm)."); }
+        else notes.push("OBJ file received (" + fmtBytes(a.size) + "). No vertices found.");
+        notes.push("Full overhang / edge checks run on STL; export as STL for the complete check.");
+      }
+      rec.dims = dims; rec.notes = notes;
+      html = head +
+        '<ul class="dfm-notes">' + notes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' +
+        '<p class="dfm-sub">Machine bed-fit' + (dims ? " (envelope, any 90° orientation)" : "") + '</p>' +
+        '<ul class="dfm-machines" id="dfmMachines">' + machineBadges(dims) + '</ul>';
+      if (dims) rec.machines = MACHINES.map(function (mc) { return mc.name + " (" + mc.env + "): " + (fitsBed(dims, mc.bed) ? "Fits" : "Exceeds bed"); });
+    }
+
+    html += '<div class="dfm-actions"><button type="button" class="btn-primary" id="jobCardBtn">Download Day-1 Job Card (.md)</button>' +
+      '<a class="btn-ghost" href="#intake?tab=buyer" data-intake-tab="buyer">Request a free pilot quote</a></div>' +
+      '<p class="plan-disclaimer">Automated geometry hints only — not a print guarantee. A human reviews every pilot request. Early-access unpaid pilot.</p>';
+    dfmBody.innerHTML = html;
+    dfmCard.classList.remove("hidden");
+    lastDfm = rec;
+
+    var jb = $("jobCardBtn");
+    if (jb) jb.addEventListener("click", downloadJobCard);
+    var rb = $("repairMeshBtn");
+    if (rb) rb.addEventListener("click", runInBrowserRepair);
+    var tb = $("toggleRepairViewBtn");
+    if (tb) tb.addEventListener("click", toggleRepairBeforeAfter);
+    var db = $("downloadRepairedBtn");
+    if (db) db.addEventListener("click", downloadRepairedStl);
+  }
+
+  function renderDfm(a, buf, parsed) {
+    if (!dfmCard || !dfmBody) return null;
+    var dfm = (a.ext === "stl" && parsed && parsed.triangles > 0) ? dfmAnalyzeMesh(parsed) : null;
+    meshSession = {
+      a: a,
+      buf: buf,
+      originalParsed: parsed,
+      originalDfm: dfm,
+      repairedParsed: null,
+      repairedDfm: null,
+      repairStats: null,
+      showingRepaired: false
+    };
+    renderDfmView();
+    return dfm;
+  }
+
+  function buildJobCard(r) {
+    var L = [];
+    L.push("# EmitRun Day-1 Job Card");
+    L.push("");
+    L.push("- Part / file: " + r.name);
+    L.push("- Format: " + r.format + " (" + fmtBytes(r.size) + ")");
+    L.push("- Bounding box (X × Y × Z): " + (r.dims ? dimsText(r.dims) : "not measured in browser for this format"));
+    L.push("- Triangles: " + (r.triangles != null ? num(r.triangles, 0) : "n/a"));
+    L.push("- Estimated solid volume: " + (r.volume ? num(r.volume, 1) + " cm³" : "n/a"));
+    if (r.sample) L.push("- Source: built-in EmitRun sample (representative specs)");
+    if (r.repairNote) L.push("- " + r.repairNote);
+    L.push("");
+    L.push("## DFM checks (in-browser hints)");
+    if (r.checks.length) r.checks.forEach(function (c) { L.push("- " + c); });
+    else L.push("- Not computed for this format.");
+    r.notes.forEach(function (x) { L.push("- " + x.replace(/^· /, "  - ")); });
+    L.push("");
+    L.push("## Compatible machines (bed fit)");
+    if (r.machines.length) r.machines.forEach(function (m) { L.push("- " + m); });
+    else L.push("- Unknown until geometry is measured (export STL for a bed-fit check).");
+    L.push("");
+    L.push("## Maker checklist (pilot design)");
+    L.push("- [ ] Confirm the part is allowed under the Early-Access Pilot Terms (https://emitrun.com/terms#prohibited).");
+    L.push("- [ ] Review this Job Card: material, dimensions, orientation, supports.");
+    L.push("- [ ] Manual start only after a bed-clear photo. Nothing is triggered remotely on the printer.");
+    L.push("- [ ] Photo 1 of 3: front angle after printing / machining.");
+    L.push("- [ ] Photo 2 of 3: side angle.");
+    L.push("- [ ] Photo 3 of 3: top / detail angle, with caliper measurement if requested.");
+    L.push("- [ ] Note any defects before handoff.");
+    L.push("");
+    L.push("---");
+    L.push("Generated locally in your browser by https://emitrun.com — the file never left your device.");
+    L.push("EmitRun is an early-access unpaid pilot: this Job Card is a planning aid, not an order, quote or payment.");
+    L.push("");
+    return L.join("\n");
+  }
+
+  function downloadJobCard() {
+    if (!lastDfm) return;
+    var md = buildJobCard(lastDfm);
+    var blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    var base = (lastDfm.name || "part").replace(/\.[a-z0-9]+$/i, "").replace(/[^a-z0-9_-]+/gi, "-").replace(/^-+|-+$/g, "") || "part";
+    link.href = url; link.download = "emitrun-day1-job-card-" + base + ".md";
+    document.body.appendChild(link); link.click(); document.body.removeChild(link);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    showToast("Day-1 Job Card downloaded.");
+  }
+
+  /* ---------- Boot ---------- */
+  SAMPLES.enclosure4().then(function (s) { analyze(s.name, s.buf, s.hint, s.parts, s.key, true); });
+  if (canvas) requestAnimationFrame(renderFrame);
+
+  window.EmitRun = { dfmAnalyzeMesh: dfmAnalyzeMesh, fitsBed: fitsBed, buildJobCard: buildJobCard, lastDfm: function () { return lastDfm; }, parseStl: parseStl, parseZipEntries: parseZipEntries, buildPlan: buildPlan, samples: SAMPLES, analyze: analyze, viewer: function () { return dropViewer; }, repairCurrentMesh: runInBrowserRepair, meshSession: function () { return meshSession; } };
+})();
+
+/* Links inside the pilot-terms label open the terms without toggling the checkbox. */
+document.querySelectorAll(".terms-check a").forEach(function (a) {
+  a.addEventListener("click", function (e) { e.stopPropagation(); });
+});

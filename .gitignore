@@ -1,0 +1,17 @@
+# Local Cloudflare tooling state — never commit
+.wrangler/
+
+# Dependencies and OS junk
+node_modules/
+.DS_Store
+
+# Archives and local backups
+*.zip
+backup-*/
+*.bak
+*.bak.*
+
+# Local env files
+.env
+.env.*
+.dev.vars

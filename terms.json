@@ -1,0 +1,36 @@
+{
+  "name": "EmitRun Early-Access Pilot Terms",
+  "version": "pilot-v0.2",
+  "updated": "2026-12-24",
+  "operator": "EmitRun",
+  "contact": "helloemitrun@proton.me",
+  "human_readable": "https://emitrun.com/terms",
+  "privacy": "https://emitrun.com/privacy",
+  "pilot_legal_guardrails": {
+    "status": "early_stage_experimental_pilot",
+    "verified_production": false,
+    "paid_service": false,
+    "orders_accepted": false,
+    "payments_processed": false,
+    "submission_effect": "unpaid_expression_of_interest_no_contract_no_order",
+    "estimates": "illustrative_non_binding",
+    "warranty": "as_is_to_maximum_extent_permitted_by_law",
+    "role": "open_protocol_pilot_not_manufacturer_seller_marketplace_or_escrow",
+    "human_acceptance_required": true,
+    "agent_may_submit_without_explicit_user_instruction": false,
+    "files_in_quote_preview": "processed_client_side_not_uploaded",
+    "typed_descriptions_or_links_in_form": "stored_privately_with_submission",
+    "minimum_age": 18,
+    "prohibited_parts": [
+      "weapons_firearms_firearm_parts_ammunition_explosives",
+      "medical_dental_implant_prosthetic_protective_devices",
+      "food_drink_medicine_cosmetic_contact_items",
+      "childrens_toys_and_childcare_articles",
+      "safety_critical_aerospace_automotive_lifting_climbing_pressure_gas_high_voltage_parts",
+      "lock_bypass_skimming_or_other_illegal_items",
+      "export_controlled_or_sanctioned_designs",
+      "ip_infringing_or_counterfeit_designs"
+    ],
+    "agent_rule": "Refuse and explain any request involving prohibited parts. Never tell a user that an order, booking, payment or maker acceptance happened."
+  }
+}

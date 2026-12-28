@@ -1,0 +1,37 @@
+# EmitRun
+
+> EmitRun is being designed to turn a 3D file (STL, STEP, 3MF, OBJ, or a multi-part ZIP) into a routed production run across independent home 3D printers and small local CNC / machining shops (early-access unpaid pilot; not live yet). Open protocol. Global by design.
+
+## Key ideas
+- Empowering everyday individuals with small home 3D printers and small local CNC shops to earn independently.
+- Parallel Swarm Printing: multi-part assemblies are split across calibrated local nodes that produce simultaneously.
+- Decentralized Quorum Verification: independent verifiers confirm part quality; evidence is hashed into a job passport.
+- Automatic Value-Chain Royalties (protocol design, not live yet): designed to split accepted-job payouts across makers, designers, verifiers and tooling once paid runs launch.
+
+## For AI agents
+- [Agent onboarding prompt](https://emitrun.com/agent-setup/prompt.md): full instructions for Claude, Gemini, Grok, Cursor, OpenClaw and MCP clients.
+- [Website](https://emitrun.com/): drag-and-drop quote zone that builds an instant EmitRun Production Plan and Agent Dispatch JSON in the browser.
+
+## AI CAD → EmitRun Pilot Workflow
+1. Generate the CAD in build123d or OpenSCAD, or start from STEP / STL.
+2. Export STL and drop it at https://emitrun.com/#quote for the in-browser DFM & Machine Fit Check (real bounding box, volume, overhangs, open edges, printer / CNC bed fit). The file stays in the browser.
+3. Download the Day-1 Job Card (.md), generated client-side, with geometry, DFM hints, compatible machines and the manual bed-clear + 3-angle photo checklist.
+4. A human submits the pilot quote request at https://emitrun.com/#intake?tab=buyer. Early-access unpaid pilot: no live order API; every request gets a human feasibility review.
+
+Overseas fabrication often means a 7–10 day wait with few mid-run photos. The EmitRun pilot is designed for local, photo-verified production across nearby enclosed printers and idle local CNC shops (pilot design target, not a live service).
+
+## Signal Radar
+- [EmitRun Signal Radar](https://emitrun.com/radar): public digest of AI-to-hardware, local CNC and open printer-control signals.
+
+## Status
+- The website parses STL files client-side and produces instant estimates. Estimates are not binding quotes; nothing is ordered, printed or paid on the site.
+
+## Links
+- [GitHub](https://github.com/emitrun)
+- [X](https://x.com/EmitRun)
+- Contact: helloemitrun@proton.me
+
+## Legal
+- [Early-Access Pilot Terms](https://emitrun.com/terms)
+- [Privacy Notice](https://emitrun.com/privacy)
+- [Machine-readable pilot terms](https://emitrun.com/terms.json)

@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>EmitRun Signal Radar — AI-to-Hardware, Local CNC &amp; Open Printer Control</title>
+<meta name="description" content="EmitRun Signal Radar: a public digest of AI-to-hardware, local CNC and open-source printer-control breakthroughs. Edition #1, 24 Dec 2026." />
+<meta name="theme-color" content="#FBFBFD" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261224-14" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261224-14" />
+<link rel="canonical" href="https://emitrun.com/radar" />
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="EmitRun for AI agents" />
+<meta property="og:title" content="EmitRun Signal Radar — AI-to-Hardware, Local CNC &amp; Open Printer Control" />
+<meta property="og:description" content="Public digest of AI-to-hardware, local CNC and open-source printer-control signals. Edition #1." />
+<meta property="og:url" content="https://emitrun.com/radar" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261224-14" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="EmitRun Signal Radar — AI-to-Hardware, Local CNC &amp; Open Printer Control" />
+<meta name="twitter:description" content="Public digest of AI-to-hardware, local CNC and open-source printer-control signals. Edition #1." />
+<meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261224-14" />
+<link rel="stylesheet" href="/styles.css?v=20261224-14" />
+<script src="/theme.js?v=20261224-14"></script>
+</head>
+<body>
+<a class="skip" href="#radarMain">Skip to Signal Radar</a>
+
+<!-- Top Agent Onboarding Pill -->
+<div class="topbar" role="region" aria-label="Agent onboarding">
+  <div class="pill">
+    <span class="pill-dot" aria-hidden="true"></span>
+    <span class="pill-text"><span class="pill-text-long">Onboard your agent to EmitRun</span><span class="pill-text-short">Onboard your agent</span></span>
+    <button type="button" class="pill-btn" id="copyPrompt" data-copy-src="/agent-setup/prompt.md">
+      <span class="pill-btn-label"><span class="pill-text-long">Copy agent prompt</span><span class="pill-text-short">Copy prompt</span></span>
+    </button>
+    <a class="pill-link" href="/agent-setup/prompt.md" target="_blank" rel="noopener">prompt.md</a>
+    <a class="pill-link pill-link-subtle" href="/llms.txt" target="_blank" rel="noopener">llms.txt</a>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="header">
+  <a class="brand" href="/" aria-label="EmitRun home">
+    <img src="/logo-mark.png?v=20261224-14" alt="" width="32" height="32" class="brand-mark" />
+    <span>EmitRun</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="/#stage">3D Swarm</a>
+    <a href="/#bits-to-atoms">How it works</a>
+    <a href="/#quote">Drop a file</a>
+    <a href="/#makers">For makers</a>
+    <a href="/#agents">For agents</a>
+    <a href="/radar" aria-current="page">Radar</a>
+    <a href="/#intake?tab=buyer">Early access</a>
+  </nav>
+  <div class="header-actions">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Dark mode" title="Switch to Dark mode"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark</span></button>
+    <a class="nav-cta" href="/#quote">Quote a file</a>
+  </div>
+</header>
+
+<main class="radar" id="radarMain">
+  <div class="radar-hero">
+    <span class="badge">Public digest · Edition #1 · 24 Dec 2026</span>
+    <h1>EmitRun Signal Radar — AI-to-Hardware, Local CNC &amp; Open Printer Control</h1>
+    <p class="radar-lead">A short, curated read of public technical signals showing how AI-designed parts are moving toward real machines: AI that writes CNC code, agents that check CAD before slicing, local-network printer control, and the idle capacity sitting in local shops.</p>
+    <p class="radar-meta">Summaries of public posts and projects, credited to their public authors. Signals are research notes, not endorsements or partnerships.</p>
+  </div>
+
+  <div class="radar-grid">
+    <article class="radar-item">
+      <span class="card-tag">AI → CNC</span>
+      <h2>AI turns a STEP model into CNC machining code</h2>
+      <p>A builder fed a 3D STEP model to an AI coding tool, specified a FANUC Robodrill, the material and the tooling, and got working NC G-code plus a machining simulation.</p>
+      <p class="radar-why"><strong>Why it matters:</strong> AI-assisted STEP → toolpath preparation is becoming practical, which could help small local CNC shops quote and prepare jobs faster.</p>
+      <p class="radar-src">Public signal: <a href="https://x.com/teruki_obara" target="_blank" rel="noopener">@teruki_obara</a></p>
+    </article>
+
+    <article class="radar-item">
+      <span class="card-tag">Agent → CAD → Printer</span>
+      <h2>An agent designs, checks and slices a part</h2>
+      <p>The open-source <code>outprinted</code> project lets an AI agent write <code>build123d</code> Python CAD, runs design-for-manufacturing checks such as thin walls and overhangs, then slices locally with OrcaSlicer and sends the job to a Bambu Lab printer.</p>
+      <p class="radar-why"><strong>Why it matters:</strong> It is close to the upstream step EmitRun is designed around. EmitRun's own <a href="/#quote">in-browser DFM &amp; machine fit check</a> follows the same "check before you print" idea, fully client-side.</p>
+      <p class="radar-src">Public signal: <a href="https://x.com/AnerCohen" target="_blank" rel="noopener">@AnerCohen</a></p>
+    </article>
+
+    <article class="radar-item">
+      <span class="card-tag">Open printer control</span>
+      <h2>OrcaSlicer on Android, local network only</h2>
+      <p>Orca Mobile brings OrcaSlicer to Android with LAN-only control of Bambu Lab printers and AMS units (no cloud), plus Spoolman filament tracking and WebRTC camera streams.</p>
+      <p class="radar-why"><strong>Why it matters:</strong> Local-only control plus camera feeds is a strong model for maker-controlled, photo-verified printer nodes. EmitRun's pilot design keeps every start manual, after a bed-clear photo.</p>
+      <p class="radar-src">Public signal: <a href="https://x.com/heydemoura" target="_blank" rel="noopener">@heydemoura</a></p>
+    </article>
+
+    <article class="radar-item">
+      <span class="card-tag">Local CNC capacity</span>
+      <h2>CNC spindles cut metal about 27% of the time</h2>
+      <p>Sensor data from CNC shops measured actual metal-cutting utilization at about 27%, while the shops perceived it as about 65%.</p>
+      <p class="radar-why"><strong>Why it matters:</strong> A large share of local CNC capacity appears to sit idle, which is the capacity a local, parallel production network is designed to tap.</p>
+      <p class="radar-src">Public signal: <a href="https://x.com/sissixmoomin" target="_blank" rel="noopener">@sissixmoomin</a></p>
+    </article>
+
+    <article class="radar-item">
+      <span class="card-tag">Buyer pain</span>
+      <h2>AI-designed hardware still waits 7–10 days overseas</h2>
+      <p>A hardware builder pointed out that AI-designed circuit boards and parts still wait 7–10 days for overseas fabrication, and set up a photo-verification loop with the factory to catch problems earlier.</p>
+      <p class="radar-why"><strong>Why it matters:</strong> Fast local production with photo checks is exactly the gap EmitRun's pilot is designed to explore. See the comparison in <a href="/#agents">For agents</a>.</p>
+      <p class="radar-src">Public signal: <a href="https://x.com/shamsmosowi" target="_blank" rel="noopener">@shamsmosowi</a></p>
+    </article>
+
+    <article class="radar-item">
+      <span class="card-tag">AI-designed hardware</span>
+      <h2>AI designs the parts for a real walking robot</h2>
+      <p>Google showed AI (Gemini) designing the 3D-printed parts, planning the wiring and training a walking simulation for a real physical robot.</p>
+      <p class="radar-why"><strong>Why it matters:</strong> As AI designs more physical hardware, those designs need fast, reliable ways to become real parts made nearby.</p>
+      <p class="radar-src">Public signal: <a href="https://x.com/Google" target="_blank" rel="noopener">@Google</a></p>
+    </article>
+  </div>
+
+  <section class="radar-takeaways" aria-labelledby="radarTakeaways">
+    <h2 id="radarTakeaways">What these signals add up to</h2>
+    <ul>
+      <li>AI can now go from a description or CAD file to checked geometry and even machine code.</li>
+      <li>Open, local-network printer control makes maker-owned, photo-verified nodes realistic.</li>
+      <li>Local CNC shops appear to have substantial idle capacity.</li>
+      <li>Builders still lose a week or more to overseas fabrication and find problems late.</li>
+    </ul>
+  </section>
+
+  <section class="radar-cta" aria-labelledby="radarCtaTitle">
+    <h2 id="radarCtaTitle">Help shape the local, photo-verified pilot</h2>
+    <p>EmitRun is an early-access unpaid pilot. Requests are expressions of interest reviewed by a human.</p>
+    <div class="role-cta">
+      <a class="btn-primary" href="/#intake?tab=buyer">Request a free pilot quote</a>
+      <a class="btn-primary" href="/#intake?tab=maker">Join as a Founding Maker</a>
+    </div>
+    <p class="radar-note">Radar entries cover permitted functional parts such as enclosures, jigs, brackets and fixtures only. See the <a href="/terms#prohibited">prohibited parts list</a> and the <a href="/terms">Early-Access Pilot Terms</a>.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <div>
+    <strong>EmitRun</strong>
+    <p>Decentralized manufacturing protocol for independent home 3D printers and small local CNC shops. Global by design · Early access.</p>
+    <p class="footer-notice"><strong>Early-Stage Pilot Notice:</strong> EmitRun is an early-stage experimental open-protocol pilot. All quotes, payouts, and swarm splits shown are non-binding estimates; no orders or payments are processed yet. Form submissions are unpaid expressions of interest only. See the <a href="/terms">Early-Access Pilot Terms</a> and <a href="/privacy">Privacy Notice</a>.</p>
+  </div>
+  <div class="footer-links">
+    <a href="/agent-setup/prompt.md">Agent prompt</a>
+    <a href="/llms.txt">llms.txt</a>
+    <a href="/radar">Signal Radar</a>
+    <a href="https://github.com/EmitRun/protocol" target="_blank" rel="noopener">GitHub (EmitRun/protocol)</a>
+    <a href="/terms">Pilot Terms</a>
+    <a href="/privacy">Privacy Notice</a>
+    <a href="/#intake?tab=maker">Register a machine</a>
+    <a href="/#intake?tab=buyer">Request a pilot quote</a>
+    <a href="https://x.com/EmitRun" target="_blank" rel="noopener">X (@EmitRun)</a>
+    <a href="mailto:helloemitrun@proton.me">helloemitrun@proton.me</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/app.js?v=20261224-14" defer></script>
+</body>
+</html>

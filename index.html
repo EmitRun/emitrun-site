@@ -1,0 +1,761 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>EmitRun — Send a 3D file. Get the real part, made nearby.</title>
+<meta name="description" content="Send a 3D file or let your AI agent dispatch it. EmitRun splits assemblies across independent home 3D printers and small local CNC shops with quorum verification and early-access pilot." />
+<meta name="theme-color" content="#FBFBFD" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261224-14" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261224-14" />
+<link rel="canonical" href="https://emitrun.com/" />
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="EmitRun for AI agents" />
+<meta property="og:title" content="EmitRun — Send a 3D file. Get the real part, made nearby." />
+<meta property="og:description" content="Drop a 3D file or ZIP. Watch it split across nearby home 3D printers and small CNC shops with instant production estimates." />
+<meta property="og:url" content="https://emitrun.com/" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261224-14" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="EmitRun — Send a 3D file. Get the real part, made nearby." />
+<meta name="twitter:description" content="Drop a 3D file or ZIP. Watch it split across nearby home 3D printers and small CNC shops." />
+<meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261224-14" />
+<link rel="stylesheet" href="/styles.css?v=20261224-14" />
+<script src="/theme.js?v=20261224-14"></script>
+</head>
+<body>
+<a class="skip" href="#stage">Skip to 3D Swarm stage</a>
+
+<!-- Top Agent Onboarding Pill -->
+<div class="topbar" role="region" aria-label="Agent onboarding">
+  <div class="pill">
+    <span class="pill-dot" aria-hidden="true"></span>
+    <span class="pill-text"><span class="pill-text-long">Onboard your agent to EmitRun</span><span class="pill-text-short">Onboard your agent</span></span>
+    <button type="button" class="pill-btn" id="copyPrompt" data-copy-src="/agent-setup/prompt.md">
+      <span class="pill-btn-label"><span class="pill-text-long">Copy agent prompt</span><span class="pill-text-short">Copy prompt</span></span>
+    </button>
+    <a class="pill-link" href="/agent-setup/prompt.md" target="_blank" rel="noopener">prompt.md</a>
+    <a class="pill-link pill-link-subtle" href="/llms.txt" target="_blank" rel="noopener">llms.txt</a>
+  </div>
+</div>
+
+<!-- Header -->
+<header class="header">
+  <a class="brand" href="/" aria-label="EmitRun home">
+    <img src="/logo-mark.png?v=20261224-14" alt="" width="32" height="32" class="brand-mark" />
+    <span>EmitRun</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="#stage">3D Swarm</a>
+    <a href="#bits-to-atoms">How it works</a>
+    <a href="#quote">Drop a file</a>
+    <a href="#makers">For makers</a>
+    <a href="#agents">For agents</a>
+    <a href="/radar">Radar</a>
+    <a href="#intake" data-intake-tab="buyer">Early access</a>
+  </nav>
+  <div class="header-actions">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Dark mode" title="Switch to Dark mode"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark</span></button>
+    <a class="nav-cta" href="#quote">Quote a file</a>
+  </div>
+</header>
+
+<main>
+  <!-- HERO: 3-Second Plain-English Story + Two-Sided Toggle + Live 3D Exploded Swarm Stage -->
+  <section class="hero" id="stage">
+    <div class="hero-top">
+      <div class="hero-copy">
+        <span class="badge">Open manufacturing protocol · Early access</span>
+        <h1>Need a part made? Or own a 3D printer?</h1>
+        <p class="hero-lead" id="heroLead">Drop a 3D file to preview it free in your browser, or request a free pilot quote. Printer or CNC owners can join free as Founding Makers.</p>
+      </div>
+
+      <!-- Two-Sided Role Toggle -->
+      <div class="role-toggle" role="tablist" aria-label="Choose your perspective">
+        <button type="button" class="role-btn active" role="tab" aria-selected="true" data-role="buyer" id="roleBuyer">
+          <span class="role-kicker">Make a part</span>
+          <span class="role-sub">Buyer or AI Agent</span>
+        </button>
+        <button type="button" class="role-btn" role="tab" aria-selected="false" data-role="maker" id="roleMaker">
+          <span class="role-kicker">Run a machine</span>
+          <span class="role-sub">Home 3D Printer · Small CNC</span>
+        </button>
+      </div>
+
+      <!-- Dynamic Role Spotlight Banner -->
+      <div class="role-panel" id="rolePanel" role="tabpanel" aria-live="polite">
+        <div class="role-panel-buyer" id="buyerSpotlight">
+          <div class="role-stat">
+            <strong>3×–5× faster</strong>
+            <span>Parallel Swarm splits multi-part kits across nearby machines</span>
+          </div>
+          <div class="role-stat">
+            <strong>3D + CNC hybrid</strong>
+            <span>Printed shells &amp; milled aluminum brackets meet at handover</span>
+          </div>
+          <div class="role-stat">
+            <strong>Quorum Verified ✓</strong>
+            <span>3 independent peer checks hash every part into a job passport</span>
+          </div>
+        </div>
+        <div class="role-panel-maker hidden" id="makerSpotlight">
+          <div class="role-stat highlight">
+            <strong>€54–88 / hr est.</strong>
+            <span>Instant estimates on jigs, molds, brackets &amp; multi-part kits</span>
+          </div>
+          <div class="role-stat">
+            <strong>74% maker split</strong>
+            <span>Direct payout per accepted part — no inventory, no sales hustle</span>
+          </div>
+          <div class="role-stat">
+            <strong>Your shop, your rules</strong>
+            <span>Run a single home printer or a 3-axis CNC whenever it sits idle</span>
+          </div>
+        </div>
+      </div>
+      <div class="role-cta">
+        <a class="btn-primary" href="#quote">Drop a 3D file</a>
+        <a class="btn-ghost" href="#intake" data-intake-tab="buyer">Request a free pilot quote</a>
+        <a class="btn-ghost" href="#intake" data-intake-tab="maker">Join as a Founding Maker</a>
+      </div>
+    </div>
+
+    <!-- SIGNATURE FEATURE: Spinning 3D Viewer + Live Exploded Swarm Split -->
+    <div class="swarm-stage-card">
+      <div class="stage-head">
+        <div class="stage-samples" aria-label="Choose a 3D assembly to inspect">
+          <button type="button" class="chip active" data-sample="enclosure4">Sensor Enclosure · 4 sub-parts · 3D + CNC</button>
+          <button type="button" class="chip" data-sample="lamp">6-Part Desk Lamp · Swarm</button>
+          <button type="button" class="chip" data-sample="enclosure">12-Part Enclosure · ZIP</button>
+        </div>
+        <div class="stage-controls">
+          <button type="button" class="btn-explode" id="toggleExplode" aria-pressed="false">
+            <span class="explode-dot" aria-hidden="true"></span>
+            <span id="explodeLabel">Explode &amp; Route Swarm</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-viewport-wrap">
+        <canvas id="swarmCanvas" class="swarm-canvas" width="960" height="440" aria-label="Interactive 3D assembly viewer showing Exploded Swarm Split animation"></canvas>
+
+        <!-- Overlay HUD pills -->
+        <div class="hud-top-left">
+          <span class="hud-pill" id="hudModelName">Sensor Enclosure · 4 sub-parts · 3D + CNC</span>
+          <span class="hud-hint">Drag to rotate · Tap Explode</span>
+        </div>
+
+        <div class="hud-quorum" id="quorumBadge" aria-live="polite">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="7" fill="#0F7B4F"/>
+            <path d="M5 8.2l2 2 4-4.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Quorum Verified ✓</span>
+        </div>
+
+        <div class="hud-bottom-bar">
+          <div class="hud-metric">
+            <span class="hud-label" id="hudMetric1Label">Swarm status</span>
+            <strong id="hudPhase">Assembled · Ready to route</strong>
+          </div>
+          <div class="hud-metric">
+            <span class="hud-label" id="hudMetric2Label">Est. maker payouts (instant estimate)</span>
+            <strong id="hudPayoutTicker">€0.00</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Animated routing lines + 4 Machine Nodes (3 Home 3D Printers + 1 Small CNC Mill) -->
+      <div class="routing-rail" aria-hidden="true">
+        <svg class="routing-svg" viewBox="0 0 800 38" preserveAspectRatio="none">
+          <path class="route-path" id="route0" d="M400 0 C400 18, 100 14, 100 38"/>
+          <path class="route-path" id="route1" d="M400 0 C400 18, 300 14, 300 38"/>
+          <path class="route-path" id="route2" d="M400 0 C400 18, 500 14, 500 38"/>
+          <path class="route-path" id="route3" d="M400 0 C400 18, 700 14, 700 38"/>
+        </svg>
+      </div>
+
+      <div class="machine-nodes" id="machineNodes">
+        <article class="mnode" data-node="0">
+          <div class="mnode-head">
+            <span class="mnode-swatch" style="background:#F6821F"></span>
+            <span class="mnode-type">Home 3D Printer #1</span>
+          </div>
+          <strong class="mnode-part" id="mnodePart0">Sensor Housing Top</strong>
+          <div class="mnode-meta">
+            <span id="mnodeSpec0">PETG-CF · 0.2mm</span>
+            <b class="mnode-pay" id="mnodePay0">€24 est.</b>
+          </div>
+          <div class="mnode-rate" id="mnodeRate0">~€58/hr est.</div>
+        </article>
+
+        <article class="mnode" data-node="1">
+          <div class="mnode-head">
+            <span class="mnode-swatch" style="background:#2563EB"></span>
+            <span class="mnode-type">Home 3D Printer #2</span>
+          </div>
+          <strong class="mnode-part" id="mnodePart1">Cable Gland Carrier</strong>
+          <div class="mnode-meta">
+            <span id="mnodeSpec1">ASA · 0.16mm</span>
+            <b class="mnode-pay" id="mnodePay1">€19 est.</b>
+          </div>
+          <div class="mnode-rate" id="mnodeRate1">~€62/hr est.</div>
+        </article>
+
+        <article class="mnode" data-node="2">
+          <div class="mnode-head">
+            <span class="mnode-swatch" style="background:#0D9488"></span>
+            <span class="mnode-type">Home 3D Printer #3</span>
+          </div>
+          <strong class="mnode-part" id="mnodePart2">PCB Cradle</strong>
+          <div class="mnode-meta">
+            <span id="mnodeSpec2">PETG · 0.2mm</span>
+            <b class="mnode-pay" id="mnodePay2">€16 est.</b>
+          </div>
+          <div class="mnode-rate" id="mnodeRate2">~€55/hr est.</div>
+        </article>
+
+        <article class="mnode mnode-cnc" data-node="3">
+          <div class="mnode-head">
+            <span class="mnode-swatch" style="background:#64748B"></span>
+            <span class="mnode-type">Small CNC Mill #1</span>
+          </div>
+          <strong class="mnode-part" id="mnodePart3">6061-T6 Mounting Bracket</strong>
+          <div class="mnode-meta">
+            <span id="mnodeSpec3">3-Axis · ±0.05mm</span>
+            <b class="mnode-pay" id="mnodePay3">€44 est.</b>
+          </div>
+          <div class="mnode-rate" id="mnodeRate3">~€86/hr est.</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4-FRAME "BITS-TO-ATOMS" STORYBOARD STRIP -->
+  <section class="section" id="bits-to-atoms">
+    <div class="section-head">
+      <p class="eyebrow">Bits to atoms in 4 steps</p>
+      <h2>How a digital file becomes a physical object on your doorstep</h2>
+    </div>
+
+    <div class="storyboard">
+      <!-- Frame 1: AI Prompt -> 3D File -->
+      <article class="story-card">
+        <div class="story-art">
+          <svg viewBox="0 0 260 150" fill="none" role="img" aria-label="AI prompt turning into a glowing 3D mesh file">
+            <rect width="260" height="150" rx="14" fill="#0F172A"/>
+            <!-- Prompt card -->
+            <rect x="16" y="24" width="102" height="58" rx="10" fill="#1E293B" stroke="#334155"/>
+            <circle cx="30" cy="39" r="4" fill="#F6821F"/>
+            <rect x="40" y="36" width="64" height="5" rx="2.5" fill="#94A3B8"/>
+            <rect x="26" y="50" width="80" height="4" rx="2" fill="#475569"/>
+            <rect x="26" y="60" width="58" height="4" rx="2" fill="#475569"/>
+            <!-- Arrow -->
+            <path d="M124 53h22m-6-6l6 6-6 6" stroke="#F6821F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <!-- Isometric 3D mesh cube/bracket -->
+            <g transform="translate(158 22)">
+              <polygon points="44,10 82,30 44,50 6,30" fill="#F6821F" fill-opacity="0.22" stroke="#F6821F" stroke-width="1.8"/>
+              <polygon points="6,30 44,50 44,92 6,72" fill="#38BDF8" fill-opacity="0.18" stroke="#38BDF8" stroke-width="1.6"/>
+              <polygon points="82,30 44,50 44,92 82,72" fill="#F6821F" fill-opacity="0.34" stroke="#F6821F" stroke-width="1.8"/>
+              <line x1="25" y1="20" x2="63" y2="40" stroke="#FDBA74" stroke-width="1" stroke-dasharray="3 3"/>
+              <line x1="63" y1="20" x2="25" y2="40" stroke="#FDBA74" stroke-width="1" stroke-dasharray="3 3"/>
+              <circle cx="44" cy="50" r="3" fill="#fff"/>
+            </g>
+            <!-- File tag -->
+            <rect x="16" y="102" width="114" height="24" rx="12" fill="#1E293B" stroke="#334155"/>
+            <text x="73" y="118" fill="#E2E8F0" font-size="13" font-weight="600" text-anchor="middle" font-family="ui-monospace,monospace">sensor.stl · 3MF</text>
+          </svg>
+        </div>
+        <div class="story-num">01</div>
+        <h3>AI prompt → 3D file</h3>
+        <p>Describe a part or drop your own STL, STEP, or ZIP.</p>
+      </article>
+
+      <!-- Frame 2: Parallel Local Machines -->
+      <article class="story-card">
+        <div class="story-art">
+          <svg viewBox="0 0 260 150" fill="none" role="img" aria-label="Home 3D printer and small 3-axis CNC mill running side by side">
+            <rect width="260" height="150" rx="14" fill="#F4F5F8"/>
+            <!-- Left: Home 3D printer -->
+            <rect x="16" y="18" width="106" height="114" rx="10" fill="#fff" stroke="#DCE1EA"/>
+            <path d="M32 34h74M32 34v76M106 34v76" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
+            <rect x="36" y="102" width="66" height="8" rx="3" fill="#CBD5E1"/>
+            <!-- Gantry & nozzle -->
+            <line x1="32" y1="58" x2="106" y2="58" stroke="#64748B" stroke-width="2.5"/>
+            <rect x="61" y="50" width="16" height="16" rx="3" fill="#0F172A"/>
+            <polygon points="66,66 72,66 69,73" fill="#F6821F"/>
+            <!-- Printed part -->
+            <rect x="52" y="75" width="34" height="27" rx="4" fill="#F6821F"/>
+            <line x1="54" y1="82" x2="84" y2="82" stroke="#FDBA74" stroke-width="1.4"/>
+            <line x1="54" y1="89" x2="84" y2="89" stroke="#FDBA74" stroke-width="1.4"/>
+            <line x1="54" y1="96" x2="84" y2="96" stroke="#FDBA74" stroke-width="1.4"/>
+            <text x="69" y="124" fill="#475569" font-size="13" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">HOME 3D</text>
+
+            <!-- Right: Small CNC mill -->
+            <rect x="138" y="18" width="106" height="114" rx="10" fill="#fff" stroke="#DCE1EA"/>
+            <rect x="154" y="30" width="74" height="72" rx="6" fill="#0F172A"/>
+            <!-- Spindle -->
+            <rect x="183" y="34" width="16" height="24" rx="2" fill="#94A3B8"/>
+            <rect x="189" y="58" width="4" height="16" fill="#E2E8F0"/>
+            <!-- Aluminum billet -->
+            <rect x="166" y="74" width="50" height="20" rx="3" fill="#CBD5E1"/>
+            <path d="M174 74h34v8h-34z" fill="#64748B"/>
+            <!-- Sparks/chips -->
+            <circle cx="182" cy="70" r="2" fill="#F6821F"/>
+            <circle cx="201" cy="68" r="1.8" fill="#38BDF8"/>
+            <circle cx="196" cy="73" r="1.5" fill="#F6821F"/>
+            <text x="191" y="124" fill="#475569" font-size="13" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">SMALL CNC</text>
+          </svg>
+        </div>
+        <div class="story-num">02</div>
+        <h3>Parallel local machines</h3>
+        <p>Home printers &amp; small CNC shops build pieces simultaneously.</p>
+      </article>
+
+      <!-- Frame 3: Photo Quorum Check -->
+      <article class="story-card">
+        <div class="story-art">
+          <svg viewBox="0 0 260 150" fill="none" role="img" aria-label="Three independent peer verifiers confirming part dimensions and surface finish">
+            <rect width="260" height="150" rx="14" fill="#F4F5F8"/>
+            <!-- Center inspected part -->
+            <rect x="92" y="32" width="76" height="58" rx="10" fill="#fff" stroke="#0F7B4F" stroke-width="2"/>
+            <rect x="108" y="48" width="44" height="26" rx="5" fill="#0F172A"/>
+            <line x1="104" y1="42" x2="156" y2="42" stroke="#0F7B4F" stroke-width="1.4" stroke-dasharray="3 2"/>
+            <!-- 3 Peer verifier badges -->
+            <g transform="translate(6 102)">
+              <rect width="80" height="30" rx="15" fill="#fff" stroke="#DCE1EA"/>
+              <circle cx="16" cy="15" r="8" fill="#0F7B4F"/>
+              <path d="M12.5 15.2l2.3 2.3 4.4-4.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="52" y="19.5" fill="#0F172A" font-size="12.5" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">Peer 1</text>
+            </g>
+            <g transform="translate(90 102)">
+              <rect width="80" height="30" rx="15" fill="#fff" stroke="#DCE1EA"/>
+              <circle cx="16" cy="15" r="8" fill="#0F7B4F"/>
+              <path d="M12.5 15.2l2.3 2.3 4.4-4.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="52" y="19.5" fill="#0F172A" font-size="12.5" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">Peer 2</text>
+            </g>
+            <g transform="translate(174 102)">
+              <rect width="80" height="30" rx="15" fill="#fff" stroke="#DCE1EA"/>
+              <circle cx="16" cy="15" r="8" fill="#0F7B4F"/>
+              <path d="M12.5 15.2l2.3 2.3 4.4-4.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <text x="52" y="19.5" fill="#0F172A" font-size="12.5" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">Peer 3</text>
+            </g>
+            <!-- Connecting check lines -->
+            <path d="M46 102V90h46M130 102V90M214 102V90h-46" stroke="#0F7B4F" stroke-width="1.5" stroke-dasharray="3 3"/>
+          </svg>
+        </div>
+        <div class="story-num">03</div>
+        <h3>Photo quorum check ✓</h3>
+        <p>Three independent peers verify dimensions before shipping.</p>
+      </article>
+
+      <!-- Frame 4: Doorstep Box + Auto Payout -->
+      <article class="story-card">
+        <div class="story-art">
+          <svg viewBox="0 0 260 150" fill="none" role="img" aria-label="Finished parcel delivered with automatic royalty split to makers and designer">
+            <rect width="260" height="150" rx="14" fill="#0F172A"/>
+            <!-- Parcel box -->
+            <g transform="translate(22 30)">
+              <polygon points="44,8 84,26 44,44 4,26" fill="#FDBA74"/>
+              <polygon points="4,26 44,44 44,84 4,66" fill="#F6821F"/>
+              <polygon points="84,26 44,44 44,84 84,66" fill="#C2410C"/>
+              <line x1="24" y1="17" x2="64" y2="35" stroke="#fff" stroke-width="3" stroke-opacity="0.8"/>
+            </g>
+            <!-- Automatic split bars -->
+            <g transform="translate(124 28)">
+              <text x="116" y="12" text-anchor="end" fill="#CBD5E1" font-size="13" font-weight="600" font-family="system-ui,sans-serif">AUTO SPLIT</text>
+              <rect x="0" y="22" width="116" height="18" rx="6" fill="#1E293B"/>
+              <rect x="0" y="22" width="86" height="18" rx="6" fill="#F6821F"/>
+              <text x="8" y="35" fill="#fff" font-size="12.5" font-weight="700" font-family="system-ui,sans-serif">Makers 74%</text>
+
+              <rect x="0" y="48" width="116" height="18" rx="6" fill="#1E293B"/>
+              <rect x="0" y="48" width="38" height="18" rx="6" fill="#38BDF8"/>
+              <text x="8" y="61" fill="#F8FAFC" font-size="12.5" font-weight="700" font-family="system-ui,sans-serif">Design 8%</text>
+
+              <rect x="0" y="74" width="116" height="18" rx="6" fill="#1E293B"/>
+              <rect x="0" y="74" width="54" height="18" rx="6" fill="#10B981"/>
+              <text x="8" y="87" fill="#F8FAFC" font-size="12.5" font-weight="700" font-family="system-ui,sans-serif">Quorum &amp; Ops</text>
+            </g>
+          </svg>
+        </div>
+        <div class="story-num">04</div>
+        <h3>Doorstep box + auto payout</h3>
+        <p>Doorstep box + payout split (protocol design): Designed so makers, designers &amp; verifiers split payouts automatically once paid runs launch.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE 3D/ZIP DROPZONE + INSTANT PRODUCTION PLAN -->
+  <section class="section" id="quote">
+    <div class="section-head">
+      <p class="eyebrow">Instant local analysis · Private in your browser</p>
+      <h2>Drop your own 3D file to inspect &amp; route</h2>
+    </div>
+
+    <div class="quote-grid">
+      <div class="dropzone dz-workbench" id="dropzone" aria-label="Live 3D STL viewer and file dropzone">
+        <input type="file" id="fileInput" accept=".stl,.step,.stp,.3mf,.obj,.zip" hidden />
+        <div class="dz-bar">
+          <div class="dz-bar-info">
+            <span class="dz-live-dot" aria-hidden="true"></span>
+            <span class="dz-file-label" id="viewerFileLabel">sensor-enclosure-4-part-hybrid.stl</span>
+            <span class="dz-badge-local">100% local · nothing uploaded</span>
+          </div>
+          <button type="button" class="btn-primary dz-upload-btn" id="browseBtn">Upload your 3D file</button>
+        </div>
+
+        <div class="dz-stage" id="viewerStage">
+          <canvas id="dropViewerCanvas" class="dz-canvas" width="760" height="420" aria-label="Interactive spinning 3D model viewer with build-plate grid and DFM X-Ray overlays"></canvas>
+
+          <div class="dz-hud-top">
+            <span class="dz-plate-pill" id="viewerPlatePill">Bambu 256 · Fits</span>
+            <span class="dz-legend-pill" id="viewerLegendPill">
+              <span class="leg-dot leg-over" aria-hidden="true"></span>Overhangs
+              <span class="leg-dot leg-edge" aria-hidden="true"></span>Open edges
+            </span>
+          </div>
+
+          <div class="dz-hud-hint" aria-hidden="true">Drag to orbit · Scroll to zoom · Drop any .stl here</div>
+
+          <!-- Drag-over highlight -->
+          <div class="dz-drag-overlay" aria-hidden="true">
+            <div class="dz-drag-box">
+              <strong>Drop your 3D file to inspect &amp; spin</strong>
+              <span>Binary &amp; ASCII .stl · .3mf · .step · .obj · .zip</span>
+            </div>
+          </div>
+
+          <!-- Snappy Live Scan Overlay (~500ms) -->
+          <div class="dz-scan-overlay hidden" id="viewerScanOverlay" aria-live="polite">
+            <div class="dz-scan-line" aria-hidden="true"></div>
+            <div class="dz-scan-card">
+              <div class="dz-scan-step" id="viewerScanStep">Reading geometry…</div>
+              <div class="dz-scan-track"><div class="dz-scan-fill" id="viewerScanFill"></div></div>
+            </div>
+          </div>
+
+          <!-- Non-STL notice overlay -->
+          <div class="dz-nonstl-overlay hidden" id="viewerNonStlNote">
+            <div class="dz-nonstl-box">
+              <strong id="viewerNonStlTitle">CAD / archive loaded locally</strong>
+              <p>Live 3D spin, X-Ray overlays &amp; in-browser mesh repair currently support <b>.stl</b> files. Your file's local dimensions, process recommendation &amp; Day-1 Job Card are ready beside/below.</p>
+              <button type="button" class="btn-ghost dz-reupload-btn" id="nonStlUploadBtn">Drop or choose an .stl</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="dz-toolbar" role="toolbar" aria-label="3D viewer controls">
+          <div class="dz-tool-group" role="group" aria-label="Printer build plate">
+            <span class="dz-tool-label">Plate</span>
+            <button type="button" class="dz-pill active" data-plate="bambu" aria-pressed="true">Bambu 256</button>
+            <button type="button" class="dz-pill" data-plate="voron" aria-pressed="false">Voron 350</button>
+            <button type="button" class="dz-pill" data-plate="prusa" aria-pressed="false">Prusa XL 360</button>
+            <button type="button" class="dz-pill" data-plate="cnc" aria-pressed="false">CNC 300×200</button>
+          </div>
+          <div class="dz-tool-group" role="group" aria-label="X-Ray overlays and playback">
+            <button type="button" class="dz-pill dz-xray active" id="toggleOverhangsBtn" aria-pressed="true"><span class="leg-dot leg-over" aria-hidden="true"></span>Overhangs</button>
+            <button type="button" class="dz-pill dz-xray active" id="toggleOpenEdgesBtn" aria-pressed="true"><span class="leg-dot leg-edge" aria-hidden="true"></span>Open edges</button>
+            <button type="button" class="dz-pill" id="toggleSpinBtn" aria-pressed="true">Pause</button>
+            <button type="button" class="dz-pill" id="resetViewBtn">Reset view</button>
+          </div>
+        </div>
+        <div class="dz-note">Supported: <b>.stl</b> (live 3D spin, X-Ray &amp; mesh repair) · .step / .stp · .3mf · .obj · .zip</div>
+      </div>
+
+      <!-- Production Plan Output -->
+      <div class="plan-card" id="planCard" aria-live="polite">
+        <div class="plan-empty" id="planEmpty">
+          <p class="plan-kicker">EmitRun Production Plan</p>
+          <p class="plan-empty-text">Pick a sample above or drop your own file to inspect triangles, bounding box, Parallel Swarm node split, and Agent Dispatch JSON.</p>
+        </div>
+        <div class="plan-body hidden" id="planBody"></div>
+      </div>
+    </div>
+
+    <!-- v12: In-Browser DFM & Machine Fit Check + Day-1 Job Card -->
+    <div class="dfm-card hidden" id="dfmCard" aria-live="polite">
+      <div id="dfmBody"></div>
+    </div>
+  </section>
+
+  <!-- FOR MAKERS: Realistic Payouts & Zero Gatekeepers -->
+  <section class="section" id="makers">
+    <div class="section-head">
+      <p class="eyebrow">For independent makers &amp; small CNC shops</p>
+      <h2>Turn idle print beds and spindles into real income</h2>
+    </div>
+    <div class="cards three">
+      <article class="card">
+        <span class="card-tag">High-value parts only</span>
+        <h3>€54–88/hr target jobs</h3>
+        <p>Functional jigs, silicone-casting molds, machined mounting brackets, and modular enclosures — not €2 trinkets. Every rate shown is an instant estimate.</p>
+      </article>
+      <article class="card">
+        <span class="card-tag">74% maker share</span>
+        <h3>Automatic value-chain split</h3>
+        <p>Designed so makers receive ~74%, original designers 8%, and verifiers &amp; tooling split the rest when the photo quorum accepts a job (protocol target — unpaid pilot, no payouts yet).</p>
+      </article>
+      <article class="card">
+        <span class="card-tag">Hybrid 3D + CNC</span>
+        <h3>Home printers meet local mills</h3>
+        <p>A single assembly can print polymer housings on three home printers while a neighborhood 3-axis CNC mills the metal bracket.</p>
+      </article>
+    </div>
+    <div class="founder-box">
+      <p class="eyebrow">Founding Makers &middot; free early-access pilot</p>
+      <h3>Own a 3D printer or CNC? Join the first maker list.</h3>
+      <ul class="founder-list">
+        <li><strong>Free to join.</strong> Registering is an unpaid expression of interest &mdash; no fees, no payment.</li>
+        <li><strong>No hardware install.</strong> Keep using the printer or CNC you already own; the pilot only asks for your machine details and contact.</li>
+        <li><strong>Built for a simple start.</strong> The protocol design uses a plain Day-1 Job Card plus photo checks, so a job is easy to read and verify.</li>
+        <li><strong>First in line as we scale.</strong> Founding Makers are the first we contact when pilot jobs open, and can hear about material deals for makers.</li>
+      </ul>
+      <p class="founder-note">EmitRun does not route, produce or pay for parts yet. Payouts and splits shown are illustrative estimates, not promises of income. See the <a href="/terms">Pilot Terms</a>.</p>
+    </div>
+    <p class="section-cta"><a class="btn-primary" href="#intake" data-intake-tab="maker">Join as a Founding Maker</a></p>
+  </section>
+
+  <!-- EARLY-ACCESS INTAKE: two-sided Maker / Buyer form (stored in our own free database; no third-party form tools) -->
+  <section class="section intake" id="intake">
+    <span id="join" class="anchor-alias" aria-hidden="true"></span>
+    <div class="section-head">
+      <p class="eyebrow">Early access &middot; Founding makers &amp; first buyers</p>
+      <h2>Join the first EmitRun runs</h2>
+      <p class="intake-lead">Join as a Founding Maker, or request a free pilot quote for a part. Free, no payment, and we only use your contact to reply about early access.</p>
+    </div>
+
+    <div class="intake-card">
+      <div class="intake-tabs" role="tablist" aria-label="Choose how to join">
+        <button type="button" class="intake-tab active" role="tab" id="tabMaker" aria-controls="formMaker" aria-selected="true" data-tab="maker">
+          <span class="intake-tab-kicker">Register machine</span>
+          <span class="intake-tab-sub">Founding Maker</span>
+        </button>
+        <button type="button" class="intake-tab" role="tab" id="tabBuyer" aria-controls="formBuyer" aria-selected="false" tabindex="-1" data-tab="buyer">
+          <span class="intake-tab-kicker">Pilot quote</span>
+          <span class="intake-tab-sub">Unpaid expression of interest</span>
+        </button>
+      </div>
+
+      <!-- MAKER FORM -->
+      <form class="intake-form" id="formMaker" role="tabpanel" aria-labelledby="tabMaker" data-role="maker" novalidate>
+        <fieldset class="field field-full">
+          <legend>Machine category <span class="req" aria-hidden="true">*</span></legend>
+          <div class="pill-checks" id="makerCategories">
+            <label class="pill-check"><input type="checkbox" name="categories" value="Home 3D Printer (FDM/SLA/SLS)" /><span>Home 3D Printer (FDM/SLA/SLS)</span></label>
+            <label class="pill-check"><input type="checkbox" name="categories" value="Small CNC Mill (3-Axis/5-Axis)" /><span>Small CNC Mill (3-Axis/5-Axis)</span></label>
+            <label class="pill-check"><input type="checkbox" name="categories" value="Laser / Sheet Metal" /><span>Laser / Sheet Metal</span></label>
+          </div>
+          <p class="field-err" id="errMakerCategories" hidden></p>
+        </fieldset>
+
+        <div class="field">
+          <label for="makerModels">Machine model(s) <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="makerModels" name="models" maxlength="200" placeholder="e.g. Bambu Lab X1C, Prusa MK4S" required aria-describedby="errMakerModels" />
+          <p class="field-err" id="errMakerModels" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="makerMaterials">Materials</label>
+          <input type="text" id="makerMaterials" name="materials" maxlength="200" placeholder="PETG-CF, ASA, 6061 Aluminum" />
+        </div>
+
+        <div class="field">
+          <label for="makerRegion">City &amp; Country <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="makerRegion" name="region" maxlength="120" placeholder="Austin, US &middot; Berlin, DE &middot; Tokyo, JP" required aria-describedby="errMakerRegion" />
+          <p class="field-err" id="errMakerRegion" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="makerRate">Target hourly rate <span class="opt">(optional)</span></label>
+          <input type="text" id="makerRate" name="hourly_rate" maxlength="40" placeholder="&euro;45/hr" inputmode="decimal" />
+        </div>
+
+        <div class="field field-full">
+          <label for="makerContact">Contact <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="makerContact" name="contact" maxlength="160" placeholder="Email, X handle, or GitHub handle" required autocomplete="email" aria-describedby="errMakerContact" />
+          <p class="field-err" id="errMakerContact" hidden></p>
+        </div>
+
+        <div class="field field-full terms-field">
+          <label class="terms-check" for="makerTerms">
+            <input type="checkbox" id="makerTerms" name="pilot_terms_accepted" value="true" required aria-describedby="errMakerTerms" />
+            <span>I have read and agree to the <a href="/terms" target="_blank" rel="noopener">Early-Access Pilot Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Notice</a> &mdash; EmitRun is an early-stage experimental pilot (not yet verified production), provided as-is with no warranty or guarantee against loss, delay, or part failure, and submitting this form is an unpaid expression of interest only (no contract, order, or payment). <span class="req" aria-hidden="true">*</span></span>
+          </label>
+          <p class="field-err" id="errMakerTerms" hidden></p>
+        </div>
+
+        <div class="hp" hidden aria-hidden="true">
+          <label for="makerWebsite">Website</label>
+          <input type="text" id="makerWebsite" name="website_url" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="intake-actions field-full">
+          <button type="submit" class="btn-primary intake-submit">Register my machine</button>
+          <p class="intake-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <!-- BUYER FORM -->
+      <form class="intake-form hidden" id="formBuyer" role="tabpanel" aria-labelledby="tabBuyer" data-role="buyer" novalidate>
+        <p class="intake-value field-full">Get a free human feasibility check + parallel swarm build plan when we review your request (unpaid pilot — zero obligation).</p>
+        <p class="intake-eoi field-full"><strong>Unpaid expression of interest.</strong> A pilot quote request is not a binding order: nothing is ordered, produced, shipped or charged. Some parts are never accepted &mdash; see the <a href="/terms#prohibited">Prohibited &amp; Excluded Parts</a> list.</p>
+        <div class="field">
+          <label for="buyerProject">Part / Project name <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="buyerProject" name="project" maxlength="160" placeholder="Custom assembly jig" required aria-describedby="errBuyerProject" />
+          <p class="field-err" id="errBuyerProject" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="buyerQty">Quantity <span class="req" aria-hidden="true">*</span></label>
+          <input type="number" id="buyerQty" name="quantity" min="1" max="100000" step="1" value="1" required inputmode="numeric" aria-describedby="errBuyerQty" />
+          <p class="field-err" id="errBuyerQty" hidden></p>
+        </div>
+
+        <fieldset class="field field-full">
+          <legend>Process needed <span class="req" aria-hidden="true">*</span></legend>
+          <div class="pill-checks" id="buyerProcess">
+            <label class="pill-check"><input type="radio" name="process" value="3D Print" checked /><span>3D Print</span></label>
+            <label class="pill-check"><input type="radio" name="process" value="CNC Machining" /><span>CNC Machining</span></label>
+            <label class="pill-check"><input type="radio" name="process" value="Hybrid 3D + CNC Swarm" /><span>Hybrid 3D + CNC Swarm</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="buyerRegion">Target delivery region <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="buyerRegion" name="region" maxlength="120" placeholder="Austin, US &middot; Berlin, DE &middot; Tokyo, JP" required aria-describedby="errBuyerRegion" />
+          <p class="field-err" id="errBuyerRegion" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="buyerTimeline">Timeline</label>
+          <input type="text" id="buyerTimeline" name="timeline" maxlength="80" placeholder="e.g. within 2 weeks" />
+        </div>
+
+        <div class="field field-full">
+          <label for="buyerFile">File details / link</label>
+          <textarea id="buyerFile" name="file_details" rows="3" maxlength="1000" aria-describedby="buyerFileHelp" placeholder="Describe the part, or paste a link to your STL / STEP / 3MF / ZIP. Dropping a file above fills this in automatically."></textarea>
+          <p class="field-help" id="buyerFileHelp">On mobile without a file? Just describe the part + rough dimensions (e.g. 120×60×20mm, ABS/PETG-CF, qty 4).</p>
+          <p class="field-hint" id="buyerFileHint" hidden>Pre-filled from the production plan above. Your file itself stays in your browser and is never uploaded.</p>
+        </div>
+
+        <div class="field field-full">
+          <label for="buyerContact">Contact <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="buyerContact" name="contact" maxlength="160" placeholder="Email, X handle, or GitHub handle" required autocomplete="email" aria-describedby="errBuyerContact" />
+          <p class="field-err" id="errBuyerContact" hidden></p>
+        </div>
+
+        <div class="field field-full terms-field">
+          <label class="terms-check" for="buyerTerms">
+            <input type="checkbox" id="buyerTerms" name="pilot_terms_accepted" value="true" required aria-describedby="errBuyerTerms" />
+            <span>I have read and agree to the <a href="/terms" target="_blank" rel="noopener">Early-Access Pilot Terms</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Notice</a> &mdash; EmitRun is an early-stage experimental pilot (not yet verified production), provided as-is with no warranty or guarantee against loss, delay, or part failure, and submitting this form is an unpaid expression of interest only (no contract, order, or payment). <span class="req" aria-hidden="true">*</span></span>
+          </label>
+          <p class="field-err" id="errBuyerTerms" hidden></p>
+        </div>
+
+        <div class="hp" hidden aria-hidden="true">
+          <label for="buyerWebsite">Website</label>
+          <input type="text" id="buyerWebsite" name="website_url" tabindex="-1" autocomplete="off" />
+        </div>
+
+        <div class="intake-actions field-full">
+          <button type="submit" class="btn-primary intake-submit">Request pilot quote</button>
+          <p class="intake-status" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+
+      <!-- CONFIRMATION -->
+      <div class="intake-confirm hidden" id="intakeConfirm" role="status" aria-live="polite" tabindex="-1">
+        <div class="confirm-icon" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" fill="#0F7B4F"/><path d="M5 8.2l2 2 4-4.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3 id="confirmTitle">You are on the early-access list</h3>
+        <p id="confirmText">Thanks. We will reply to the contact you shared.</p>
+        <p class="confirm-ref">Reference ID: <strong id="confirmId">ER-&hellip;</strong></p>
+        <button type="button" class="btn-ghost" id="confirmReset">Send another</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOR AI AGENTS -->
+  <section class="section" id="agents">
+    <div class="section-head">
+      <p class="eyebrow">For AI agents &amp; builders</p>
+      <h2>One plain-text prompt teaches any agent to route physical parts</h2>
+    </div>
+    <div class="agent-box">
+      <div class="agent-links">
+        <button type="button" class="btn-primary" data-copy-src="/agent-setup/prompt.md">
+          <span class="pill-btn-label">Copy agent prompt</span>
+        </button>
+        <a class="btn-ghost" href="/agent-setup/prompt.md" target="_blank" rel="noopener">Open /agent-setup/prompt.md</a>
+        <a class="btn-ghost" href="/llms.txt" target="_blank" rel="noopener">Open /llms.txt</a>
+        <a class="btn-ghost" href="https://github.com/EmitRun/protocol" target="_blank" rel="noopener">GitHub: EmitRun/protocol</a>
+      </div>
+      <p class="agent-note">Works with Claude, Gemini, Grok, Cursor, OpenClaw, and MCP clients. Early access — estimates are non-binding and nothing on this site takes payment.</p>
+
+      <div class="agent-flow" id="agentWorkflow">
+        <h3>AI CAD → EmitRun Pilot Workflow</h3>
+        <ol class="flow-steps">
+          <li><strong>Generate the CAD.</strong> Your agent designs the part in <code>build123d</code> or OpenSCAD, or starts from a STEP / STL file.</li>
+          <li><strong>Check it locally.</strong> Export STL and drop it in the <a href="#quote">quote preview</a>: the in-browser DFM &amp; machine fit check reports real dimensions, volume, overhangs, open edges and which printer or CNC beds it fits.</li>
+          <li><strong>Save the Day-1 Job Card.</strong> One click downloads a Markdown Job Card with the geometry, DFM hints, compatible machines and the manual bed-clear + 3-angle photo checklist.</li>
+          <li><strong>Hand off for human review.</strong> A human opens <a href="#intake?tab=buyer" data-intake-tab="buyer">/#intake?tab=buyer</a>, describes the part and accepts the pilot terms. EmitRun is an early-access unpaid pilot: there is no live order API, and every request gets a human feasibility review.</li>
+        </ol>
+      </div>
+
+      <div class="compare" id="fabCompare">
+        <article class="compare-col compare-old">
+          <p class="compare-kicker">Typical overseas fab</p>
+          <h3>7–10 Days Overseas Fab</h3>
+          <ul>
+            <li>Often a 7–10 day wait for shipping from overseas factories.</li>
+            <li>Usually no photos during the production run.</li>
+            <li>Broken or wrong parts are often discovered only on arrival.</li>
+            <li>Tooling and shipping overhead weighs heavily on 1–20 unit runs.</li>
+          </ul>
+        </article>
+        <article class="compare-col compare-new">
+          <p class="compare-kicker">EmitRun pilot design</p>
+          <h3>Local Photo-Verified Swarm — Designed For</h3>
+          <ul>
+            <li>Designed to split multi-part jobs across nearby enclosed printers and idle local CNC shops. One public shop-floor study measured about 27% actual CNC metal-cutting time versus 65% perceived.</li>
+            <li>Pilot target: manual start by the maker only after a bed-clear photo.</li>
+            <li>Pilot target: 3-angle verification photos before handoff.</li>
+            <li>Pilot target: faster local turnaround for small batches, confirmed case by case in human review.</li>
+          </ul>
+        </article>
+      </div>
+      <p class="agent-note">Comparison describes the pilot design, not a live service: EmitRun does not route, produce, ship or pay for parts yet. See the <a href="/radar">Signal Radar</a> for the public technical signals behind these ideas.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div>
+    <strong>EmitRun</strong>
+    <p>Decentralized manufacturing protocol for independent home 3D printers and small local CNC shops. Global by design · Early access.</p>
+    <p class="footer-notice"><strong>Early-Stage Pilot Notice:</strong> EmitRun is an early-stage experimental open-protocol pilot. All quotes, payouts, and swarm splits shown are non-binding estimates; no orders or payments are processed yet. Form submissions are unpaid expressions of interest only. See the <a href="/terms">Early-Access Pilot Terms</a> and <a href="/privacy">Privacy Notice</a>.</p>
+  </div>
+  <div class="footer-links">
+    <a href="/agent-setup/prompt.md">Agent prompt</a>
+    <a href="/llms.txt">llms.txt</a>
+    <a href="/radar">Signal Radar</a>
+    <a href="https://github.com/EmitRun/protocol" target="_blank" rel="noopener">GitHub (EmitRun/protocol)</a>
+    <a href="/terms">Pilot Terms</a>
+    <a href="/privacy">Privacy Notice</a>
+    <a href="#intake" data-intake-tab="maker">Register a machine</a>
+    <a href="#intake" data-intake-tab="buyer">Request a pilot quote</a>
+    <a href="https://x.com/EmitRun" target="_blank" rel="noopener">X (@EmitRun)</a>
+    <a href="mailto:helloemitrun@proton.me">helloemitrun@proton.me</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="/mesh-repair.js?v=20261224-14" defer></script>
+<script src="/viewer3d.js?v=20261224-14" defer></script>
+<script src="/app.js?v=20261224-14" defer></script>
+</body>
+</html>
