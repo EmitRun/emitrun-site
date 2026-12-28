@@ -1,6 +1,6 @@
 # EmitRun
 
-> EmitRun is being designed to turn a 3D file (STL, STEP, 3MF, OBJ, or a multi-part ZIP) into a routed production run across independent home 3D printers and small local CNC / machining shops (early-access unpaid pilot; not live yet). Open protocol. Global by design.
+> EmitRun is being designed to turn a 3D file (STL, STEP, 3MF, OBJ, or a multi-part ZIP) into a routed production run across independent home 3D printers and small local CNC / machining shops (early-access pilot; not live yet). Open protocol. Global by design.
 
 ## Key ideas
 - Empowering everyday individuals with small home 3D printers and small local CNC shops to earn independently.
@@ -12,11 +12,17 @@
 - [Agent onboarding prompt](https://emitrun.com/agent-setup/prompt.md): full instructions for Claude, Gemini, Grok, Cursor, OpenClaw and MCP clients.
 - [Website](https://emitrun.com/): drag-and-drop quote zone that builds an instant EmitRun Production Plan and Agent Dispatch JSON in the browser.
 
+## For Makers & Print Farms
+- Maker registration: https://emitrun.com/#intake?tab=maker
+- Free to register, with zero fees or hardware lock-in.
+  Priority local job routing, and a target 74% maker payout once paid runs open.
+- Upcoming Print-Farm / Custom Dashboard Webhook API: for automated print farms that already run their own dashboards. Signed job webhooks deliver `.3mf` / `.gcode.3mf` files; farms post back status plus bed-clear and 3-angle photo verification without replacing their existing stack.
+
 ## AI CAD → EmitRun Pilot Workflow
 1. Generate the CAD in build123d or OpenSCAD, or start from STEP / STL.
 2. Export STL and drop it at https://emitrun.com/#quote for the in-browser DFM & Machine Fit Check (real bounding box, volume, overhangs, open edges, printer / CNC bed fit). The file stays in the browser.
 3. Download the Day-1 Job Card (.md), generated client-side, with geometry, DFM hints, compatible machines and the manual bed-clear + 3-angle photo checklist.
-4. A human submits the pilot quote request at https://emitrun.com/#intake?tab=buyer. Early-access unpaid pilot: no live order API; every request gets a human feasibility review.
+4. A human submits the pilot quote request at https://emitrun.com/#intake?tab=buyer. No live order API; every request gets a human feasibility review.
 
 Overseas fabrication often means a 7–10 day wait with few mid-run photos. The EmitRun pilot is designed for local, photo-verified production across nearby enclosed printers and idle local CNC shops (pilot design target, not a live service).
 
@@ -25,6 +31,7 @@ Overseas fabrication often means a 7–10 day wait with few mid-run photos. The 
 
 ## Status
 - The website parses STL files client-side and produces instant estimates. Estimates are not binding quotes; nothing is ordered, printed or paid on the site.
+- Stage-0 early-access unpaid pilot: registering a machine or requesting a quote is an expression of interest only; EmitRun does not currently route jobs, print parts, or process payments.
 
 ## Links
 - [GitHub](https://github.com/emitrun)
