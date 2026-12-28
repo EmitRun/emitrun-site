@@ -996,3 +996,64 @@ html[data-theme="dark"] .intake-form input::placeholder,
 html[data-theme="dark"] .intake-form textarea::placeholder{color:#94A3B8}
 html[data-theme="dark"] .footer{border-top-color:var(--line);color:#CBD5E1}
 html[data-theme="dark"] .toast{background:#F8FAFC;color:#06060E}
+
+/* ========== v15: contrast fixes (Dark Mode surfaces/links/labels + Light Mode legal CTA) ========== */
+/* P1: legal-page CTA is a link inside .legal, whose link colour overrode the button text */
+.legal .legal-actions a.btn-primary,
+.legal .legal-actions a.btn-primary:hover,
+.legal .legal-actions a.btn-primary:focus,
+.legal .legal-actions a.btn-primary:visited,
+a.btn-primary, a.btn-primary:hover, a.btn-primary:visited{color:#06060E}
+/* Light mode: required-field asterisks and hero HUD labels */
+.req{color:#9A4708}
+.hud-label{color:#E2E8F0}
+.hud-bottom-bar{background:rgba(15,23,42,.9)}
+.hud-hint{background:rgba(15,23,42,.9);color:#E2E8F0}
+
+/* Dark Mode: every card/box/banner that kept a white surface */
+html[data-theme="dark"] .story-card,
+html[data-theme="dark"] .founder-box,
+html[data-theme="dark"] .legal-banner,
+html[data-theme="dark"] .agent-box,
+html[data-theme="dark"] .card,
+html[data-theme="dark"] .dropzone,
+html[data-theme="dark"] .flow-steps code{
+  background:#0F121D;border-color:rgba(255,255,255,.10);
+}
+html[data-theme="dark"] .legal-banner,
+html[data-theme="dark"] .founder-box{border-left-color:var(--accent);color:#F8FAFC}
+html[data-theme="dark"] .story-card p,
+html[data-theme="dark"] .agent-note,
+html[data-theme="dark"] .founder-note,
+html[data-theme="dark"] .card p{color:#CBD5E1}
+html[data-theme="dark"] .story-card h3,
+html[data-theme="dark"] .founder-box h3,
+html[data-theme="dark"] .founder-list,
+html[data-theme="dark"] .founder-list strong{color:#F8FAFC}
+html[data-theme="dark"] .founder-note a,
+html[data-theme="dark"] .legal-banner a{color:#E2E8F0}
+html[data-theme="dark"] .legal a{color:#93C5FD}
+
+/* Dark Mode: footer links, checkbox label, intake note */
+html[data-theme="dark"] .footer-links a{color:#CBD5E1}
+html[data-theme="dark"] .footer-links a:hover{color:#FFFFFF}
+html[data-theme="dark"] .terms-check{color:#E2E8F0!important}
+html[data-theme="dark"] .terms-check a{color:#FFFFFF}
+html[data-theme="dark"] .intake-eoi{color:#E2E8F0;background:rgba(246,130,31,.14)}
+html[data-theme="dark"] .intake-eoi strong,
+html[data-theme="dark"] .intake-eoi a{color:#F8FAFC}
+
+/* Dark Mode: eyebrows, kickers, tags, story numbers, required asterisks */
+html[data-theme="dark"] .eyebrow,
+html[data-theme="dark"] .story-num,
+html[data-theme="dark"] .card-tag,
+html[data-theme="dark"] .plan-kicker,
+html[data-theme="dark"] .compare-kicker,
+html[data-theme="dark"] .req{color:#FFB067}
+html[data-theme="dark"] .card-tag{background:rgba(246,130,31,.16)}
+html[data-theme="dark"] .compare-new .compare-kicker{color:#FDBA74}
+
+/* Viewer & repair controls: >=44px touch targets */
+.dz-pill{min-height:44px;padding:0 14px}
+.btn-repair-inline{min-height:44px;padding:6px 14px}
+.btn-sm{min-height:44px!important;padding:0 16px!important}
