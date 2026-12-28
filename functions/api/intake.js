@@ -10,6 +10,9 @@ const MAKER_CATEGORIES = [
   "Laser / Sheet Metal"
 ];
 const BUYER_PROCESSES = ["3D Print", "CNC Machining", "Hybrid 3D + CNC Swarm"];
+const BUYER_FULFILLMENT = ["Local pickup", "Local shipping"];
+const MAKER_TURNAROUND = ["same-day", "24h", "48h"];
+const PHOTO_META_KEYS = ["name", "type", "size_bytes", "width", "height", "stored"];
 
 function json(body, status, extra) {
   return new Response(JSON.stringify(body), {
@@ -28,6 +31,63 @@ function json(body, status, extra) {
 function clean(v, max) {
   if (typeof v !== "string") return "";
   return v.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim().slice(0, max);
+}
+
+function asBool(v) {
+  return v === true || v === "true" || v === "yes" || v === 1 || v === "1";
+}
+
+function looksLikeEmbeddedBytes(v) {
+  if (typeof v !== "string") return false;
+  if (v.length > 240) return true;
+  return /^(data:|blob:)/i.test(v) || /base64,/i.test(v);
+}
+
+function photoMeta(raw) {
+  if (raw == null || raw === "") return { ok: true, value: null };
+  if (typeof raw === "string") {
+    return { ok: false, error: "Photo uploads must send metadata only. The image itself stays in the browser." };
+  }
+  if (typeof raw !== "object" || Array.isArray(raw)) {
+    return { ok: false, error: "Photo details must be a small metadata object." };
+  }
+  for (const key of Object.keys(raw)) {
+    if (!PHOTO_META_KEYS.includes(key)) {
+      return { ok: false, error: "Photo details must be metadata only (name, type, size, dimensions)." };
+    }
+    if (looksLikeEmbeddedBytes(raw[key])) {
+      return { ok: false, error: "Photo uploads must send metadata only. The image itself stays in the browser." };
+    }
+  }
+  const name = clean(raw.name, 120);
+  const type = clean(raw.type, 80).toLowerCase();
+  if (type && type !== "image/*" && !/^image\/[a-z0-9.+-]+$/.test(type)) {
+    return { ok: false, error: "Photo type must be an image." };
+  }
+  const size = Number(raw.size_bytes);
+  if (raw.size_bytes != null && raw.size_bytes !== "" && (!Number.isFinite(size) || size < 0 || size > 20 * 1024 * 1024)) {
+    return { ok: false, error: "Photo size metadata is invalid." };
+  }
+  const width = Number(raw.width);
+  const height = Number(raw.height);
+  if (raw.width != null && raw.width !== "" && (!Number.isInteger(width) || width < 0 || width > 20000)) {
+    return { ok: false, error: "Photo dimensions are invalid." };
+  }
+  if (raw.height != null && raw.height !== "" && (!Number.isInteger(height) || height < 0 || height > 20000)) {
+    return { ok: false, error: "Photo dimensions are invalid." };
+  }
+  if (!name && !type && !(size > 0)) return { ok: true, value: null };
+  return {
+    ok: true,
+    value: {
+      name: name || "photo",
+      type: type || "image/*",
+      size_bytes: Number.isFinite(size) ? Math.round(size) : 0,
+      width: Number.isInteger(width) ? width : 0,
+      height: Number.isInteger(height) ? height : 0,
+      stored: "metadata_only"
+    }
+  };
 }
 
 function refId(role) {
@@ -85,7 +145,7 @@ export async function onRequest(context) {
   }
 
   const region = clean(data.region, 120);
-  if (!region) return json({ ok: false, error: role === "maker" ? "City & country is required." : "Target delivery region is required." }, 400);
+  if (!region) return json({ ok: false, error: "City / postal area is required." }, 400);
 
   const payload = { pilot_terms_accepted: true, pilot_terms_version: PILOT_TERMS_VERSION };
 
@@ -100,6 +160,15 @@ export async function onRequest(context) {
     payload.materials = clean(data.materials, 200);
     payload.region = region;
     payload.hourly_rate = clean(data.hourly_rate, 40);
+    if (data.local_pickup != null && data.local_pickup !== "") payload.local_pickup = asBool(data.local_pickup);
+    const turnaround = clean(data.turnaround, 20);
+    if (turnaround) {
+      if (!MAKER_TURNAROUND.includes(turnaround)) return json({ ok: false, error: "Choose a valid turnaround window." }, 400);
+      payload.turnaround = turnaround;
+    }
+    if (data.webhook_api_opt_in != null && data.webhook_api_opt_in !== "") {
+      payload.webhook_api_opt_in = asBool(data.webhook_api_opt_in);
+    }
   } else {
     const project = clean(data.project, 160);
     if (!project) return json({ ok: false, error: "Part / project name is required." }, 400);
@@ -112,6 +181,14 @@ export async function onRequest(context) {
     payload.region = region;
     payload.timeline = clean(data.timeline, 80);
     payload.file_details = clean(data.file_details, 1000);
+    const fulfillment = clean(data.fulfillment, 40);
+    if (fulfillment) {
+      if (!BUYER_FULFILLMENT.includes(fulfillment)) return json({ ok: false, error: "Choose local pickup or local shipping." }, 400);
+      payload.fulfillment = fulfillment;
+    }
+    const photo = photoMeta(data.photo);
+    if (!photo.ok) return json({ ok: false, error: photo.error }, 400);
+    if (photo.value) payload.photo = photo.value;
   }
 
   if (!env.DB) return json({ ok: false, error: "Intake storage unavailable." }, 503);

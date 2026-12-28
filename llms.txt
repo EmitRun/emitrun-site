@@ -15,14 +15,15 @@
 ## For Makers & Print Farms
 - Maker registration: https://emitrun.com/#intake?tab=maker
 - Free to register, with zero fees or hardware lock-in.
+  Share city or postal area, whether you offer local pickup, and a typical same-day / 24h / 48h turnaround window.
   Priority local job routing, and a target 74% maker payout once paid runs open.
-- Upcoming Print-Farm / Custom Dashboard Webhook API: for automated print farms that already run their own dashboards. Signed job webhooks deliver `.3mf` / `.gcode.3mf` files; farms post back status plus bed-clear and 3-angle photo verification without replacing their existing stack.
+- Upcoming Print-Farm / Custom Dashboard Webhook API: for automated print farms that already run their own dashboards. Signed job webhooks deliver `.3mf` / `.gcode.3mf` files; farms post back status plus bed-clear and 3-angle photo verification without replacing their existing stack. Makers can opt in on the registration form; the API is not live yet.
 
 ## AI CAD → EmitRun Pilot Workflow
 1. Generate the CAD in build123d or OpenSCAD, or start from STEP / STL.
 2. Export STL and drop it at https://emitrun.com/#quote for the in-browser DFM & Machine Fit Check (real bounding box, volume, overhangs, open edges, printer / CNC bed fit). The file stays in the browser.
 3. Download the Day-1 Job Card (.md), generated client-side, with geometry, DFM hints, compatible machines and the manual bed-clear + 3-angle photo checklist.
-4. A human submits the pilot quote request at https://emitrun.com/#intake?tab=buyer. No live order API; every request gets a human feasibility review.
+4. A human submits the pilot quote request at https://emitrun.com/#intake?tab=buyer, including city or postal area and local pickup or local shipping. An optional broken-part photo stays in the browser; only metadata is stored. No live order API; every request gets a human feasibility review.
 
 Overseas fabrication often means a 7–10 day wait with few mid-run photos. The EmitRun pilot is designed for local, photo-verified production across nearby enclosed printers and idle local CNC shops (pilot design target, not a live service).
 
