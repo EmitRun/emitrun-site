@@ -3,395 +3,113 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>EmitRun — Snap a photo or drop a 3D file. Get matched nearby.</title>
-<meta name="description" content="Snap a photo of a broken part or drop a 3D file. Stage-0 unpaid early-access pilot designed to match nearby home printers and farms, with local pickup or local delivery and turnaround estimated in hours. Live paid routing is not open yet." />
+<title>EmitRun — Photo or 3D file in. Instant price. Printed near you.</title>
+<meta name="description" content="Invite-only early-access pilot: snap a photo or drop a 3D file, see the full price upfront, and match a nearby printer. Opening city by city wherever makers join. Live checkout is not open yet." />
 <meta name="theme-color" content="#FBFBFD" />
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261228-16" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261229-17" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261228-16" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261229-17" />
 <link rel="canonical" href="https://emitrun.com/" />
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="EmitRun for AI agents" />
-<meta property="og:title" content="EmitRun — Snap a photo or drop a 3D file. Get matched nearby." />
-<meta property="og:description" content="Stage-0 unpaid pilot: snap a photo or drop a 3D file. Designed to match nearby home printers and farms with local pickup or local delivery." />
+<meta property="og:title" content="EmitRun — Photo or 3D file in. Instant price. Printed near you." />
+<meta property="og:description" content="Stage-0 unpaid pilot: snap a photo or drop a 3D file for an instant price. Printed near you — pick up or delivered." />
 <meta property="og:url" content="https://emitrun.com/" />
 <meta property="og:type" content="website" />
-<meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261228-16" />
+<meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261229-17" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="EmitRun — Snap a photo or drop a 3D file. Get matched nearby." />
-<meta name="twitter:description" content="Stage-0 unpaid pilot: snap a photo or drop a 3D file for nearby printers and farms, with local pickup or local delivery." />
-<meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261228-16" />
-<link rel="stylesheet" href="/styles.css?v=20261228-16" />
-<script src="/theme.js?v=20261228-16"></script>
+<meta name="twitter:title" content="EmitRun — Photo or 3D file in. Instant price. Printed near you." />
+<meta name="twitter:description" content="Stage-0 unpaid pilot: photo or 3D file in, instant price, printed near you. Pick up or delivered." />
+<meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261229-17" />
+<link rel="stylesheet" href="/styles.css?v=20261229-17" />
+<script src="/theme.js?v=20261229-17"></script>
 </head>
 <body>
-<a class="skip" href="#stage">Skip to 3D Swarm stage</a>
+<a class="skip" href="#quote">Skip to quote</a>
 
-<!-- Top Agent Onboarding Pill -->
-<div class="topbar" role="region" aria-label="Agent onboarding">
-  <div class="pill">
-    <span class="pill-dot" aria-hidden="true"></span>
-    <span class="pill-text"><span class="pill-text-long">Onboard your agent to EmitRun</span><span class="pill-text-short">Onboard your agent</span></span>
-    <button type="button" class="pill-btn" id="copyPrompt" data-copy-src="/agent-setup/prompt.md">
-      <span class="pill-btn-label"><span class="pill-text-long">Copy agent prompt</span><span class="pill-text-short">Copy prompt</span></span>
-    </button>
-    <a class="pill-link" href="/agent-setup/prompt.md" target="_blank" rel="noopener">prompt.md</a>
-    <a class="pill-link pill-link-subtle" href="/llms.txt" target="_blank" rel="noopener">llms.txt</a>
-  </div>
-</div>
-
-<!-- Header -->
 <header class="header">
   <a class="brand" href="/" aria-label="EmitRun home">
-    <img src="/logo-mark.png?v=20261228-16" alt="" width="32" height="32" class="brand-mark" />
+    <img src="/logo-mark.png?v=20261229-17" alt="" width="32" height="32" class="brand-mark" />
     <span>EmitRun</span>
   </a>
   <nav class="nav-links" aria-label="Primary">
-    <a href="#stage">3D Swarm</a>
     <a href="#bits-to-atoms">How it works</a>
-    <a href="#quote">Drop a file</a>
-    <a href="#makers">For makers</a>
-    <a href="#agents">For agents</a>
-    <a href="/radar">Radar</a>
+    <a href="#quote">Quote</a>
+    <a href="#makers">Makers</a>
     <a href="#intake" data-intake-tab="buyer">Early access</a>
   </nav>
   <div class="header-actions">
+    <label class="currency-switch">
+      <span class="sr-only">Display currency</span>
+      <select id="currencySelect" aria-label="Display currency">
+        <option value="USD" selected>USD</option>
+        <option value="EUR">EUR</option>
+        <option value="GBP">GBP</option>
+      </select>
+    </label>
     <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Dark mode" title="Switch to Dark mode"><span class="theme-icon" aria-hidden="true">☾</span><span class="theme-label">Dark</span></button>
-    <a class="nav-cta" href="#quote">Quote a file</a>
+    <a class="nav-cta" href="#quote">Get a quote</a>
   </div>
 </header>
 
 <main>
-  <!-- HERO: 3-Second Plain-English Story + Two-Sided Toggle + Live 3D Exploded Swarm Stage -->
-  <section class="hero" id="stage">
-    <div class="hero-top">
-      <div class="hero-copy">
-        <span class="badge">Open manufacturing protocol · Early access</span>
-        <h1>Need a part made nearby? Or own a 3D printer?</h1>
-        <p class="hero-lead" id="heroLead">Snap a photo of a broken part or drop a 3D file. This Stage-0 unpaid pilot is designed to match nearby connected home printers and farms, with local pickup or local delivery and turnaround estimated in hours. Live paid routing is not open yet.</p>
-      </div>
-
-      <!-- Two-Sided Role Toggle -->
-      <div class="role-toggle" role="tablist" aria-label="Choose your perspective">
-        <button type="button" class="role-btn active" role="tab" aria-selected="true" data-role="buyer" id="roleBuyer">
-          <span class="role-kicker">Make a part</span>
-          <span class="role-sub">Buyer or AI Agent</span>
-        </button>
-        <button type="button" class="role-btn" role="tab" aria-selected="false" data-role="maker" id="roleMaker">
-          <span class="role-kicker">Run a machine</span>
-          <span class="role-sub">Home 3D Printer · Small CNC</span>
-        </button>
-      </div>
-
-      <!-- Dynamic Role Spotlight Banner -->
-      <div class="role-panel" id="rolePanel" role="tabpanel" aria-live="polite">
-        <div class="role-panel-buyer" id="buyerSpotlight">
-          <div class="role-stat">
-            <strong>Nearby printers</strong>
-            <span>Designed to match your city or postal area to connected home printers and farms</span>
-          </div>
-          <div class="role-stat">
-            <strong>Pickup or delivery</strong>
-            <span>Choose local pickup or local shipping, with turnaround estimated in hours</span>
-          </div>
-          <div class="role-stat">
-            <strong>Quorum Verified ✓</strong>
-            <span>3 independent peer checks hash every part into a job passport</span>
-          </div>
-        </div>
-        <div class="role-panel-maker hidden" id="makerSpotlight">
-          <div class="role-stat highlight">
-            <strong>€54–88 / hr est.</strong>
-            <span>Instant estimates on jigs, molds, brackets &amp; multi-part kits</span>
-          </div>
-          <div class="role-stat">
-            <strong>74% maker split</strong>
-            <span>Direct payout per accepted part — no inventory, no sales hustle</span>
-          </div>
-          <div class="role-stat">
-            <strong>Your city, your hours</strong>
-            <span>Share city or postal area, local pickup, and a same-day / 24h / 48h window</span>
-          </div>
-        </div>
-      </div>
-      <div class="role-cta">
-        <a class="btn-primary" href="#quote">Drop a 3D file</a>
-        <a class="btn-ghost" href="#intake" data-intake-tab="buyer">Request a free pilot quote</a>
-        <a class="btn-ghost" href="#intake" data-intake-tab="maker">Join as a Founding Maker</a>
-      </div>
+  <section class="hero" id="hero">
+    <p class="hero-kicker">Invite-only early access · unpaid pilot · live checkout is not open yet</p>
+    <h1>Photo or 3D file in. Instant price. Printed near you.</h1>
+    <p class="hero-lead">Pickup or delivery. Opening city by city wherever makers join.</p>
+    <div class="hero-cta">
+      <a class="btn-primary" href="#quote">Get an instant quote</a>
+      <a class="btn-ghost hero-maker-btn" href="#intake" data-intake-tab="maker">Join as a maker</a>
     </div>
-
-    <!-- SIGNATURE FEATURE: Spinning 3D Viewer + Live Exploded Swarm Split -->
-    <div class="swarm-stage-card">
-      <div class="stage-head">
-        <div class="stage-samples" aria-label="Choose a 3D assembly to inspect">
-          <button type="button" class="chip active" data-sample="enclosure4">Sensor Enclosure · 4 sub-parts · 3D + CNC</button>
-          <button type="button" class="chip" data-sample="lamp">6-Part Desk Lamp · Swarm</button>
-          <button type="button" class="chip" data-sample="enclosure">12-Part Enclosure · ZIP</button>
-        </div>
-        <div class="stage-controls">
-          <button type="button" class="btn-explode" id="toggleExplode" aria-pressed="false">
-            <span class="explode-dot" aria-hidden="true"></span>
-            <span id="explodeLabel">Explode &amp; Route Swarm</span>
-          </button>
-        </div>
-      </div>
-
-      <div class="stage-viewport-wrap">
-        <canvas id="swarmCanvas" class="swarm-canvas" width="960" height="440" aria-label="Interactive 3D assembly viewer showing Exploded Swarm Split animation"></canvas>
-
-        <!-- Overlay HUD pills -->
-        <div class="hud-top-left">
-          <span class="hud-pill" id="hudModelName">Sensor Enclosure · 4 sub-parts · 3D + CNC</span>
-          <span class="hud-hint">Drag to rotate · Tap Explode</span>
-        </div>
-
-        <div class="hud-quorum" id="quorumBadge" aria-live="polite">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <circle cx="8" cy="8" r="7" fill="#0F7B4F"/>
-            <path d="M5 8.2l2 2 4-4.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span>Quorum Verified ✓</span>
-        </div>
-
-        <div class="hud-bottom-bar">
-          <div class="hud-metric">
-            <span class="hud-label" id="hudMetric1Label">Swarm status</span>
-            <strong id="hudPhase">Assembled · Ready to route</strong>
-          </div>
-          <div class="hud-metric">
-            <span class="hud-label" id="hudMetric2Label">Est. maker payouts (instant estimate)</span>
-            <strong id="hudPayoutTicker">€0.00</strong>
-          </div>
-        </div>
-      </div>
-
-      <!-- Animated routing lines + 4 Machine Nodes (3 Home 3D Printers + 1 Small CNC Mill) -->
-      <div class="routing-rail" aria-hidden="true">
-        <svg class="routing-svg" viewBox="0 0 800 38" preserveAspectRatio="none">
-          <path class="route-path" id="route0" d="M400 0 C400 18, 100 14, 100 38"/>
-          <path class="route-path" id="route1" d="M400 0 C400 18, 300 14, 300 38"/>
-          <path class="route-path" id="route2" d="M400 0 C400 18, 500 14, 500 38"/>
-          <path class="route-path" id="route3" d="M400 0 C400 18, 700 14, 700 38"/>
-        </svg>
-      </div>
-
-      <div class="machine-nodes" id="machineNodes">
-        <article class="mnode" data-node="0">
-          <div class="mnode-head">
-            <span class="mnode-swatch" style="background:#F6821F"></span>
-            <span class="mnode-type">Home 3D Printer #1</span>
-          </div>
-          <strong class="mnode-part" id="mnodePart0">Sensor Housing Top</strong>
-          <div class="mnode-meta">
-            <span id="mnodeSpec0">PETG-CF · 0.2mm</span>
-            <b class="mnode-pay" id="mnodePay0">€24 est.</b>
-          </div>
-          <div class="mnode-rate" id="mnodeRate0">~€58/hr est.</div>
-        </article>
-
-        <article class="mnode" data-node="1">
-          <div class="mnode-head">
-            <span class="mnode-swatch" style="background:#2563EB"></span>
-            <span class="mnode-type">Home 3D Printer #2</span>
-          </div>
-          <strong class="mnode-part" id="mnodePart1">Cable Gland Carrier</strong>
-          <div class="mnode-meta">
-            <span id="mnodeSpec1">ASA · 0.16mm</span>
-            <b class="mnode-pay" id="mnodePay1">€19 est.</b>
-          </div>
-          <div class="mnode-rate" id="mnodeRate1">~€62/hr est.</div>
-        </article>
-
-        <article class="mnode" data-node="2">
-          <div class="mnode-head">
-            <span class="mnode-swatch" style="background:#0D9488"></span>
-            <span class="mnode-type">Home 3D Printer #3</span>
-          </div>
-          <strong class="mnode-part" id="mnodePart2">PCB Cradle</strong>
-          <div class="mnode-meta">
-            <span id="mnodeSpec2">PETG · 0.2mm</span>
-            <b class="mnode-pay" id="mnodePay2">€16 est.</b>
-          </div>
-          <div class="mnode-rate" id="mnodeRate2">~€55/hr est.</div>
-        </article>
-
-        <article class="mnode mnode-cnc" data-node="3">
-          <div class="mnode-head">
-            <span class="mnode-swatch" style="background:#64748B"></span>
-            <span class="mnode-type">Small CNC Mill #1</span>
-          </div>
-          <strong class="mnode-part" id="mnodePart3">6061-T6 Mounting Bracket</strong>
-          <div class="mnode-meta">
-            <span id="mnodeSpec3">3-Axis · ±0.05mm</span>
-            <b class="mnode-pay" id="mnodePay3">€44 est.</b>
-          </div>
-          <div class="mnode-rate" id="mnodeRate3">~€86/hr est.</div>
-        </article>
-      </div>
-    </div>
+    <p class="pay-note">At launch: pay with card (via Stripe), Apple Pay, Google Pay, or PayPal. This pilot does not take payment.</p>
+    <ul class="pay-row" aria-label="Planned payment methods at launch">
+      <li>Card · Stripe</li>
+      <li>Apple Pay</li>
+      <li>Google Pay</li>
+      <li>PayPal</li>
+    </ul>
   </section>
 
-  <!-- 4-FRAME "BITS-TO-ATOMS" STORYBOARD STRIP -->
   <section class="section" id="bits-to-atoms">
     <div class="section-head">
-      <p class="eyebrow">Bits to atoms in 4 steps</p>
-      <h2>How a photo or 3D file is designed to become a nearby part</h2>
+      <p class="eyebrow">How it works</p>
+      <h2>One flow: file in, price upfront, printed near you</h2>
     </div>
-
-    <div class="storyboard">
-      <!-- Frame 1: AI Prompt -> 3D File -->
+    <div class="storyboard storyboard-4">
       <article class="story-card">
-        <div class="story-art">
-          <svg viewBox="0 0 260 150" fill="none" role="img" aria-label="AI prompt turning into a glowing 3D mesh file">
-            <rect width="260" height="150" rx="14" fill="#0F172A"/>
-            <!-- Prompt card -->
-            <rect x="16" y="24" width="102" height="58" rx="10" fill="#1E293B" stroke="#334155"/>
-            <circle cx="30" cy="39" r="4" fill="#F6821F"/>
-            <rect x="40" y="36" width="64" height="5" rx="2.5" fill="#94A3B8"/>
-            <rect x="26" y="50" width="80" height="4" rx="2" fill="#475569"/>
-            <rect x="26" y="60" width="58" height="4" rx="2" fill="#475569"/>
-            <!-- Arrow -->
-            <path d="M124 53h22m-6-6l6 6-6 6" stroke="#F6821F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-            <!-- Isometric 3D mesh cube/bracket -->
-            <g transform="translate(158 22)">
-              <polygon points="44,10 82,30 44,50 6,30" fill="#F6821F" fill-opacity="0.22" stroke="#F6821F" stroke-width="1.8"/>
-              <polygon points="6,30 44,50 44,92 6,72" fill="#38BDF8" fill-opacity="0.18" stroke="#38BDF8" stroke-width="1.6"/>
-              <polygon points="82,30 44,50 44,92 82,72" fill="#F6821F" fill-opacity="0.34" stroke="#F6821F" stroke-width="1.8"/>
-              <line x1="25" y1="20" x2="63" y2="40" stroke="#FDBA74" stroke-width="1" stroke-dasharray="3 3"/>
-              <line x1="63" y1="20" x2="25" y2="40" stroke="#FDBA74" stroke-width="1" stroke-dasharray="3 3"/>
-              <circle cx="44" cy="50" r="3" fill="#fff"/>
-            </g>
-            <!-- File tag -->
-            <rect x="16" y="102" width="114" height="24" rx="12" fill="#1E293B" stroke="#334155"/>
-            <text x="73" y="118" fill="#E2E8F0" font-size="13" font-weight="600" text-anchor="middle" font-family="ui-monospace,monospace">sensor.stl · 3MF</text>
-          </svg>
-        </div>
         <div class="story-num">01</div>
         <h3>Photo or 3D file</h3>
-        <p>Snap a broken part, describe it, or drop your own STL, STEP, or ZIP.</p>
+        <p>Snap a broken part, or drop STL, STEP, 3MF, OBJ, or ZIP.</p>
       </article>
-
-      <!-- Frame 2: Parallel Local Machines -->
       <article class="story-card">
-        <div class="story-art">
-          <svg viewBox="0 0 260 150" fill="none" role="img" aria-label="Home 3D printer and small 3-axis CNC mill running side by side">
-            <rect width="260" height="150" rx="14" fill="#F4F5F8"/>
-            <!-- Left: Home 3D printer -->
-            <rect x="16" y="18" width="106" height="114" rx="10" fill="#fff" stroke="#DCE1EA"/>
-            <path d="M32 34h74M32 34v76M106 34v76" stroke="#0F172A" stroke-width="3" stroke-linecap="round"/>
-            <rect x="36" y="102" width="66" height="8" rx="3" fill="#CBD5E1"/>
-            <!-- Gantry & nozzle -->
-            <line x1="32" y1="58" x2="106" y2="58" stroke="#64748B" stroke-width="2.5"/>
-            <rect x="61" y="50" width="16" height="16" rx="3" fill="#0F172A"/>
-            <polygon points="66,66 72,66 69,73" fill="#F6821F"/>
-            <!-- Printed part -->
-            <rect x="52" y="75" width="34" height="27" rx="4" fill="#F6821F"/>
-            <line x1="54" y1="82" x2="84" y2="82" stroke="#FDBA74" stroke-width="1.4"/>
-            <line x1="54" y1="89" x2="84" y2="89" stroke="#FDBA74" stroke-width="1.4"/>
-            <line x1="54" y1="96" x2="84" y2="96" stroke="#FDBA74" stroke-width="1.4"/>
-            <text x="69" y="124" fill="#475569" font-size="13" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">HOME 3D</text>
-
-            <!-- Right: Small CNC mill -->
-            <rect x="138" y="18" width="106" height="114" rx="10" fill="#fff" stroke="#DCE1EA"/>
-            <rect x="154" y="30" width="74" height="72" rx="6" fill="#0F172A"/>
-            <!-- Spindle -->
-            <rect x="183" y="34" width="16" height="24" rx="2" fill="#94A3B8"/>
-            <rect x="189" y="58" width="4" height="16" fill="#E2E8F0"/>
-            <!-- Aluminum billet -->
-            <rect x="166" y="74" width="50" height="20" rx="3" fill="#CBD5E1"/>
-            <path d="M174 74h34v8h-34z" fill="#64748B"/>
-            <!-- Sparks/chips -->
-            <circle cx="182" cy="70" r="2" fill="#F6821F"/>
-            <circle cx="201" cy="68" r="1.8" fill="#38BDF8"/>
-            <circle cx="196" cy="73" r="1.5" fill="#F6821F"/>
-            <text x="191" y="124" fill="#475569" font-size="13" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">SMALL CNC</text>
-          </svg>
-        </div>
         <div class="story-num">02</div>
-        <h3>Nearby printers &amp; farms</h3>
-        <p>Designed to match connected home printers, farms, and small CNC shops in your area.</p>
+        <h3>Full price upfront</h3>
+        <p>See the instant price before any order. This pilot does not charge yet.</p>
       </article>
-
-      <!-- Frame 3: Photo Quorum Check -->
       <article class="story-card">
-        <div class="story-art">
-          <svg viewBox="0 0 260 150" fill="none" role="img" aria-label="Three independent peer verifiers confirming part dimensions and surface finish">
-            <rect width="260" height="150" rx="14" fill="#F4F5F8"/>
-            <!-- Center inspected part -->
-            <rect x="92" y="32" width="76" height="58" rx="10" fill="#fff" stroke="#0F7B4F" stroke-width="2"/>
-            <rect x="108" y="48" width="44" height="26" rx="5" fill="#0F172A"/>
-            <line x1="104" y1="42" x2="156" y2="42" stroke="#0F7B4F" stroke-width="1.4" stroke-dasharray="3 2"/>
-            <!-- 3 Peer verifier badges -->
-            <g transform="translate(6 102)">
-              <rect width="80" height="30" rx="15" fill="#fff" stroke="#DCE1EA"/>
-              <circle cx="16" cy="15" r="8" fill="#0F7B4F"/>
-              <path d="M12.5 15.2l2.3 2.3 4.4-4.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-              <text x="52" y="19.5" fill="#0F172A" font-size="12.5" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">Peer 1</text>
-            </g>
-            <g transform="translate(90 102)">
-              <rect width="80" height="30" rx="15" fill="#fff" stroke="#DCE1EA"/>
-              <circle cx="16" cy="15" r="8" fill="#0F7B4F"/>
-              <path d="M12.5 15.2l2.3 2.3 4.4-4.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-              <text x="52" y="19.5" fill="#0F172A" font-size="12.5" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">Peer 2</text>
-            </g>
-            <g transform="translate(174 102)">
-              <rect width="80" height="30" rx="15" fill="#fff" stroke="#DCE1EA"/>
-              <circle cx="16" cy="15" r="8" fill="#0F7B4F"/>
-              <path d="M12.5 15.2l2.3 2.3 4.4-4.6" stroke="#fff" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
-              <text x="52" y="19.5" fill="#0F172A" font-size="12.5" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">Peer 3</text>
-            </g>
-            <!-- Connecting check lines -->
-            <path d="M46 102V90h46M130 102V90M214 102V90h-46" stroke="#0F7B4F" stroke-width="1.5" stroke-dasharray="3 3"/>
-          </svg>
-        </div>
         <div class="story-num">03</div>
-        <h3>Photo quorum check ✓</h3>
-        <p>Three independent peers verify dimensions before shipping.</p>
+        <h3>Printed near you</h3>
+        <p>Matched in your city once a local maker confirms. Hours show only then.</p>
       </article>
-
-      <!-- Frame 4: Doorstep Box + Auto Payout -->
       <article class="story-card">
-        <div class="story-art">
-          <svg viewBox="0 0 260 150" fill="none" role="img" aria-label="Finished parcel delivered with protocol-design payout split to makers and designer">
-            <rect width="260" height="150" rx="14" fill="#0F172A"/>
-            <!-- Parcel box -->
-            <g transform="translate(22 30)">
-              <polygon points="44,8 84,26 44,44 4,26" fill="#FDBA74"/>
-              <polygon points="4,26 44,44 44,84 4,66" fill="#F6821F"/>
-              <polygon points="84,26 44,44 44,84 84,66" fill="#C2410C"/>
-              <line x1="24" y1="17" x2="64" y2="35" stroke="#fff" stroke-width="3" stroke-opacity="0.8"/>
-            </g>
-            <!-- Automatic split bars -->
-            <g transform="translate(124 12)">
-              <text x="116" y="11" text-anchor="end" fill="#CBD5E1" font-size="12" font-weight="600" font-family="system-ui,sans-serif">AUTO SPLIT</text>
-              <rect x="0" y="16" width="116" height="16" rx="6" fill="#1E293B"/>
-              <rect x="0" y="16" width="86" height="16" rx="6" fill="#F6821F"/>
-              <text x="8" y="28" fill="#06060E" font-size="11.5" font-weight="700" font-family="system-ui,sans-serif">Makers 74%</text>
-
-              <text x="0" y="46" fill="#F8FAFC" font-size="11.5" font-weight="700" font-family="system-ui,sans-serif">Design 8%</text>
-              <rect x="0" y="50" width="116" height="14" rx="6" fill="#1E293B"/>
-              <rect x="0" y="50" width="38" height="14" rx="6" fill="#38BDF8"/>
-
-              <text x="0" y="80" fill="#F8FAFC" font-size="11.5" font-weight="700" font-family="system-ui,sans-serif">Quorum &amp; Ops</text>
-              <rect x="0" y="84" width="116" height="14" rx="6" fill="#1E293B"/>
-              <rect x="0" y="84" width="54" height="14" rx="6" fill="#10B981"/>
-            </g>
-          </svg>
-        </div>
         <div class="story-num">04</div>
-        <h3>Local pickup or delivery</h3>
-        <p>Pilot design: local pickup or local delivery, with turnaround estimated in hours. Paid routing and payouts are not live yet.</p>
+        <h3>Pickup or delivery</h3>
+        <p>Choose local pickup or nearby delivery after the maker confirms.</p>
       </article>
+    </div>
+    <p class="trust-line">Trust design: two-way ratings for buyers and makers, plus photo-quorum checks. Ratings are not live yet.</p>
+    <div class="section-cta dual-cta">
+      <a class="btn-primary" href="#quote">Get an instant quote</a>
+      <a class="btn-ghost" href="#intake" data-intake-tab="maker">Join as a maker</a>
     </div>
   </section>
 
-  <!-- INTERACTIVE 3D/ZIP DROPZONE + INSTANT PRODUCTION PLAN -->
   <section class="section" id="quote">
     <div class="section-head">
-      <p class="eyebrow">Instant local analysis · Private in your browser</p>
-      <h2>Drop your own 3D file to inspect &amp; route</h2>
+      <p class="eyebrow">Instant estimate · private in your browser</p>
+      <h2>Drop a 3D file for a local price</h2>
+      <p class="intake-lead">No 3D file yet? <a href="#intake" data-intake-tab="buyer">Request a pilot quote with a photo</a>.</p>
     </div>
 
     <div class="quote-grid">
@@ -419,7 +137,6 @@
 
           <div class="dz-hud-hint" aria-hidden="true">Drag to orbit · Scroll to zoom · Drop any .stl here</div>
 
-          <!-- Drag-over highlight -->
           <div class="dz-drag-overlay" aria-hidden="true">
             <div class="dz-drag-box">
               <strong>Drop your 3D file to inspect &amp; spin</strong>
@@ -427,7 +144,6 @@
             </div>
           </div>
 
-          <!-- Snappy Live Scan Overlay (~500ms) -->
           <div class="dz-scan-overlay hidden" id="viewerScanOverlay" aria-live="polite">
             <div class="dz-scan-line" aria-hidden="true"></div>
             <div class="dz-scan-card">
@@ -436,7 +152,6 @@
             </div>
           </div>
 
-          <!-- Non-STL notice overlay -->
           <div class="dz-nonstl-overlay hidden" id="viewerNonStlNote">
             <div class="dz-nonstl-box">
               <strong id="viewerNonStlTitle">CAD / archive loaded locally</strong>
@@ -464,66 +179,162 @@
         <div class="dz-note">Supported: <b>.stl</b> (live 3D spin, X-Ray &amp; mesh repair) · .step / .stp · .3mf · .obj · .zip</div>
       </div>
 
-      <!-- Production Plan Output -->
       <div class="plan-card" id="planCard" aria-live="polite">
         <div class="plan-empty" id="planEmpty">
-          <p class="plan-kicker">EmitRun Production Plan</p>
-          <p class="plan-empty-text">Pick a sample above or drop your own file to inspect triangles, bounding box, Parallel Swarm node split, and Agent Dispatch JSON.</p>
+          <p class="plan-kicker">Instant estimate</p>
+          <p class="plan-empty-text">Drop a file to see process, nearby split, and an instant USD price. Estimates are not orders.</p>
         </div>
         <div class="plan-body hidden" id="planBody"></div>
       </div>
     </div>
 
-    <!-- v12: In-Browser DFM & Machine Fit Check + Day-1 Job Card -->
     <div class="dfm-card hidden" id="dfmCard" aria-live="polite">
       <div id="dfmBody"></div>
     </div>
   </section>
 
-  <!-- FOR MAKERS: Realistic Payouts & Zero Gatekeepers -->
+  <section class="section" id="stage">
+    <div class="section-head">
+      <p class="eyebrow">Nearby print demo</p>
+      <h2>A multi-part job, split across local machines</h2>
+    </div>
+    <div class="swarm-stage-card">
+      <div class="stage-head">
+        <div class="stage-samples" aria-label="Choose a 3D assembly to inspect">
+          <button type="button" class="chip active" data-sample="enclosure4">Sensor Enclosure · 4 parts</button>
+          <button type="button" class="chip" data-sample="lamp">Desk Lamp · 6 parts</button>
+          <button type="button" class="chip" data-sample="enclosure">Enclosure · 12 parts</button>
+        </div>
+        <div class="stage-controls">
+          <button type="button" class="btn-explode" id="toggleExplode" aria-pressed="false">
+            <span class="explode-dot" aria-hidden="true"></span>
+            <span id="explodeLabel">Explode &amp; Route Swarm</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="stage-viewport-wrap">
+        <canvas id="swarmCanvas" class="swarm-canvas" width="960" height="440" aria-label="Interactive 3D assembly viewer showing Exploded Swarm Split animation"></canvas>
+
+        <div class="hud-top-left">
+          <span class="hud-pill" id="hudModelName">Sensor Enclosure · 4 sub-parts · 3D + CNC</span>
+          <span class="hud-hint">Drag to rotate · Tap Explode</span>
+        </div>
+
+        <div class="hud-quorum" id="quorumBadge" aria-live="polite">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <circle cx="8" cy="8" r="7" fill="#0F7B4F"/>
+            <path d="M5 8.2l2 2 4-4.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Quorum Verified ✓</span>
+        </div>
+
+        <div class="hud-bottom-bar">
+          <div class="hud-metric">
+            <span class="hud-label" id="hudMetric1Label">Swarm status</span>
+            <strong id="hudPhase">Assembled · Ready to route</strong>
+          </div>
+          <div class="hud-metric">
+            <span class="hud-label" id="hudMetric2Label">Est. maker payouts (instant estimate)</span>
+            <strong id="hudPayoutTicker">$0 est.</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="routing-rail" aria-hidden="true">
+        <svg class="routing-svg" viewBox="0 0 800 38" preserveAspectRatio="none">
+          <path class="route-path" id="route0" d="M400 0 C400 18, 100 14, 100 38"/>
+          <path class="route-path" id="route1" d="M400 0 C400 18, 300 14, 300 38"/>
+          <path class="route-path" id="route2" d="M400 0 C400 18, 500 14, 500 38"/>
+          <path class="route-path" id="route3" d="M400 0 C400 18, 700 14, 700 38"/>
+        </svg>
+      </div>
+
+      <div class="machine-nodes" id="machineNodes">
+        <article class="mnode" data-node="0">
+          <div class="mnode-head">
+            <span class="mnode-swatch" style="background:#F6821F"></span>
+            <span class="mnode-type">Home 3D Printer #1</span>
+          </div>
+          <strong class="mnode-part" id="mnodePart0">Sensor Housing Top</strong>
+          <div class="mnode-meta">
+            <span id="mnodeSpec0">PETG-CF · 0.2mm</span>
+            <b class="mnode-pay" id="mnodePay0">$24 est.</b>
+          </div>
+          <div class="mnode-rate" id="mnodeRate0">~$58/hr est.</div>
+        </article>
+
+        <article class="mnode" data-node="1">
+          <div class="mnode-head">
+            <span class="mnode-swatch" style="background:#2563EB"></span>
+            <span class="mnode-type">Home 3D Printer #2</span>
+          </div>
+          <strong class="mnode-part" id="mnodePart1">Cable Gland Carrier</strong>
+          <div class="mnode-meta">
+            <span id="mnodeSpec1">ASA · 0.16mm</span>
+            <b class="mnode-pay" id="mnodePay1">$19 est.</b>
+          </div>
+          <div class="mnode-rate" id="mnodeRate1">~$62/hr est.</div>
+        </article>
+
+        <article class="mnode" data-node="2">
+          <div class="mnode-head">
+            <span class="mnode-swatch" style="background:#0D9488"></span>
+            <span class="mnode-type">Home 3D Printer #3</span>
+          </div>
+          <strong class="mnode-part" id="mnodePart2">PCB Cradle</strong>
+          <div class="mnode-meta">
+            <span id="mnodeSpec2">PETG · 0.2mm</span>
+            <b class="mnode-pay" id="mnodePay2">$16 est.</b>
+          </div>
+          <div class="mnode-rate" id="mnodeRate2">~$55/hr est.</div>
+        </article>
+
+        <article class="mnode mnode-cnc" data-node="3">
+          <div class="mnode-head">
+            <span class="mnode-swatch" style="background:#64748B"></span>
+            <span class="mnode-type">Small CNC Mill #1</span>
+          </div>
+          <strong class="mnode-part" id="mnodePart3">6061-T6 Mounting Bracket</strong>
+          <div class="mnode-meta">
+            <span id="mnodeSpec3">3-Axis · ±0.05mm</span>
+            <b class="mnode-pay" id="mnodePay3">$44 est.</b>
+          </div>
+          <div class="mnode-rate" id="mnodeRate3">~$86/hr est.</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="makers">
     <div class="section-head">
-      <p class="eyebrow">For independent makers &amp; small CNC shops</p>
-      <h2>Turn idle print beds and spindles into real income</h2>
+      <p class="eyebrow">For makers</p>
+      <h2>Earn from idle printer time. Free to join.</h2>
     </div>
     <div class="cards three">
       <article class="card">
-        <span class="card-tag">High-value parts only</span>
-        <h3>€54–88/hr target jobs</h3>
-        <p>Functional jigs, silicone-casting molds, machined mounting brackets, and modular enclosures — not €2 trinkets. Every rate shown is an instant estimate.</p>
+        <h3>Any printer brand</h3>
+        <p>Keep the machine you already own. No hardware install and no fees to register.</p>
       </article>
       <article class="card">
-        <span class="card-tag">74% maker share</span>
-        <h3>Automatic value-chain split</h3>
-        <p>Designed so makers receive ~74%, original designers 8%, and verifiers &amp; tooling split the rest when the photo quorum accepts a job (protocol target — unpaid pilot, no payouts yet).</p>
+        <h3>You choose the rules</h3>
+        <p>Set local pickup and a same-day, 24h, or 48h window. You confirm availability before hours are shown.</p>
       </article>
       <article class="card">
-        <span class="card-tag">Hybrid 3D + CNC</span>
-        <h3>Home printers meet local mills</h3>
-        <p>A single assembly can print polymer housings on three home printers while a neighborhood 3-axis CNC mills the metal bracket.</p>
+        <h3>Your city opens with makers</h3>
+        <p>EmitRun opens city by city wherever makers join. Share city or postal area — no street address.</p>
       </article>
     </div>
-    <div class="founder-box">
-      <p class="eyebrow">Founding Makers &middot; free early-access pilot</p>
-      <h3>Own a 3D printer or CNC? Join the first maker list.</h3>
-      <ul class="founder-list">
-        <li><strong>Free to join.</strong> Registering is an unpaid expression of interest &mdash; no fees, no payment.</li>
-        <li><strong>No hardware install.</strong> Keep using the printer or CNC you already own; the pilot asks for machine details, city or postal area, local pickup, and a typical turnaround window.</li>
-        <li><strong>Built for a simple start.</strong> The protocol design uses a plain Day-1 Job Card plus photo checks, so a job is easy to read and verify.</li>
-        <li><strong>First in line as we scale.</strong> Founding Makers are the first we contact when pilot jobs open, and can hear about material deals for makers.</li>
-      </ul>
-      <p class="founder-note">EmitRun does not route, produce or pay for parts yet. Payouts and splits shown are illustrative estimates, not promises of income. See the <a href="/terms">Pilot Terms</a>.</p>
-    </div>
-    <p class="section-cta"><a class="btn-primary" href="#intake" data-intake-tab="maker">Join as a Founding Maker</a></p>
+    <p class="founder-note">Invite-only unpaid pilot. Payouts are not live yet. Estimates are not a promise of income. See the <a href="/terms">Pilot Terms</a>.</p>
+    <p class="section-cta"><a class="btn-primary" href="#intake" data-intake-tab="maker">Join as a maker — free</a></p>
   </section>
 
-  <!-- EARLY-ACCESS INTAKE: two-sided Maker / Buyer form (stored in our own free database; no third-party form tools) -->
   <section class="section intake" id="intake">
     <span id="join" class="anchor-alias" aria-hidden="true"></span>
     <div class="section-head">
-      <p class="eyebrow">Early access &middot; Founding makers &amp; first buyers</p>
+      <p class="eyebrow">Invite-only early access</p>
       <h2>Join the first EmitRun runs</h2>
-      <p class="intake-lead">Join as a Founding Maker, or request a free pilot quote. Share your city or postal area so we can plan nearby matching, local pickup, or local shipping. Free, unpaid, and live paid routing is not open yet.</p>
+      <p class="intake-lead">Register a machine, or request a free pilot quote. Your city or postal area helps us open city by city. Unpaid — live paid routing is not open yet.</p>
     </div>
 
     <div class="intake-card">
@@ -538,7 +349,6 @@
         </button>
       </div>
 
-      <!-- MAKER FORM -->
       <form class="intake-form" id="formMaker" role="tabpanel" aria-labelledby="tabMaker" data-role="maker" novalidate>
         <fieldset class="field field-full">
           <legend>Machine category <span class="req" aria-hidden="true">*</span></legend>
@@ -570,7 +380,7 @@
 
         <div class="field">
           <label for="makerRate">Target hourly rate <span class="opt">(optional)</span></label>
-          <input type="text" id="makerRate" name="hourly_rate" maxlength="40" placeholder="&euro;45/hr" inputmode="decimal" />
+          <input type="text" id="makerRate" name="hourly_rate" maxlength="40" placeholder="$45/hr" inputmode="decimal" />
         </div>
 
         <fieldset class="field field-full">
@@ -625,9 +435,8 @@
         </div>
       </form>
 
-      <!-- BUYER FORM -->
       <form class="intake-form hidden" id="formBuyer" role="tabpanel" aria-labelledby="tabBuyer" data-role="buyer" novalidate>
-        <p class="intake-value field-full">Snap a photo of a broken part or describe / link a 3D file. We use your city or postal area to plan a nearby match with connected home printers and farms, plus local pickup or local shipping. Turnaround is estimated in hours. Unpaid Stage-0 pilot — live paid routing is not open yet.</p>
+        <p class="intake-value field-full">Snap a photo or describe a 3D file. Share city or postal area and choose local pickup or local shipping. Unpaid Stage-0 pilot — live paid routing is not open yet.</p>
         <p class="intake-eoi field-full"><strong>Unpaid expression of interest.</strong> A pilot quote request is not a binding order: nothing is ordered, produced, shipped or charged. Some parts are never accepted &mdash; see the <a href="/terms#prohibited">Prohibited &amp; Excluded Parts</a> list.</p>
         <div class="field">
           <label for="buyerProject">Part / Project name <span class="req" aria-hidden="true">*</span></label>
@@ -720,69 +529,37 @@
         </div>
       </form>
 
-      <!-- CONFIRMATION -->
       <div class="intake-confirm hidden" id="intakeConfirm" role="status" aria-live="polite" tabindex="-1">
         <div class="confirm-icon" aria-hidden="true">
           <svg width="26" height="26" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="7" fill="#0F7B4F"/><path d="M5 8.2l2 2 4-4.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </div>
         <h3 id="confirmTitle">You are on the early-access list</h3>
         <p id="confirmText">Thanks. We will reply to the contact you shared.</p>
+        <p id="confirmCityNote">We'll let you know when makers in your city are live.</p>
         <p class="confirm-ref">Reference ID: <strong id="confirmId">ER-&hellip;</strong></p>
-        <button type="button" class="btn-ghost" id="confirmReset">Send another</button>
+        <p class="confirm-invite" id="confirmInvite">Know someone with a 3D printer? Share <a href="/#intake?tab=maker">emitrun.com/#intake?tab=maker</a></p>
+        <div class="confirm-actions">
+          <button type="button" class="btn-ghost" id="confirmShare">Share invite</button>
+          <button type="button" class="btn-ghost" id="confirmReset">Send another</button>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- FOR AI AGENTS -->
   <section class="section" id="agents">
     <div class="section-head">
-      <p class="eyebrow">For AI agents &amp; builders</p>
-      <h2>One plain-text prompt teaches any agent to route physical parts</h2>
+      <p class="eyebrow">For AI agents</p>
+      <h2>One prompt teaches an agent to route a physical part</h2>
     </div>
     <div class="agent-box">
       <div class="agent-links">
         <button type="button" class="btn-primary" data-copy-src="/agent-setup/prompt.md">
           <span class="pill-btn-label">Copy agent prompt</span>
         </button>
-        <a class="btn-ghost" href="/agent-setup/prompt.md" target="_blank" rel="noopener">Open /agent-setup/prompt.md</a>
-        <a class="btn-ghost" href="/llms.txt" target="_blank" rel="noopener">Open /llms.txt</a>
-        <a class="btn-ghost" href="https://github.com/EmitRun/protocol" target="_blank" rel="noopener">GitHub: EmitRun/protocol</a>
+        <a class="btn-ghost" href="/agent-setup/prompt.md" target="_blank" rel="noopener">prompt.md</a>
+        <a class="btn-ghost" href="/llms.txt" target="_blank" rel="noopener">llms.txt</a>
       </div>
-      <p class="agent-note">Works with Claude, Gemini, Grok, Cursor, OpenClaw, and MCP clients. Early access — estimates are non-binding and nothing on this site takes payment.</p>
-
-      <div class="agent-flow" id="agentWorkflow">
-        <h3>AI CAD → EmitRun Pilot Workflow</h3>
-        <ol class="flow-steps">
-          <li><strong>Generate the CAD.</strong> Your agent designs the part in <code>build123d</code> or OpenSCAD, or starts from a STEP / STL file.</li>
-          <li><strong>Check it locally.</strong> Export STL and drop it in the <a href="#quote">quote preview</a>: the in-browser DFM &amp; machine fit check reports real dimensions, volume, overhangs, open edges and which printer or CNC beds it fits.</li>
-          <li><strong>Save the Day-1 Job Card.</strong> One click downloads a Markdown Job Card with the geometry, DFM hints, compatible machines and the manual bed-clear + 3-angle photo checklist.</li>
-          <li><strong>Hand off for human review.</strong> A human opens <a href="#intake?tab=buyer" data-intake-tab="buyer">/#intake?tab=buyer</a>, adds city or postal area, chooses local pickup or local shipping, and accepts the pilot terms. EmitRun is an early-access unpaid pilot: there is no live order API, and every request gets a human feasibility review.</li>
-        </ol>
-      </div>
-
-      <div class="compare" id="fabCompare">
-        <article class="compare-col compare-old">
-          <p class="compare-kicker">Typical overseas fab</p>
-          <h3>7–10 Days Overseas Fab</h3>
-          <ul>
-            <li>Often a 7–10 day wait for shipping from overseas factories.</li>
-            <li>Usually no photos during the production run.</li>
-            <li>Broken or wrong parts are often discovered only on arrival.</li>
-            <li>Tooling and shipping overhead weighs heavily on 1–20 unit runs.</li>
-          </ul>
-        </article>
-        <article class="compare-col compare-new">
-          <p class="compare-kicker">EmitRun pilot design</p>
-          <h3>Local Photo-Verified Swarm — Designed For</h3>
-          <ul>
-            <li>Designed to split multi-part jobs across nearby enclosed printers and idle local CNC shops. One public shop-floor study measured about 27% actual CNC metal-cutting time versus 65% perceived.</li>
-            <li>Pilot target: manual start by the maker only after a bed-clear photo.</li>
-            <li>Pilot target: 3-angle verification photos before handoff.</li>
-            <li>Pilot target: faster local turnaround for small batches, confirmed case by case in human review.</li>
-          </ul>
-        </article>
-      </div>
-      <p class="agent-note">Comparison describes the pilot design, not a live service: EmitRun does not route, produce, ship or pay for parts yet. See the <a href="/radar">Signal Radar</a> for the public technical signals behind these ideas.</p>
+      <p class="agent-note">Early access — estimates are non-binding and nothing on this site takes payment. A human submits <a href="#intake?tab=buyer" data-intake-tab="buyer">/#intake?tab=buyer</a> after adding city or postal area and choosing local pickup or local shipping.</p>
     </div>
   </section>
 </main>
@@ -790,10 +567,12 @@
 <footer class="footer">
   <div>
     <strong>EmitRun</strong>
-    <p>Decentralized manufacturing protocol for independent home 3D printers and small local CNC shops. Global by design · Early access.</p>
-    <p class="footer-notice"><strong>Early-Stage Pilot Notice:</strong> EmitRun is an early-stage experimental open-protocol pilot. All quotes, payouts, and swarm splits shown are non-binding estimates; no orders or payments are processed yet. Form submissions are unpaid expressions of interest only. See the <a href="/terms">Early-Access Pilot Terms</a> and <a href="/privacy">Privacy Notice</a>.</p>
+    <p>Global marketplace for nearby home 3D printers and print farms. Opening city by city wherever makers join.</p>
+    <p class="footer-notice"><strong>Invite-only pilot notice:</strong> EmitRun is an early-stage experimental pilot. Quotes and payouts are non-binding estimates; no orders or payments are processed yet. Hours appear only after a local maker confirms availability. At launch, buyers will be able to pay with card (via Stripe), Apple Pay, Google Pay, or PayPal. Form submissions are unpaid expressions of interest only. See the <a href="/terms">Early-Access Pilot Terms</a> and <a href="/privacy">Privacy Notice</a>.</p>
   </div>
   <div class="footer-links">
+    <a href="#stage">Print demo</a>
+    <a href="#agents">For agents</a>
     <a href="/agent-setup/prompt.md">Agent prompt</a>
     <a href="/llms.txt">llms.txt</a>
     <a href="/radar">Signal Radar</a>
@@ -809,8 +588,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/mesh-repair.js?v=20261228-16" defer></script>
-<script src="/viewer3d.js?v=20261228-16" defer></script>
-<script src="/app.js?v=20261228-16" defer></script>
+<script src="/mesh-repair.js?v=20261229-17" defer></script>
+<script src="/viewer3d.js?v=20261229-17" defer></script>
+<script src="/app.js?v=20261229-17" defer></script>
 </body>
 </html>

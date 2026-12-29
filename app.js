@@ -12,7 +12,6 @@
   var hudModelName = $("hudModelName"), hudPhase = $("hudPhase"), hudPayoutTicker = $("hudPayoutTicker");
 
   var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var currentRole = "buyer";
 
   /* ---------- helpers ---------- */
   function fmtBytes(n) {
@@ -21,6 +20,66 @@
     return (n / 1024 / 1024).toFixed(2) + " MB";
   }
   function num(n, d) { return Number(n).toLocaleString("en-US", { maximumFractionDigits: d == null ? 1 : d }); }
+
+  /* Display currency: estimates are stored in USD. Switcher converts for display only. */
+  var CURRENCY_KEY = "emitrun-currency";
+  var FX_FROM_USD = { USD: 1, EUR: 0.92, GBP: 0.79 };
+  var CURRENCY_LOCALE = { USD: "en-US", EUR: "en-IE", GBP: "en-GB" };
+  var currentCurrency = "USD";
+  var lastRendered = null;
+
+  function readSavedCurrency() {
+    try {
+      var saved = localStorage.getItem(CURRENCY_KEY);
+      if (saved === "EUR" || saved === "GBP" || saved === "USD") return saved;
+    } catch (e) {}
+    return "USD";
+  }
+  function convertFromUsd(amountUsd) {
+    var rate = FX_FROM_USD[currentCurrency] || 1;
+    return Number(amountUsd) * rate;
+  }
+  function formatMoney(amountUsd, opts) {
+    var n = convertFromUsd(amountUsd);
+    var digits = opts && opts.cents ? 2 : 0;
+    try {
+      return new Intl.NumberFormat(CURRENCY_LOCALE[currentCurrency] || "en-US", {
+        style: "currency",
+        currency: currentCurrency,
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits
+      }).format(n);
+    } catch (e) {
+      var sym = currentCurrency === "EUR" ? "€" : currentCurrency === "GBP" ? "£" : "$";
+      return sym + n.toFixed(digits);
+    }
+  }
+  function formatMoneyRange(lowUsd, highUsd) {
+    return formatMoney(lowUsd) + "–" + formatMoney(highUsd);
+  }
+  function applyStaticMoney() {
+    document.querySelectorAll("[data-money]").forEach(function (el) {
+      var low = Number(el.getAttribute("data-money"));
+      var high = el.getAttribute("data-money-to");
+      var suffix = el.getAttribute("data-money-suffix") || "";
+      if (!isFinite(low)) return;
+      el.textContent = (high != null && high !== "" ? formatMoneyRange(low, Number(high)) : formatMoney(low)) + suffix;
+    });
+    var rate = $("makerRate");
+    if (rate) rate.placeholder = formatMoney(45) + "/hr";
+  }
+  function setCurrency(code, persist) {
+    currentCurrency = code === "EUR" || code === "GBP" ? code : "USD";
+    if (persist) {
+      try { localStorage.setItem(CURRENCY_KEY, currentCurrency); } catch (e) {}
+    }
+    var sel = $("currencySelect");
+    if (sel && sel.value !== currentCurrency) sel.value = currentCurrency;
+    applyStaticMoney();
+    if (typeof activeScene !== "undefined" && activeScene) updateNodeCards(activeScene, false, false);
+    if (lastRendered && lastRendered.a && lastRendered.plan) renderPlan(lastRendered.a, lastRendered.plan);
+  }
+  currentCurrency = readSavedCurrency();
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function extOf(name) { var m = /\.([a-z0-9]+)$/i.exec(name || ""); return m ? m[1].toLowerCase() : ""; }
   var FORMAT_LABEL = { stl: "STL mesh", step: "STEP CAD (ISO 10303)", stp: "STEP CAD (ISO 10303)", "3mf": "3MF package", obj: "OBJ mesh", zip: "ZIP archive" };
@@ -44,27 +103,12 @@
     });
   }
 
-  /* ---------- Two-Sided Role Toggle ---------- */
-  var buyerSpotlight = $("buyerSpotlight"), makerSpotlight = $("makerSpotlight"), heroLead = $("heroLead");
-  document.querySelectorAll(".role-btn").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      currentRole = btn.dataset.role;
-      document.querySelectorAll(".role-btn").forEach(function (b) {
-        var active = b === btn;
-        b.classList.toggle("active", active);
-        b.setAttribute("aria-selected", active ? "true" : "false");
-      });
-      if (currentRole === "maker") {
-        buyerSpotlight.classList.add("hidden");
-        makerSpotlight.classList.remove("hidden");
-        heroLead.textContent = "Own a 3D printer, farm, or CNC? Join free as a Founding Maker. Share city or postal area, local pickup, and a same-day / 24h / 48h window. Stage-0 unpaid pilot — live paid routing is not open yet.";
-      } else {
-        makerSpotlight.classList.add("hidden");
-        buyerSpotlight.classList.remove("hidden");
-        heroLead.textContent = "Snap a photo of a broken part or drop a 3D file. This Stage-0 unpaid pilot is designed to match nearby connected home printers and farms, with local pickup or local delivery and turnaround estimated in hours. Live paid routing is not open yet.";
-      }
-    });
-  });
+  var currencySelect = $("currencySelect");
+  if (currencySelect) {
+    currencySelect.value = currentCurrency;
+    currencySelect.addEventListener("change", function () { setCurrency(currencySelect.value, true); });
+  }
+  applyStaticMoney();
 
   /* ---------- Procedural 3D Mesh Builders (Zero External Libs) ---------- */
   function pushBox(tris, cx, cy, cz, sx, sy, sz, color, partIdx) {
@@ -128,10 +172,10 @@
       label: "Sensor Enclosure · 4 sub-parts · 3D + CNC",
       tris: tris,
       nodes: [
-        { part: "Sensor Housing Top", spec: "PETG-CF · 0.2mm", pay: 24, rate: "~€58/hr est." },
-        { part: "Cable Gland Carrier", spec: "ASA · 0.16mm", pay: 19, rate: "~€62/hr est." },
-        { part: "PCB Cradle", spec: "PETG · 0.2mm", pay: 16, rate: "~€55/hr est." },
-        { part: "6061-T6 Mounting Bracket", spec: "3-Axis CNC · ±0.05mm", pay: 44, rate: "~€86/hr est." }
+        { part: "Sensor Housing Top", spec: "PETG-CF · 0.2mm", pay: 24, rate: 58 },
+        { part: "Cable Gland Carrier", spec: "ASA · 0.16mm", pay: 19, rate: 62 },
+        { part: "PCB Cradle", spec: "PETG · 0.2mm", pay: 16, rate: 55 },
+        { part: "6061-T6 Mounting Bracket", spec: "3-Axis CNC · ±0.05mm", pay: 44, rate: 86 }
       ]
     };
   }
@@ -153,10 +197,10 @@
       label: "6-Part Modular Desk Lamp · Parallel Swarm",
       tris: tris,
       nodes: [
-        { part: "Weighted Base + Lid", spec: "PLA Matte · 0.2mm", pay: 22, rate: "~€56/hr est." },
-        { part: "Articulated Arms (×2)", spec: "PETG · 0.2mm", pay: 26, rate: "~€61/hr est." },
-        { part: "Faceted Shade + Diffuser", spec: "PLA Translucent", pay: 21, rate: "~€54/hr est." },
-        { part: "CNC Heat-Sink Collar", spec: "6061-T6 · 3-Axis", pay: 32, rate: "~€78/hr est." }
+        { part: "Weighted Base + Lid", spec: "PLA Matte · 0.2mm", pay: 22, rate: 56 },
+        { part: "Articulated Arms (×2)", spec: "PETG · 0.2mm", pay: 26, rate: 61 },
+        { part: "Faceted Shade + Diffuser", spec: "PLA Translucent", pay: 21, rate: 54 },
+        { part: "CNC Heat-Sink Collar", spec: "6061-T6 · 3-Axis", pay: 32, rate: 78 }
       ]
     };
   }
@@ -180,10 +224,10 @@
       label: "12-Part Enclosure Assembly · Parallel Swarm",
       tris: tris,
       nodes: [
-        { part: "Chassis + 2 DIN Rails", spec: "ASA · 0.2mm (3 parts)", pay: 28, rate: "~€64/hr est." },
-        { part: "Top Lid + 2 Vent Grilles", spec: "PETG · 0.2mm (3 parts)", pay: 24, rate: "~€59/hr est." },
-        { part: "4 Bumpers + Front Bezel", spec: "TPU/PETG (5 parts)", pay: 22, rate: "~€57/hr est." },
-        { part: "CNC Rear I/O Plate", spec: "Alu 5052 · ±0.05mm", pay: 38, rate: "~€84/hr est." }
+        { part: "Chassis + 2 DIN Rails", spec: "ASA · 0.2mm (3 parts)", pay: 28, rate: 64 },
+        { part: "Top Lid + 2 Vent Grilles", spec: "PETG · 0.2mm (3 parts)", pay: 24, rate: 59 },
+        { part: "4 Bumpers + Front Bezel", spec: "TPU/PETG (5 parts)", pay: 22, rate: 57 },
+        { part: "CNC Rear I/O Plate", spec: "Alu 5052 · ±0.05mm", pay: 38, rate: 84 }
       ]
     };
   }
@@ -208,8 +252,8 @@
       var pEl = $("mnodePart" + i), sEl = $("mnodeSpec" + i), payEl = $("mnodePay" + i), rEl = $("mnodeRate" + i);
       if (pEl) pEl.textContent = n.part;
       if (sEl) sEl.textContent = n.spec;
-      if (payEl) payEl.textContent = "€" + n.pay + " est.";
-      if (rEl) rEl.textContent = n.rate;
+      if (payEl) payEl.textContent = formatMoney(n.pay) + " est.";
+      if (rEl) rEl.textContent = "~" + formatMoney(n.rate) + "/hr est.";
       var card = document.querySelector('.mnode[data-node="' + i + '"]');
       if (card) {
         card.classList.toggle("routing", !!isRouting);
@@ -296,8 +340,8 @@
     explodeT += (targetExplode - explodeT) * (reducedMotion ? 1 : 0.085);
     if (!dragging && !reducedMotion) rotY += 0.0065;
 
-    // Whole euros so the settled overlay equals the exact sum of the 4 node cards (e.g. "€103 est.").
-    if (hudPayoutTicker) hudPayoutTicker.textContent = "€" + Math.round(displayPay) + " est.";
+    // Whole currency units so the settled overlay equals the exact sum of the 4 node cards.
+    if (hudPayoutTicker) hudPayoutTicker.textContent = formatMoney(Math.round(displayPay)) + " est.";
     updateNodeCards(activeScene, isRouting && explodeT > 0.25, isVerified);
 
     // Clear canvas
@@ -500,10 +544,10 @@
       label: name + " · " + num(parsed.triangles, 0) + " tris",
       tris: out,
       nodes: [
-        { part: "Section A (Front-L)", spec: "FDM · 0.2mm", pay: share, rate: "~€56/hr est." },
-        { part: "Section B (Front-R)", spec: "FDM · 0.2mm", pay: share, rate: "~€58/hr est." },
-        { part: "Section C (Rear-L)", spec: "PETG · 0.2mm", pay: share, rate: "~€55/hr est." },
-        { part: "Section D (Interface)", spec: "CNC / Precision", pay: Math.round(share * 1.4), rate: "~€76/hr est." }
+        { part: "Section A (Front-L)", spec: "FDM · 0.2mm", pay: share, rate: 56 },
+        { part: "Section B (Front-R)", spec: "FDM · 0.2mm", pay: share, rate: 58 },
+        { part: "Section C (Rear-L)", spec: "PETG · 0.2mm", pay: share, rate: 55 },
+        { part: "Section D (Interface)", spec: "CNC / Precision", pay: Math.round(share * 1.4), rate: 76 }
       ]
     };
   }
@@ -613,8 +657,13 @@
         process: plan.process,
         parallel_swarm_nodes: plan.nodes,
         parts_per_node: plan.partsPerNode,
-        estimated_unit_cost_eur: plan.cost,
-        estimated_maker_payout_eur: plan.makerPayout
+        currency: currentCurrency,
+        estimated_unit_cost_usd: plan.cost,
+        estimated_maker_payout_usd: plan.makerPayout,
+        estimated_unit_cost: [Math.round(convertFromUsd(plan.cost[0])), Math.round(convertFromUsd(plan.cost[1]))],
+        estimated_maker_payout: [Math.round(convertFromUsd(plan.makerPayout[0])), Math.round(convertFromUsd(plan.makerPayout[1]))],
+        estimated_unit_cost_eur: [Math.round(plan.cost[0] * FX_FROM_USD.EUR), Math.round(plan.cost[1] * FX_FROM_USD.EUR)],
+        estimated_maker_payout_eur: [Math.round(plan.makerPayout[0] * FX_FROM_USD.EUR), Math.round(plan.makerPayout[1] * FX_FROM_USD.EUR)]
       },
       verification: { method: "decentralized_quorum", passport: "hashed_job_evidence" },
       royalties: { mode: "automatic_value_chain_split", maker_nodes_pct_default: 74 },
@@ -631,8 +680,8 @@
       '</div>' +
       '<div class="metrics">' +
         '<div class="metric"><span>Recommended process</span><strong>' + esc(plan.process) + '</strong></div>' +
-        '<div class="metric"><span>Est. unit cost (instant)</span><strong>€' + plan.cost[0] + '–' + plan.cost[1] + '</strong></div>' +
-        '<div class="metric"><span>Est. maker payout (74%)</span><strong>€' + plan.makerPayout[0] + '–' + plan.makerPayout[1] + '</strong></div>' +
+        '<div class="metric"><span>Est. unit cost (instant)</span><strong>' + formatMoneyRange(plan.cost[0], plan.cost[1]) + '</strong></div>' +
+        '<div class="metric"><span>Est. maker payout (74%)</span><strong>' + formatMoneyRange(plan.makerPayout[0], plan.makerPayout[1]) + '</strong></div>' +
       '</div>' +
       '<div class="plan-rows">' +
         '<div class="plan-row"><b>Parallel Swarm split:</b><span>' + plan.nodes + ' parallel node' + (plan.nodes > 1 ? 's' : '') + ' (' + plan.parts + ' part' + (plan.parts > 1 ? 's' : '') + ')</span></div>' +
@@ -643,8 +692,9 @@
         '<button type="button" class="btn-primary" id="copyDispatchBtn">Copy Agent Dispatch JSON</button>' +
         '<a class="btn-ghost" id="sendPlanBtn" href="#intake?tab=buyer">Send this plan to Pilot Quote ↓</a>' +
       '</div>' +
-      '<p class="plan-disclaimer">Instant estimate based on ' + esc(plan.basis) + '. Early access — not a binding quote or order.</p>';
+      '<p class="plan-disclaimer">Instant estimate based on ' + esc(plan.basis) + '. Shown in ' + esc(currentCurrency) + '. Early access — not a binding quote or order.</p>';
 
+    lastRendered = { a: a, plan: plan };
     lastPlanSummary = { line: planSummaryLine(a, plan), name: a.name, process: processFromPlan(plan) };
     var sendBtn = $("sendPlanBtn");
     if (sendBtn) sendBtn.addEventListener("click", function (e) { e.preventDefault(); sendPlanToIntake(); });
@@ -1012,7 +1062,7 @@
     if (a.dims) bits.push(num(a.dims[0], 0) + " x " + num(a.dims[1], 0) + " x " + num(a.dims[2], 0) + " mm");
     bits.push("Suggested: " + plan.process);
     bits.push(plan.nodes + " parallel node" + (plan.nodes > 1 ? "s" : ""));
-    bits.push("Instant est. EUR " + plan.cost[0] + "-" + plan.cost[1]);
+    bits.push("Instant est. " + currentCurrency + " " + Math.round(convertFromUsd(plan.cost[0])) + "-" + Math.round(convertFromUsd(plan.cost[1])));
     return bits.join(" | ");
   }
   function processFromPlan(plan) {
@@ -1296,6 +1346,8 @@
           $("confirmText").textContent = role === "maker"
             ? "Thanks for joining as a founding maker. We will reach out to the contact you shared before the first routed jobs."
             : "Thanks. We will review your part and reply to the contact you shared with a pilot quote.";
+          var cityNote = $("confirmCityNote");
+          if (cityNote) cityNote.textContent = "We'll let you know when makers in your city are live.";
           $("confirmId").textContent = res.body.id;
           formMaker.classList.add("hidden");
           formBuyer.classList.add("hidden");
@@ -1319,6 +1371,19 @@
         btn.textContent = label;
       });
     });
+  });
+  var confirmShare = $("confirmShare");
+  if (confirmShare) confirmShare.addEventListener("click", function () {
+    var url = "https://emitrun.com/#intake?tab=maker";
+    var text = "Know someone with a 3D printer? Share emitrun.com/#intake?tab=maker";
+    if (navigator.share) {
+      navigator.share({ title: "EmitRun", text: text, url: url }).catch(function () {});
+      return;
+    }
+    copyText(url).then(
+      function () { showToast("Maker invite link copied."); },
+      function () { showToast("Copy emitrun.com/#intake?tab=maker"); }
+    );
   });
   var confirmReset = $("confirmReset");
   if (confirmReset) confirmReset.addEventListener("click", function () {

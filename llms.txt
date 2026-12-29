@@ -1,12 +1,14 @@
 # EmitRun
 
-> EmitRun is being designed to turn a 3D file (STL, STEP, 3MF, OBJ, or a multi-part ZIP) into a routed production run across independent home 3D printers and small local CNC / machining shops (early-access pilot; not live yet). Open protocol. Global by design.
+> EmitRun is a global, invite-only Stage-0 unpaid marketplace pilot: snap a photo or drop a 3D file, see an instant USD price upfront, and match a nearby home printer or print farm for local pickup or delivery. Opening city by city wherever makers join. Not live yet. Default display currency is USD; EUR and GBP are optional display conversions.
 
 ## Key ideas
-- Empowering everyday individuals with small home 3D printers and small local CNC shops to earn independently.
-- Parallel Swarm Printing: multi-part assemblies are split across calibrated local nodes that produce simultaneously.
-- Decentralized Quorum Verification: independent verifiers confirm part quality; evidence is hashed into a job passport.
-- Automatic Value-Chain Royalties (protocol design, not live yet): designed to split accepted-job payouts across makers, designers, verifiers and tooling once paid runs launch.
+- One flow: photo or 3D file in, full price shown upfront, printed near you, pickup or delivery.
+- Maker-first: free to join, any printer brand, earn from idle printer time, makers choose pickup and turnaround.
+- Multi-city rollout: cities open where makers register. The city / postal field drives matching. No live city map and no public maker counts.
+- Hours such as “printed near you in X hours” appear only after a local maker confirms availability.
+- Trust design: two-way ratings for buyers and makers, plus photo-quorum verification. Ratings and paid jobs are not live yet.
+- Parallel Swarm Printing and quorum checks remain protocol design for multi-part jobs.
 
 ## For AI agents
 - [Agent onboarding prompt](https://emitrun.com/agent-setup/prompt.md): full instructions for Claude, Gemini, Grok, Cursor, OpenClaw and MCP clients.
@@ -14,9 +16,9 @@
 
 ## For Makers & Print Farms
 - Maker registration: https://emitrun.com/#intake?tab=maker
-- Free to register, with zero fees or hardware lock-in.
-  Share city or postal area, whether you offer local pickup, and a typical same-day / 24h / 48h turnaround window.
-  Priority local job routing, and a target 74% maker payout once paid runs open.
+- Free to register, any printer brand, zero fees or hardware lock-in.
+- Share city or postal area, whether you offer local pickup, and a typical same-day / 24h / 48h turnaround window.
+- Priority local job routing, and a target 74% maker payout once paid runs open.
 - Upcoming Print-Farm / Custom Dashboard Webhook API: for automated print farms that already run their own dashboards. Signed job webhooks deliver `.3mf` / `.gcode.3mf` files; farms post back status plus bed-clear and 3-angle photo verification without replacing their existing stack. Makers can opt in on the registration form; the API is not live yet.
 
 ## AI CAD → EmitRun Pilot Workflow
@@ -25,14 +27,16 @@
 3. Download the Day-1 Job Card (.md), generated client-side, with geometry, DFM hints, compatible machines and the manual bed-clear + 3-angle photo checklist.
 4. A human submits the pilot quote request at https://emitrun.com/#intake?tab=buyer, including city or postal area and local pickup or local shipping. An optional broken-part photo stays in the browser; only metadata is stored. No live order API; every request gets a human feasibility review.
 
-Overseas fabrication often means a 7–10 day wait with few mid-run photos. The EmitRun pilot is designed for local, photo-verified production across nearby enclosed printers and idle local CNC shops (pilot design target, not a live service).
+The EmitRun pilot is designed for local, photo-verified production across nearby printers and farms, opening city by city wherever makers join (pilot design target, not a live service).
 
 ## Signal Radar
 - [EmitRun Signal Radar](https://emitrun.com/radar): public digest of AI-to-hardware, local CNC and open printer-control signals.
 
 ## Status
-- The website parses STL files client-side and produces instant estimates. Estimates are not binding quotes; nothing is ordered, printed or paid on the site.
-- Stage-0 early-access unpaid pilot: registering a machine or requesting a quote is an expression of interest only; EmitRun does not currently route jobs, print parts, or process payments.
+- The website parses STL files client-side and produces instant estimates in USD by default. The full price is shown upfront. Estimates are not binding quotes; nothing is ordered, printed or paid on the site.
+- Invite-only Stage-0 early-access unpaid pilot: registering a machine or requesting a quote is an expression of interest only; EmitRun does not currently route jobs, print parts, or process payments.
+- After a successful intake submit, the site can show a maker invite link (`https://emitrun.com/#intake?tab=maker`). No tracking scripts.
+- At launch, buyers are planned to pay with card (via Stripe), Apple Pay, Google Pay, or PayPal. Checkout is not live.
 
 ## Links
 - [GitHub](https://github.com/emitrun)

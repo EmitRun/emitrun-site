@@ -41,7 +41,7 @@ A practical handoff path for agents that design hardware. Everything below is lo
 3. **Save the EmitRun Day-1 Job Card.** Click **Download Day-1 Job Card (.md)**. It is generated in the browser (no upload) and lists the part, geometry, DFM hints, compatible machines, and the pilot checklist: manual start only after a bed-clear photo, then 3-angle verification photos before handoff.
 4. **Hand off to a human.** Point the user to https://emitrun.com/#intake?tab=buyer. Only the human submits the pilot quote request, after adding city or postal area, choosing local pickup or local shipping, and accepting the pilot terms. An optional broken-part photo stays in the browser. A human reviews feasibility when the request is reviewed.
 
-**Honest status:** EmitRun is an early-access **unpaid pilot**. There is **no live order, routing or quoting API**; do not claim that a job was submitted, routed, produced or paid. Nothing on emitrun.com takes payment.
+**Honest status:** EmitRun is an invite-only, early-access **unpaid pilot**, opening city by city wherever makers join. There is **no live order, routing or quoting API**; do not claim that a job was submitted, routed, produced or paid. Nothing on emitrun.com takes payment. Show the full price upfront. Do not promise “printed in X hours” until a local maker confirms availability. At launch, buyers are planned to pay with card (via Stripe), Apple Pay, Google Pay, or PayPal.
 
 ### Why local and photo-verified (pilot design)
 Overseas fabrication often means a 7–10 day shipping wait, few or no mid-run photos, and problems discovered only on arrival. EmitRun's pilot is **designed for** splitting multi-part jobs across nearby enclosed printers and idle local CNC shops (one public shop-floor study measured about 27% actual CNC metal-cutting time versus 65% perceived), with manual starts after a bed-clear photo and 3-angle verification photos before handoff. These are pilot design targets, not a live service.
@@ -58,14 +58,15 @@ Overseas fabrication often means a 7–10 day shipping wait, few or no mid-run p
 
 Parallel Swarm node split (proposal): 1 part → 1 node; 2–3 parts → 2 nodes; 4–5 parts → 3 nodes; 6–11 parts → 5 nodes; 12+ parts → 4 or more nodes.
 
-Cost estimate (EUR, instant estimate only), when volume is known:
+Cost estimate (USD by default, instant estimate only), when volume is known:
 - printed grams ≈ volume_cm3 × 1.27 × 0.35 (fill factor)
 - hours ≈ max(0.4, grams / 14)
 - base ≈ 18 + grams × 0.08 + hours × 6.5
-- FDM range ≈ 0.9 × base to 1.35 × base, minimum €29
+- FDM range ≈ 0.9 × base to 1.35 × base, minimum $29
 - Hybrid 3D + CNC ≈ base × 1.6 + 25
 - CNC ≈ max(69, 45 + grams × 2.7 × 0.25 + hours × 38)
 - maker payout ≈ 74% of the unit cost
+- The website displays USD by default and can convert the same estimate to EUR or GBP for display.
 
 When volume is unknown (STEP, or metadata-only files), estimate from format and part count and say so.
 
@@ -87,8 +88,11 @@ When volume is unknown (STEP, or metadata-only files), estimate from format and 
     "process": "FDM 3D Print · Parallel Swarm",
     "parallel_swarm_nodes": 4,
     "parts_per_node": 3,
-    "estimated_unit_cost_eur": [58, 120],
-    "estimated_maker_payout_eur": [43, 89]
+    "currency": "USD",
+    "estimated_unit_cost_usd": [58, 120],
+    "estimated_maker_payout_usd": [43, 89],
+    "estimated_unit_cost_eur": [53, 110],
+    "estimated_maker_payout_eur": [40, 82]
   },
   "verification": { "method": "decentralized_quorum", "passport": "hashed_job_evidence" },
   "royalties": { "mode": "automatic_value_chain_split", "maker_nodes_pct_default": 74 },
