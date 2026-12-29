@@ -1080,7 +1080,10 @@
       proj.dataset.autofilled = "1";
     }
     var radio = formBuyer.querySelector('input[name="process"][value="' + lastPlanSummary.process + '"]');
-    if (radio) radio.checked = true;
+    if (radio) {
+      if (radio.type === "hidden") radio.value = lastPlanSummary.process;
+      else radio.checked = true;
+    }
     scrollToIntake("buyer");
     try { history.replaceState(null, "", "#intake?tab=buyer"); } catch (e) {}
     var region = $("buyerRegion");
@@ -1171,6 +1174,34 @@
     });
   }
 
+  (function bindBuyerCad() {
+    var input = $("buyerCad");
+    if (!input) return;
+    input.addEventListener("change", function () {
+      var file = input.files && input.files[0];
+      var fileEl = $("buyerFile");
+      if (!file || !fileEl) return;
+      var note = file.name + " (kept in your browser, not uploaded)";
+      if (!fileEl.value.trim() || fileEl.dataset.autofilled === "1") {
+        fileEl.value = note;
+        fileEl.dataset.autofilled = "1";
+      }
+    });
+  })();
+
+  function syncBuyerCurrencyFields() {
+    ["buyerSupplierCurrency", "buyerMaxPayCurrency"].forEach(function (id) {
+      var el = $(id);
+      if (el && (currentCurrency === "USD" || currentCurrency === "EUR" || currentCurrency === "GBP")) {
+        el.value = currentCurrency;
+      }
+    });
+  }
+  syncBuyerCurrencyFields();
+  if (currencySelect) {
+    currencySelect.addEventListener("change", syncBuyerCurrencyFields);
+  }
+
   (function bindBuyerPhoto() {
     var input = $("buyerPhoto"), clearBtn = $("buyerPhotoClear");
     if (input) {
@@ -1228,13 +1259,25 @@
       };
     } else {
       var project = val(form, "project");
-      setFieldError($("buyerProject"), $("errBuyerProject"), project ? "" : "Add a part or project name.");
-      if (!project) errors.push($("buyerProject"));
-      var qty = parseInt(val(form, "quantity"), 10);
+      var fileDetails = val(form, "file_details");
+      var cadInput = $("buyerCad");
+      var cadFile = cadInput && cadInput.files && cadInput.files[0];
+      if (cadFile && !fileDetails) fileDetails = cadFile.name + " (kept in your browser, not uploaded)";
+      var photoInput = $("buyerPhoto");
+      var photoFile = photoInput && photoInput.files && photoInput.files[0];
+      var hasPart = !!(project || fileDetails || buyerPhotoState.meta);
+      setFieldError($("buyerProject"), $("errBuyerProject"), hasPart ? "" : "Add a 3D file or link, a photo, or a part name / part number.");
+      if (!hasPart) errors.push($("buyerProject"));
+      var qtyRaw = val(form, "quantity");
+      var qty = qtyRaw ? parseInt(qtyRaw, 10) : 1;
       var qtyOk = qty >= 1 && qty <= 100000;
-      setFieldError($("buyerQty"), $("errBuyerQty"), qtyOk ? "" : "Quantity must be at least 1.");
-      if (!qtyOk) errors.push($("buyerQty"));
-      var proc = form.querySelector('input[name="process"]:checked');
+      var procEl = form.elements["process"];
+      var proc = procEl && procEl.value ? procEl.value : "3D Print";
+      var needed = checkedValue(form, "needed_within");
+      var neededFs = $("buyerNeeded");
+      setFieldError(null, $("errBuyerNeeded"), needed ? "" : "Say when you need the part.");
+      if (neededFs) neededFs.classList.toggle("fieldset-invalid", !needed);
+      if (!needed) errors.push(neededFs);
       var bregion = val(form, "region");
       setFieldError($("buyerRegion"), $("errBuyerRegion"), bregion ? "" : "Add your city or postal area.");
       if (!bregion) errors.push($("buyerRegion"));
@@ -1243,21 +1286,34 @@
       setFieldError(null, $("errBuyerFulfillment"), fulfillment ? "" : "Choose local pickup or local shipping.");
       if (fulFs) fulFs.classList.toggle("fieldset-invalid", !fulfillment);
       if (!fulfillment) errors.push(fulFs);
-      var photoInput = $("buyerPhoto");
-      var photoFile = photoInput && photoInput.files && photoInput.files[0];
       if (photoFile && !buyerPhotoState.meta) {
         setFieldError(photoInput, $("errBuyerPhoto"), "Wait for the photo preview, or remove the file and try again.");
         errors.push(photoInput);
       }
       payload = {
-        project: project,
-        quantity: qtyOk ? qty : null,
-        process: proc ? proc.value : "",
+        project: project || (buyerPhotoState.meta ? "Photo request" : "File request"),
+        quantity: qtyOk ? qty : 1,
+        process: proc,
         region: bregion,
-        timeline: val(form, "timeline"),
-        file_details: val(form, "file_details"),
+        timeline: needed,
+        needed_within: needed,
+        file_details: fileDetails,
         fulfillment: fulfillment
       };
+      var supplierQuote = val(form, "supplier_quote_amount");
+      if (supplierQuote) {
+        payload.supplier_quote_amount = Number(supplierQuote);
+        payload.supplier_quote_currency = val(form, "supplier_quote_currency") || currentCurrency;
+      }
+      var supplierWait = checkedValue(form, "supplier_wait");
+      if (supplierWait) payload.supplier_wait = supplierWait;
+      var maxPay = val(form, "max_pay_amount");
+      if (maxPay) {
+        payload.max_pay_amount = Number(maxPay);
+        payload.max_pay_currency = val(form, "max_pay_currency") || currentCurrency;
+      }
+      var buyerType = checkedValue(form, "buyer_type");
+      if (buyerType) payload.buyer_type = buyerType;
       if (buyerPhotoState.meta) {
         payload.photo = {
           name: buyerPhotoState.meta.name,

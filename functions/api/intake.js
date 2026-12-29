@@ -12,6 +12,10 @@ const MAKER_CATEGORIES = [
 const BUYER_PROCESSES = ["3D Print", "CNC Machining", "Hybrid 3D + CNC Swarm"];
 const BUYER_FULFILLMENT = ["Local pickup", "Local shipping"];
 const MAKER_TURNAROUND = ["same-day", "24h", "48h"];
+const NEEDED_WITHIN = ["4h", "24h", "48h", "no_rush"];
+const SUPPLIER_WAIT = ["same_day", "1-3_days", "1-2_weeks", "3+_weeks", "discontinued"];
+const BUYER_TYPES = ["business", "homeowner", "hobby"];
+const CURRENCIES = ["USD", "EUR", "GBP"];
 const PHOTO_META_KEYS = ["name", "type", "size_bytes", "width", "height", "stored"];
 
 function json(body, status, extra) {
@@ -88,6 +92,20 @@ function photoMeta(raw) {
       stored: "metadata_only"
     }
   };
+}
+
+function moneyAmount(v) {
+  if (v == null || v === "") return { ok: true, value: null };
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < 0 || n > 10000000) return { ok: false, error: "Enter a valid amount." };
+  return { ok: true, value: Math.round(n * 100) / 100 };
+}
+
+function currencyCode(v, fallback) {
+  const code = clean(v, 3).toUpperCase();
+  if (!code) return { ok: true, value: fallback || "USD" };
+  if (!CURRENCIES.includes(code)) return { ok: false, error: "Choose USD, EUR, or GBP." };
+  return { ok: true, value: code };
 }
 
 function refId(role) {
@@ -170,24 +188,74 @@ export async function onRequest(context) {
       payload.webhook_api_opt_in = asBool(data.webhook_api_opt_in);
     }
   } else {
-    const project = clean(data.project, 160);
-    if (!project) return json({ ok: false, error: "Part / project name is required." }, 400);
-    const qty = Number(data.quantity);
-    if (!Number.isInteger(qty) || qty < 1 || qty > 100000) return json({ ok: false, error: "Quantity must be a whole number of at least 1." }, 400);
-    if (!BUYER_PROCESSES.includes(data.process)) return json({ ok: false, error: "Choose a valid process." }, 400);
-    payload.project = project;
-    payload.quantity = qty;
-    payload.process = data.process;
+    const photo = photoMeta(data.photo);
+    if (!photo.ok) return json({ ok: false, error: photo.error }, 400);
+    const fileDetails = clean(data.file_details, 1000);
+    const partNumber = clean(data.part_number, 120);
+    let project = clean(data.project, 160);
+    const neededWithin = clean(data.needed_within, 20);
+    const legacy = !!(project && data.quantity != null && data.quantity !== "" && data.process);
+    if (legacy) {
+      const qty = Number(data.quantity);
+      if (!Number.isInteger(qty) || qty < 1 || qty > 100000) return json({ ok: false, error: "Quantity must be a whole number of at least 1." }, 400);
+      if (!BUYER_PROCESSES.includes(data.process)) return json({ ok: false, error: "Choose a valid process." }, 400);
+      payload.project = project;
+      payload.quantity = qty;
+      payload.process = data.process;
+    } else {
+      if (!project && !partNumber && !fileDetails && !photo.value) {
+        return json({ ok: false, error: "Add a 3D file or link, a photo, or a part name / part number." }, 400);
+      }
+      if (!neededWithin) return json({ ok: false, error: "Say when you need the part." }, 400);
+      if (!NEEDED_WITHIN.includes(neededWithin)) return json({ ok: false, error: "Choose a valid needed-within window." }, 400);
+      project = project || partNumber || (photo.value ? "Photo request" : "File request");
+      const qty = data.quantity == null || data.quantity === "" ? 1 : Number(data.quantity);
+      if (!Number.isInteger(qty) || qty < 1 || qty > 100000) return json({ ok: false, error: "Quantity must be a whole number of at least 1." }, 400);
+      const process = data.process && BUYER_PROCESSES.includes(data.process) ? data.process : "3D Print";
+      payload.project = project;
+      payload.quantity = qty;
+      payload.process = process;
+      payload.needed_within = neededWithin;
+    }
+    if (partNumber) payload.part_number = partNumber;
     payload.region = region;
-    payload.timeline = clean(data.timeline, 80);
-    payload.file_details = clean(data.file_details, 1000);
+    payload.timeline = clean(data.timeline, 80) || neededWithin;
+    payload.file_details = fileDetails;
     const fulfillment = clean(data.fulfillment, 40);
     if (fulfillment) {
       if (!BUYER_FULFILLMENT.includes(fulfillment)) return json({ ok: false, error: "Choose local pickup or local shipping." }, 400);
       payload.fulfillment = fulfillment;
     }
-    const photo = photoMeta(data.photo);
-    if (!photo.ok) return json({ ok: false, error: photo.error }, 400);
+    if (neededWithin && !payload.needed_within) {
+      if (!NEEDED_WITHIN.includes(neededWithin)) return json({ ok: false, error: "Choose a valid needed-within window." }, 400);
+      payload.needed_within = neededWithin;
+    }
+    const supplierWait = clean(data.supplier_wait, 20);
+    if (supplierWait) {
+      if (!SUPPLIER_WAIT.includes(supplierWait)) return json({ ok: false, error: "Choose a valid supplier wait." }, 400);
+      payload.supplier_wait = supplierWait;
+    }
+    const buyerType = clean(data.buyer_type, 20);
+    if (buyerType) {
+      if (!BUYER_TYPES.includes(buyerType)) return json({ ok: false, error: "Choose who the part is for." }, 400);
+      payload.buyer_type = buyerType;
+    }
+    const quoteAmt = moneyAmount(data.supplier_quote_amount);
+    if (!quoteAmt.ok) return json({ ok: false, error: quoteAmt.error }, 400);
+    if (quoteAmt.value != null) {
+      const quoteCur = currencyCode(data.supplier_quote_currency, "USD");
+      if (!quoteCur.ok) return json({ ok: false, error: quoteCur.error }, 400);
+      payload.supplier_quote_amount = quoteAmt.value;
+      payload.supplier_quote_currency = quoteCur.value;
+    }
+    const maxPay = moneyAmount(data.max_pay_amount);
+    if (!maxPay.ok) return json({ ok: false, error: maxPay.error }, 400);
+    if (maxPay.value != null) {
+      const maxCur = currencyCode(data.max_pay_currency, "USD");
+      if (!maxCur.ok) return json({ ok: false, error: maxCur.error }, 400);
+      payload.max_pay_amount = maxPay.value;
+      payload.max_pay_currency = maxCur.value;
+    }
     if (photo.value) payload.photo = photo.value;
   }
 
