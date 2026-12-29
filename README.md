@@ -2,7 +2,7 @@
 
 Source for [https://emitrun.com](https://emitrun.com): the public EmitRun site and the client-side 3D DFM / mesh-repair workbench.
 
-The `main` branch is the site currently served at emitrun.com (asset version `?v=20261229-17` on this preview branch).
+The `main` branch is the site currently served at emitrun.com (asset version `?v=20261229-18` on this preview branch).
 
 ## Architecture
 

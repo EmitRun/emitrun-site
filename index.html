@@ -6,31 +6,31 @@
 <title>EmitRun — Photo or 3D file in. Instant price. Printed near you.</title>
 <meta name="description" content="Snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it printed by a maker near you. Invite-only pilot, opening city by city." />
 <meta name="theme-color" content="#FBFBFD" />
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261229-17" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261229-18" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261229-17" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261229-18" />
 <link rel="canonical" href="https://emitrun.com/" />
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="EmitRun for AI agents" />
 <meta property="og:title" content="EmitRun — Photo or 3D file in. Instant price. Printed near you." />
 <meta property="og:description" content="Snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it printed by a maker near you. Invite-only pilot, opening city by city." />
 <meta property="og:url" content="https://emitrun.com/" />
 <meta property="og:type" content="website" />
-<meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261229-17" />
+<meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261229-18" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="EmitRun — Photo or 3D file in. Instant price. Printed near you." />
 <meta name="twitter:description" content="Snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it printed by a maker near you. Invite-only pilot, opening city by city." />
-<meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261229-17" />
-<link rel="stylesheet" href="/styles.css?v=20261229-17" />
-<script src="/theme.js?v=20261229-17"></script>
+<meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261229-18" />
+<link rel="stylesheet" href="/styles.css?v=20261229-18" />
+<script src="/theme.js?v=20261229-18"></script>
 </head>
 <body>
 <a class="skip" href="#quote">Skip to quote</a>
 
 <header class="header">
   <a class="brand" href="/" aria-label="EmitRun home">
-    <img src="/logo-mark.png?v=20261229-17" alt="" width="32" height="32" class="brand-mark" />
+    <img src="/logo-mark.png?v=20261229-18" alt="" width="32" height="32" class="brand-mark" />
     <span>EmitRun</span>
   </a>
   <nav class="nav-links" aria-label="Primary">
@@ -56,10 +56,10 @@
 <main>
   <section class="hero" id="hero">
     <p class="hero-kicker">Invite-only early access · unpaid pilot · live checkout is not open yet</p>
-    <h1>Photo or 3D file in. Instant price. Printed near you.</h1>
-    <p class="hero-lead">Pickup or delivery. Opening city by city wherever makers join.</p>
+    <h1>Equipment down? Get the part made nearby, same day where available.</h1>
+    <p class="hero-lead">Broken knob, clip, bracket, gear, or housing. Pickup or delivery. Opening city by city wherever makers join.</p>
     <div class="hero-cta">
-      <a class="btn-primary" href="#quote">Get an instant quote</a>
+      <a class="btn-primary" href="#intake" data-intake-tab="buyer">Request a nearby part</a>
       <a class="btn-ghost hero-maker-btn" href="#intake" data-intake-tab="maker">Join as a maker</a>
     </div>
     <p class="pay-note">At launch: pay with card (via Stripe), Apple Pay, Google Pay, or PayPal. This pilot does not take payment.</p>
@@ -79,8 +79,8 @@
     <div class="storyboard storyboard-4">
       <article class="story-card">
         <div class="story-num">01</div>
-        <h3>Photo or 3D file</h3>
-        <p>Snap a broken part, or drop STL, STEP, 3MF, OBJ, or ZIP.</p>
+        <h3>File, photo, or part number</h3>
+        <p>Drop STL, 3MF, or STEP, or send a photo or manufacturer part number.</p>
       </article>
       <article class="story-card">
         <div class="story-num">02</div>
@@ -182,7 +182,7 @@
       <div class="plan-card" id="planCard" aria-live="polite">
         <div class="plan-empty" id="planEmpty">
           <p class="plan-kicker">Instant estimate</p>
-          <p class="plan-empty-text">Drop a file to see process, nearby split, and an instant USD price. Estimates are not orders.</p>
+          <p class="plan-empty-text">Drop a file to see process, nearby split, and an instant price. Estimates are not orders.</p>
         </div>
         <div class="plan-body hidden" id="planBody"></div>
       </div>
@@ -344,7 +344,7 @@
           <span class="intake-tab-sub">Founding Maker</span>
         </button>
         <button type="button" class="intake-tab" role="tab" id="tabBuyer" aria-controls="formBuyer" aria-selected="false" tabindex="-1" data-tab="buyer">
-          <span class="intake-tab-kicker">Pilot quote</span>
+          <span class="intake-tab-kicker">Make a part</span>
           <span class="intake-tab-sub">Unpaid expression of interest</span>
         </button>
       </div>
@@ -436,27 +436,56 @@
       </form>
 
       <form class="intake-form hidden" id="formBuyer" role="tabpanel" aria-labelledby="tabBuyer" data-role="buyer" novalidate>
-        <p class="intake-value field-full">Snap a photo or describe a 3D file. Share city or postal area and choose local pickup or local shipping. Unpaid Stage-0 pilot — live paid routing is not open yet.</p>
-        <p class="intake-eoi field-full"><strong>Unpaid expression of interest.</strong> A pilot quote request is not a binding order: nothing is ordered, produced, shipped or charged. Some parts are never accepted &mdash; see the <a href="/terms#prohibited">Prohibited &amp; Excluded Parts</a> list.</p>
-        <div class="field">
-          <label for="buyerProject">Part / Project name <span class="req" aria-hidden="true">*</span></label>
-          <input type="text" id="buyerProject" name="project" maxlength="160" placeholder="Custom assembly jig" required aria-describedby="errBuyerProject" />
+        <p class="intake-value field-full">Two ways in: upload a ready-made 3D file or paste a link, or send a photo or part number. We check whether a maker nearby can make it. This is not automatic photo-to-3D.</p>
+        <p class="intake-eoi field-full"><strong>Unpaid expression of interest.</strong> A pilot request is not a binding order: nothing is ordered, produced, shipped or charged. Invite-only — live checkout is not open yet. Some parts are never accepted — see the <a href="/terms#prohibited">Prohibited &amp; Excluded Parts</a> list.</p>
+
+        <input type="hidden" name="process" value="3D Print" />
+        <div class="field field-full buyer-way">
+          <label for="buyerCad">Upload a 3D file <span class="opt">(STL / 3MF / STEP)</span></label>
+          <input type="file" id="buyerCad" accept=".stl,.3mf,.step,.stp" aria-describedby="buyerCadHelp" />
+          <p class="field-help" id="buyerCadHelp">The file stays in your browser. We only store the file name with your unpaid request.</p>
+        </div>
+
+        <div class="field field-full">
+          <label for="buyerFile">Or paste a file link</label>
+          <textarea id="buyerFile" name="file_details" rows="2" maxlength="1000" aria-describedby="buyerFileHelp" placeholder="https://… STL, 3MF, or STEP. Dropping a file in the quote preview fills this in."></textarea>
+          <p class="field-help" id="buyerFileHelp">A link or file name is enough. Do not paste a street address.</p>
+          <p class="field-hint" id="buyerFileHint" hidden>Pre-filled from the production plan above. Your file itself stays in your browser and is never uploaded.</p>
+        </div>
+
+        <div class="field field-full buyer-way">
+          <p class="buyer-way-lead"><strong>No file?</strong> Send a photo or part number and we'll check if a maker nearby can make it.</p>
+          <label for="buyerPhoto">Photo of the broken part</label>
+          <input type="file" id="buyerPhoto" name="broken_part_photo" accept="image/*" aria-describedby="buyerPhotoTip buyerPhotoMeta errBuyerPhoto" />
+          <p class="field-help" id="buyerPhotoTip">Tip: place a ruler or coin next to the part for scale. We do not turn photos into 3D files automatically.</p>
+          <div class="photo-preview hidden" id="buyerPhotoPreview" hidden>
+            <img id="buyerPhotoThumb" alt="Preview of the selected broken-part photo" width="96" height="96" />
+            <div class="photo-preview-meta">
+              <strong id="buyerPhotoName"></strong>
+              <span id="buyerPhotoMeta"></span>
+              <button type="button" class="btn-ghost btn-sm" id="buyerPhotoClear">Remove photo</button>
+            </div>
+          </div>
+          <p class="field-help">The photo stays in your browser. We only store file name, type, size, and pixel dimensions.</p>
+          <p class="field-err" id="errBuyerPhoto" hidden></p>
+        </div>
+
+        <div class="field field-full">
+          <label for="buyerProject">Part name or manufacturer part number</label>
+          <input type="text" id="buyerProject" name="project" maxlength="160" placeholder="e.g. oven knob, or ACME-2147" aria-describedby="errBuyerProject" />
           <p class="field-err" id="errBuyerProject" hidden></p>
         </div>
 
-        <div class="field">
-          <label for="buyerQty">Quantity <span class="req" aria-hidden="true">*</span></label>
-          <input type="number" id="buyerQty" name="quantity" min="1" max="100000" step="1" value="1" required inputmode="numeric" aria-describedby="errBuyerQty" />
-          <p class="field-err" id="errBuyerQty" hidden></p>
-        </div>
-
         <fieldset class="field field-full">
-          <legend>Process needed <span class="req" aria-hidden="true">*</span></legend>
-          <div class="pill-checks" id="buyerProcess">
-            <label class="pill-check"><input type="radio" name="process" value="3D Print" checked /><span>3D Print</span></label>
-            <label class="pill-check"><input type="radio" name="process" value="CNC Machining" /><span>CNC Machining</span></label>
-            <label class="pill-check"><input type="radio" name="process" value="Hybrid 3D + CNC Swarm" /><span>Hybrid 3D + CNC Swarm</span></label>
+          <legend>Needed within <span class="req" aria-hidden="true">*</span></legend>
+          <div class="pill-checks" id="buyerNeeded">
+            <label class="pill-check"><input type="radio" name="needed_within" value="4h" /><span>4h</span></label>
+            <label class="pill-check"><input type="radio" name="needed_within" value="24h" /><span>24h</span></label>
+            <label class="pill-check"><input type="radio" name="needed_within" value="48h" /><span>48h</span></label>
+            <label class="pill-check"><input type="radio" name="needed_within" value="no_rush" /><span>No rush</span></label>
           </div>
+          <p class="field-help">Same day only where a local maker confirms availability. This unpaid pilot is not a live SLA.</p>
+          <p class="field-err" id="errBuyerNeeded" hidden></p>
         </fieldset>
 
         <div class="field">
@@ -466,43 +495,65 @@
           <p class="field-err" id="errBuyerRegion" hidden></p>
         </div>
 
-        <div class="field">
-          <label for="buyerTimeline">Timeline</label>
-          <input type="text" id="buyerTimeline" name="timeline" maxlength="80" placeholder="e.g. same-day, 24h, or 48h" />
-        </div>
-
-        <fieldset class="field field-full">
+        <fieldset class="field">
           <legend>Handover preference <span class="req" aria-hidden="true">*</span></legend>
           <div class="pill-checks" id="buyerFulfillment">
             <label class="pill-check"><input type="radio" name="fulfillment" value="Local pickup" /><span>Local pickup</span></label>
             <label class="pill-check"><input type="radio" name="fulfillment" value="Local shipping" /><span>Local shipping</span></label>
           </div>
-          <p class="field-help">Local shipping means nearby delivery in your city or postal area, not overseas freight.</p>
+          <p class="field-help">Local shipping means nearby delivery in your city or postal area.</p>
           <p class="field-err" id="errBuyerFulfillment" hidden></p>
         </fieldset>
 
-        <div class="field field-full">
-          <label for="buyerFile">File details / link</label>
-          <textarea id="buyerFile" name="file_details" rows="3" maxlength="1000" aria-describedby="buyerFileHelp" placeholder="Describe the part, or paste a link to your STL / STEP / 3MF / ZIP. Dropping a file above fills this in automatically."></textarea>
-          <p class="field-help" id="buyerFileHelp">On mobile without a file? Just describe the part + rough dimensions (e.g. 120×60×20mm, ABS/PETG-CF, qty 4).</p>
-          <p class="field-hint" id="buyerFileHint" hidden>Pre-filled from the production plan above. Your file itself stays in your browser and is never uploaded.</p>
-        </div>
-
-        <div class="field field-full">
-          <label for="buyerPhoto">Upload a photo of your broken part <span class="opt">(optional)</span></label>
-          <input type="file" id="buyerPhoto" name="broken_part_photo" accept="image/*" aria-describedby="buyerPhotoTip buyerPhotoMeta errBuyerPhoto" />
-          <p class="field-help" id="buyerPhotoTip">Tip: place a ruler or coin next to the part for scale.</p>
-          <div class="photo-preview hidden" id="buyerPhotoPreview" hidden>
-            <img id="buyerPhotoThumb" alt="Preview of the selected broken-part photo" width="96" height="96" />
-            <div class="photo-preview-meta">
-              <strong id="buyerPhotoName"></strong>
-              <span id="buyerPhotoMeta"></span>
-              <button type="button" class="btn-ghost btn-sm" id="buyerPhotoClear">Remove photo</button>
+        <details class="field field-full optional-block">
+          <summary>Help us price it (optional)</summary>
+          <div class="optional-grid">
+            <div class="field">
+              <label for="buyerQty">Quantity</label>
+              <input type="number" id="buyerQty" name="quantity" min="1" max="100000" step="1" value="1" inputmode="numeric" />
             </div>
+            <div class="field">
+              <label for="buyerSupplierQuote">Supplier quote</label>
+              <div class="money-row">
+                <input type="number" id="buyerSupplierQuote" name="supplier_quote_amount" min="0" step="0.01" inputmode="decimal" placeholder="Amount" />
+                <select id="buyerSupplierCurrency" name="supplier_quote_currency" class="currency-field" aria-label="Supplier quote currency">
+                  <option value="USD" selected>USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="GBP">GBP</option>
+                </select>
+              </div>
+            </div>
+            <fieldset class="field field-full">
+              <legend>Supplier wait</legend>
+              <div class="pill-checks" id="buyerSupplierWait">
+                <label class="pill-check"><input type="radio" name="supplier_wait" value="same_day" /><span>Same day</span></label>
+                <label class="pill-check"><input type="radio" name="supplier_wait" value="1-3_days" /><span>1–3 days</span></label>
+                <label class="pill-check"><input type="radio" name="supplier_wait" value="1-2_weeks" /><span>1–2 weeks</span></label>
+                <label class="pill-check"><input type="radio" name="supplier_wait" value="3+_weeks" /><span>3+ weeks</span></label>
+                <label class="pill-check"><input type="radio" name="supplier_wait" value="discontinued" /><span>Discontinued</span></label>
+              </div>
+            </fieldset>
+            <div class="field field-full">
+              <label for="buyerMaxPay">Most you'd pay locally</label>
+              <div class="money-row">
+                <input type="number" id="buyerMaxPay" name="max_pay_amount" min="0" step="0.01" inputmode="decimal" placeholder="Amount" />
+                <select id="buyerMaxPayCurrency" name="max_pay_currency" class="currency-field" aria-label="Local price currency">
+                  <option value="USD" selected>USD</option>
+                  <option value="EUR">EUR</option>
+                  <option value="GBP">GBP</option>
+                </select>
+              </div>
+            </div>
+            <fieldset class="field field-full">
+              <legend>Who it's for</legend>
+              <div class="pill-checks" id="buyerWho">
+                <label class="pill-check"><input type="radio" name="buyer_type" value="business" /><span>Business or repair shop</span></label>
+                <label class="pill-check"><input type="radio" name="buyer_type" value="homeowner" /><span>Homeowner</span></label>
+                <label class="pill-check"><input type="radio" name="buyer_type" value="hobby" /><span>Hobby</span></label>
+              </div>
+            </fieldset>
           </div>
-          <p class="field-help">The photo stays in your browser. We only store file name, type, size, and pixel dimensions with your unpaid pilot request.</p>
-          <p class="field-err" id="errBuyerPhoto" hidden></p>
-        </div>
+        </details>
 
         <div class="field field-full">
           <label for="buyerContact">Contact <span class="req" aria-hidden="true">*</span></label>
@@ -518,13 +569,15 @@
           <p class="field-err" id="errBuyerTerms" hidden></p>
         </div>
 
+        <p class="trust-line field-full">Material and fit noted per part. Free reprint if it doesn't fit. Not for safety-critical parts (brakes, gas, electrical safety, medical, etc.). Unpaid invite-only pilot — no live checkout.</p>
+
         <div class="hp" hidden aria-hidden="true">
           <label for="buyerWebsite">Website</label>
           <input type="text" id="buyerWebsite" name="website_url" tabindex="-1" autocomplete="off" />
         </div>
 
         <div class="intake-actions field-full">
-          <button type="submit" class="btn-primary intake-submit">Request pilot quote</button>
+          <button type="submit" class="btn-primary intake-submit">Request a nearby part</button>
           <p class="intake-status" role="status" aria-live="polite"></p>
         </div>
       </form>
@@ -588,8 +641,8 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/mesh-repair.js?v=20261229-17" defer></script>
-<script src="/viewer3d.js?v=20261229-17" defer></script>
-<script src="/app.js?v=20261229-17" defer></script>
+<script src="/mesh-repair.js?v=20261229-18" defer></script>
+<script src="/viewer3d.js?v=20261229-18" defer></script>
+<script src="/app.js?v=20261229-18" defer></script>
 </body>
 </html>

@@ -216,7 +216,7 @@ html[data-theme="dark"] .hud-quorum{
   padding:8px 12px;pointer-events:none;
 }
 .hud-metric{display:flex;flex-direction:column;gap:1px}
-.hud-label{font-size:11px;color:#94A3B8;font-weight:500}
+.hud-label{font-size:12px;color:#94A3B8;font-weight:500}
 .hud-metric strong{font-size:13.5px;color:#F8FAFC;font-variant-numeric:tabular-nums}
 
 /* Routing SVG Rail */
@@ -273,7 +273,7 @@ html[data-theme="dark"] .hud-quorum{
   display:flex;flex-direction:column;gap:8px;
 }
 .story-art svg{display:block;width:100%;height:auto;border-radius:12px}
-.story-num{font-size:11.5px;font-weight:800;color:var(--accent);letter-spacing:.06em}
+.story-num{font-size:12px;font-weight:800;color:var(--accent);letter-spacing:.06em}
 .story-card h3{margin:0;font-size:16px;color:var(--dark);letter-spacing:-.01em}
 .story-card p{margin:0;font-size:13.5px;color:var(--muted)}
 
@@ -335,7 +335,7 @@ html[data-theme="dark"] .hud-quorum{
 /* Cards */
 .cards{display:grid;grid-template-columns:1fr;gap:14px}
 .card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px}
-.card-tag{display:inline-block;font-size:11.5px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:3px 9px;border-radius:999px;margin-bottom:8px}
+.card-tag{display:inline-block;font-size:12px;font-weight:700;color:var(--accent);background:var(--accent-soft);padding:3px 9px;border-radius:999px;margin-bottom:8px}
 .card h3{margin:0 0 6px;font-size:17px;color:var(--dark)}
 .card p{margin:0;font-size:14px;color:var(--muted)}
 
@@ -1103,10 +1103,11 @@ html[data-theme="dark"] .compare-new .compare-kicker{color:#FDBA74}
   overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;
 }
 .currency-switch{display:inline-flex;align-items:center}
-.currency-switch select{
+.currency-switch select,
+.currency-field{
   min-height:44px;padding:0 28px 0 12px;border-radius:999px;
   border:1px solid var(--line);background:#fff;color:var(--dark);
-  font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;
+  font:inherit;font-size:16px;font-weight:600;cursor:pointer;
 }
 .hero{
   display:block;
@@ -1124,7 +1125,7 @@ html[data-theme="dark"] .compare-new .compare-kicker{color:#FDBA74}
 .hero h1{
   font-size:clamp(32px,6vw,56px);
   line-height:1.05;
-  max-width:16ch;
+  max-width:18ch;
 }
 .hero-lead{
   margin:16px 0 0;
@@ -1174,9 +1175,38 @@ html[data-theme="dark"] .compare-new .compare-kicker{color:#FDBA74}
 @media (max-width:767px){
   .hero{padding-top:28px}
   .hero h1{max-width:none}
-  .header{flex-wrap:wrap}
-  .header-actions{width:100%;justify-content:flex-end;flex-wrap:wrap}
+  .header{flex-wrap:nowrap;align-items:center}
+  .header-actions{width:auto;justify-content:flex-end;flex-wrap:nowrap;margin-left:auto}
+  .theme-label{display:none}
+  .theme-toggle{padding:0 10px}
 }
+@media (max-width:430px){
+  .header{padding-left:12px;padding-right:12px;gap:8px}
+  .header-actions{gap:4px}
+  .currency-switch select{padding:0 8px;min-width:0}
+  .nav-cta{padding:0 10px;font-size:12.5px}
+  .brand span{font-size:16px}
+}
+@media (max-width:400px){
+  .pill-text{display:none}
+  .pill-link{display:none}
+}
+.buyer-way-lead{margin:0 0 8px;font-size:14.5px;color:var(--dark)}
+.optional-block{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft)}
+.optional-block summary{cursor:pointer;font-weight:700;color:var(--dark);min-height:44px;display:flex;align-items:center}
+.optional-grid{display:grid;gap:12px;margin-top:12px}
+.money-row{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px}
+.money-row input,.currency-field{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:#fff;padding:10px 12px;font:inherit;font-size:16px;color:var(--ink)}
+@media (max-width:430px){
+  .pay-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .pay-row li{justify-content:center}
+  .intake-submit{width:100%;min-height:48px}
+}
+html[data-theme="dark"] .optional-block{background:#151927;border-color:var(--line)}
+html[data-theme="dark"] .optional-block summary,
+html[data-theme="dark"] .buyer-way-lead{color:#F8FAFC}
+html[data-theme="dark"] .money-row input,
+html[data-theme="dark"] .currency-field{background:#0F121D;color:#F8FAFC;border-color:var(--line)}
 html[data-theme="dark"] .currency-switch select,
 html[data-theme="dark"] .pay-row li{
   background:#0F121D;color:#F8FAFC;border-color:var(--line);

@@ -4,6 +4,8 @@
 
 ## Key ideas
 - One flow: photo or 3D file in, full price shown upfront, printed near you, pickup or delivery.
+- Business-rescue use case: repair techs, shops, and small businesses with equipment down can request a nearby replacement part, same day where a local maker confirms availability.
+- Buyer request: upload a ready-made 3D file (STL / 3MF / STEP) or paste a link, or send a photo or manufacturer part number. EmitRun does not promise automatic photo-to-3D.
 - Maker-first: free to join, any printer brand, earn from idle printer time, makers choose pickup and turnaround.
 - Multi-city rollout: cities open where makers register. The city / postal field drives matching. No live city map and no public maker counts.
 - Hours such as “printed near you in X hours” appear only after a local maker confirms availability.
@@ -25,7 +27,7 @@
 1. Generate the CAD in build123d or OpenSCAD, or start from STEP / STL.
 2. Export STL and drop it at https://emitrun.com/#quote for the in-browser DFM & Machine Fit Check (real bounding box, volume, overhangs, open edges, printer / CNC bed fit). The file stays in the browser.
 3. Download the Day-1 Job Card (.md), generated client-side, with geometry, DFM hints, compatible machines and the manual bed-clear + 3-angle photo checklist.
-4. A human submits the pilot quote request at https://emitrun.com/#intake?tab=buyer, including city or postal area and local pickup or local shipping. An optional broken-part photo stays in the browser; only metadata is stored. No live order API; every request gets a human feasibility review.
+4. A human submits the pilot request at https://emitrun.com/#intake?tab=buyer with a 3D file/link, photo, or part name / manufacturer part number, plus needed-within window, city or postal area, and local pickup or local shipping. A broken-part photo stays in the browser; only metadata is stored. No live order API; every request gets a human feasibility review. There is no automatic photo-to-3D.
 
 The EmitRun pilot is designed for local, photo-verified production across nearby printers and farms, opening city by city wherever makers join (pilot design target, not a live service).
 
