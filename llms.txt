@@ -1,6 +1,6 @@
 # EmitRun
 
-> EmitRun is a global, invite-only Stage-0 unpaid marketplace pilot: snap a photo or drop a 3D file, see an instant USD price upfront, and match a nearby home printer or print farm for local pickup or delivery. Opening city by city wherever makers join. Not live yet. Default display currency is USD; EUR and GBP are optional display conversions.
+> EmitRun is a global, invite-only Stage-0 unpaid marketplace pilot: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it printed by a maker near you. Opening city by city wherever makers join. Not live yet. Default display currency is USD; EUR and GBP are optional display conversions.
 
 ## Key ideas
 - One flow: photo or 3D file in, full price shown upfront, printed near you, pickup or delivery.
