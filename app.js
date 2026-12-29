@@ -57,11 +57,11 @@
       if (currentRole === "maker") {
         buyerSpotlight.classList.add("hidden");
         makerSpotlight.classList.remove("hidden");
-        heroLead.textContent = "Own a 3D printer or CNC? Join free as a Founding Maker — early-access pilot, nothing to install, first in line as pilot jobs open.";
+        heroLead.textContent = "Own a 3D printer, farm, or CNC? Join free as a Founding Maker. Share city or postal area, local pickup, and a same-day / 24h / 48h window. Stage-0 unpaid pilot — live paid routing is not open yet.";
       } else {
         makerSpotlight.classList.add("hidden");
         buyerSpotlight.classList.remove("hidden");
-        heroLead.textContent = "Drop a 3D file to preview it free in your browser, or request a free pilot quote. Printer or CNC owners can join free as Founding Makers.";
+        heroLead.textContent = "Snap a photo of a broken part or drop a 3D file. This Stage-0 unpaid pilot is designed to match nearby connected home printers and farms, with local pickup or local delivery and turnaround estimated in hours. Live paid routing is not open yet.";
       }
     });
   });
@@ -1047,6 +1047,99 @@
     if (input) { if (msg) input.setAttribute("aria-invalid", "true"); else input.removeAttribute("aria-invalid"); }
   }
   function val(form, name) { var el = form.elements[name]; return el && typeof el.value === "string" ? el.value.trim() : ""; }
+  function checkedValue(form, name) {
+    var el = form.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : "";
+  }
+
+  var buyerPhotoState = { meta: null, url: null };
+  var PHOTO_MAX_BYTES = 12 * 1024 * 1024;
+
+  function clearBuyerPhoto() {
+    var input = $("buyerPhoto"), preview = $("buyerPhotoPreview"), thumb = $("buyerPhotoThumb");
+    buyerPhotoState = { meta: null, url: null };
+    if (input) input.value = "";
+    if (thumb) thumb.removeAttribute("src");
+    if (preview) { preview.classList.add("hidden"); preview.hidden = true; }
+    setFieldError(input, $("errBuyerPhoto"), "");
+  }
+
+  function renderBuyerPhotoPreview(meta) {
+    var preview = $("buyerPhotoPreview"), thumb = $("buyerPhotoThumb");
+    var nameEl = $("buyerPhotoName"), metaEl = $("buyerPhotoMeta");
+    if (!preview || !thumb || !meta) return;
+    buyerPhotoState = { meta: meta, url: meta.preview || null };
+    if (meta.preview) thumb.src = meta.preview;
+    if (nameEl) nameEl.textContent = meta.name;
+    var bits = [meta.type || "image", fmtBytes(meta.size_bytes)];
+    if (meta.width && meta.height) bits.push(meta.width + " × " + meta.height + " px");
+    if (metaEl) metaEl.textContent = bits.join(" · ");
+    preview.hidden = false;
+    preview.classList.remove("hidden");
+  }
+
+  function readBuyerPhoto(file) {
+    return new Promise(function (resolve) {
+      if (!file) { resolve(null); return; }
+      var type = String(file.type || "");
+      var name = String(file.name || "");
+      var looksImage = type.indexOf("image/") === 0 || /\.(jpe?g|png|gif|webp|bmp|heic|heif)$/i.test(name);
+      if (!looksImage) {
+        resolve({ error: "Please choose an image file (photo)." });
+        return;
+      }
+      if (file.size > PHOTO_MAX_BYTES) {
+        resolve({ error: "Please choose a photo smaller than 12 MB. The image stays in your browser." });
+        return;
+      }
+      var reader = new FileReader();
+      reader.onload = function () {
+        var dataUrl = String(reader.result || "");
+        var img = new Image();
+        img.onload = function () {
+          resolve({
+            meta: {
+              name: name.slice(0, 120) || "photo",
+              type: (type || "image/*").slice(0, 80),
+              size_bytes: file.size,
+              width: img.naturalWidth || 0,
+              height: img.naturalHeight || 0,
+              stored: "metadata_only",
+              preview: dataUrl
+            }
+          });
+        };
+        img.onerror = function () {
+          resolve({ error: "Could not read that image. Try a JPG, PNG, or WebP photo." });
+        };
+        img.src = dataUrl;
+      };
+      reader.onerror = function () {
+        resolve({ error: "Could not read that image. Try a JPG, PNG, or WebP photo." });
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  (function bindBuyerPhoto() {
+    var input = $("buyerPhoto"), clearBtn = $("buyerPhotoClear");
+    if (input) {
+      input.addEventListener("change", function () {
+        var file = input.files && input.files[0];
+        if (!file) { clearBuyerPhoto(); return; }
+        readBuyerPhoto(file).then(function (res) {
+          if (!res || res.error) {
+            clearBuyerPhoto();
+            setFieldError(input, $("errBuyerPhoto"), (res && res.error) || "Could not read that photo.");
+            return;
+          }
+          setFieldError(input, $("errBuyerPhoto"), "");
+          renderBuyerPhotoPreview(res.meta);
+        });
+      });
+    }
+    if (clearBtn) clearBtn.addEventListener("click", function () { clearBuyerPhoto(); });
+  })();
 
   function validateIntake(form) {
     var role = form.dataset.role, errors = [], payload;
@@ -1060,9 +1153,29 @@
       setFieldError($("makerModels"), $("errMakerModels"), models ? "" : "Tell us which machine model(s) you run.");
       if (!models) errors.push($("makerModels"));
       var region = val(form, "region");
-      setFieldError($("makerRegion"), $("errMakerRegion"), region ? "" : "Add your city and country.");
+      setFieldError($("makerRegion"), $("errMakerRegion"), region ? "" : "Add your city or postal area.");
       if (!region) errors.push($("makerRegion"));
-      payload = { categories: cats, models: models, materials: val(form, "materials"), region: region, hourly_rate: val(form, "hourly_rate") };
+      var pickup = checkedValue(form, "local_pickup");
+      var pickupFs = $("makerPickup");
+      setFieldError(null, $("errMakerPickup"), pickup ? "" : "Say whether you offer local pickup.");
+      if (pickupFs) pickupFs.classList.toggle("fieldset-invalid", !pickup);
+      if (!pickup) errors.push(pickupFs);
+      var turnaround = checkedValue(form, "turnaround");
+      var turnFs = $("makerTurnaround");
+      setFieldError(null, $("errMakerTurnaround"), turnaround ? "" : "Pick a typical turnaround window.");
+      if (turnFs) turnFs.classList.toggle("fieldset-invalid", !turnaround);
+      if (!turnaround) errors.push(turnFs);
+      var webhook = form.elements["webhook_api_opt_in"];
+      payload = {
+        categories: cats,
+        models: models,
+        materials: val(form, "materials"),
+        region: region,
+        hourly_rate: val(form, "hourly_rate"),
+        local_pickup: pickup === "yes",
+        turnaround: turnaround,
+        webhook_api_opt_in: !!(webhook && webhook.checked)
+      };
     } else {
       var project = val(form, "project");
       setFieldError($("buyerProject"), $("errBuyerProject"), project ? "" : "Add a part or project name.");
@@ -1073,9 +1186,38 @@
       if (!qtyOk) errors.push($("buyerQty"));
       var proc = form.querySelector('input[name="process"]:checked');
       var bregion = val(form, "region");
-      setFieldError($("buyerRegion"), $("errBuyerRegion"), bregion ? "" : "Add a target delivery region.");
+      setFieldError($("buyerRegion"), $("errBuyerRegion"), bregion ? "" : "Add your city or postal area.");
       if (!bregion) errors.push($("buyerRegion"));
-      payload = { project: project, quantity: qtyOk ? qty : null, process: proc ? proc.value : "", region: bregion, timeline: val(form, "timeline"), file_details: val(form, "file_details") };
+      var fulfillment = checkedValue(form, "fulfillment");
+      var fulFs = $("buyerFulfillment");
+      setFieldError(null, $("errBuyerFulfillment"), fulfillment ? "" : "Choose local pickup or local shipping.");
+      if (fulFs) fulFs.classList.toggle("fieldset-invalid", !fulfillment);
+      if (!fulfillment) errors.push(fulFs);
+      var photoInput = $("buyerPhoto");
+      var photoFile = photoInput && photoInput.files && photoInput.files[0];
+      if (photoFile && !buyerPhotoState.meta) {
+        setFieldError(photoInput, $("errBuyerPhoto"), "Wait for the photo preview, or remove the file and try again.");
+        errors.push(photoInput);
+      }
+      payload = {
+        project: project,
+        quantity: qtyOk ? qty : null,
+        process: proc ? proc.value : "",
+        region: bregion,
+        timeline: val(form, "timeline"),
+        file_details: val(form, "file_details"),
+        fulfillment: fulfillment
+      };
+      if (buyerPhotoState.meta) {
+        payload.photo = {
+          name: buyerPhotoState.meta.name,
+          type: buyerPhotoState.meta.type,
+          size_bytes: buyerPhotoState.meta.size_bytes,
+          width: buyerPhotoState.meta.width,
+          height: buyerPhotoState.meta.height,
+          stored: "metadata_only"
+        };
+      }
     }
     var terms = form.elements["pilot_terms_accepted"];
     var termsOk = !!(terms && terms.checked);
@@ -1094,10 +1236,36 @@
 
   [formMaker, formBuyer].forEach(function (form) {
     if (!form) return;
-    form.addEventListener("input", function (e) {
-      var t = e.target;
-      if (t && t.getAttribute("aria-invalid") === "true") t.removeAttribute("aria-invalid");
-    });
+    function clearEditedError(t) {
+      if (!t) return;
+      if (t.getAttribute && t.getAttribute("aria-invalid") === "true") t.removeAttribute("aria-invalid");
+      var errId = t.getAttribute && t.getAttribute("aria-describedby");
+      if (errId) {
+        errId.split(/\s+/).forEach(function (id) {
+          var err = $(id);
+          if (err && err.classList.contains("field-err")) { err.textContent = ""; err.hidden = true; }
+        });
+      }
+      var group = t.closest && (t.closest(".pill-checks") || t.closest("fieldset"));
+      if (group) {
+        group.classList.remove("fieldset-invalid");
+        var host = group.closest("fieldset") || group;
+        host.classList.remove("fieldset-invalid");
+        var fsErr = host.querySelector(".field-err");
+        if (fsErr) { fsErr.textContent = ""; fsErr.hidden = true; }
+      }
+      if (t.name === "pilot_terms_accepted") {
+        var termsErr = $(form.dataset.role === "maker" ? "errMakerTerms" : "errBuyerTerms");
+        if (termsErr) { termsErr.textContent = ""; termsErr.hidden = true; }
+      }
+      var status = form.querySelector(".intake-status");
+      if (status && status.classList.contains("err")) {
+        status.textContent = "";
+        status.classList.remove("err");
+      }
+    }
+    form.addEventListener("input", function (e) { clearEditedError(e.target); });
+    form.addEventListener("change", function (e) { clearEditedError(e.target); });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var status = form.querySelector(".intake-status");
@@ -1135,6 +1303,7 @@
           intakeConfirm.dataset.role = role;
           intakeConfirm.focus({ preventScroll: true });
           form.reset();
+          if (role === "buyer") clearBuyerPhoto();
           status.textContent = "";
         } else if (res.status === 200 && res.body && res.body.ok) {
           status.textContent = "Thanks.";
@@ -1155,6 +1324,7 @@
   if (confirmReset) confirmReset.addEventListener("click", function () {
     setIntakeTab(intakeConfirm.dataset.role || "maker", false);
     var first = (intakeConfirm.dataset.role === "buyer" ? formBuyer : formMaker);
+    if (intakeConfirm.dataset.role === "buyer") clearBuyerPhoto();
     var inp = first && first.querySelector("input:not([type=hidden])");
     if (inp) inp.focus();
   });
