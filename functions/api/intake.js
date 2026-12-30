@@ -2,6 +2,7 @@
 // Stores no raw IP address and writes no personal data to logs.
 import { R2_LIMITS, UPLOADS_PAUSED, reserveUpload, rollbackUpload } from "../_shared/r2-quota.js";
 import { verifyUploadTurnstile } from "../_shared/turnstile.js";
+import { checkSafety, safetyResponse } from "../_shared/safety.js";
 import { notifyLater } from "../_shared/notify.js";
 
 const MAX_BYTES = 8 * 1024;
@@ -558,6 +559,14 @@ async function handleIntake(context, state) {
   }
 
   const data = body.data && typeof body.data === "object" && !Array.isArray(body.data) ? body.data : {};
+  if (role === "buyer") {
+    const unsafe = checkSafety(
+      data.project, data.file_details, data.part_number, data.part_description, data.description, data.photo_description,
+      data.photo && typeof data.photo === "object" ? data.photo.name : "",
+      upload && !upload.photo ? upload.name : ""
+    );
+    if (unsafe) return json(safetyResponse(unsafe), 422);
+  }
   const contact = clean(body.contact, 160);
   if (contact.length < 3) return json({ ok: false, error: "A contact (email, X handle, or GitHub handle) is required." }, 400);
 

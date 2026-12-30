@@ -74,11 +74,11 @@ function head({ title, description, canonical, ld }) {
 <script type="application/ld+json">
 ${JSON.stringify(ld, null, 2).replace(/</g, "\\u003c")}
 </script>
-<link rel="stylesheet" href="/site-announcement.css?v=1" />
+<link rel="stylesheet" href="/site-announcement.css?v=2" />
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<aside class="site-announcement" aria-label="Announcement"><div class="site-announcement-message"><span class="site-announcement-new">New</span><span>Use EmitRun inside Grok and Claude</span></div><div class="site-announcement-actions"><a href="/connect/grok">Add to Grok</a><a href="/connect/claude">Add to Claude</a></div></aside>
+<aside class="site-announcement" aria-label="Announcement"><div class="site-announcement-message"><span class="site-announcement-new">New</span><span class="site-announcement-long">Use EmitRun inside Grok and Claude</span><span class="site-announcement-short">EmitRun in Grok &amp; Claude</span></div><div class="site-announcement-actions"><a href="/connect/grok">Add to Grok</a><a href="/connect/claude">Add to Claude</a></div></aside>
 
 ${header}
 `;

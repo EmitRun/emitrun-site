@@ -143,9 +143,21 @@
   }
 
   /* Step 2: results with match cards */
+  function showUnsafe(u) {
+    results.innerHTML = "";
+    say("");
+    var card = el("div", "pm-card");
+    card.setAttribute("role", "status");
+    card.appendChild(el("p", "pm-final-title", u.title || "We can't make this one safely"));
+    if (u.reason) card.appendChild(el("p", "pm-card-model", u.reason));
+    if (u.suggestion) card.appendChild(el("p", "pm-card-model", u.suggestion));
+    results.appendChild(card);
+  }
+
   function show(data) {
     lastData = data;
     results.innerHTML = "";
+    if (data.unsafe) { showUnsafe(data.unsafe); return; }
     var matches = data.matches || [];
     say(matches.length ? "Found " + matches.length + (matches.length === 1 ? " match" : " matches") : (data.no_match ? "We don't have this part yet" : "No close match in our parts list yet"));
     var head = el("div", "pm-result-head");
@@ -329,6 +341,7 @@
         var b = res.body || {};
         var saved = (res.status === 201 && b.ok && b.id) || (res.status === 503 && b.saved === true && b.id);
         if (!saved) {
+          if (b.code === "unsafe_part" && b.unsafe) { showUnsafe(b.unsafe); return; }
           submit.disabled = false;
           msg.textContent = b.error || "Could not send your request. Please try again.";
           return;

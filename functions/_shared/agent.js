@@ -1,6 +1,7 @@
 // EmitRun keyless agent interface: parts search, unpaid text-only requests, AI referral counting.
 // No file uploads, no R2 writes, no raw IP addresses, no cookies.
 import { PARTS, PILOT_NOTE, findModel, publicPart, searchParts } from "./parts-catalog.js";
+import { checkSafety, safetyResponse } from "./safety.js";
 import { notifyLater } from "./notify.js";
 
 export const AGENT_LIMITS = Object.freeze({ perVisitorPerDay: 5, globalPerDay: 500, maxBodyBytes: 4 * 1024 });
@@ -169,6 +170,11 @@ async function readBody(request) {
 // `parsed` is { body } or { error }. Returns { status, body }.
 export async function createAgentRequest(env, request, parsed, now = Date.now(), context = null) {
   if (parsed.error) return { status: 400, body: { ok: false, error: parsed.error } };
+  const input = parsed.body;
+  if (input && typeof input === "object" && !Array.isArray(input)) {
+    const unsafe = checkSafety(input.part_description, input.photo_description, input.model_number, input.measurements_mm, input.model_url);
+    if (unsafe) return { status: 400, body: safetyResponse(unsafe) };
+  }
   const checked = validateAgentRequest(parsed.body);
   if (checked.error) return { status: 400, body: { ok: false, error: checked.error } };
   const db = env && env.DB;

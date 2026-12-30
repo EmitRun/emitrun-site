@@ -53,6 +53,9 @@ EmitRun (emitrun.com) is a local, on-demand manufacturing network. It is not emi
 - For 3D designers: [Let people get your model printed nearby](https://emitrun.com/designers)
 - MCP server: `POST https://emitrun.com/mcp` (JSON-RPC 2.0, Streamable HTTP, stateless) with tools `search_parts`, `request_part` and `check_request_status`. Discovery: https://emitrun.com/.well-known/mcp.json
 
+## What we can't make
+- EmitRun does not take requests for mains electrical parts, gas parts, parts that hold heat, flame or pressure, vehicle and child-safety parts, medical devices, weight-bearing climbing or lifting gear, weapons, or parts that touch hot food. Suggest contacting the manufacturer or a qualified repairer. See https://emitrun.com/agents#what-we-cant-make.
+
 ## For AI agents
 - [Use EmitRun in your AI assistant](https://emitrun.com/connect): setup guides for Grok, Claude, ChatGPT, Gemini and Cursor.
 - [EmitRun for AI agents](https://emitrun.com/agents): tools, request fields, consent and pilot limits.

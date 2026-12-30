@@ -1,5 +1,6 @@
 // POST /api/photo-match: a visitor's photo of a broken part is described by free Cloudflare Workers AI,
 // matched against the parts catalog, and the matches are returned. Photos are processed in memory and never stored.
+import { checkPhotoSafety } from "../_shared/safety.js";
 import { searchParts } from "../_shared/parts-catalog.js";
 import { embedPhoto, rankByPicture } from "../_shared/picture-match.js";
 import { turnstileConfig } from "../_shared/turnstile.js";
@@ -7,7 +8,7 @@ import { isEmail, MAIL_LIMITS } from "../_shared/notify.js";
 
 export const PHOTO_LIMITS = Object.freeze({ visitorDaily: 10, aiDaily: 300, maxBytes: 3 * 1024 * 1024 });
 export const VISION_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct";
-const PROMPT = "Look at this photo of a broken or missing household part. Reply with 3 to 8 short English keywords naming the part, the object it belongs to and any visible brand, separated by commas. No sentences.";
+const PROMPT = "Look at this photo of a broken or missing household part. Reply with 3 to 8 short English keywords naming the part, the object it belongs to and any visible brand, separated by commas. No sentences. If the main object carries mains electricity, handles gas, heat, flame or pressure, or is for vehicle or child safety, medical use, climbing or lifting, weapons, or contact with hot food, begin your reply with the word unsafe followed by a comma.";
 const FALLBACK = { ok: false, fallback: true, search_url: "/parts/search", message: "Photo matching is not available right now. Type what's broken instead." };
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -185,6 +186,11 @@ export async function onRequest({ request, env }) {
   keywords = kw;
   photoVec = vec;
   if (!keywords && !photoVec) return json(FALLBACK, 503);
+  const unsafe = checkPhotoSafety(keywords);
+  if (unsafe) {
+    const description = keywords.replace(/^unsafe\b[\s,:.-]*/i, "");
+    return json({ ok: true, description: description || "a part we could not describe", matches: [], unsafe, emailed: false });
+  }
   // Picture ranking when the embedding worked; otherwise the earlier keyword-only matching.
   const pictureRanked = Boolean(photoVec);
   const matches = pictureRanked ? rankByPicture(photoVec, keywords) : matchKeywords(keywords);
