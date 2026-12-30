@@ -56,6 +56,7 @@ export async function logSearchMiss(env, rawQuery, source, now = Date.now()) {
     if (!query) return false;
     const src = source === "agent" ? "agent" : "web";
     const day = dayOf(now);
+    await db.prepare("DELETE FROM part_search_misses WHERE day < ?1").bind(dayOf(now - 365 * 86400000)).run();
     const r = await db.prepare(
       "INSERT INTO part_search_misses (day, query, source, count) " +
       "SELECT ?1, ?2, ?3, 1 WHERE EXISTS (SELECT 1 FROM part_search_misses WHERE day = ?1 AND query = ?2 AND source = ?3) " +

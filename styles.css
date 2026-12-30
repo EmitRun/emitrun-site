@@ -1373,6 +1373,8 @@ html:not([data-theme="light"]) .legal a:is(.btn-primary,.btn-primary:hover,.btn-
 .hero-snap{margin-top:22px}
 .hero-snap-btn{min-height:60px;padding:0 34px;font-size:1.2rem;border-radius:14px;width:100%;max-width:360px}
 .hero-snap-btn:focus-visible,.photo-match-btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.hero-photo-notice{margin:10px 0 0;max-width:560px;font-size:13px;line-height:1.5;color:var(--muted);overflow-wrap:anywhere}
+.hero-photo-notice a{color:var(--ink);text-decoration:underline;font-weight:600}
 .hero-describe{margin:10px 0 0}
 .hero-describe a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:underline;font-size:15px}
 .hero-photo-extra{margin-top:4px}
