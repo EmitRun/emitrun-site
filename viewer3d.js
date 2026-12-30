@@ -152,7 +152,7 @@
       plateId: "bambu",
       showOverhangs: true,
       showOpenEdges: true,
-      theme: document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light",
+      theme: document.documentElement.getAttribute("data-theme") !== "light" ? "dark" : "light",
       model: null,
       fitsCurrentPlate: true,
       rafId: 0,

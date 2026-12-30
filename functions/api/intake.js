@@ -300,12 +300,15 @@ async function htmlFormResponse(response, state) {
   const html = '<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
     '<meta name="viewport" content="width=device-width, initial-scale=1" />' +
     '<meta name="robots" content="noindex" />' +
+    '<meta name="color-scheme" content="dark light" />' +
+    '<meta name="theme-color" content="#06060E" />' +
+    '<script src="/theme.js?v=20261230-23"></script>' +
     '<title>EmitRun — Local Manufacturing ' + (ok ? 'Request Received' : 'Request Error') + '</title>' +
     '<link rel="stylesheet" href="/styles.css" />' +
-    '<style>body{background:#fff;color:#111827;font-family:system-ui,sans-serif;margin:0;display:block;min-height:0}' +
+    '<style>body{background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;margin:0;display:block;min-height:0}' +
     '.intake-result{box-sizing:border-box;max-width:40rem;margin:0 auto;padding:32px 20px;font-size:16px;line-height:1.6;overflow-wrap:anywhere}' +
-    '.intake-result h1{font-size:28px;line-height:1.25}.intake-result a{color:#1d4ed8;text-decoration:underline;display:inline-flex;align-items:center;min-height:44px;margin-right:20px}</style>' +
-    '</head><body><main class="intake-result"><p><strong>EmitRun</strong></p><h1>' + escapeHtml(heading) + '</h1>' +
+    '.intake-result h1{font-size:28px;line-height:1.25}.intake-result a{color:var(--blue);text-decoration:underline;display:inline-flex;align-items:center;min-height:44px;margin-right:20px}</style>' +
+    '</head><body><main class="intake-result"><header class="header intake-result-header"><strong>EmitRun</strong><button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">&#9728;</span><span class="theme-label">Light</span></button></header><h1>' + escapeHtml(heading) + '</h1>' +
     paragraphs.map((x, i) => '<p' + (!ok && i === 0 ? ' role="alert"' : '') + '>' + escapeHtml(x) + '</p>').join('') +
     '<nav aria-label="Continue"><a href="' + anchor + '">Back to the forms</a><a href="/">EmitRun homepage</a></nav></main></body></html>';
   return new Response(html, {
@@ -315,7 +318,7 @@ async function htmlFormResponse(response, state) {
       "Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
       "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
-      "Content-Security-Policy": "default-src 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+      "Content-Security-Policy": "default-src 'none'; script-src " + state.origin + "/theme.js; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
       "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
       "Referrer-Policy": "strict-origin-when-cross-origin"
     }
@@ -329,7 +332,8 @@ export async function onRequest(context) {
   const isForm = /^(multipart\/form-data|application\/x-www-form-urlencoded)\b/i.test(type);
   const state = {
     html: request.method === "POST" && isForm && /text\/html/i.test(accept) && !/application\/json/i.test(accept),
-    role: null
+    role: null,
+    origin: new URL(request.url).origin
   };
   const response = await handleIntake(context, state);
   return state.html ? htmlFormResponse(response, state) : response;

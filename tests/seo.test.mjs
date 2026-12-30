@@ -116,3 +116,4 @@ await import("./agent-flow.test.mjs");
 await import("./public-models.test.mjs");
 
 await import("./designer-links.test.mjs");
+await import("./theme.test.mjs");

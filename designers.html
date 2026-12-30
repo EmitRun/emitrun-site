@@ -13,13 +13,14 @@
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="For 3D Designers: Let People Get Your Model Printed Nearby — EmitRun Local Manufacturing" />
 <meta name="twitter:description" content="For 3D designers: add a Print nearby link to your model description so people can get your model printed by a maker nearby through EmitRun local manufacturing." />
-<meta name="theme-color" content="#FBFBFD" />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#06060E" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261230-20" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261230-20" />
 <link rel="canonical" href="https://emitrun.com/designers" />
-<link rel="stylesheet" href="/styles.css?v=20261230-22" />
-<script src="/theme.js?v=20261230-20"></script>
+<link rel="stylesheet" href="/styles.css?v=20261230-23" />
+<script src="/theme.js?v=20261230-23"></script>
 <script src="/designers.js?v=20261230-22" defer></script>
 </head>
 <body>
@@ -35,6 +36,9 @@
     <a href="/terms">Pilot Terms</a>
     <a href="/privacy">Privacy Notice</a>
   </nav>
+  <div class="header-actions">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">&#9728;</span><span class="theme-label">Light</span></button>
+  </div>
 </header>
 
 <main id="main" class="legal designers-page">
@@ -61,12 +65,13 @@
   <noscript><p>Without JavaScript: put your model URL after <code>https://emitrun.com/print?model=</code>.</p></noscript>
 
   <h2>3. Optional badge</h2>
-  <p><img src="/assets/print-nearby-badge.svg" alt="Print nearby · EmitRun" width="220" height="44" /></p>
+  <p><img class="badge-preview-dark" src="/assets/print-nearby-badge.png" srcset="/assets/print-nearby-badge@2x.png 2x" alt="Print nearby · EmitRun" width="220" height="55" /> <img class="badge-preview-light" src="/assets/print-nearby-badge-light.png" srcset="/assets/print-nearby-badge-light@2x.png 2x" alt="Print nearby · EmitRun (light)" width="220" height="55" /></p>
+  <p>The preview shows the badge for your current theme. For light backgrounds, change <code>print-nearby-badge@2x.png</code> to <code>print-nearby-badge-light@2x.png</code> in the HTML or Markdown below. If a site strips images, use the plain text line from step 1.</p>
   <p>HTML:</p>
-  <textarea class="copy-box" readonly rows="5" aria-label="Badge HTML to copy" data-box="html">&lt;a href="https://emitrun.com/print?model=&lt;your model URL&gt;"&gt;&lt;img src="https://emitrun.com/assets/print-nearby-badge.svg" alt="Print nearby · EmitRun" width="220" height="44"&gt;&lt;/a&gt;</textarea>
+  <textarea class="copy-box" readonly rows="5" aria-label="Badge HTML to copy" data-box="html">&lt;a href="https://emitrun.com/print?model=&lt;your model URL&gt;"&gt;&lt;img src="https://emitrun.com/assets/print-nearby-badge@2x.png" alt="Print nearby · EmitRun" width="220" height="55"&gt;&lt;/a&gt;</textarea>
   <p><button type="button" class="btn-primary" data-copy="html">Copy HTML</button> <span class="copy-status" role="status"></span></p>
   <p>Markdown:</p>
-  <textarea class="copy-box" readonly rows="5" aria-label="Badge Markdown to copy" data-box="md">[![Print nearby · EmitRun](https://emitrun.com/assets/print-nearby-badge.svg)](https://emitrun.com/print?model=&lt;your model URL&gt;)</textarea>
+  <textarea class="copy-box" readonly rows="5" aria-label="Badge Markdown to copy" data-box="md">[![Print nearby · EmitRun](https://emitrun.com/assets/print-nearby-badge@2x.png)](https://emitrun.com/print?model=&lt;your model URL&gt;)</textarea>
   <p><button type="button" class="btn-primary" data-copy="md">Copy Markdown</button> <span class="copy-status" role="status"></span></p>
   <p class="print-note">Some model sites remove images or links from descriptions. A plain text line always works.</p>
 

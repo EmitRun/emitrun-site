@@ -44,13 +44,14 @@ ${matches.map((p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a>: ${
 <meta name="twitter:title" content="${title}" />
 <meta name="twitter:description" content="${description}" />
 <meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
-<meta name="theme-color" content="#FBFBFD" />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#06060E" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261230-20" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261230-20" />
 <link rel="canonical" href="https://emitrun.com/parts/" />
-<link rel="stylesheet" href="/styles.css?v=20261230-21" />
-<script src="/theme.js?v=20261230-20"></script>
+<link rel="stylesheet" href="/styles.css?v=20261230-23" />
+<script src="/theme.js?v=20261230-23"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -67,7 +68,7 @@ ${matches.map((p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a>: ${
     <a href="/privacy">Privacy Notice</a>
   </nav>
   <div class="header-actions">
-    <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Dark mode" title="Switch to Dark mode"><span class="theme-icon" aria-hidden="true">&#9790;</span><span class="theme-label">Dark</span></button>
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">&#9728;</span><span class="theme-label">Light</span></button>
     <a class="nav-cta" href="/#intake?tab=buyer">Request a part</a>
   </div>
 </header>
