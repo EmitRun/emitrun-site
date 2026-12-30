@@ -1368,3 +1368,18 @@ html:not([data-theme="light"]) .legal a:is(.btn-primary,.btn-primary:hover,.btn-
 @keyframes pmPop{0%{transform:scale(.3);opacity:0}100%{transform:scale(1);opacity:1}}
 .pm-done-ref{font-weight:700;font-size:1.1rem}
 @media (prefers-reduced-motion:reduce){.pm-scan-line{top:50%}}
+
+/* Camera-first hero: one big Snap button, a quiet describe link, maker button further down */
+.hero-snap{margin-top:22px}
+.hero-snap-btn{min-height:60px;padding:0 34px;font-size:1.2rem;border-radius:14px;width:100%;max-width:360px}
+.hero-snap-btn:focus-visible,.photo-match-btn:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.hero-describe{margin:10px 0 0}
+.hero-describe a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:underline;font-size:15px}
+.hero-photo-extra{margin-top:4px}
+.hero-photo-extra:not(:has(.photo-match-email:focus)):not(:has(iframe)) .photo-match-email{opacity:.85}
+.hero .photo-match-status{margin-top:10px}
+.hero .photo-match-results{margin-top:10px}
+.hero-maker-row{margin-top:26px}
+@media (max-width:420px){
+  .hero-snap-btn{width:100%;max-width:none}
+}

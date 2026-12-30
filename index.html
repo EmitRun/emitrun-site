@@ -24,7 +24,7 @@
 <meta name="twitter:title" content="EmitRun — Local Manufacturing, Dispatched by Your AI Agent" />
 <meta name="twitter:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Invite-only pilot, opening city by city." />
 <meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
-<link rel="stylesheet" href="/styles.css?v=20261230-26" />
+<link rel="stylesheet" href="/styles.css?v=20261230-28" />
 <script src="/theme.js?v=20261230-23"></script>
 <script type="application/ld+json">
 {
@@ -104,12 +104,23 @@
 </header>
 
 <main>
-  <section class="hero" id="hero">
+  <section class="hero photo-match" id="photoMatch" aria-labelledby="heroTitle">
     <p class="hero-kicker">Invite-only early access · unpaid pilot · live checkout is not open yet</p>
-    <h1>Equipment down? Get the part made nearby, same day where available.</h1>
+    <h1 id="heroTitle">Broken? Snap it. Get the part made nearby.</h1>
+    <div class="hero-snap">
+      <label class="photo-match-btn hero-snap-btn" for="photoMatchInput">&#128247; Snap a photo</label>
+      <input type="file" id="photoMatchInput" accept="image/*" capture="environment" hidden />
+    </div>
+    <p class="hero-describe"><a href="/parts/search">No photo? Describe it instead</a></p>
+    <noscript><p class="hero-describe"><a href="#intake" data-intake-tab="buyer">No JavaScript? Use the request form instead</a></p></noscript>
+    <div class="photo-match-actions hero-photo-extra">
+      <input type="email" id="photoMatchEmail" class="photo-match-email" maxlength="254" placeholder="Email me the matches (optional)" aria-label="Email me the matches (optional)" autocomplete="email" />
+      <div id="photoMatchTurnstile"></div>
+    </div>
+    <p class="photo-match-status" id="photoMatchStatus" role="status" aria-live="polite"></p>
+    <div class="photo-match-results" id="photoMatchResults" aria-live="polite"></div>
     <p class="hero-lead">Broken knob, clip, bracket, gear, or housing. Pickup or delivery. Opening city by city wherever makers join.</p>
-    <div class="hero-cta">
-      <a class="btn-primary" href="#intake" data-intake-tab="buyer">Request a nearby part</a>
+    <div class="hero-cta hero-maker-row">
       <a class="btn-ghost hero-maker-btn" href="#intake" data-intake-tab="maker">Join as a maker</a>
     </div>
     <p class="pay-note">At launch: pay with card (via Stripe), Apple Pay, Google Pay, or PayPal. This pilot does not take payment.</p>
@@ -119,24 +130,6 @@
       <li>Google Pay</li>
       <li>PayPal</li>
     </ul>
-  </section>
-
-  <section class="photo-match" id="photoMatch" aria-labelledby="photoMatchTitle">
-    <div class="photo-match-card">
-      <div class="photo-match-text">
-        <h2 id="photoMatchTitle">Snap a photo of your broken part</h2>
-        <p>Take or choose a photo and we suggest the closest matching parts. The photo is analysed by AI and stored only if you send a request.</p>
-        <noscript><p><a href="/parts/search">No JavaScript? Type what's broken instead</a></p></noscript>
-      </div>
-      <div class="photo-match-actions">
-        <label class="photo-match-btn" for="photoMatchInput">&#128247; Snap a photo</label>
-        <input type="file" id="photoMatchInput" accept="image/*" capture="environment" hidden />
-        <input type="email" id="photoMatchEmail" class="photo-match-email" maxlength="254" placeholder="Email me the matches (optional)" aria-label="Email me the matches (optional)" autocomplete="email" />
-        <div id="photoMatchTurnstile"></div>
-      </div>
-      <p class="photo-match-status" id="photoMatchStatus" role="status" aria-live="polite"></p>
-      <div class="photo-match-results" id="photoMatchResults" aria-live="polite"></div>
-    </div>
   </section>
 
   <section class="section" id="bits-to-atoms">
