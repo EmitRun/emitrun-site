@@ -1,6 +1,7 @@
 // POST /api/photo-match: a visitor's photo of a broken part is described by free Cloudflare Workers AI,
 // matched against the parts catalog, and the matches are returned. Photos are processed in memory and never stored.
 import { searchParts } from "../_shared/parts-catalog.js";
+import { embedPhoto, rankByPicture } from "../_shared/picture-match.js";
 import { turnstileConfig } from "../_shared/turnstile.js";
 import { isEmail, MAIL_LIMITS } from "../_shared/notify.js";
 
@@ -41,7 +42,8 @@ async function visitorHash(db, request, day) {
 }
 
 // Reserve one AI call: per visitor per day and a global daily cap. Fails closed.
-export async function reservePhotoCall(db, visitor, day) {
+// One photo uses up to two AI calls (keyword description + picture embedding); both count toward the daily cap.
+export async function reservePhotoCall(db, visitor, day, aiCalls = 2) {
   try {
     const v = await db.prepare(
       "INSERT INTO photo_match_visitor (day, visitor_hash, calls) VALUES (?1, ?2, 1) " +
@@ -49,9 +51,9 @@ export async function reservePhotoCall(db, visitor, day) {
     ).bind(day, visitor, PHOTO_LIMITS.visitorDaily).first();
     if (!v) return { ok: false, reason: "visitor_limit" };
     const g = await db.prepare(
-      "INSERT INTO photo_match_daily (day, calls) VALUES (?1, 1) " +
-      "ON CONFLICT(day) DO UPDATE SET calls = calls + 1 WHERE calls < ?2 RETURNING calls"
-    ).bind(day, PHOTO_LIMITS.aiDaily).first();
+      "INSERT INTO photo_match_daily (day, calls) VALUES (?1, ?3) " +
+      "ON CONFLICT(day) DO UPDATE SET calls = calls + ?3 WHERE calls + ?3 <= ?2 RETURNING calls"
+    ).bind(day, PHOTO_LIMITS.aiDaily, aiCalls).first();
     if (!g) return { ok: false, reason: "daily_limit" };
     return { ok: true };
   } catch (e) {
@@ -175,17 +177,25 @@ export async function onRequest({ request, env }) {
     return json(FALLBACK, 503);
   }
   let keywords = "";
-  try {
-    keywords = await describePhoto(env.AI, bytes, mime);
-  } catch (e) {
-    keywords = "";
-  }
-  if (!keywords) return json(FALLBACK, 503);
-  const matches = matchKeywords(keywords);
+  let photoVec = null;
+  const [kw, vec] = await Promise.all([
+    describePhoto(env.AI, bytes, mime).catch(() => ""),
+    embedPhoto(env.AI, bytes, mime)
+  ]);
+  keywords = kw;
+  photoVec = vec;
+  if (!keywords && !photoVec) return json(FALLBACK, 503);
+  // Picture ranking when the embedding worked; otherwise the earlier keyword-only matching.
+  const pictureRanked = Boolean(photoVec);
+  const matches = pictureRanked ? rankByPicture(photoVec, keywords) : matchKeywords(keywords);
   let emailed = false;
   const email = form.get("email");
   if (typeof email === "string" && email.trim() && isEmail(email)) {
     emailed = await emailMatches(env, email.trim(), keywords, matches);
   }
-  return json({ ok: true, description: keywords, matches, request_url: requestUrl(keywords), emailed });
+  return json({
+    ok: true, description: keywords || "a part we could not describe", matches,
+    no_match: pictureRanked && matches.length === 0,
+    request_url: requestUrl(keywords || "Photo request"), emailed
+  });
 }

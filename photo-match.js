@@ -147,7 +147,7 @@
     lastData = data;
     results.innerHTML = "";
     var matches = data.matches || [];
-    say(matches.length ? "Found " + matches.length + (matches.length === 1 ? " match" : " matches") : "No close match in our parts list yet");
+    say(matches.length ? "Found " + matches.length + (matches.length === 1 ? " match" : " matches") : (data.no_match ? "We don't have this part yet" : "No close match in our parts list yet"));
     var head = el("div", "pm-result-head");
     var img = el("img", "pm-thumb pm-thumb-sm");
     img.src = photoUrl;
@@ -171,10 +171,16 @@
     });
     results.appendChild(cards);
 
-    var none = el("button", "btn-ghost pm-none", "None of these \u2014 request with my photo");
+    var none = el("button", matches.length ? "btn-ghost pm-none" : "btn-primary pm-none", "None of these \u2014 request with my photo");
     none.type = "button";
     none.addEventListener("click", function () { finalStep(null, -1); });
-    results.appendChild(none);
+    if (!matches.length) {
+      // Nothing cleared the confidence threshold: lead with the photo request.
+      results.appendChild(none);
+      results.appendChild(el("p", "photo-match-note", "We don't have this part yet. You can still request it with your photo."));
+    } else {
+      results.appendChild(none);
+    }
     if (data.emailed) results.appendChild(el("p", "photo-match-note", "We also emailed these matches to you."));
   }
 
