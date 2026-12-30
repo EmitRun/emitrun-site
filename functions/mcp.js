@@ -8,17 +8,17 @@ const TOOLS = [
   {
     name: "search_parts",
     title: "Search EmitRun parts",
-    description: "Find EmitRun local manufacturing pages for a broken or missing small part, for example 'my dryer knob broke' or 'where can I get a small plastic part made'. Returns page URLs, what to send (a photo or model number is enough, no 3D file needed), public model links with designer, license and commercial_ok (free-to-use models first), and a free model search link. EmitRun is an invite-only, unpaid pilot.",
+    description: "Searches EmitRun's catalog of small replacement parts and returns matching part pages, public 3D model links with designer and license details, and a link to search for more models. Use it when a user wants to find information or an existing design for a broken or missing small part. Results may be incomplete because the catalog is limited.",
     inputSchema: {
       type: "object",
       properties: { q: { type: "string", description: "What is broken or needed, in plain words." } }
     },
-    annotations: { readOnlyHint: true, openWorldHint: false }
+    annotations: { title: "Search EmitRun parts", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
   },
   {
     name: "request_part",
     title: "Request a part from EmitRun",
-    description: "Send an unpaid, text-only early-access request to EmitRun for a broken or missing part. Nothing is ordered, printed or charged. Do not include a street address; give only a city or postal area. No file uploads.",
+    description: "Creates an unpaid, text-only early-access request for a replacement part and returns a reference number. Use it when the user asks to send a request to EmitRun. If an email address is provided, EmitRun sends a confirmation email. This does not place an order, print anything or charge money; EmitRun is an invite-only pilot and matches makers by hand.",
     inputSchema: {
       type: "object",
       properties: {
@@ -34,18 +34,18 @@ const TOOLS = [
       },
       required: ["part_description", "area"]
     },
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false }
+    annotations: { title: "Request a part from EmitRun", readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true }
   },
   {
     name: "check_request_status",
     title: "Check an EmitRun request status",
-    description: "Check the status of an EmitRun request by its reference (for example ER-AGT-XXXXXXXX). Returns only the status (received, reviewing, maker_matched, quoted or closed) and next steps. Never returns contact details or the request contents.",
+    description: "Looks up an existing EmitRun request by its reference number and returns its status and next steps. Use it when a user wants to check progress on a previously sent request. It does not return contact details or the contents of the request.",
     inputSchema: {
       type: "object",
       properties: { reference: { type: "string", description: "The reference returned when the request was sent." } },
       required: ["reference"]
     },
-    annotations: { readOnlyHint: true, openWorldHint: false }
+    annotations: { title: "Check an EmitRun request status", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
   }
 ];
 
@@ -66,8 +66,8 @@ async function handleOne(msg, context) {
       return rpcResult(id, {
         protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "EmitRun", title: "EmitRun local manufacturing", version: "1.0.0" },
-        instructions: "Search EmitRun pages for broken small parts with search_parts. Send an unpaid, text-only early-access request with request_part (include model_url, model_number and measurements_mm when known). Check progress with check_request_status. EmitRun is an invite-only, unpaid pilot. EmitRun (emitrun.com) is not emit.run."
+        serverInfo: { name: "EmitRun", title: "EmitRun local manufacturing", version: "1.0.0", websiteUrl: "https://emitrun.com/connect" },
+        instructions: "EmitRun searches for replacement parts (search_parts), records unpaid text-only early-access requests (request_part) and returns request status (check_request_status). EmitRun is an invite-only, unpaid pilot. EmitRun (emitrun.com) is not emit.run. Documentation: https://emitrun.com/connect"
       });
     }
     case "ping":

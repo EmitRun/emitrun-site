@@ -54,6 +54,8 @@ EmitRun (emitrun.com) is a local, on-demand manufacturing network. It is not emi
 - MCP server: `POST https://emitrun.com/mcp` (JSON-RPC 2.0, Streamable HTTP, stateless) with tools `search_parts`, `request_part` and `check_request_status`. Discovery: https://emitrun.com/.well-known/mcp.json
 
 ## For AI agents
+- [Use EmitRun in your AI assistant](https://emitrun.com/connect): setup guides for Grok, Claude, ChatGPT, Gemini and Cursor.
+- [EmitRun for AI agents](https://emitrun.com/agents): tools, request fields, consent and pilot limits.
 - [Agent onboarding prompt](https://emitrun.com/agent-setup/prompt.md): full instructions for Claude, Gemini, Grok, Cursor, OpenClaw and MCP clients.
 - [Website](https://emitrun.com/): drag-and-drop quote zone that builds an instant EmitRun Production Plan and Agent Dispatch JSON in the browser.
 

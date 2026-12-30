@@ -28,4 +28,11 @@
   <url><loc>https://emitrun.com/parts/nespresso-drip-tray-part</loc></url>
   <url><loc>https://emitrun.com/designers</loc></url>
   <url><loc>https://emitrun.com/openapi.json</loc></url>
+  <url><loc>https://emitrun.com/connect</loc></url>
+  <url><loc>https://emitrun.com/connect/grok</loc></url>
+  <url><loc>https://emitrun.com/connect/claude</loc></url>
+  <url><loc>https://emitrun.com/connect/chatgpt</loc></url>
+  <url><loc>https://emitrun.com/connect/gemini</loc></url>
+  <url><loc>https://emitrun.com/connect/cursor</loc></url>
+  <url><loc>https://emitrun.com/agents</loc></url>
 </urlset>

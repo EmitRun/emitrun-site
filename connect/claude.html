@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>EmitRun for Claude — Local Manufacturing</title>
+<meta name="description" content="How to connect Claude to EmitRun local manufacturing to find replacement parts, send an unpaid request and check its status." />
+<meta property="og:title" content="EmitRun for Claude — Local Manufacturing" />
+<meta property="og:description" content="How to connect Claude to EmitRun local manufacturing to find replacement parts, send an unpaid request and check its status." />
+<meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="EmitRun for Claude — Local Manufacturing" />
+<meta name="twitter:description" content="How to connect Claude to EmitRun local manufacturing to find replacement parts, send an unpaid request and check its status." />
+<meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#06060E" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261230-20" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261230-20" />
+<link rel="canonical" href="https://emitrun.com/connect/claude" />
+<link rel="stylesheet" href="/styles.css?v=20261230-23" />
+<script src="/theme.js?v=20261230-23"></script>
+<style>
+.connect,.connect *{box-sizing:border-box}
+.connect{overflow-wrap:anywhere;max-width:880px}
+.connect .connect-hero{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.connect .connect-hero img{width:56px;height:56px;flex:none;border-radius:12px;border:1px solid var(--line)}
+.connect .connect-hero h1{margin:0;font-size:28px}
+.connect h3{font-size:16px;margin:16px 0 6px;color:var(--ink)}
+.connect h3 a{color:var(--ink)}
+.connect code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;color:var(--ink);overflow-wrap:anywhere}
+.connect .server{display:block;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0 10px;font-size:15px;user-select:all}
+.connect pre{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+.connect .app-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.connect a.app-card{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);text-decoration:none}
+.connect a.app-card:hover,.connect a.app-card:focus-visible{border-color:var(--accent)}
+.connect .app-method{font-size:13px;color:var(--muted);text-align:right}
+.connect blockquote{margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--soft);border-radius:0 10px 10px 0;color:var(--ink);line-height:1.55}
+.connect .jump a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px}
+@media(min-width:640px){.connect .app-grid{grid-template-columns:1fr 1fr}.connect .connect-hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header">
+  <a class="brand" href="/" aria-label="EmitRun home">
+    <img src="/logo-mark.png?v=20261230-20" alt="" width="32" height="32" class="brand-mark" />
+    <span>EmitRun</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="/">&larr; Back to EmitRun</a>
+    <a href="/#intake">Early access</a>
+    <a href="/terms">Pilot Terms</a>
+    <a href="/privacy">Privacy Notice</a>
+  </nav>
+  <div class="header-actions">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">&#9728;</span><span class="theme-label">Light</span></button>
+    <a class="nav-cta" href="/">&larr; Back to home</a>
+  </div>
+</header>
+<main class="legal connect" id="main">
+<div class="connect-hero"><img src="/assets/emitrun-icon.svg" alt="" width="56" height="56"><h1>Use EmitRun in Claude</h1></div>
+<p class="jump"><a href="/connect">&larr; All AI assistants</a></p>
+<section><h2>What you can ask Claude</h2><p>With EmitRun connected, Claude can find replacement wheels, knobs, clips and other small parts, send EmitRun an unpaid request for a part, and check the status of that request. You can start with a description; no 3D file is needed.</p></section>
+<section id="setup"><h2>Set up EmitRun in Claude</h2><code class="server">https://emitrun.com/mcp</code><ol><li>Open the <a href="https://claude.ai/customize/connectors">Connectors directory</a> in Claude.</li><li>Select <strong>Add</strong>, then <strong>Add custom connector</strong>.</li><li>Enter <code>https://emitrun.com/mcp</code>, add the name <strong>EmitRun</strong> if asked, and click <strong>Continue</strong>. If Claude asks how to sign in, choose <strong>No sign-in</strong>.</li><li>Click <strong>Add</strong>, then <strong>Connect</strong> if it appears. Start a chat and ask Claude to use EmitRun.</li></ol><p>Custom connectors work on Claude Free (one custom connector), Pro, Max, Ultra, Team and Enterprise. On Team or Enterprise, an Owner adds it under <strong>Organization settings &gt; Connectors</strong>. In a chat, you can turn EmitRun on or off with the <strong>+</strong> button under <strong>Connectors</strong> or <strong>Plugins</strong>.</p><p><a href="https://claude.com/docs/connectors/custom/add-unlisted">Official Claude connection guide</a></p></section>
+<section id="examples"><h2>Example prompts</h2><blockquote>Claude, use EmitRun to find a replacement wheel for my dishwasher rack.</blockquote><blockquote>Show me what you would send to EmitRun for a broken dryer knob in my city. Wait for my approval before sending the request.</blockquote><blockquote>Claude, use EmitRun to check the status of my request ER-AGT-XXXXXXXX.</blockquote></section><section id="pilot"><h2>About the pilot</h2><ul>
+<li>EmitRun is an early, invite-only pilot.</li>
+<li>No payments are taken. A request is an expression of interest only: nothing is ordered, printed or charged.</li>
+<li>A person at EmitRun reviews each request and matches a local maker by hand, if one is available.</li>
+<li>Same-day printing is possible only where available, after a local maker confirms it.</li>
+</ul></section><section id="data"><h2>What data is sent</h2><p>EmitRun receives your search words, the details of any request you send (including your city or postal area and optional contact) and the reference used to check a status. It does not receive your whole conversation or any files. See <a href="/connect#data">connector data details</a> and the <a href="/privacy">Privacy Notice</a>.</p></section>
+<section id="faq"><h2>Frequently asked questions</h2><h3>Can Claude help me replace a broken part?</h3><p>Yes, Claude can search EmitRun's catalog and send an unpaid request once you connect it. EmitRun is an invite-only pilot: requests are matched with makers by hand, and no payments are taken.</p><h3>Can Claude find a 3D printer near me?</h3><p>Claude can send EmitRun your city or postal area. There is no live printer map during this invite-only pilot. EmitRun matches makers by hand if one is available, and same-day printing happens only where a maker confirms availability.</p><h3>Does it cost money to use EmitRun with Claude?</h3><p>The EmitRun connector is free and takes no payments. Claude may have its own plan limits. Sending a request does not place an order or start printing.</p><h3>Do I need a 3D file to request a replacement part?</h3><p>No. A description of the broken or missing part and your city or postal area are enough to send a request. You can add a model number or measurements if you know them.</p></section>
+<section id="support"><h2>Support</h2><p>Questions or help deleting a request: <a href="mailto:hello@emitrun.com">hello@emitrun.com</a>.</p><p class="jump"><a href="/connect">All AI assistants</a><a href="/agents">For AI agents</a><a href="/privacy">Privacy Notice</a><a href="/terms">Pilot Terms</a></p></section>
+</main>
+<footer class="footer">
+  <div>
+    <strong>EmitRun</strong>
+    <p>Decentralized manufacturing protocol for independent home 3D printers and small local CNC shops. Global by design &middot; Early access.</p>
+    <p class="footer-notice"><strong>Early-Stage Pilot Notice:</strong> EmitRun is an early-stage experimental open-protocol pilot. All quotes, payouts, and swarm splits shown are non-binding estimates; no orders or payments are processed yet.</p>
+  </div>
+  <div class="footer-links">
+    <a href="/">Home</a>
+    <a href="/terms">Pilot Terms</a>
+    <a href="/privacy">Privacy Notice</a>
+    <a href="/terms.json">terms.json</a>
+    <a href="/agent-setup/prompt.md">Agent prompt</a>
+    <a href="/llms.txt">llms.txt</a>
+    <a href="https://github.com/EmitRun/protocol" target="_blank" rel="noopener">GitHub (EmitRun/protocol)</a>
+    <a href="https://x.com/EmitRun" target="_blank" rel="noopener">X (@EmitRun)</a>
+    <a href="mailto:hello@emitrun.com">hello@emitrun.com</a>
+  </div>
+</footer>
+</body>
+</html>

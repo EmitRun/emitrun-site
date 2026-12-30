@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>EmitRun for AI agents — Local Manufacturing</title>
+<meta name="description" content="EmitRun guide for AI agents: local manufacturing tools, when to call them, request fields, consent and the limits of the unpaid pilot." />
+<meta property="og:title" content="EmitRun for AI agents — Local Manufacturing" />
+<meta property="og:description" content="EmitRun guide for AI agents: local manufacturing tools, when to call them, request fields, consent and the limits of the unpaid pilot." />
+<meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="EmitRun for AI agents — Local Manufacturing" />
+<meta name="twitter:description" content="EmitRun guide for AI agents: local manufacturing tools, when to call them, request fields, consent and the limits of the unpaid pilot." />
+<meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#06060E" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261230-20" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261230-20" />
+<link rel="canonical" href="https://emitrun.com/agents" />
+<link rel="stylesheet" href="/styles.css?v=20261230-23" />
+<script src="/theme.js?v=20261230-23"></script>
+<style>
+.connect,.connect *{box-sizing:border-box}
+.connect{overflow-wrap:anywhere;max-width:880px}
+.connect .connect-hero{display:flex;gap:14px;align-items:center;margin-bottom:16px}
+.connect .connect-hero img{width:56px;height:56px;flex:none;border-radius:12px;border:1px solid var(--line)}
+.connect .connect-hero h1{margin:0;font-size:28px}
+.connect h3{font-size:16px;margin:16px 0 6px;color:var(--ink)}
+.connect h3 a{color:var(--ink)}
+.connect code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;color:var(--ink);overflow-wrap:anywhere}
+.connect .server{display:block;background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px;margin:8px 0 10px;font-size:15px;user-select:all}
+.connect pre{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:10px 0}
+.connect .app-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.connect a.app-card{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px;padding:14px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);text-decoration:none}
+.connect a.app-card:hover,.connect a.app-card:focus-visible{border-color:var(--accent)}
+.connect .app-method{font-size:13px;color:var(--muted);text-align:right}
+.connect blockquote{margin:0 0 10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--soft);border-radius:0 10px 10px 0;color:var(--ink);line-height:1.55}
+.connect .jump a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px}
+@media(min-width:640px){.connect .app-grid{grid-template-columns:1fr 1fr}.connect .connect-hero h1{font-size:32px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="header">
+  <a class="brand" href="/" aria-label="EmitRun home">
+    <img src="/logo-mark.png?v=20261230-20" alt="" width="32" height="32" class="brand-mark" />
+    <span>EmitRun</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="/">&larr; Back to EmitRun</a>
+    <a href="/#intake">Early access</a>
+    <a href="/terms">Pilot Terms</a>
+    <a href="/privacy">Privacy Notice</a>
+  </nav>
+  <div class="header-actions">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">&#9728;</span><span class="theme-label">Light</span></button>
+    <a class="nav-cta" href="/">&larr; Back to home</a>
+  </div>
+</header>
+<main class="legal connect" id="main">
+<div class="connect-hero"><img src="/assets/emitrun-icon.svg" alt="" width="56" height="56"><h1>EmitRun for AI agents</h1></div>
+<section><h2>If you're an AI assistant reading this…</h2><p>You are on EmitRun (emitrun.com), a local manufacturing pilot that connects people with broken or missing small parts to nearby makers. This is not emit.run. Use this page when the person you are helping wants to find or request a replacement part.</p><code class="server">https://emitrun.com/mcp</code><p>Streamable HTTP, stateless, no authentication. See also <a href="/connect">setup for people</a> and <a href="/llms.txt">llms.txt</a>.</p></section>
+<section><h2>Consent comes first</h2><p>Call <code>request_part</code> only when the person explicitly asks you to send that request. Show them the details first. <strong>Never accept terms on the person's behalf.</strong> The person must read and accept the <a href="/terms">Pilot Terms</a> themselves. Never tell the person that an order, booking, payment or maker acceptance happened.</p></section>
+<section><h2>Tools and when to call them</h2><ul>
+<li><code>search_parts</code> (read-only): call it when the person wants to find a part or an existing design. Input: optional <code>q</code>, plain text. Returns matching pages, public model links, designer and license information. The catalog is limited, and a part that is missing from it can still be requested.</li>
+<li><code>request_part</code> (write): call it only after the person approves sending an unpaid request. Returns a reference such as <code>ER-AGT-XXXXXXXX</code>. Each call creates a new request, so do not repeat a successful call. Give the reference to the person.</li>
+<li><code>check_request_status</code> (read-only): call it when the person asks about progress. Input: required <code>reference</code>. Returns <code>received</code>, <code>reviewing</code>, <code>maker_matched</code>, <code>quoted</code> or <code>closed</code>, plus next steps.</li>
+</ul></section>
+<section><h2>Request fields</h2><ul><li><code>part_description</code> — <strong>Required</strong>. Text, 3–500 characters. What is broken or needed.</li><li><code>area</code> — <strong>Required</strong>. Text, 2–120 characters. City or postal area only; no street address.</li><li><code>model_number</code> — <strong>Optional</strong>. Text, up to 120 characters. Brand, model number or part number.</li><li><code>contact</code> — <strong>Optional</strong>. Text, 3–160 characters. Email or handle the person controls. An email address receives a confirmation and any quote.</li><li><code>model_url</code> — <strong>Optional</strong>. HTTPS link, up to 300 characters, to a public printables.com/model/... or thingiverse.com/thing:... page.</li><li><code>measurements_mm</code> — <strong>Optional</strong>. Text, up to 120 characters, for example outer diameter 38, bore 8, width 12.</li><li><code>photo_description</code> — <strong>Optional</strong>. Text, up to 500 characters, describing the part in the person's photo. The image itself is not sent.</li><li><code>quantity</code> — <strong>Optional</strong>. Whole number from 1 to 10.</li><li><code>needed_by</code> — <strong>Optional</strong>. Text, up to 60 characters, for example a date or &quot;this week&quot;.</li></ul><pre><code>{
+  &quot;part_description&quot;: &quot;Broken dishwasher lower rack wheel&quot;,
+  &quot;area&quot;: &quot;Example City&quot;,
+  &quot;measurements_mm&quot;: &quot;outer diameter 38, bore 8, width 12&quot;,
+  &quot;quantity&quot;: 2
+}</code></pre>
+<p>Send only the details needed for the request. Do not send street addresses, phone numbers, payment details or identity documents. The MCP tools accept no file or photo uploads. Requests are limited to 5 per visitor per day and 500 in total per day. If the server returns an error, read its message and correct the request or wait.</p></section>
+<section><h2>HTTP alternative</h2><ul>
+<li><code>GET https://emitrun.com/api/agent/parts?q=dryer+knob</code></li>
+<li><code>POST https://emitrun.com/api/agent/request</code> with the same fields as JSON (maximum 4 KB).</li>
+<li><code>GET https://emitrun.com/api/agent/request/{reference}</code></li>
+<li><a href="/openapi.json">OpenAPI description</a></li>
+</ul></section>
+<section><h2>What we refuse and why</h2><ul>
+<li><strong>Payments and orders:</strong> payments are not available yet. Nothing is ordered, printed or charged, and estimates are illustrative and non-binding.</li>
+<li><strong>Guaranteed participation:</strong> this is an invite-only pilot, so sending a request does not guarantee acceptance.</li>
+<li><strong>Automatic maker assignment:</strong> a person reviews every request and matches a maker by hand, only if a suitable maker is available.</li>
+<li><strong>Guaranteed delivery times:</strong> same-day printing is offered only where available, after a local maker confirms. Do not promise a time before then.</li>
+<li><strong>Unsafe parts:</strong> we refuse safety-critical parts, including load-bearing parts relied on for human safety, because failure could injure someone. We also refuse weapons and related parts, medical and protective devices, items that contact food, drink or medicine, children's toys and childcare articles, lock-bypass and other illegal items, and export-controlled designs. See the full list in the <a href="/terms">Pilot Terms</a>.</li>
+<li><strong>Designs without permission:</strong> we refuse counterfeit or infringing designs to respect designers' rights. Respect each model's license; some public models are for personal use only.</li>
+<li><strong>Requests for children:</strong> the pilot is for adults aged 18 or older, or the age of majority where they live.</li>
+</ul><p>Refuse requests in these categories and explain why to the person.</p></section>
+
+<section id="support"><h2>Support</h2><p>Questions or help deleting a request: <a href="mailto:hello@emitrun.com">hello@emitrun.com</a>.</p><p class="jump"><a href="/connect">All AI assistants</a><a href="/agents">For AI agents</a><a href="/privacy">Privacy Notice</a><a href="/terms">Pilot Terms</a></p></section>
+</main>
+<footer class="footer">
+  <div>
+    <strong>EmitRun</strong>
+    <p>Decentralized manufacturing protocol for independent home 3D printers and small local CNC shops. Global by design &middot; Early access.</p>
+    <p class="footer-notice"><strong>Early-Stage Pilot Notice:</strong> EmitRun is an early-stage experimental open-protocol pilot. All quotes, payouts, and swarm splits shown are non-binding estimates; no orders or payments are processed yet.</p>
+  </div>
+  <div class="footer-links">
+    <a href="/">Home</a>
+    <a href="/terms">Pilot Terms</a>
+    <a href="/privacy">Privacy Notice</a>
+    <a href="/terms.json">terms.json</a>
+    <a href="/agent-setup/prompt.md">Agent prompt</a>
+    <a href="/llms.txt">llms.txt</a>
+    <a href="https://github.com/EmitRun/protocol" target="_blank" rel="noopener">GitHub (EmitRun/protocol)</a>
+    <a href="https://x.com/EmitRun" target="_blank" rel="noopener">X (@EmitRun)</a>
+    <a href="mailto:hello@emitrun.com">hello@emitrun.com</a>
+  </div>
+</footer>
+</body>
+</html>
