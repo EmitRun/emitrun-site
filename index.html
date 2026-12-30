@@ -3,34 +3,69 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<title>EmitRun — Photo or 3D file in. Instant price. Printed near you.</title>
-<meta name="description" content="Snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it printed by a maker near you. Invite-only pilot, opening city by city." />
+<title>EmitRun — Local Manufacturing, Dispatched by Your AI Agent</title>
+<meta name="description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Invite-only pilot, opening city by city." />
 <meta name="theme-color" content="#FBFBFD" />
-<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261229-18" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261230-20" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
-<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261229-18" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261230-20" />
 <link rel="canonical" href="https://emitrun.com/" />
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="EmitRun for AI agents" />
-<meta property="og:title" content="EmitRun — Photo or 3D file in. Instant price. Printed near you." />
-<meta property="og:description" content="Snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it printed by a maker near you. Invite-only pilot, opening city by city." />
+<meta property="og:title" content="EmitRun — Local Manufacturing, Dispatched by Your AI Agent" />
+<meta property="og:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Invite-only pilot, opening city by city." />
 <meta property="og:url" content="https://emitrun.com/" />
 <meta property="og:type" content="website" />
-<meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261229-18" />
+<meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="twitter:title" content="EmitRun — Photo or 3D file in. Instant price. Printed near you." />
-<meta name="twitter:description" content="Snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it printed by a maker near you. Invite-only pilot, opening city by city." />
-<meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261229-18" />
-<link rel="stylesheet" href="/styles.css?v=20261229-18" />
-<script src="/theme.js?v=20261229-18"></script>
+<meta name="twitter:title" content="EmitRun — Local Manufacturing, Dispatched by Your AI Agent" />
+<meta name="twitter:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Invite-only pilot, opening city by city." />
+<meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
+<link rel="stylesheet" href="/styles.css?v=20261230-20" />
+<script src="/theme.js?v=20261230-20"></script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://emitrun.com/#organization",
+      "name": "EmitRun",
+      "url": "https://emitrun.com/",
+      "description": "EmitRun is a global, invite-only pilot network for local, on-demand manufacturing. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://emitrun.com/apple-touch-icon.png",
+        "width": 180,
+        "height": 180
+      },
+      "sameAs": [
+        "https://x.com/EmitRun",
+        "https://github.com/EmitRun"
+      ]
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://emitrun.com/#website",
+      "name": "EmitRun",
+      "url": "https://emitrun.com/",
+      "description": "EmitRun is a global, invite-only pilot network for local, on-demand manufacturing. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
+      "inLanguage": "en",
+      "publisher": {
+        "@id": "https://emitrun.com/#organization"
+      }
+    }
+  ]
+}
+</script>
 </head>
 <body>
 <a class="skip" href="#quote">Skip to quote</a>
 
 <header class="header">
   <a class="brand" href="/" aria-label="EmitRun home">
-    <img src="/logo-mark.png?v=20261229-18" alt="" width="32" height="32" class="brand-mark" />
+    <img src="/logo-mark.png?v=20261230-20" alt="" width="32" height="32" class="brand-mark" />
     <span>EmitRun</span>
   </a>
   <nav class="nav-links" aria-label="Primary">
@@ -443,7 +478,13 @@
         <div class="field field-full buyer-way">
           <label for="buyerCad">Upload a 3D file <span class="opt">(STL / 3MF / STEP)</span></label>
           <input type="file" id="buyerCad" accept=".stl,.3mf,.step,.stp" aria-describedby="buyerCadHelp" />
-          <p class="field-help" id="buyerCadHelp">The file stays in your browser. We only store the file name with your unpaid request.</p>
+          <div id="buyerUploadVerification" hidden></div>
+          <p class="field-help" id="buyerCadHelp">STL, 3MF or STEP, up to 25 MB. If file storage is available, the file is stored privately with your unpaid request; otherwise only the file name is stored.</p>
+          <div class="cad-check hidden" id="buyerCadCheck" hidden aria-live="polite">
+            <canvas id="buyerCadPreview" class="cad-check-canvas" width="240" height="180" aria-label="Preview of the selected 3D file" hidden></canvas>
+            <ul class="cad-check-list" id="buyerCadCheckList"></ul>
+          </div>
+          <p class="field-err" id="errBuyerCad" hidden></p>
         </div>
 
         <div class="field field-full">
@@ -641,8 +682,9 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/mesh-repair.js?v=20261229-18" defer></script>
-<script src="/viewer3d.js?v=20261229-18" defer></script>
-<script src="/app.js?v=20261229-18" defer></script>
+<script src="/intake-file-check.js?v=20261230-20" defer></script>
+<script src="/mesh-repair.js?v=20261230-20" defer></script>
+<script src="/viewer3d.js?v=20261230-20" defer></script>
+<script src="/app.js?v=20261230-20" defer></script>
 </body>
 </html>

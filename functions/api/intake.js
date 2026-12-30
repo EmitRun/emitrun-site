@@ -1,5 +1,7 @@
 // EmitRun early-access intake endpoint (Cloudflare Pages Function + D1).
-// Stores no IP address and writes no personal data to logs.
+// Stores no raw IP address and writes no personal data to logs.
+import { R2_LIMITS, UPLOADS_PAUSED, reserveUpload, rollbackUpload } from "../_shared/r2-quota.js";
+import { verifyUploadTurnstile } from "../_shared/turnstile.js";
 
 const MAX_BYTES = 8 * 1024;
 const PILOT_TERMS_VERSION = "pilot-v0.2";
@@ -17,6 +19,69 @@ const SUPPLIER_WAIT = ["same_day", "1-3_days", "1-2_weeks", "3+_weeks", "discont
 const BUYER_TYPES = ["business", "homeowner", "hobby"];
 const CURRENCIES = ["USD", "EUR", "GBP"];
 const PHOTO_META_KEYS = ["name", "type", "size_bytes", "width", "height", "stored"];
+
+// Optional 3D file upload (STL / 3MF / STEP, max 25 MB), stored privately in R2 through the FILES binding.
+// If FILES is not bound, the submission is still saved and only the file metadata is recorded.
+const MAX_FILE_BYTES = R2_LIMITS.fileBytes;
+const MAX_MULTIPART_BYTES = MAX_FILE_BYTES + 64 * 1024;
+const FILE_FORMATS = { stl: "STL", "3mf": "3MF", step: "STEP", stp: "STEP" };
+const MACHINE_FILE_EXT = ["gcode", "gco", "bgcode", "g", "nc", "tap"];
+
+function fileExtension(name) {
+  const m = /\.([a-z0-9]+)$/i.exec(name || "");
+  return m ? m[1].toLowerCase() : "";
+}
+
+function safeFileName(name) {
+  const base = clean(String(name || "").split(/[\\/]/).pop(), 120).replace(/[^A-Za-z0-9._ -]/g, "_");
+  return base || "model";
+}
+
+function startsWithBytes(bytes, sig) {
+  if (bytes.length < sig.length) return false;
+  for (let i = 0; i < sig.length; i++) if (bytes[i] !== sig[i]) return false;
+  return true;
+}
+
+function looksLikeGcode(bytes) {
+  const head = new TextDecoder("utf-8", { fatal: false }).decode(bytes.slice(0, 4096));
+  if (/^\s*solid\b/i.test(head) && /facet\s+normal/i.test(head)) return false;
+  let hits = 0;
+  for (const line of head.split(/\r?\n/).slice(0, 60)) {
+    if (/^\s*(;|\(|$)/.test(line)) continue;
+    if (/^\s*(G\d+|M\d+|T\d+)\b/i.test(line)) hits++;
+  }
+  return hits >= 3;
+}
+
+// Checks extension and content. Returns { ok, format, ext } or { ok: false, error }.
+function checkGeometryFile(name, bytes) {
+  const ext = fileExtension(name);
+  if (MACHINE_FILE_EXT.includes(ext) || looksLikeGcode(bytes)) {
+    return { ok: false, error: "Machine files (G-code) are not accepted. Upload an STL, 3MF or STEP file." };
+  }
+  const format = FILE_FORMATS[ext];
+  if (!format) return { ok: false, error: "Only STL, 3MF or STEP files can be uploaded." };
+  if (!bytes.length) return { ok: false, error: "The uploaded file is empty." };
+  const isZip = startsWithBytes(bytes, [0x50, 0x4b, 0x03, 0x04]) || startsWithBytes(bytes, [0x50, 0x4b, 0x05, 0x06]);
+  const head = new TextDecoder("utf-8", { fatal: false }).decode(bytes.slice(0, 2048));
+  const isStep = /ISO-10303-21/i.test(head);
+  if (format === "3MF" && !isZip) return { ok: false, error: "This .3mf file does not look like a 3MF file." };
+  if (format === "STEP" && !isStep) return { ok: false, error: "This file does not look like a STEP file." };
+  if (format === "STL" && (isZip || isStep)) return { ok: false, error: "This file is not an STL file." };
+  return { ok: true, format, ext: format === "STEP" ? "step" : ext };
+}
+
+async function sha256Hex(buf) {
+  const digest = await crypto.subtle.digest("SHA-256", buf);
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function hexBytes(hex) {
+  const out = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < out.length; i++) out[i] = parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  return out;
+}
 
 function json(body, status, extra) {
   return new Response(JSON.stringify(body), {
@@ -123,11 +188,54 @@ export async function onRequest(context) {
     return json({ ok: false, error: "Method not allowed. Use POST." }, 405, { Allow: "POST" });
   }
 
+  const isMultipart = /^multipart\/form-data\b/i.test(request.headers.get("content-type") || "");
+  const bodyLimit = isMultipart ? MAX_MULTIPART_BYTES : MAX_BYTES;
   const declared = Number(request.headers.get("content-length") || 0);
-  if (declared > MAX_BYTES) return json({ ok: false, error: "Payload too large." }, 400);
+  if (declared > bodyLimit) return json({ ok: false, error: isMultipart ? "The file is too large. Maximum size is 25 MB." : "Payload too large." }, 400);
 
   let text;
-  try {
+  let upload = null; // optional 3D file from a multipart submission
+  let turnstileToken = null;
+  if (isMultipart) {
+    let form;
+    let tooLarge = false;
+    try {
+      // Enforce the limit even when Content-Length is absent or incorrect.
+      const chunks = [];
+      let total = 0;
+      if (request.body) {
+        const reader = request.body.getReader();
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          total += value.byteLength;
+          if (total > bodyLimit) {
+            tooLarge = true;
+            try { await reader.cancel(); } catch (ignored) { /* already closed */ }
+            throw new Error("Request too large");
+          }
+          chunks.push(value);
+        }
+      }
+      form = await new Response(new Blob(chunks), {
+        headers: { "Content-Type": request.headers.get("content-type") || "" }
+      }).formData();
+    } catch (e) {
+      return json({ ok: false, error: tooLarge ? "The file is too large. Maximum size is 25 MB." : "Invalid request body." }, 400);
+    }
+    turnstileToken = form.get("cf-turnstile-response");
+    if (form.getAll("file").length > 1) return json({ ok: false, error: "Please upload only one 3D file per request." }, 400);
+    const payloadField = form.get("payload");
+    if (typeof payloadField !== "string" || payloadField.length > MAX_BYTES) {
+      return json({ ok: false, error: "Invalid request." }, 400);
+    }
+    text = payloadField;
+    const fileField = form.get("file");
+    if (fileField && typeof fileField === "object" && typeof fileField.arrayBuffer === "function" && (fileField.size > 0 || fileField.name)) {
+      if (fileField.size > MAX_FILE_BYTES) return json({ ok: false, error: "The file is too large. Maximum size is 25 MB." }, 400);
+      upload = { name: fileField.name || "model", type: fileField.type || "", bytes: new Uint8Array(await fileField.arrayBuffer()) };
+    }
+  } else try {
     const buf = await request.arrayBuffer();
     if (buf.byteLength > MAX_BYTES) return json({ ok: false, error: "Payload too large." }, 400);
     text = new TextDecoder("utf-8", { fatal: true }).decode(buf);
@@ -164,6 +272,21 @@ export async function onRequest(context) {
 
   const region = clean(data.region, 120);
   if (!region) return json({ ok: false, error: "City / postal area is required." }, 400);
+
+  let fileInfo = null;
+  if (upload) {
+    if (role !== "buyer") return json({ ok: false, error: "File uploads are only accepted with a buyer request." }, 400);
+    const check = checkGeometryFile(upload.name, upload.bytes);
+    if (!check.ok) return json({ ok: false, error: check.error }, 400);
+    fileInfo = {
+      name: safeFileName(upload.name),
+      format: check.format,
+      ext: check.ext,
+      size_bytes: upload.bytes.length,
+      sha256: await sha256Hex(upload.bytes),
+      stored: "not_stored"
+    };
+  }
 
   const payload = { pilot_terms_accepted: true, pilot_terms_version: PILOT_TERMS_VERSION };
 
@@ -261,17 +384,115 @@ export async function onRequest(context) {
 
   if (!env.DB) return json({ ok: false, error: "Intake storage unavailable." }, 503);
 
+  const filesEnabled = Boolean(env.FILES);
+  let uploadPaused = false;
+  if (fileInfo && filesEnabled) {
+    if (upload.bytes.length > R2_LIMITS.fileBytes) {
+      return json({ ok: false, error: "The file is too large. Maximum size is 25 MB." }, 400);
+    }
+    try {
+      if (!env.FILES || typeof env.FILES.put !== "function" || typeof env.FILES.delete !== "function") {
+        uploadPaused = true;
+      } else if (!(await verifyUploadTurnstile(env, request, turnstileToken))) {
+        uploadPaused = true;
+      }
+    } catch (e) {
+      uploadPaused = true;
+    }
+  }
+
   const createdAt = new Date().toISOString();
   for (let attempt = 0; attempt < 3; attempt++) {
     const id = refId(role);
+    let fileKey = null;
+    if (fileInfo) {
+      fileInfo.stored = "not_stored";
+      delete fileInfo.storage_ref;
+      if (filesEnabled && !uploadPaused) {
+        const candidateKey = "intake/" + id + "/" + fileInfo.sha256 + "." + fileInfo.ext;
+        try {
+          const reservation = await reserveUpload(env, request, candidateKey, upload.bytes.length);
+          if (reservation && reservation.ok === true) {
+            fileKey = candidateKey;
+          } else {
+            uploadPaused = true;
+          }
+        } catch (e) {
+          if (/UNIQUE constraint failed: intake_r2_objects\.object_key|PRIMARY KEY constraint failed: intake_r2_objects/i.test(String(e && e.message))) {
+            continue;
+          }
+          // Fail closed: never write to R2 if the quota cannot be checked.
+          uploadPaused = true;
+        }
+        if (fileKey) {
+          try {
+            const written = await env.FILES.put(fileKey, upload.bytes, {
+              storageClass: "Standard",
+              httpMetadata: { contentType: "application/octet-stream", cacheControl: "private, no-store" },
+              customMetadata: { submission_id: id, sha256: fileInfo.sha256, format: fileInfo.format },
+              sha256: hexBytes(fileInfo.sha256)
+            });
+            if (written === null) throw new Error("File was not stored");
+            fileInfo.stored = "r2";
+            fileInfo.storage_ref = fileKey;
+          } catch (e) {
+            await rollbackUpload(env, fileKey);
+            fileKey = null; // storage failed: keep the request, record metadata only
+            uploadPaused = true;
+          }
+        }
+      }
+      payload.file = {
+        name: fileInfo.name,
+        format: fileInfo.format,
+        size_bytes: fileInfo.size_bytes,
+        sha256: fileInfo.sha256,
+        stored: fileInfo.stored
+      };
+      if (fileInfo.storage_ref) payload.file.storage_ref = fileInfo.storage_ref;
+    }
     try {
-      await env.DB.prepare(
-        "INSERT INTO submissions (id, role, payload_json, contact, region, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)"
-      ).bind(id, role, JSON.stringify(payload), contact, region, createdAt).run();
-      return json({ ok: true, id }, 201);
+      await insertSubmission(env.DB, { id, role, payload, contact, region, createdAt, file: fileInfo });
+      if (uploadPaused) {
+        return json({
+          ok: false,
+          saved: true,
+          id,
+          error: UPLOADS_PAUSED,
+          file: { stored: false, sha256: fileInfo.sha256 }
+        }, 503);
+      }
+      const res = { ok: true, id };
+      if (fileInfo) res.file = { stored: fileInfo.stored === "r2", sha256: fileInfo.sha256 };
+      return json(res, 201);
     } catch (e) {
+      if (fileKey) await rollbackUpload(env, fileKey);
       if (!/UNIQUE|PRIMARY KEY/i.test(String(e && e.message))) break;
+      // A new reference ID is tried only for the saved request; do not repeat the R2 write.
+      if (fileInfo && filesEnabled) uploadPaused = true;
     }
   }
   return json({ ok: false, error: "Could not save your submission. Please try again." }, 500);
+}
+
+// Inserts the submission. When a file is attached, also records its SHA-256 and storage key
+// in the file_* columns (migration 0002). If that migration has not been applied yet,
+// falls back to the original insert; the same details are kept in payload_json.file.
+async function insertSubmission(db, row) {
+  if (row.file) {
+    try {
+      await db.prepare(
+        "INSERT INTO submissions (id, role, payload_json, contact, region, created_at, file_sha256, file_key, file_name, file_size_bytes, file_format, file_stored) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)"
+      ).bind(
+        row.id, row.role, JSON.stringify(row.payload), row.contact, row.region, row.createdAt,
+        row.file.sha256, row.file.storage_ref || null, row.file.name, row.file.size_bytes, row.file.format, row.file.stored
+      ).run();
+      return;
+    } catch (e) {
+      if (!/no such column|has no column/i.test(String(e && e.message))) throw e;
+    }
+  }
+  await db.prepare(
+    "INSERT INTO submissions (id, role, payload_json, contact, region, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)"
+  ).bind(row.id, row.role, JSON.stringify(row.payload), row.contact, row.region, row.createdAt).run();
 }

@@ -1174,14 +1174,150 @@
     });
   }
 
+  /* Buyer 3D file: browser-side check (intake-file-check.js) and upload on submit. */
+  var buyerCadState = { file: null, result: null, seq: 0 };
+
+  function fmtMm(n) { return (Math.round(n * 100) / 100).toLocaleString("en-US"); }
+  function fmtInt(n) { return Number(n || 0).toLocaleString("en-US"); }
+
+  function hideBuyerCadCheck() {
+    var box = $("buyerCadCheck"), canvas = $("buyerCadPreview"), list = $("buyerCadCheckList");
+    if (list) list.textContent = "";
+    if (canvas) canvas.hidden = true;
+    if (box) { box.classList.add("hidden"); box.hidden = true; }
+  }
+
+  function addCheckLine(list, text, kind) {
+    var li = document.createElement("li");
+    li.textContent = text;
+    if (kind) li.className = "cad-check-" + kind;
+    list.appendChild(li);
+  }
+
+  function renderBuyerCadCheck(file, res) {
+    var box = $("buyerCadCheck"), canvas = $("buyerCadPreview"), list = $("buyerCadCheckList");
+    if (!box || !list) return;
+    list.textContent = "";
+    addCheckLine(list, file.name + " · " + (file.size >= 1048576 ? (file.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(file.size / 1024)) + " KB"));
+    if (!res || !res.ok) {
+      addCheckLine(list, (res && res.message) || "Could not check this file.", "bad");
+    } else if (!res.checked) {
+      addCheckLine(list, res.message, "note");
+    } else {
+      var d = res.bounding_box_mm;
+      addCheckLine(list, "Size: " + fmtMm(d[0]) + " × " + fmtMm(d[1]) + " × " + fmtMm(d[2]) + " mm", "ok");
+      addCheckLine(list, "Triangles: " + fmtInt(res.triangles), "ok");
+      if (res.watertight) addCheckLine(list, "Watertight: yes, the mesh is closed", "ok");
+      else addCheckLine(list, "Watertight: no, " + fmtInt(res.openEdges) + " open edge" + (res.openEdges === 1 ? "" : "s") + (res.nonManifold ? " and " + fmtInt(res.nonManifold) + " non-manifold edge" + (res.nonManifold === 1 ? "" : "s") : "") + ". You can still submit; a maker may need to repair it.", "warn");
+    }
+    box.classList.remove("hidden");
+    box.hidden = false;
+    if (canvas) {
+      canvas.hidden = true;
+      if (res && res.ok && res.checked && res.tris && window.EmitRunIntakeFileCheck) {
+        canvas.hidden = false;
+        window.EmitRunIntakeFileCheck.renderPreview(canvas, res.tris).then(function (drawn) { if (!drawn) canvas.hidden = true; });
+      }
+    }
+  }
+
+  function clearBuyerCad() {
+    buyerCadState = { file: null, result: null, seq: buyerCadState.seq + 1 };
+    hideBuyerCadCheck();
+    setFieldError($("buyerCad"), $("errBuyerCad"), "");
+  }
+
+  /* Human check for buyer file uploads. The server verifies the token. */
+  var turnstileLoading = null;
+  function loadTurnstile() {
+    if (window.turnstile) return Promise.resolve(window.turnstile);
+    if (!turnstileLoading) {
+      turnstileLoading = new Promise(function (resolve, reject) {
+        var script = document.createElement("script");
+        script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+        script.async = true;
+        script.onload = function () {
+          if (window.turnstile) resolve(window.turnstile);
+          else { turnstileLoading = null; script.remove(); reject(new Error("Verification unavailable")); }
+        };
+        script.onerror = function () {
+          turnstileLoading = null;
+          script.remove();
+          reject(new Error("Verification unavailable"));
+        };
+        document.head.appendChild(script);
+      });
+    }
+    return turnstileLoading;
+  }
+
+  function uploadVerificationToken() {
+    return fetch("/api/intake-upload-check", { headers: { "Accept": "application/json" }, cache: "no-store" })
+      .then(function (r) {
+        if (!r.ok) return "";
+        return r.json().then(function (cfg) {
+          if (!cfg || !cfg.required || !cfg.siteKey) return "";
+          return loadTurnstile().then(function (ts) {
+            return new Promise(function (resolve) {
+              var box = $("buyerUploadVerification");
+              if (!box) { resolve(""); return; }
+              var widget = null, done = false;
+              function finish(token) {
+                if (done) return;
+                done = true;
+                clearTimeout(timer);
+                if (widget !== null) { try { ts.remove(widget); } catch (e) { /* already removed */ } }
+                box.hidden = true;
+                resolve(token || "");
+              }
+              var timer = setTimeout(function () { finish(""); }, 60000);
+              box.hidden = false;
+              try {
+                widget = ts.render(box, {
+                  sitekey: cfg.siteKey,
+                  action: "intake_upload",
+                  size: window.innerWidth < 400 ? "compact" : "flexible",
+                  appearance: "interaction-only",
+                  callback: function (token) { finish(token); },
+                  "error-callback": function () { finish(""); return true; },
+                  "expired-callback": function () { finish(""); }
+                });
+              } catch (e) { finish(""); }
+            });
+          });
+        });
+      }).catch(function () { return ""; });
+  }
+
   (function bindBuyerCad() {
     var input = $("buyerCad");
     if (!input) return;
     input.addEventListener("change", function () {
       var file = input.files && input.files[0];
       var fileEl = $("buyerFile");
-      if (!file || !fileEl) return;
-      var note = file.name + " (kept in your browser, not uploaded)";
+      clearBuyerCad();
+      if (!file) {
+        if (fileEl && fileEl.dataset.autofilled === "1") { fileEl.value = ""; delete fileEl.dataset.autofilled; }
+        return;
+      }
+      var seq = buyerCadState.seq;
+      if (!window.EmitRunIntakeFileCheck) {
+        buyerCadState.file = file;
+      } else {
+        window.EmitRunIntakeFileCheck.inspect(file).then(function (res) {
+          if (seq !== buyerCadState.seq) return;
+          buyerCadState.result = res;
+          if (res && res.blocking) {
+            buyerCadState.file = null;
+            setFieldError(input, $("errBuyerCad"), res.message);
+          } else {
+            buyerCadState.file = file;
+          }
+          renderBuyerCadCheck(file, res);
+        });
+      }
+      if (!fileEl) return;
+      var note = file.name + " (3D file selected)";
       if (!fileEl.value.trim() || fileEl.dataset.autofilled === "1") {
         fileEl.value = note;
         fileEl.dataset.autofilled = "1";
@@ -1262,7 +1398,11 @@
       var fileDetails = val(form, "file_details");
       var cadInput = $("buyerCad");
       var cadFile = cadInput && cadInput.files && cadInput.files[0];
-      if (cadFile && !fileDetails) fileDetails = cadFile.name + " (kept in your browser, not uploaded)";
+      if (cadFile && !fileDetails) fileDetails = cadFile.name + " (3D file selected)";
+      if (cadFile && buyerCadState.result && buyerCadState.result.blocking) {
+        setFieldError(cadInput, $("errBuyerCad"), buyerCadState.result.message);
+        errors.push(cadInput);
+      }
       var photoInput = $("buyerPhoto");
       var photoFile = photoInput && photoInput.files && photoInput.files[0];
       var hasPart = !!(project || fileDetails || buyerPhotoState.meta);
@@ -1389,19 +1529,35 @@
       btn.disabled = true;
       var label = btn.textContent;
       btn.textContent = "Sending...";
-      fetch("/api/intake", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify(v.body)
-      }).then(function (r) {
+      var uploadFile = form.dataset.role === "buyer" && buyerCadState.file && !(buyerCadState.result && buyerCadState.result.blocking) ? buyerCadState.file : null;
+      var fetchOpts;
+      if (uploadFile && window.FormData) {
+        var fd = new FormData();
+        fd.append("payload", JSON.stringify(v.body));
+        fd.append("file", uploadFile, uploadFile.name);
+        fetchOpts = { method: "POST", headers: { "Accept": "application/json" }, body: fd };
+      } else {
+        fetchOpts = { method: "POST", headers: { "Content-Type": "application/json", "Accept": "application/json" }, body: JSON.stringify(v.body) };
+      }
+      var prepareUpload = uploadFile && window.FormData
+        ? uploadVerificationToken().then(function (token) {
+            if (token) fetchOpts.body.append("cf-turnstile-response", token);
+          })
+        : Promise.resolve();
+      prepareUpload.then(function () { return fetch("/api/intake", fetchOpts); }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
       }).then(function (res) {
-        if (res.status === 201 && res.body && res.body.ok && res.body.id) {
+        var savedWithoutFile = res.status === 503 && res.body && res.body.saved === true && res.body.id;
+        if ((res.status === 201 && res.body && res.body.ok && res.body.id) || savedWithoutFile) {
           var role = form.dataset.role;
           $("confirmTitle").textContent = role === "maker" ? "Your machine is registered for early access" : "Your pilot quote request is in";
           $("confirmText").textContent = role === "maker"
             ? "Thanks for joining as a founding maker. We will reach out to the contact you shared before the first routed jobs."
             : "Thanks. We will review your part and reply to the contact you shared with a pilot quote.";
+          if (uploadFile && res.body.file && res.body.file.stored === false) {
+            $("confirmText").textContent = (res.body.error || "Your 3D file was not stored.") +
+              " Your request has been saved without the file. You do not need to send it again.";
+          }
           var cityNote = $("confirmCityNote");
           if (cityNote) cityNote.textContent = "We'll let you know when makers in your city are live.";
           $("confirmId").textContent = res.body.id;
@@ -1411,7 +1567,7 @@
           intakeConfirm.dataset.role = role;
           intakeConfirm.focus({ preventScroll: true });
           form.reset();
-          if (role === "buyer") clearBuyerPhoto();
+          if (role === "buyer") { clearBuyerPhoto(); clearBuyerCad(); }
           status.textContent = "";
         } else if (res.status === 200 && res.body && res.body.ok) {
           status.textContent = "Thanks.";
