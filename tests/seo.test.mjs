@@ -106,3 +106,5 @@ assert.ok(workflow.slice(notify).includes("github.ref == 'refs/heads/main'"));
 assert.ok(workflow.slice(notify).includes("github.event_name == 'push' || github.event_name == 'workflow_dispatch'"));
 
 console.log("SEO tests passed: " + pages.length + " pages, " + sitemap.length + " sitemap URLs.");
+
+await import("./ai-answer.test.mjs");
