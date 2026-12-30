@@ -48,7 +48,7 @@
       "post": {
         "operationId": "mcp",
         "summary": "Remote MCP server (JSON-RPC 2.0, Streamable HTTP, stateless)",
-        "description": "Supports initialize, ping, tools/list and tools/call with tools search_parts, request_part and check_request_status. Discovery: https://emitrun.com/.well-known/mcp.json",
+        "description": "Supports initialize, ping, tools/list and tools/call with tools search_parts, request_part and check_request_status. Print links: an AI assistant that has a public model URL can use https://emitrun.com/print?model=<model URL> or request_part with model_url. Discovery: https://emitrun.com/.well-known/mcp.json",
         "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } },
         "responses": { "200": { "description": "JSON-RPC response" } }
       }

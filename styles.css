@@ -1243,3 +1243,14 @@ html[data-theme="dark"] .cad-check-bad{color:#FCA5A5}
 #parts-results[hidden],[data-parts-list][hidden]{display:none}
 html[data-theme="dark"] .parts-search input[type=search]{background:#0F121D;color:#F8FAFC}
 .legal .public-models li,.legal .public-models a,.legal .public-models-note{overflow-wrap:anywhere;white-space:normal;word-break:normal}
+
+/* /print and /designers */
+.print-form{display:grid;gap:12px;max-width:560px;margin:14px 0}
+.print-form label{display:grid;gap:6px;font-weight:600}
+.print-form input{width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+.print-form .btn-primary{justify-self:start}
+.print-model-link,.print-license,.print-note,.designers-page p,.designers-page li{overflow-wrap:anywhere}
+.copy-box{display:block;width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);resize:vertical}
+.print-result{margin-top:14px}
+.copy-status{margin-left:8px}
+.copy-box{min-height:96px;margin-bottom:12px}.copy-box + p{margin-top:0}

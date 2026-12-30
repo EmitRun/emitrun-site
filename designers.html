@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>For 3D Designers: Let People Get Your Model Printed Nearby — EmitRun Local Manufacturing</title>
+<meta name="description" content="For 3D designers: add a Print nearby link to your model description so people can get your model printed by a maker nearby through EmitRun local manufacturing." />
+<meta property="og:title" content="For 3D Designers: Let People Get Your Model Printed Nearby — EmitRun Local Manufacturing" />
+<meta property="og:description" content="For 3D designers: add a Print nearby link to your model description so people can get your model printed by a maker nearby through EmitRun local manufacturing." />
+<meta property="og:url" content="https://emitrun.com/designers" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="For 3D Designers: Let People Get Your Model Printed Nearby — EmitRun Local Manufacturing" />
+<meta name="twitter:description" content="For 3D designers: add a Print nearby link to your model description so people can get your model printed by a maker nearby through EmitRun local manufacturing." />
+<meta name="theme-color" content="#FBFBFD" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261230-20" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261230-20" />
+<link rel="canonical" href="https://emitrun.com/designers" />
+<link rel="stylesheet" href="/styles.css?v=20261230-22" />
+<script src="/theme.js?v=20261230-20"></script>
+<script src="/designers.js?v=20261230-22" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="header">
+  <a class="brand" href="/" aria-label="EmitRun home">
+    <img src="/logo-mark.png?v=20261230-20" alt="" width="32" height="32" class="brand-mark" />
+    <span>EmitRun</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="/parts/">Parts</a>
+    <a href="/terms">Pilot Terms</a>
+    <a href="/privacy">Privacy Notice</a>
+  </nav>
+</header>
+
+<main id="main" class="legal designers-page">
+  <h1>Let people get your model printed nearby</h1>
+  <p>Many people download a 3D model but don't own a printer. With a small "Print nearby" link in your model description, they can ask for your model to be printed by a maker near them. EmitRun does not host or copy your files: the link points to your model page.</p>
+
+  <h2>1. Add a visible line to your model description</h2>
+  <p>Paste this line into your model description and replace <code>&lt;your model URL&gt;</code> with the address of your model page:</p>
+  <textarea class="copy-box" readonly rows="3" aria-label="Print nearby line to copy" data-box="line">Print this nearby: https://emitrun.com/print?model=&lt;your model URL&gt;</textarea>
+  <p><button type="button" class="btn-primary" data-copy="line">Copy line</button> <span class="copy-status" role="status"></span></p>
+
+  <h2>2. Link generator</h2>
+  <form class="print-form" data-link-generator>
+    <label>Your model URL (Printables or Thingiverse)
+      <input type="text" name="model" maxlength="300" placeholder="https://www.printables.com/model/123456-your-model" />
+    </label>
+    <button class="btn-primary" type="submit">Make my link</button>
+  </form>
+  <div data-link-output hidden>
+    <textarea class="copy-box" readonly rows="3" aria-label="Your Print nearby link" data-generated></textarea>
+    <p><button type="button" class="btn-primary" data-copy-generated>Copy link</button> <span class="copy-status" role="status"></span></p>
+  </div>
+  <p class="print-note" data-link-error role="alert"></p>
+  <noscript><p>Without JavaScript: put your model URL after <code>https://emitrun.com/print?model=</code>.</p></noscript>
+
+  <h2>3. Optional badge</h2>
+  <p><img src="/assets/print-nearby-badge.svg" alt="Print nearby · EmitRun" width="220" height="44" /></p>
+  <p>HTML:</p>
+  <textarea class="copy-box" readonly rows="5" aria-label="Badge HTML to copy" data-box="html">&lt;a href="https://emitrun.com/print?model=&lt;your model URL&gt;"&gt;&lt;img src="https://emitrun.com/assets/print-nearby-badge.svg" alt="Print nearby · EmitRun" width="220" height="44"&gt;&lt;/a&gt;</textarea>
+  <p><button type="button" class="btn-primary" data-copy="html">Copy HTML</button> <span class="copy-status" role="status"></span></p>
+  <p>Markdown:</p>
+  <textarea class="copy-box" readonly rows="5" aria-label="Badge Markdown to copy" data-box="md">[![Print nearby · EmitRun](https://emitrun.com/assets/print-nearby-badge.svg)](https://emitrun.com/print?model=&lt;your model URL&gt;)</textarea>
+  <p><button type="button" class="btn-primary" data-copy="md">Copy Markdown</button> <span class="copy-status" role="status"></span></p>
+  <p class="print-note">Some model sites remove images or links from descriptions. A plain text line always works.</p>
+
+  <h2>How it works</h2>
+  <ol>
+    <li>Someone opens your Print nearby link. They see your model page link, the license if we know it, and a short request form.</li>
+    <li>They send an unpaid request with their city or postal area and optional measurements.</li>
+    <li>A person at EmitRun reviews it, matches a verified local maker by hand and replies by email with a quote.</li>
+  </ol>
+
+  <h2>Honest terms</h2>
+  <ul>
+    <li>EmitRun is an invite-only, unpaid pilot. We plan to share a per-print fee with designers once paid runs start; nothing is paid today.</li>
+    <li>Only free-to-use or designer-approved files are printed for others.</li>
+    <li>Please follow each platform's rules for links in model descriptions. Printables' terms are here: <a href="https://www.prusa3d.com/page/terms-of-service-of-printables-com_231249/" target="_blank" rel="noopener">Terms of Service of Printables.com</a>.</li>
+    <li>Want in or want a link removed? <a href="mailto:hello@emitrun.com">hello@emitrun.com</a></li>
+  </ul>
+</main>
+
+<footer class="footer">
+  <div>
+    <strong>EmitRun</strong>
+    <p>Local, on-demand manufacturing network. Early access.</p>
+    <p class="footer-notice"><strong>Early-Stage Pilot Notice:</strong> EmitRun is an invite-only, unpaid early-access pilot. All estimates are illustrative and non-binding; no orders or payments are processed yet.</p>
+  </div>
+  <div class="footer-links">
+    <a href="/">Home</a>
+    <a href="/parts/">Parts</a>
+    <a href="/designers">For designers</a>
+    <a href="/terms">Pilot Terms</a>
+    <a href="/privacy">Privacy Notice</a>
+    <a href="/llms.txt">llms.txt</a>
+    <a href="mailto:hello@emitrun.com">hello@emitrun.com</a>
+  </div>
+</footer>
+</body>
+</html>

@@ -1,6 +1,6 @@
 {
   "name": "EmitRun",
-  "description": "EmitRun local manufacturing: find pages for broken or missing small parts and send an unpaid, text-only early-access request. Tools: search_parts, request_part, check_request_status. Invite-only, unpaid pilot. Not emit.run.",
+  "description": "EmitRun local manufacturing: find pages for broken or missing small parts and send an unpaid, text-only early-access request. Tools: search_parts, request_part, check_request_status. Print links: with a public model URL, use https://emitrun.com/print?model=<model URL> or request_part with model_url. Invite-only, unpaid pilot. Not emit.run.",
   "url": "https://emitrun.com/mcp",
   "transport": "streamable-http",
   "authentication": "none",

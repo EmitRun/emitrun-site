@@ -114,3 +114,5 @@ await import("./parts-search.test.mjs");
 
 await import("./agent-flow.test.mjs");
 await import("./public-models.test.mjs");
+
+await import("./designer-links.test.mjs");

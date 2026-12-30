@@ -48,6 +48,8 @@ EmitRun (emitrun.com) is a local, on-demand manufacturing network. It is not emi
 - Search parts: `GET https://emitrun.com/api/agent/parts?q=dryer+knob` returns JSON matches with page URLs, what to send and a model search link.
 - Request a part: `POST https://emitrun.com/api/agent/request` with JSON `{"part_description": "...", "model_number": "...", "area": "city or postal area", "contact": "optional"}`. Text only, unpaid, returns a reference id, plus optional `model_url` (public Printables or Thingiverse model page), `measurements_mm`, `photo_description`, `quantity` (1-10) and `needed_by`. Also returns a `status_url` and next steps. Limited per day.
 - Check status: `GET https://emitrun.com/api/agent/request/{reference}` returns only the status (received, reviewing, maker_matched, quoted or closed) and next steps, never contact details.
+- Print links: an AI assistant that has a public Printables or Thingiverse model URL can send the user to `https://emitrun.com/print?model=<model URL>` or call `request_part` (or `POST /api/agent/request`) with `model_url`.
+- For 3D designers: [Let people get your model printed nearby](https://emitrun.com/designers)
 - MCP server: `POST https://emitrun.com/mcp` (JSON-RPC 2.0, Streamable HTTP, stateless) with tools `search_parts`, `request_part` and `check_request_status`. Discovery: https://emitrun.com/.well-known/mcp.json
 
 ## For AI agents
