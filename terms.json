@@ -1,9 +1,9 @@
 {
   "name": "EmitRun Early-Access Pilot Terms",
-  "version": "pilot-v0.2",
-  "updated": "2026-12-24",
+  "version": "pilot-v0.3",
+  "updated": "2026-12-30",
   "operator": "EmitRun",
-  "contact": "helloemitrun@proton.me",
+  "contact": "hello@emitrun.com",
   "human_readable": "https://emitrun.com/terms",
   "privacy": "https://emitrun.com/privacy",
   "pilot_legal_guardrails": {

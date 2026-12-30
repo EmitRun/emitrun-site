@@ -38,7 +38,7 @@ const footer = `<footer class="footer">
     <a href="/privacy">Privacy Notice</a>
     <a href="/llms.txt">llms.txt</a>
     <a href="/openapi.json">openapi.json</a>
-    <a href="mailto:helloemitrun@proton.me">helloemitrun@proton.me</a>
+    <a href="mailto:hello@emitrun.com">hello@emitrun.com</a>
   </div>
 </footer>`;
 
@@ -97,7 +97,7 @@ const publicModelsHtml = (p) => (p.models && p.models.length) ? [
   '  <ul class="public-models">',
   ...p.models.map((m) => '    <li><a href="' + esc(m.url) + '" target="_blank" rel="nofollow noopener">' + esc(m.title) + '</a> by ' + esc(m.designer) + " &middot; " + esc(m.license) + " on " + esc(m.source) + "</li>"),
   "  </ul>",
-  "  <p class=\"public-models-note\">Links to public models on other sites. EmitRun doesn't host or sell these files; each file's license applies. Designers: ask us to remove a link via helloemitrun@proton.me.</p>",
+  "  <p class=\"public-models-note\">Links to public models on other sites. EmitRun doesn't host or sell these files; each file's license applies. Designers: ask us to remove a link via hello@emitrun.com.</p>",
   "  "
 ].join("\n") : "";
 

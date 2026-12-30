@@ -80,11 +80,11 @@ function setMonth(env, count, at = Date.now()) {
     .run(new Date(at).toISOString().slice(0, 7), count);
 }
 
-async function assertPaused(env, opts) {
+async function assertPaused(env, opts, expected = PAUSED) {
   const beforePuts = env.FILES.calls.put;
   const r = await upload(env, opts);
   assert.equal(r.status, 503, JSON.stringify(r));
-  assert.equal(r.json.error, PAUSED);
+  assert.equal(r.json.error, expected);
   assert.equal(r.json.saved, true);
   assert.equal(r.json.file.stored, false);
   assert.equal(env.FILES.calls.put, beforePuts, "refused upload must not write to R2");
@@ -351,12 +351,14 @@ async function assertPausedSavedAfterWrite(env) {
   assert.equal(env.FILES.objects.size, 0);
 }
 
+const UNVERIFIED = "We couldn't verify this upload (security check). Your request is saved without the file. Please try again from your browser, or describe the part.";
+
 await test("Turnstile is enforced server-side and fails closed", async () => {
   const original = globalThis.fetch;
   try {
     const env = setup();
     env.TURNSTILE_SITE_KEY = "test-site-key";
-    await assertPaused(env);
+    await assertPaused(env, {}, UNVERIFIED);
     env.TURNSTILE_SECRET_KEY = "test-secret-key";
     let calls = 0;
     let result = { success: true, action: "intake_upload", hostname: "emitrun.com" };
@@ -367,7 +369,7 @@ await test("Turnstile is enforced server-side and fails closed", async () => {
       assert.equal(opts.body.has("remoteip"), false);
       return Response.json(result);
     };
-    await assertPaused(env);
+    await assertPaused(env, {}, UNVERIFIED);
     assert.equal(calls, 0);
     const ok = await upload(env, { token: "valid-test-token" });
     assert.equal(ok.status, 201);
@@ -377,14 +379,35 @@ await test("Turnstile is enforced server-side and fails closed", async () => {
       { success: true, action: "intake_upload", hostname: "example.com" }
     ]) {
       result = bad;
-      await assertPaused(env, { token: "bad-test-token" });
+      await assertPaused(env, { token: "bad-test-token" }, UNVERIFIED);
     }
     globalThis.fetch = async () => { throw new Error("network failure"); };
-    await assertPaused(env, { token: "valid-test-token" });
+    await assertPaused(env, { token: "valid-test-token" }, UNVERIFIED);
     assert.equal((await upload(env, { bytes: null })).status, 201);
 
     const cfg = await uploadCheck({ request: new Request("https://emitrun.com/api/intake-upload-check"), env });
     assert.deepEqual(await cfg.json(), { required: true, siteKey: "test-site-key" });
+  } finally {
+    globalThis.fetch = original;
+  }
+});
+
+await test("Turnstile refusal shows a security message instead of a pause", async () => {
+  const original = globalThis.fetch;
+  try {
+    const env = setup();
+    env.TURNSTILE_SITE_KEY = "test-site-key";
+    env.TURNSTILE_SECRET_KEY = "test-secret-key";
+    globalThis.fetch = async () => Response.json({ success: false });
+    for (const token of [undefined, "failed-test-token"]) {
+      const r = await assertPaused(env, { token }, UNVERIFIED);
+      assert.equal(r.json.code, "upload_verification_failed");
+      assert.equal(/paused/i.test(r.json.error), false);
+    }
+
+    const limited = setup();
+    fill(limited, R2_LIMITS.storageBytes);
+    await assertPaused(limited);
   } finally {
     globalThis.fetch = original;
   }

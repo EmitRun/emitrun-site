@@ -111,7 +111,7 @@ try {
       assert.equal(calls[0].init.method, "POST");
       assert.equal(calls[0].init.headers.Authorization, "Bearer test-key");
       assert.equal(alert.from, "EmitRun <hello@emitrun.com>");
-      assert.equal(alert.reply_to, "helloemitrun@proton.me");
+      assert.equal(alert.reply_to, "hello@emitrun.com");
       assert.deepEqual(alert.to, ["helloemitrun@proton.me"]);
       assert.equal(alert.subject, "New EmitRun request " + ref + " (" + r.saved.role + ")");
       assert.ok(alert.text.includes(r.saved.created_at));
@@ -121,10 +121,11 @@ try {
       assert.equal(alert.attachments, undefined);
       assert.equal(confirmation.subject, "We got your EmitRun request " + ref);
       assert.deepEqual(confirmation.to, [r.saved.contact]);
-      assert.equal(confirmation.reply_to, "helloemitrun@proton.me");
+      assert.equal(confirmation.reply_to, "hello@emitrun.com");
       for (const content of [confirmation.text, confirmation.html]) {
         assert.ok(content.includes(ref));
-        assert.ok(content.includes("helloemitrun@proton.me"));
+        assert.ok(content.includes("hello@emitrun.com"));
+        assert.ok(!content.includes("proton.me"));
         assert.match(content, /invite-only, unpaid/);
         assert.match(content, /Nothing has been ordered/);
         assert.ok(content.includes("https://emitrun.com/terms"));

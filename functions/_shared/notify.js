@@ -45,7 +45,7 @@ async function send(env, confirmation, message) {
       },
       body: JSON.stringify({
         from: env.MAIL_FROM || "EmitRun <hello@emitrun.com>",
-        reply_to: env.MAIL_REPLY_TO || "helloemitrun@proton.me",
+        reply_to: env.MAIL_REPLY_TO || "hello@emitrun.com",
         ...message
       }),
       signal: AbortSignal.timeout(5000)
@@ -91,7 +91,7 @@ async function notify(env, { id, role, createdAt, payload, area, contact }) {
   if (!isEmail(contact)) return;
   const paragraphs = [
     "We received your EmitRun request. Your reference is " + id + ".",
-    "A person will review your request and reply from helloemitrun@proton.me.",
+    "A person will review your request, and we reply from hello@emitrun.com.",
     "EmitRun is an invite-only, unpaid early-access pilot. Nothing has been ordered and you have not been charged.",
     "If you did not submit this request, you can ignore this email."
   ];

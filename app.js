@@ -1508,7 +1508,7 @@
     setFieldError(terms, $(role === "maker" ? "errMakerTerms" : "errBuyerTerms"), termsOk ? "" : "Please tick the early-access pilot acceptance box to continue.");
     if (!termsOk) errors.push(terms);
     payload.pilot_terms_accepted = termsOk;
-    payload.pilot_terms_version = "pilot-v0.2";
+    payload.pilot_terms_version = "pilot-v0.3";
 
     var contact = val(form, "contact");
     var cErr = role === "maker" ? $("errMakerContact") : $("errBuyerContact");
@@ -1593,8 +1593,10 @@
             ? "Thanks for joining as a founding maker. We will reach out to the contact you shared before the first routed jobs."
             : "Thanks. We will review your part and reply to the contact you shared with a pilot quote.";
           if (uploadFile && res.body.file && res.body.file.stored === false) {
-            $("confirmText").textContent = (savedWithoutFile ? "Uploads are paused right now." : (res.body.error || "Your 3D file was not stored.")) +
-              " Your request has been saved without the file. You do not need to send it again.";
+            $("confirmText").textContent = savedWithoutFile && res.body.code === "upload_verification_failed"
+              ? res.body.error
+              : (savedWithoutFile ? "Uploads are paused right now." : (res.body.error || "Your 3D file was not stored.")) +
+                " Your request has been saved without the file. You do not need to send it again.";
           }
           var cityNote = $("confirmCityNote");
           if (cityNote) cityNote.textContent = "We'll let you know when makers in your city are live.";

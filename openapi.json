@@ -59,7 +59,7 @@
                 "page_url": { "type": "string" },
                 "what_to_send": { "type": "string" },
                 "model_search_url": { "type": "string" },
-                "models": {"type": "array", "description": "Links to public third-party models that may fit. EmitRun does not host or sell these files; each file's license applies. Designers can request removal via helloemitrun@proton.me.", "items": {"type": "object", "properties": {"title": {"type": "string"}, "designer": {"type": "string"}, "license": {"type": "string", "description": "License shown on the original model page."}, "source": {"type": "string", "enum": ["Printables", "Thingiverse"]}, "url": {"type": "string", "format": "uri"}}, "required": ["title", "designer", "license", "source", "url"]}},
+                "models": {"type": "array", "description": "Links to public third-party models that may fit. EmitRun does not host or sell these files; each file's license applies. Designers can request removal via hello@emitrun.com.", "items": {"type": "object", "properties": {"title": {"type": "string"}, "designer": {"type": "string"}, "license": {"type": "string", "description": "License shown on the original model page."}, "source": {"type": "string", "enum": ["Printables", "Thingiverse"]}, "url": {"type": "string", "format": "uri"}}, "required": ["title", "designer", "license", "source", "url"]}},
                 "request_url": { "type": "string" }
               }
             }

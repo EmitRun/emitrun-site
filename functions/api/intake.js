@@ -5,7 +5,8 @@ import { verifyUploadTurnstile } from "../_shared/turnstile.js";
 import { notifyLater } from "../_shared/notify.js";
 
 const MAX_BYTES = 8 * 1024;
-const PILOT_TERMS_VERSION = "pilot-v0.2";
+const PILOT_TERMS_VERSION = "pilot-v0.3";
+const UPLOAD_UNVERIFIED = "We couldn't verify this upload (security check). Your request is saved without the file. Please try again from your browser, or describe the part.";
 
 const MAKER_CATEGORIES = [
   "Home 3D Printer (FDM/SLA/SLS)",
@@ -279,7 +280,7 @@ async function htmlFormResponse(response, state) {
     heading = "Thank you — your request is in";
     if (savedWithoutFile) {
       heading = "Your request has been saved without the file";
-      paragraphs.push("Uploads are paused right now. Your request has been saved without the file. You do not need to send it again.");
+      paragraphs.push(body.code === "upload_verification_failed" ? UPLOAD_UNVERIFIED : "Uploads are paused right now. Your request has been saved without the file. You do not need to send it again.");
     } else if (body.id) {
       paragraphs.push(state.role === "maker"
         ? "Thanks for joining as a founding maker. We will reach out to the contact you shared before the first routed jobs."
@@ -566,6 +567,7 @@ async function handleIntake(context, state) {
 
   const filesEnabled = Boolean(env.FILES);
   let uploadPaused = false;
+  let uploadUnverified = false;
   if (fileInfo && filesEnabled) {
     if (upload.bytes.length > R2_LIMITS.fileBytes) {
       return json({ ok: false, error: "The file is too large. Maximum size is 25 MB." }, 400);
@@ -575,6 +577,7 @@ async function handleIntake(context, state) {
         uploadPaused = true;
       } else if (!(await verifyUploadTurnstile(env, request, turnstileToken))) {
         uploadPaused = true;
+        uploadUnverified = true;
       }
     } catch (e) {
       uploadPaused = true;
@@ -639,7 +642,8 @@ async function handleIntake(context, state) {
           ok: false,
           saved: true,
           id,
-          error: UPLOADS_PAUSED,
+          error: uploadUnverified ? UPLOAD_UNVERIFIED : UPLOADS_PAUSED,
+          ...(uploadUnverified ? { code: "upload_verification_failed" } : {}),
           file: { stored: false, sha256: fileInfo.sha256 }
         }, 503);
       }
