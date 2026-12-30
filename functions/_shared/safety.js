@@ -36,14 +36,15 @@ export function checkSafety(...values) {
   return null;
 }
 
-// The vision prompt adds the word "unsafe" at the start when the main object is a restricted part.
+// The vision model sometimes writes the word "unsafe" into its keyword list for harmless parts
+// (for example a keyboard keycap). That word alone never blocks a part: only the safety rules above,
+// matched against the actual part words, can refuse it. The stray word is removed from the description.
+export function stripUnsafeWord(keywords) {
+  return String(keywords || "").replace(/(^|[,;]\s*)unsafe\b[\s,:.-]*/gi, "$1").replace(/^[,;\s]+/, "").trim();
+}
+
 export function checkPhotoSafety(keywords) {
-  const hit = checkSafety(keywords);
-  if (hit) return hit;
-  if (/^unsafe\b/i.test(String(keywords || "").trim())) {
-    return refusal("other", "This looks like a part where a printed copy could fail and hurt someone.");
-  }
-  return null;
+  return checkSafety(stripUnsafeWord(keywords));
 }
 
 export function safetyResponse(hit) {

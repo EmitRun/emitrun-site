@@ -331,6 +331,11 @@
           file_details: details.join("\n").slice(0, 1000)
         }
       };
+      // Confirmed match: send the photo's fingerprint (not the photo) so the matcher learns this part.
+      if (match && match.slug && lastData && typeof lastData.learn_vec === "string") {
+        payload.data.chosen_part = match.slug;
+        payload.data.learn_vec = lastData.learn_vec;
+      }
       submit.disabled = true;
       msg.textContent = "Sending your request\u2026";
       uploadToken().then(function (t) {

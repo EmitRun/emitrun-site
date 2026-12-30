@@ -4,7 +4,8 @@ import { PARTS, PILOT_NOTE, modelSearchUrl } from "../functions/_shared/parts-ca
 
 const BASE = PARTS.filter((p) => !p.brand && !p.parent);
 const BRAND = PARTS.filter((p) => p.brand || p.parent);
-const listItem = (p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a>: ${esc(p.summary)}</li>`;
+const listItem = (p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a><br>
+      ${esc(p.summary)}</li>`;
 import { readFileSync } from "node:fs";
 import { catalogJson } from "../functions/_shared/parts-catalog.js";
 
@@ -23,11 +24,11 @@ function groupedCommonHtml() {
   const cats = [...new Set(BASE.map((p) => p.category).filter(Boolean))];
   const blocks = [];
   if (core.length) {
-    blocks.push(`  <h2>Most requested parts</h2>\n  <ul data-parts-list>\n${core.map(listItem).join("\n")}\n  </ul>`);
+    blocks.push(`  <h2>Most requested parts</h2>\n  <ul class="parts-list" data-parts-list>\n${core.map(listItem).join("\n")}\n  </ul>`);
   }
   for (const cat of cats) {
     const items = BASE.filter((p) => p.category === cat);
-    blocks.push(`  <h2 data-parts-list>${esc(cat)}</h2>\n  <ul data-parts-list>\n${items.map(listItem).join("\n")}\n  </ul>`);
+    blocks.push(`  <h2 data-parts-list>${esc(cat)}</h2>\n  <ul class="parts-list" data-parts-list>\n${items.map(listItem).join("\n")}\n  </ul>`);
   }
   return blocks.join("\n");
 }
@@ -63,6 +64,7 @@ const footer = `<footer class="footer">
     <a href="/">Home</a>
     <a href="/parts/">Parts</a>
     <a href="/designers">For designers</a>
+    <a href="/wanted">Wanted parts</a>
     <a href="/terms">Pilot Terms</a>
     <a href="/privacy">Privacy Notice</a>
     <a href="/llms.txt">llms.txt</a>
@@ -147,7 +149,7 @@ for (const p of PARTS) {
     ["Do I need a 3D file?", "No. A photo or the manufacturer part or model number is enough to start a request. EmitRun does not promise automatic photo-to-3D; each request gets a human feasibility review."]
   ];
   const html = head({ title, description, canonical, ld: faqLd(faqs) }) + `<main class="legal" id="main">
-  <p class="eyebrow"><a href="/parts/">Parts</a> &middot; Local manufacturing</p>
+  <p class="eyebrow parts-list"><a href="/parts/">Parts</a> &middot; Local manufacturing</p>
   <h1>${esc(p.title)}?</h1>
   <div class="legal-banner" role="note">
     <strong>Yes, this can usually be made nearby, same day where available.</strong> ${esc(p.summary)} ${esc(p.fit)}
@@ -176,7 +178,7 @@ for (const p of PARTS) {
 ${faqHtml(faqs)}
 
   <h2>Other parts</h2>
-  <ul>
+  <ul class="parts-list">
 ${relatedParts(p).map((o) => `    <li><a href="/parts/${o.slug}">${esc(o.title)}</a></li>`).join("\n")}
     <li><a href="/parts/">All parts and part search</a></li>
   </ul>
@@ -218,7 +220,7 @@ ${footer}
   <p class="fine">Browse <strong>${PARTS.length}</strong> common household part types below, or search above.</p>
 ${groupedCommonHtml()}
   <h2 data-parts-list>Parts by brand or product</h2>
-  <ul data-parts-list>
+  <ul class="parts-list" data-parts-list>
 ${BRAND.map(listItem).join("\n")}
   </ul>
   <h2>Your part is not listed?</h2>

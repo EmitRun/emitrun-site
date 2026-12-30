@@ -27,7 +27,10 @@ test("safety check refuses unsafe parts and allows everyday parts", () => {
   for (const s of allowed) assert.equal(checkSafety(s), null, "should allow: " + s);
   for (const p of PARTS) assert.equal(checkSafety(p.title), null, "catalog part: " + p.title);
   assert.ok(checkPhotoSafety("unsafe, electrical connector"));
-  assert.ok(checkPhotoSafety("unsafe, strange device"));
+  assert.equal(checkPhotoSafety("unsafe, strange device"), null);
+  assert.equal(checkPhotoSafety("Unsafe, keyboard, keycap"), null);
+  assert.equal(checkPhotoSafety("keyboard, unsafe, keycap"), null);
+  assert.ok(checkPhotoSafety("unsafe, mains plug"));
   assert.equal(checkPhotoSafety("dishwasher, rack wheel"), null);
 });
 
@@ -63,7 +66,7 @@ test("photo matching returns a safety refusal without matches", async () => {
   const env = { DB: quota, AI: { async run(model, input) {
     if (input.messages && input.messages[0] && !Array.isArray(input.messages[0])) {
       prompt = input.messages[0].content[0].text;
-      return { choices: [{ message: { content: "unsafe, strange kitchen device" } }] };
+      return { choices: [{ message: { content: "unsafe, mains wall plug" } }] };
     }
     throw new Error("no embedding");
   } } };

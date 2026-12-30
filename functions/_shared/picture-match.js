@@ -65,13 +65,26 @@ export function partCard(part) {
   };
 }
 
-// Ranks parts by picture similarity blended with keyword score.
-// Returns { matches, closest } where matches clear MATCH_THRESHOLD and closest are the top "limit" overall.
-export function rankByPictureDetailed(photoVec, keywords, limit = 3, index = PICTURE_INDEX) {
+// Candidate parts for learned fingerprints: the best `n` parts by catalog picture score plus keyword hits.
+export function candidateSlugs(photoVec, keywords, n = 10, index = PICTURE_INDEX) {
   const pic = new Map();
   const bump = (slug, s) => { if (!pic.has(slug) || s > pic.get(slug)) pic.set(slug, s); };
   for (const m of index.models) bump(m.slug, cosine(photoVec, decodeVec(m)));
   for (const p of index.parts) bump(p.slug, cosine(photoVec, decodeVec(p)));
+  const out = [...pic.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([slug]) => slug);
+  if (keywords) for (const { part, score } of searchParts(keywords).slice(0, 2)) if (score > 0 && !out.includes(part.slug)) out.push(part.slug);
+  return out;
+}
+
+// Ranks parts by picture similarity blended with keyword score.
+// Returns { matches, closest } where matches clear MATCH_THRESHOLD and closest are the top "limit" overall.
+export function rankByPictureDetailed(photoVec, keywords, limit = 3, index = PICTURE_INDEX, learned = []) {
+  const pic = new Map();
+  const bump = (slug, s) => { if (!pic.has(slug) || s > pic.get(slug)) pic.set(slug, s); };
+  for (const m of index.models) bump(m.slug, cosine(photoVec, decodeVec(m)));
+  for (const p of index.parts) bump(p.slug, cosine(photoVec, decodeVec(p)));
+  // Confirmed photos from earlier requests can only raise a part's picture score, never lower it.
+  for (const l of learned || []) if (l && l.slug) bump(l.slug, cosine(photoVec, decodeVec(l)));
   const text = new Map();
   if (keywords) for (const { part, score } of searchParts(keywords)) if (score > 0) text.set(part.slug, Math.min(score, TEXT_SCORE_CAP) / TEXT_SCORE_CAP);
   const ranked = [];

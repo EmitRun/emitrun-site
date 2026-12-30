@@ -4,8 +4,9 @@ import { R2_LIMITS, UPLOADS_PAUSED, reserveUpload, rollbackUpload } from "../_sh
 import { verifyUploadTurnstile } from "../_shared/turnstile.js";
 import { checkSafety, safetyResponse } from "../_shared/safety.js";
 import { notifyLater } from "../_shared/notify.js";
+import { validateLearnedVector, knownPart, plausibleForPart, saveLearnedVector } from "../_shared/learned.js";
 
-const MAX_BYTES = 8 * 1024;
+const MAX_BYTES = 12 * 1024; // includes room for the carried photo fingerprint (about 2 KB)
 const PILOT_TERMS_VERSION = "pilot-v0.3";
 const UPLOAD_UNVERIFIED = "We couldn't verify this upload (security check). Your request is saved without the file. Please try again from your browser, or describe the part.";
 
@@ -692,6 +693,13 @@ async function handleIntake(context, state) {
   const filesEnabled = Boolean(env.FILES);
   let uploadPaused = false;
   let uploadUnverified = false;
+  let turnstileChecked = false;
+  // Carried photo fingerprint from the homepage photo check, only for a confirmed "Make this part" choice.
+  let learnCandidate = null;
+  if (role === "buyer" && typeof data.chosen_part === "string" && knownPart(data.chosen_part)) {
+    const vec = validateLearnedVector(data.learn_vec);
+    if (vec && plausibleForPart(vec, data.chosen_part)) learnCandidate = { slug: data.chosen_part, vec };
+  }
   if (fileInfo && filesEnabled) {
     if (upload.bytes.length > R2_LIMITS.fileBytes) {
       return json({ ok: false, error: "The file is too large. Maximum size is 25 MB." }, 400);
@@ -699,7 +707,7 @@ async function handleIntake(context, state) {
     try {
       if (!env.FILES || typeof env.FILES.put !== "function" || typeof env.FILES.delete !== "function") {
         uploadPaused = true;
-      } else if (!(await verifyUploadTurnstile(env, request, turnstileToken))) {
+      } else if (!(turnstileChecked = true, await verifyUploadTurnstile(env, request, turnstileToken))) {
         uploadPaused = true;
         uploadUnverified = true;
       }
@@ -760,6 +768,14 @@ async function handleIntake(context, state) {
     }
     try {
       await insertSubmission(env.DB, { id, role, payload, contact, region, createdAt, file: fileInfo });
+      // Confirmed photo match ("Make this part"): remember the photo's fingerprint for that part, never the photo.
+      if (learnCandidate && role === "buyer" && upload && upload.photo && !uploadUnverified) {
+        const verified = turnstileChecked || await verifyUploadTurnstile(env, request, turnstileToken);
+        if (verified) {
+          const save = saveLearnedVector(env.DB, learnCandidate.slug, learnCandidate.vec, id);
+          if (typeof context.waitUntil === "function") context.waitUntil(save); else await save;
+        }
+      }
       notifyLater(context, { id, role, createdAt, payload, area: region, contact });
       if (uploadPaused) {
         return json({

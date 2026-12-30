@@ -1383,3 +1383,5 @@ html:not([data-theme="light"]) .legal a:is(.btn-primary,.btn-primary:hover,.btn-
 @media (max-width:420px){
   .hero-snap-btn{width:100%;max-width:none}
 }
+/* Tap targets: part links, model credits and breadcrumbs on /parts pages */
+.public-models a,.parts-list a{display:inline-flex;align-items:center;min-height:44px}

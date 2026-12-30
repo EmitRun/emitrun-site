@@ -1,8 +1,10 @@
 // POST /api/photo-match: a visitor's photo of a broken part is described by free Cloudflare Workers AI,
 // matched against the parts catalog, and the matches are returned. Photos are processed in memory and never stored.
-import { checkPhotoSafety } from "../_shared/safety.js";
+import { checkPhotoSafety, stripUnsafeWord } from "../_shared/safety.js";
 import { PARTS, searchParts } from "../_shared/parts-catalog.js";
-import { embedPhoto, rankByPictureDetailed, partCard } from "../_shared/picture-match.js";
+import { embedPhoto, rankByPictureDetailed, partCard, candidateSlugs } from "../_shared/picture-match.js";
+import { logPhotoMissLater } from "../_shared/wanted.js";
+import { encodeInt16, loadLearnedVectors } from "../_shared/learned.js";
 import { turnstileConfig } from "../_shared/turnstile.js";
 import { isEmail, MAIL_LIMITS } from "../_shared/notify.js";
 
@@ -147,7 +149,8 @@ async function emailMatches(env, to, keywords, matches) {
   }
 }
 
-export async function onRequest({ request, env }) {
+export async function onRequest(context) {
+  const { request, env } = context;
   if (request.method === "GET") {
     const cfg = turnstileConfig(env);
     return json({ siteKey: cfg.required ? cfg.siteKey : null });
@@ -186,9 +189,10 @@ export async function onRequest({ request, env }) {
   keywords = kw;
   photoVec = vec;
   if (!keywords && !photoVec) return json(FALLBACK, 503);
+  keywords = stripUnsafeWord(keywords);
   const unsafe = checkPhotoSafety(keywords);
   if (unsafe) {
-    const description = keywords.replace(/^unsafe\b[\s,:.-]*/i, "");
+    const description = keywords;
     return json({ ok: true, description: description || "a part we could not describe", matches: [], unsafe, emailed: false });
   }
   // Picture ranking when the embedding worked; otherwise the earlier keyword-only matching.
@@ -199,10 +203,21 @@ export async function onRequest({ request, env }) {
     const ranked = rankByPictureDetailed(photoVec, keywords);
     matches = ranked.matches;
     closest = ranked.closest;
+    // Learn from earlier confirmed photos: compare with fingerprints stored for the best candidate parts.
+    if (env.DB) {
+      const learned = await loadLearnedVectors(env.DB, candidateSlugs(photoVec, keywords));
+      if (learned.length) {
+        const ranked = rankByPictureDetailed(photoVec, keywords, 3, undefined, learned);
+        matches = ranked.matches;
+        closest = ranked.closest;
+      }
+    }
   } else {
     matches = matchKeywords(keywords);
     closest = matches;
   }
+  // Every photo without a match is counted on the public Wanted parts board (short label only, no photo).
+  if (matches.length === 0 && keywords) logPhotoMissLater(context, keywords);
   let note = "";
   if (/\b(cable|cord|wire|charger|lightning|usb|usb-c)\b/i.test(keywords)) {
     note = "The cable itself cannot be 3D printed, but a local maker can print a snap-on cable protector or strain relief sleeve.";
@@ -218,5 +233,9 @@ export async function onRequest({ request, env }) {
   }
   const body = { ok: true, description: keywords || "a part we could not describe", matches, closest: matches.length ? [] : closest, no_match: pictureRanked && matches.length === 0, request_url: requestUrl(keywords || "Photo request"), emailed };
   if (note) body.note = note;
+  // The photo's fingerprint goes back to the browser so a confirmed "Make this part" request can teach the matcher.
+  if (photoVec && photoVec.length === 768) {
+    try { body.learn_vec = encodeInt16(Array.from(photoVec, Number)); } catch (e) {}
+  }
   return json(body);
 }
