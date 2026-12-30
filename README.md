@@ -20,7 +20,7 @@ The `main` branch is the site currently served at emitrun.com (asset version `?v
 Content-Security-Policy: default-src 'self'; script-src 'self'; ...
 ```
 
-`script-src 'self'` means every script must be a same-origin file. Do not add inline `<script>` blocks, inline event handlers, or third-party CDN scripts. Keep JavaScript in the existing `.js` files.
+`script-src 'self'` means every script must be a same-origin file. Do not add inline `<script>` blocks, inline event handlers, or third-party CDN scripts. Keep JavaScript in the existing `.js` files. The homepage also contains a non-executable JSON-LD data block (`<script type="application/ld+json">`) for search engines.
 
 When deploying with the Cloudflare Pages API, send `_headers` as a deployment form field. Uploading `_headers` as a normal asset can publish the file and drop the security headers.
 
@@ -45,3 +45,11 @@ Serve this folder with any static server. The intake function needs Cloudflare P
 ## Contributing
 
 Open a pull request against `main`. Keep the `?v=` query string consistent across pages when you change CSS or JavaScript, and do not commit `.wrangler/`, archives, secrets, or local backups.
+
+## R2 zero-cost guard
+
+File uploads have mandatory limits: 8 GB of stored data, 500,000 uploads per UTC calendar month, 25 MB per file and 10 uploads per visitor per UTC day. Files are private, use Standard storage and are deleted after 30 days. If the quota cannot be checked, files are not stored. Do not remove or raise these limits. See [COST-GUARDS.md](COST-GUARDS.md). The only external script exception to the Content Security Policy is Cloudflare Turnstile, loaded only when submitting a file while Turnstile is configured.
+
+## Search discovery
+
+Every production deployment to `main` notifies IndexNow with the URLs in `sitemap.xml`. Pull request deployments do not send notifications. The root IndexNow key file is a public domain-verification file and must stay published. To preview the payload without sending anything, run `bash scripts/indexnow-ping.sh --dry-run`. Run `node tests/seo.test.mjs` to check search metadata and crawler files.

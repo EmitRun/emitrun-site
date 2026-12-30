@@ -25,10 +25,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Set up Node for intake tests
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Test intake and R2 zero-cost guard
+        run: |
+          node tests/intake.test.mjs
+          node tests/intake-files.test.mjs
+          node tests/r2-quota.test.mjs
+          node tests/seo.test.mjs
+
       - name: Stage static site (exclude git and workflow metadata)
         run: |
           mkdir -p /tmp/emitrun-pages-dist
-          rsync -av --exclude='.git' --exclude='.github' --exclude='functions' ./ /tmp/emitrun-pages-dist/
+          rsync -av --exclude='.git' --exclude='.github' --exclude='functions' --exclude='scripts' ./ /tmp/emitrun-pages-dist/
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3
@@ -68,3 +80,8 @@ jobs:
 
 
 
+
+      - name: Notify IndexNow after production deployment
+        if: success() && github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        continue-on-error: true
+        run: bash scripts/indexnow-ping.sh
