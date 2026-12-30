@@ -89,13 +89,38 @@
   <div class="legal-banner" role="note">
     <strong>Yes, many small plastic parts can usually be made nearby, same day where available.</strong> Pick the part closest to yours. A photo or model number is enough; you do not need a 3D file.
   </div>
-  <ul>
+
+  <form class="field parts-search" action="/parts/search" method="get" role="search" aria-label="Search parts">
+    <label for="parts-q"><strong>Search for your part</strong></label>
+    <input type="search" id="parts-q" name="q" maxlength="80" placeholder="For example: Bosch dishwasher rack wheel" autocomplete="off" />
+    <button type="submit" class="btn-primary">Search</button>
+  </form>
+  <div id="parts-results" aria-live="polite" hidden></div>
+  <noscript><p>Search results open on a separate page.</p></noscript>
+
+  <h2>Common parts</h2>
+  <ul data-parts-list>
     <li><a href="/parts/appliance-knob">Broken Dryer or Oven Knob</a>: A cracked, stripped or missing knob on a dryer, oven, washing machine, hob or similar appliance.</li>
     <li><a href="/parts/dishwasher-rack-wheel">Broken Dishwasher Rack Wheel</a>: A dishwasher rack wheel, roller or rack clip that is cracked, worn flat or missing, so the rack no longer rolls.</li>
     <li><a href="/parts/drawer-shelf-clip">Broken Drawer or Shelf Clip</a>: A broken drawer runner clip, shelf support pin, cabinet clip or furniture connector, including many flat-pack furniture clips.</li>
     <li><a href="/parts/battery-cover">Lost or Broken Battery Cover</a>: A lost, cracked or snapped battery cover or battery door for a remote control, toy, camera, keyboard, scale or similar device.</li>
     <li><a href="/parts/cable-hose-clip">Broken Cable or Hose Clip</a>: A broken cable clip, hose clip, pipe clamp, cord holder or vacuum hose clip.</li>
     <li><a href="/parts/small-gear-bracket">Broken Small Gear or Bracket</a>: A small broken plastic gear, cog, mounting bracket or holder from a printer, appliance, toy or household device.</li>
+  </ul>
+  <h2>Parts by brand or product</h2>
+  <ul data-parts-list>
+    <li><a href="/parts/bosch-dishwasher-rack-wheel">Broken Bosch Dishwasher Rack Wheel</a>: A rack wheel or roller on a Bosch dishwasher that is cracked, worn flat or missing, so the upper or lower rack no longer rolls smoothly.</li>
+    <li><a href="/parts/bosch-dishwasher-cutlery-basket-clip">Broken Bosch Dishwasher Cutlery Basket Clip</a>: A clip, handle clip or small holder on a Bosch dishwasher cutlery basket that is cracked or snapped, so the basket no longer holds together or hangs in place.</li>
+    <li><a href="/parts/miele-dishwasher-rack-wheel">Broken Miele Dishwasher Rack Wheel</a>: A rack wheel or roller on a Miele dishwasher that is cracked, worn or missing, so the rack is hard to pull out.</li>
+    <li><a href="/parts/whirlpool-dryer-knob">Broken Whirlpool Dryer Knob</a>: A program or timer knob on a Whirlpool dryer that is cracked, stripped inside or missing, so the dial no longer turns the control.</li>
+    <li><a href="/parts/samsung-washer-knob">Broken Samsung Washing Machine Knob</a>: A program selector knob on a Samsung washing machine that is cracked, stripped or missing.</li>
+    <li><a href="/parts/lg-washer-knob">Broken LG Washing Machine Knob</a>: A program selector knob on an LG washing machine that is cracked, stripped or missing.</li>
+    <li><a href="/parts/ikea-drawer-clip-shelf-pin">Broken IKEA Drawer Clip or Shelf Pin</a>: A broken drawer runner clip, drawer stop, shelf support pin or connector on IKEA furniture such as a chest of drawers, wardrobe or shelf.</li>
+    <li><a href="/parts/dyson-vacuum-clip">Broken Dyson Vacuum Clip</a>: A broken clip, catch, tool holder or wand clip on a Dyson vacuum cleaner, so an attachment or the wand no longer stays in place.</li>
+    <li><a href="/parts/philips-shaver-trimmer-comb-clip">Broken Philips Shaver or Trimmer Comb Clip</a>: A broken clip, click-on comb attachment or guard on a Philips shaver, beard trimmer or hair clipper, so the comb no longer clicks on or stays at the right length.</li>
+    <li><a href="/parts/remote-control-battery-cover">Lost or Broken Remote Control Battery Cover</a>: A lost, cracked or snapped battery cover on a TV, audio, air conditioner or streaming remote control, of any brand.</li>
+    <li><a href="/parts/garden-hose-clip">Broken Garden Hose Clip or Holder</a>: A broken garden hose clip, hose guide, wall holder or connector clip, so the hose is no longer held or guided.</li>
+    <li><a href="/parts/nespresso-drip-tray-part">Broken Nespresso Drip Tray Part</a>: A broken drip tray, drip tray grid, grid clip or small tray part on a Nespresso coffee machine.</li>
   </ul>
   <h2>Your part is not listed?</h2>
   <p>You can still describe it. You do not need a 3D file. A photo and the model number are enough to start. If you do have a 3D file, you can attach one STL, 3MF or STEP file, up to 25 MB per file.</p>
@@ -130,5 +155,6 @@
   </div>
 </footer>
 
+<script src="/parts-search.js?v=20261230-1" defer></script>
 </body>
 </html>

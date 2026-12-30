@@ -1,5 +1,6 @@
 // Minimal stateless remote MCP server (JSON-RPC 2.0 over HTTP POST, Streamable HTTP style).
 import { createAgentRequest, jsonResponse, preflight, searchPartsResult } from "./_shared/agent.js";
+import { logSearchMissLater } from "./_shared/search-miss.js";
 
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
@@ -60,7 +61,14 @@ async function handleOne(msg, context) {
     case "tools/call": {
       const params = msg.params && typeof msg.params === "object" ? msg.params : {};
       const args = params.arguments && typeof params.arguments === "object" && !Array.isArray(params.arguments) ? params.arguments : {};
-      if (params.name === "search_parts") return rpcResult(id, toolText(searchPartsResult(typeof args.q === "string" ? args.q : "")));
+      if (params.name === "search_parts") {
+        const q = typeof args.q === "string" ? args.q : "";
+        const result = searchPartsResult(q);
+        if (q.trim() && result.count === 0) {
+          try { await logSearchMissLater(context, q, "agent"); } catch (e) {}
+        }
+        return rpcResult(id, toolText(result));
+      }
       if (params.name === "request_part") {
         const r = await createAgentRequest(context.env, context.request, { body: args });
         return rpcResult(id, toolText(r.body, r.status >= 400));
