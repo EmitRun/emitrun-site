@@ -407,3 +407,7 @@
   /* Prefill the request form when arriving from "Request this part". */
   try {
     var part = new URLSearchParams(location.search).get("part");
+    var field = document.getElementById("buyerProject");
+    if (part && field && !field.value) field.value = part.slice(0, 160);
+  } catch (e) {}
+})();
