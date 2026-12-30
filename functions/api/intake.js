@@ -16,7 +16,7 @@ const MAKER_CATEGORIES = [
 const BUYER_PROCESSES = ["3D Print", "CNC Machining", "Hybrid 3D + CNC Swarm"];
 const BUYER_FULFILLMENT = ["Local pickup", "Local shipping"];
 const MAKER_TURNAROUND = ["same-day", "24h", "48h"];
-const NEEDED_WITHIN = ["4h", "24h", "48h", "no_rush"];
+const NEEDED_WITHIN = ["4h", "24h", "48h", "no_rush", "asap", "this_week"];
 const SUPPLIER_WAIT = ["same_day", "1-3_days", "1-2_weeks", "3+_weeks", "discontinued"];
 const BUYER_TYPES = ["business", "homeowner", "hobby"];
 const CURRENCIES = ["USD", "EUR", "GBP"];
@@ -72,6 +72,19 @@ function checkGeometryFile(name, bytes) {
   if (format === "STEP" && !isStep) return { ok: false, error: "This file does not look like a STEP file." };
   if (format === "STL" && (isZip || isStep)) return { ok: false, error: "This file is not an STL file." };
   return { ok: true, format, ext: format === "STEP" ? "step" : ext };
+}
+
+// True if a JPEG carries APP1-APP15 segments (EXIF, XMP, ICC...) or a comment. A canvas re-draw has none.
+export function jpegHasMetadata(bytes) {
+  let i = 2;
+  while (i + 4 <= bytes.length) {
+    if (bytes[i] !== 0xff) return true;
+    const marker = bytes[i + 1];
+    if (marker === 0xda || marker === 0xd9) return false; // start of scan: header is over
+    if ((marker >= 0xe1 && marker <= 0xef) || marker === 0xfe) return true;
+    i += 2 + ((bytes[i + 2] << 8) | bytes[i + 3]);
+  }
+  return false;
 }
 
 async function sha256Hex(buf) {
@@ -406,6 +419,15 @@ async function handleIntake(context, state) {
       if (fileField.size > MAX_FILE_BYTES) return json({ ok: false, error: "The file is too large. Maximum size is 25 MB." }, 400);
       upload = { name: fileField.name || "model", type: fileField.type || "", bytes: new Uint8Array(await fileField.arrayBuffer()) };
     }
+    // Homepage photo flow: the re-drawn JPEG is sent as "photo" together with a JSON "payload", only when the request is submitted.
+    const photoField = form.get("photo");
+    if (!upload && form.has("payload") && photoField && typeof photoField === "object" && typeof photoField.arrayBuffer === "function" && photoField.size > 0) {
+      if (photoField.size > 3 * 1024 * 1024) return json({ ok: false, error: "The photo is too large." }, 400);
+      const bytes = new Uint8Array(await photoField.arrayBuffer());
+      if (!(bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)) return json({ ok: false, error: "The photo must be a JPEG." }, 400);
+      if (jpegHasMetadata(bytes)) return json({ ok: false, error: "The photo still contains hidden data. Please choose it again from the photo check." }, 400);
+      upload = { name: "photo.jpg", type: "image/jpeg", bytes, photo: true };
+    }
   } else try {
     const buf = await request.arrayBuffer();
     if (buf.byteLength > MAX_BYTES) return json({ ok: false, error: "Payload too large." }, 400);
@@ -461,7 +483,7 @@ async function handleIntake(context, state) {
   let fileInfo = null;
   if (upload) {
     if (role !== "buyer") return json({ ok: false, error: "File uploads are only accepted with a buyer request." }, 400);
-    const check = checkGeometryFile(upload.name, upload.bytes);
+    const check = upload.photo ? { ok: true, format: "JPEG", ext: "jpg" } : checkGeometryFile(upload.name, upload.bytes);
     if (!check.ok) return json({ ok: false, error: check.error }, 400);
     fileInfo = {
       name: safeFileName(upload.name),

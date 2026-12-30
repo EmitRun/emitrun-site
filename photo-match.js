@@ -1,4 +1,4 @@
-/* Homepage photo banner: snap or pick a photo, shrink it, send it, show matching parts. */
+/* Homepage photo banner: snap or pick a photo, shrink it, show matching parts, then request a nearby maker in one step. */
 (function () {
   var box = document.getElementById("photoMatch");
   if (!box) return;
@@ -8,17 +8,22 @@
   var email = document.getElementById("photoMatchEmail");
   var tsBox = document.getElementById("photoMatchTurnstile");
   var siteKey = null;
+  var photoBlob = null, photoUrl = null, lastData = null;
 
   function say(text) { status.textContent = text; }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
 
   function fallback(msg) {
     results.innerHTML = "";
     say(msg || "Photo matching is not available right now.");
-    var p = document.createElement("p");
-    var a = document.createElement("a");
-    a.className = "btn-primary";
+    var p = el("p");
+    var a = el("a", "btn-primary", "Type what's broken");
     a.href = "/parts/search";
-    a.textContent = "Type what's broken";
     p.appendChild(a);
     results.appendChild(p);
   }
@@ -59,94 +64,307 @@
     });
   }
 
+  // Renders an interaction-only Turnstile widget in the given box and resolves with a token (or "").
+  function widgetToken(key, action, target) {
+    return loadTurnstile().then(function (ts) {
+      return new Promise(function (resolve) {
+        var id = null, done = false;
+        function finish(t) {
+          if (done) return;
+          done = true;
+          clearTimeout(timer);
+          if (id !== null) { try { ts.remove(id); } catch (e) {} }
+          resolve(t || "");
+        }
+        var timer = setTimeout(function () { finish(""); }, 30000);
+        try {
+          id = ts.render(target, {
+            sitekey: key, action: action, appearance: "interaction-only",
+            size: window.innerWidth < 400 ? "compact" : "flexible",
+            callback: function (t) { finish(t); },
+            "error-callback": function () { finish(""); return true; },
+            "expired-callback": function () { finish(""); }
+          });
+        } catch (e) { finish(""); }
+      });
+    });
+  }
+
   function token() {
     var cfg = siteKey !== null ? Promise.resolve(siteKey) : fetch("/api/photo-match", { headers: { Accept: "application/json" }, cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : {}; })
       .then(function (c) { siteKey = (c && c.siteKey) || ""; return siteKey; });
     return cfg.then(function (key) {
       if (!key) return "";
-      return loadTurnstile().then(function (ts) {
-        return new Promise(function (resolve) {
-          var id = null, done = false;
-          function finish(t) {
-            if (done) return;
-            done = true;
-            clearTimeout(timer);
-            if (id !== null) { try { ts.remove(id); } catch (e) {} }
-            resolve(t || "");
-          }
-          var timer = setTimeout(function () { finish(""); }, 30000);
-          try {
-            id = ts.render(tsBox, {
-              sitekey: key, action: "photo_match", appearance: "interaction-only",
-              size: window.innerWidth < 400 ? "compact" : "flexible",
-              callback: function (t) { finish(t); },
-              "error-callback": function () { finish(""); return true; },
-              "expired-callback": function () { finish(""); }
-            });
-          } catch (e) { finish(""); }
-        });
-      });
+      return widgetToken(key, "photo_match", tsBox);
     }).catch(function () { return ""; });
   }
 
-  function show(data) {
+  function uploadToken() {
+    return fetch("/api/intake-upload-check", { headers: { Accept: "application/json" }, cache: "no-store" })
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .then(function (cfg) {
+        if (!cfg || !cfg.required || !cfg.siteKey) return "";
+        var target = document.getElementById("pmReqTurnstile") || tsBox;
+        return widgetToken(cfg.siteKey, "intake_upload", target);
+      }).catch(function () { return ""; });
+  }
+
+  /* Step 1: scanning feedback */
+  function scanning() {
     results.innerHTML = "";
-    say("We think this is: " + data.description);
-    var ul = document.createElement("ul");
-    ul.className = "photo-match-list";
-    (data.matches || []).forEach(function (m) {
-      var li = document.createElement("li");
-      var a = document.createElement("a");
-      a.href = m.url;
-      a.textContent = m.title;
-      li.appendChild(a);
-      ul.appendChild(li);
+    say("");
+    var wrap = el("div", "pm-scan");
+    var frame = el("div", "pm-scan-frame");
+    var img = el("img", "pm-thumb");
+    img.src = photoUrl;
+    img.alt = "Your photo";
+    frame.appendChild(img);
+    frame.appendChild(el("div", "pm-scan-line"));
+    wrap.appendChild(frame);
+    var steps = el("ol", "pm-steps");
+    ["Looking at your part\u2026", "Searching the catalog\u2026"].forEach(function (t, i) {
+      var li = el("li", i === 0 ? "is-active" : "", t);
+      steps.appendChild(li);
     });
-    if (!(data.matches || []).length) {
-      var li0 = document.createElement("li");
-      li0.textContent = "No close match in our parts list yet.";
-      ul.appendChild(li0);
+    wrap.appendChild(steps);
+    results.appendChild(wrap);
+    return setTimeout(function () {
+      var lis = steps.querySelectorAll("li");
+      if (lis.length === 2) { lis[0].className = "is-done"; lis[1].className = "is-active"; }
+    }, 1400);
+  }
+
+  /* Step 2: results with match cards */
+  function show(data) {
+    lastData = data;
+    results.innerHTML = "";
+    var matches = data.matches || [];
+    say(matches.length ? "Found " + matches.length + (matches.length === 1 ? " match" : " matches") : "No close match in our parts list yet");
+    var head = el("div", "pm-result-head");
+    var img = el("img", "pm-thumb pm-thumb-sm");
+    img.src = photoUrl;
+    img.alt = "Your photo";
+    head.appendChild(img);
+    head.appendChild(el("p", "pm-guess", "We think this is: " + data.description));
+    results.appendChild(head);
+
+    var cards = el("div", "pm-cards");
+    matches.forEach(function (m, i) {
+      var card = el("div", "pm-card");
+      var a = el("a", "pm-card-title", m.title);
+      a.href = m.url;
+      card.appendChild(a);
+      if (m.model) card.appendChild(el("p", "pm-card-model", "Model: " + m.model.title + " by " + m.model.designer));
+      var b = el("button", "btn-primary pm-make", "Make this part");
+      b.type = "button";
+      b.addEventListener("click", function () { finalStep(m, i); });
+      card.appendChild(b);
+      cards.appendChild(card);
+    });
+    results.appendChild(cards);
+
+    var none = el("button", "btn-ghost pm-none", "None of these \u2014 request with my photo");
+    none.type = "button";
+    none.addEventListener("click", function () { finalStep(null, -1); });
+    results.appendChild(none);
+    if (data.emailed) results.appendChild(el("p", "photo-match-note", "We also emailed these matches to you."));
+  }
+
+  /* Steps 3-5: inline final step */
+  function finalStep(match, idx) {
+    results.innerHTML = "";
+    say("");
+    var panel = el("div", "pm-final");
+    var back = el("button", "pm-back", "\u2190 Back to matches");
+    back.type = "button";
+    back.addEventListener("click", function () { if (lastData) show(lastData); });
+    panel.appendChild(back);
+
+    var stage = el("div", "pm-stage");
+    var view = el("div", "pm-preview");
+    // Real 3D spin only when the server offers a hosted STL for a free-to-use model (m.stl). Otherwise a gentle tilt preview.
+    var tilt = el("div", "pm-tilt");
+    var pic = el("img");
+    pic.src = photoUrl;
+    pic.alt = "Your photo of the broken part";
+    tilt.appendChild(pic);
+    view.appendChild(tilt);
+    stage.appendChild(view);
+    var info = el("div", "pm-final-info");
+    if (match) {
+      info.appendChild(el("p", "pm-final-title", match.title));
+      if (match.model) {
+        var credit = el("p", "pm-credit");
+        var link = el("a", null, match.model.title);
+        link.href = match.model.url;
+        link.target = "_blank";
+        link.rel = "nofollow noopener";
+        credit.appendChild(document.createTextNode("Model: "));
+        credit.appendChild(link);
+        credit.appendChild(document.createTextNode(" by " + match.model.designer + " \u00b7 " + match.model.license + (match.model.commercial_ok ? "" : " (personal use only)")));
+        info.appendChild(credit);
+      }
+    } else {
+      info.appendChild(el("p", "pm-final-title", "Your part, from your photo"));
+      info.appendChild(el("p", "pm-credit", "We think this is: " + (lastData ? lastData.description : "")));
     }
-    results.appendChild(ul);
-    var p = document.createElement("p");
-    var req = document.createElement("a");
-    req.className = "btn-primary";
-    req.href = data.request_url;
-    req.textContent = "Request this part";
-    p.appendChild(req);
-    results.appendChild(p);
-    if (data.emailed) {
-      var e = document.createElement("p");
-      e.className = "photo-match-note";
-      e.textContent = "We also emailed these matches to you.";
-      results.appendChild(e);
+    info.appendChild(el("p", "pm-attached", "\u2713 Your photo and description are attached. Nothing to retype."));
+    stage.appendChild(info);
+    panel.appendChild(stage);
+
+    var form = el("form", "pm-form");
+    form.noValidate = true;
+    var when = el("fieldset", "pm-when");
+    when.appendChild(el("legend", null, "When do you need it?"));
+    [["asap", "As soon as possible"], ["this_week", "This week"], ["no_rush", "No rush"]].forEach(function (o, i) {
+      var id = "pmWhen" + i;
+      var lab = el("label", "pm-pill");
+      var r = el("input");
+      r.type = "radio"; r.name = "pm_when"; r.value = o[0]; r.id = id;
+      if (i === 0) r.checked = true;
+      lab.appendChild(r);
+      lab.appendChild(el("span", null, o[1]));
+      when.appendChild(lab);
+    });
+    form.appendChild(when);
+    form.appendChild(el("p", "pm-hint", "Same day where available. This is an unpaid early-access request, not an order."));
+
+    function field(id, label, type, attrs) {
+      var w = el("div", "pm-field");
+      var l = el("label", null, label);
+      l.htmlFor = id;
+      var inp = el("input");
+      inp.id = id; inp.type = type;
+      for (var k in attrs) inp.setAttribute(k, attrs[k]);
+      w.appendChild(l); w.appendChild(inp);
+      form.appendChild(w);
+      return inp;
     }
+    var postal = field("pmPostal", "Postal / ZIP code", "text", { maxlength: "20", required: "required", autocomplete: "postal-code" });
+    var mail = field("pmEmail", "Email", "email", { maxlength: "254", required: "required", autocomplete: "email" });
+    if (email && email.value.trim()) mail.value = email.value.trim();
+    var noteW = el("div", "pm-field");
+    var noteL = el("label", null, "Note (optional)");
+    noteL.htmlFor = "pmNote";
+    var note = el("textarea");
+    note.id = "pmNote"; note.rows = 2; note.maxLength = 500;
+    noteW.appendChild(noteL); noteW.appendChild(note);
+    form.appendChild(noteW);
+
+    var termsW = el("label", "pm-terms");
+    var terms = el("input");
+    terms.type = "checkbox"; terms.id = "pmTerms";
+    termsW.appendChild(terms);
+    var ts = el("span");
+    ts.appendChild(document.createTextNode("I accept the "));
+    var tl = el("a", null, "early-access pilot terms");
+    tl.href = "/terms"; tl.target = "_blank"; tl.rel = "noopener";
+    ts.appendChild(tl);
+    ts.appendChild(document.createTextNode("."));
+    termsW.appendChild(ts);
+    form.appendChild(termsW);
+
+    var tsDiv = el("div");
+    tsDiv.id = "pmReqTurnstile";
+    form.appendChild(tsDiv);
+    var submit = el("button", "btn-primary pm-submit", "Request a nearby maker");
+    submit.type = "submit";
+    form.appendChild(submit);
+    var msg = el("p", "pm-msg");
+    msg.setAttribute("role", "status");
+    msg.setAttribute("aria-live", "polite");
+    form.appendChild(msg);
+    panel.appendChild(form);
+    results.appendChild(panel);
+    panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var pc = postal.value.trim(), em = mail.value.trim();
+      if (!pc) { msg.textContent = "Please enter your postal / ZIP code."; postal.focus(); return; }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) { msg.textContent = "Please enter a valid email address."; mail.focus(); return; }
+      if (!terms.checked) { msg.textContent = "Please accept the early-access pilot terms."; terms.focus(); return; }
+      var chosen = form.querySelector('input[name="pm_when"]:checked');
+      var desc = (lastData && lastData.description) || "Photo request";
+      var details = ["Photo request from the homepage.", "AI description: " + desc];
+      if (match) {
+        details.push("Chosen part: " + match.title + " (" + match.url + ")");
+        if (match.model) details.push("Model: " + match.model.title + " by " + match.model.designer + ", " + match.model.license + " (" + match.model.url + ")");
+      } else details.push("Chosen part: none of the suggestions.");
+      if (note.value.trim()) details.push("Note: " + note.value.trim());
+      var payload = {
+        role: "buyer", contact: em, website_url: "", pilot_terms_accepted: true,
+        data: {
+          project: (match ? match.title : desc).slice(0, 160),
+          needed_within: chosen ? chosen.value : "asap",
+          region: pc.slice(0, 120),
+          file_details: details.join("\n").slice(0, 1000)
+        }
+      };
+      submit.disabled = true;
+      msg.textContent = "Sending your request\u2026";
+      uploadToken().then(function (t) {
+        var fd = new FormData();
+        fd.append("payload", JSON.stringify(payload));
+        if (photoBlob) fd.append("photo", photoBlob, "photo.jpg");
+        if (t) fd.append("cf-turnstile-response", t);
+        return fetch("/api/intake", { method: "POST", headers: { Accept: "application/json" }, body: fd });
+      }).then(function (r) {
+        return r.json().catch(function () { return {}; }).then(function (j) { return { status: r.status, body: j }; });
+      }).then(function (res) {
+        var b = res.body || {};
+        var saved = (res.status === 201 && b.ok && b.id) || (res.status === 503 && b.saved === true && b.id);
+        if (!saved) {
+          submit.disabled = false;
+          msg.textContent = b.error || "Could not send your request. Please try again.";
+          return;
+        }
+        results.innerHTML = "";
+        say("");
+        var done = el("div", "pm-done");
+        done.appendChild(el("div", "pm-done-check", "\u2713"));
+        done.appendChild(el("h3", null, "Your request is in!"));
+        done.appendChild(el("p", "pm-done-ref", "Reference: " + b.id));
+        done.appendChild(el("p", null, "We've emailed you a confirmation."));
+        if (b.saved === true && b.file && b.file.stored === false) done.appendChild(el("p", "pm-hint", "Your request was saved, but the photo could not be stored this time."));
+        done.appendChild(el("p", "pm-hint", "Unpaid early-access pilot: nothing is ordered and nothing is charged."));
+        results.appendChild(done);
+        done.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      }).catch(function () {
+        submit.disabled = false;
+        msg.textContent = "Could not send your request. Please check your connection and try again.";
+      });
+    });
   }
 
   input.addEventListener("change", function () {
     var file = input.files && input.files[0];
     if (!file) return;
     results.innerHTML = "";
-    say("Checking your photo…");
+    say("Preparing your photo\u2026");
     shrink(file).then(function (blob) {
+      photoBlob = blob;
+      if (photoUrl) URL.revokeObjectURL(photoUrl);
+      photoUrl = URL.createObjectURL(blob);
+      var timer = scanning();
       return token().then(function (t) {
         var fd = new FormData();
         fd.append("photo", blob, "photo.jpg");
         fd.append("cf-turnstile-response", t);
         if (email && email.value.trim()) fd.append("email", email.value.trim());
         return fetch("/api/photo-match", { method: "POST", body: fd });
+      }).then(function (r) {
+        clearTimeout(timer);
+        return r.json().catch(function () { return {}; }).then(function (data) {
+          if (data && data.ok) show(data);
+          else if (data && data.error && r.status < 500 && r.status !== 429) { results.innerHTML = ""; say(data.error); }
+          else fallback(data && data.message);
+        });
       });
     }, function () {
       fallback("We couldn't prepare this photo, so it was not sent. Please try another photo or type what's broken.");
       return null;
-    }).then(function (r) {
-      if (!r) return;
-      return r.json().catch(function () { return {}; }).then(function (data) {
-        if (data && data.ok) show(data);
-        else if (data && data.error && r.status < 500 && r.status !== 429) { say(data.error); }
-        else fallback(data && data.message);
-      });
     }).catch(function () { fallback(); }).then(function () { input.value = ""; });
   });
 

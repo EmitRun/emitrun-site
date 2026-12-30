@@ -65,9 +65,15 @@ export function cleanKeywords(text) {
 
 export function matchKeywords(keywords, limit = 3) {
   try {
-    return searchParts(keywords).slice(0, limit).map(({ part }) => ({
-      slug: part.slug, title: part.title, url: "https://emitrun.com/parts/" + part.slug
-    }));
+    return searchParts(keywords).slice(0, limit).map(({ part }) => {
+      const m = (part.models || [])[0];
+      return {
+        slug: part.slug, title: part.title, url: "https://emitrun.com/parts/" + part.slug,
+        // Best listed model (free-to-use first). stl is null: model files are not fetched or hosted, so the page shows a tilt preview.
+        model: m ? { title: m.title, designer: m.designer, license: m.license, url: m.url, commercial_ok: !!m.commercial_ok } : null,
+        stl: null
+      };
+    });
   } catch (e) {
     return [];
   }
