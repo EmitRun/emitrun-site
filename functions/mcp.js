@@ -70,7 +70,7 @@ async function handleOne(msg, context) {
         return rpcResult(id, toolText(result));
       }
       if (params.name === "request_part") {
-        const r = await createAgentRequest(context.env, context.request, { body: args });
+        const r = await createAgentRequest(context.env, context.request, { body: args }, Date.now(), context);
         return rpcResult(id, toolText(r.body, r.status >= 400));
       }
       return rpcError(id, -32602, "Unknown tool.");

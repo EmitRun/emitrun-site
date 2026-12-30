@@ -2,6 +2,7 @@
 // Stores no raw IP address and writes no personal data to logs.
 import { R2_LIMITS, UPLOADS_PAUSED, reserveUpload, rollbackUpload } from "../_shared/r2-quota.js";
 import { verifyUploadTurnstile } from "../_shared/turnstile.js";
+import { notifyLater } from "../_shared/notify.js";
 
 const MAX_BYTES = 8 * 1024;
 const PILOT_TERMS_VERSION = "pilot-v0.2";
@@ -632,6 +633,7 @@ async function handleIntake(context, state) {
     }
     try {
       await insertSubmission(env.DB, { id, role, payload, contact, region, createdAt, file: fileInfo });
+      notifyLater(context, { id, role, createdAt, payload, area: region, contact });
       if (uploadPaused) {
         return json({
           ok: false,
