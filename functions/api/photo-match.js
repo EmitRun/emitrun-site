@@ -1,0 +1,185 @@
+// POST /api/photo-match: a visitor's photo of a broken part is described by free Cloudflare Workers AI,
+// matched against the parts catalog, and the matches are returned. Photos are processed in memory and never stored.
+import { searchParts } from "../_shared/parts-catalog.js";
+import { turnstileConfig } from "../_shared/turnstile.js";
+import { isEmail, MAIL_LIMITS } from "../_shared/notify.js";
+
+export const PHOTO_LIMITS = Object.freeze({ visitorDaily: 10, aiDaily: 300, maxBytes: 3 * 1024 * 1024 });
+export const VISION_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct";
+const PROMPT = "Look at this photo of a broken or missing household part. Reply with 3 to 8 short English keywords naming the part, the object it belongs to and any visible brand, separated by commas. No sentences.";
+const FALLBACK = { ok: false, fallback: true, search_url: "/parts/search", message: "Photo matching is not available right now. Type what's broken instead." };
+
+const json = (body, status = 200) => new Response(JSON.stringify(body), {
+  status,
+  headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff" }
+});
+
+async function verifyTurnstile(env, request, token) {
+  const cfg = turnstileConfig(env);
+  if (!cfg.required) return true;
+  if (!cfg.siteKey || !cfg.secret) return false;
+  if (typeof token !== "string" || !token || token.length > 2048) return false;
+  try {
+    const form = new URLSearchParams();
+    form.set("secret", cfg.secret);
+    form.set("response", token);
+    const res = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", { method: "POST", body: form, signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return false;
+    const result = await res.json();
+    return Boolean(result && result.success === true && result.action === "photo_match" &&
+      result.hostname === new URL(request.url).hostname);
+  } catch (e) {
+    return false;
+  }
+}
+
+async function visitorHash(db, request, day) {
+  const salt = day + ":emitrun-photo-match";
+  const ip = request.headers.get("CF-Connecting-IP") || "missing-client-address";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(salt + ":" + ip));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+// Reserve one AI call: per visitor per day and a global daily cap. Fails closed.
+export async function reservePhotoCall(db, visitor, day) {
+  try {
+    const v = await db.prepare(
+      "INSERT INTO photo_match_visitor (day, visitor_hash, calls) VALUES (?1, ?2, 1) " +
+      "ON CONFLICT(day, visitor_hash) DO UPDATE SET calls = calls + 1 WHERE calls < ?3 RETURNING calls"
+    ).bind(day, visitor, PHOTO_LIMITS.visitorDaily).first();
+    if (!v) return { ok: false, reason: "visitor_limit" };
+    const g = await db.prepare(
+      "INSERT INTO photo_match_daily (day, calls) VALUES (?1, 1) " +
+      "ON CONFLICT(day) DO UPDATE SET calls = calls + 1 WHERE calls < ?2 RETURNING calls"
+    ).bind(day, PHOTO_LIMITS.aiDaily).first();
+    if (!g) return { ok: false, reason: "daily_limit" };
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, reason: "unavailable" };
+  }
+}
+
+export function cleanKeywords(text) {
+  return String(text || "").replace(/```/g, " ").replace(/[\r\n]+/g, ", ").replace(/\s+/g, " ").trim().slice(0, 200);
+}
+
+export function matchKeywords(keywords, limit = 3) {
+  try {
+    return searchParts(keywords).slice(0, limit).map(({ part }) => ({
+      slug: part.slug, title: part.title, url: "https://emitrun.com/parts/" + part.slug
+    }));
+  } catch (e) {
+    return [];
+  }
+}
+
+export function requestUrl(keywords) {
+  return "https://emitrun.com/?part=" + encodeURIComponent(keywords.slice(0, 150)) + "#intake?tab=buyer";
+}
+
+function toBase64(bytes) {
+  let bin = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+
+export async function describePhoto(ai, bytes, mime) {
+  const result = await ai.run(VISION_MODEL, {
+    messages: [{ role: "user", content: [
+      { type: "text", text: PROMPT },
+      { type: "image_url", image_url: { url: "data:" + mime + ";base64," + toBase64(bytes) } }
+    ] }],
+    max_tokens: 60
+  });
+  const text = result && result.choices && result.choices[0] && result.choices[0].message && result.choices[0].message.content;
+  return cleanKeywords(typeof text === "string" ? text : "");
+}
+
+async function reserveMail(db) {
+  const day = new Date().toISOString().slice(0, 10);
+  const month = day.slice(0, 7);
+  try {
+    const row = await db.prepare(
+      "INSERT INTO mail_daily (day, month, attempts) " +
+      "SELECT ?1, ?2, 1 WHERE COALESCE((SELECT attempts FROM mail_monthly WHERE month = ?2), 0) < ?4 " +
+      "ON CONFLICT(day) DO UPDATE SET attempts = attempts + 1 " +
+      "WHERE attempts < ?3 AND COALESCE((SELECT attempts FROM mail_monthly WHERE month = ?2), 0) < ?4 RETURNING attempts"
+    ).bind(day, month, MAIL_LIMITS.confirmationDaily, MAIL_LIMITS.monthly).first();
+    return Boolean(row);
+  } catch (e) {
+    return false;
+  }
+}
+
+async function emailMatches(env, to, keywords, matches) {
+  if (!env.RESEND_API_KEY || !env.DB) return false;
+  if (!(await reserveMail(env.DB))) return false;
+  const lines = ["Hi,", "", "Here are the closest matches for your photo (" + keywords + "):", ""];
+  if (matches.length) for (const m of matches) lines.push("- " + m.title + ": " + m.url);
+  else lines.push("No close match in our parts list yet. See all parts: https://emitrun.com/parts/");
+  lines.push("", "To request this part: " + requestUrl(keywords), "",
+    "EmitRun is an invite-only, unpaid early-access pilot. Nothing is ordered and nothing is charged.", "", "EmitRun");
+  try {
+    const res = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        from: env.MAIL_FROM || "EmitRun <hello@emitrun.com>",
+        reply_to: env.MAIL_REPLY_TO || "hello@emitrun.com",
+        to: [to],
+        subject: "Your EmitRun photo matches",
+        text: lines.join("\n")
+      }),
+      signal: AbortSignal.timeout(5000)
+    });
+    return res.ok;
+  } catch (e) {
+    return false;
+  }
+}
+
+export async function onRequest({ request, env }) {
+  if (request.method === "GET") {
+    const cfg = turnstileConfig(env);
+    return json({ siteKey: cfg.required ? cfg.siteKey : null });
+  }
+  if (request.method !== "POST") return json({ ok: false, error: "Use POST." }, 405);
+  const origin = request.headers.get("Origin");
+  if (origin && origin !== new URL(request.url).origin) return json({ ok: false, error: "Bad origin." }, 403);
+  let form;
+  try { form = await request.formData(); } catch (e) { return json({ ok: false, error: "Send the photo as form data." }, 400); }
+  const photo = form.get("photo");
+  if (!photo || typeof photo === "string") return json({ ok: false, error: "No photo." }, 400);
+  if (photo.size > PHOTO_LIMITS.maxBytes) return json({ ok: false, error: "Photo too large." }, 413);
+  const bytes = new Uint8Array(await photo.arrayBuffer());
+  const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+  const isPng = bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47;
+  const isWebp = bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[8] === 0x57 && bytes[9] === 0x45;
+  if (!isJpeg && !isPng && !isWebp) return json({ ok: false, error: "Please send a photo (JPEG, PNG or WebP)." }, 415);
+  const mime = isJpeg ? "image/jpeg" : isPng ? "image/png" : "image/webp";
+
+  if (!(await verifyTurnstile(env, request, form.get("cf-turnstile-response")))) {
+    return json({ ok: false, error: "Verification failed. Please try again." }, 403);
+  }
+  if (!env.DB || !env.AI) return json(FALLBACK, 503);
+  const day = new Date().toISOString().slice(0, 10);
+  const slot = await reservePhotoCall(env.DB, await visitorHash(env.DB, request, day), day);
+  if (!slot.ok) {
+    if (slot.reason === "visitor_limit") return json({ ...FALLBACK, message: "You reached today's photo limit. Type what's broken instead." }, 429);
+    return json(FALLBACK, 503);
+  }
+  let keywords = "";
+  try {
+    keywords = await describePhoto(env.AI, bytes, mime);
+  } catch (e) {
+    keywords = "";
+  }
+  if (!keywords) return json(FALLBACK, 503);
+  const matches = matchKeywords(keywords);
+  let emailed = false;
+  const email = form.get("email");
+  if (typeof email === "string" && email.trim() && isEmail(email)) {
+    emailed = await emailMatches(env, email.trim(), keywords, matches);
+  }
+  return json({ ok: true, description: keywords, matches, request_url: requestUrl(keywords), emailed });
+}
