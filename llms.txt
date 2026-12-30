@@ -23,6 +23,7 @@ EmitRun (emitrun.com) is a local, on-demand manufacturing network. It is not emi
 
 ## Parts pages
 - [Parts index](https://emitrun.com/parts/)
+- Email a description and photo of a broken part to parts@emitrun.com to get an automatic reply with the closest matching parts pages.
 - [Broken dryer or oven knob](https://emitrun.com/parts/appliance-knob)
 - [Broken dishwasher rack wheel](https://emitrun.com/parts/dishwasher-rack-wheel)
 - [Broken drawer or shelf clip](https://emitrun.com/parts/drawer-shelf-clip)
