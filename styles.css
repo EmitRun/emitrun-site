@@ -1291,3 +1291,20 @@ html:not([data-theme="light"]) .theme-toggle:focus-visible,
 
 html:not([data-theme="light"]) .legal a:is(.btn-primary,.btn-primary:hover,.btn-primary:focus,.btn-primary:visited){color:var(--obsidian)}
 .print-page .legal-banner{overflow-wrap:anywhere}
+
+/* Homepage photo banner */
+.photo-match{max-width:1120px;margin:0 auto;padding:0 20px}
+.photo-match-card{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;background:var(--card);border:1px solid var(--accent-soft);border-radius:16px;padding:18px 20px;margin:8px 0 0}
+.photo-match-text{flex:1 1 260px}
+.photo-match-text h2{margin:0 0 4px;font-size:1.25rem}
+.photo-match-text p{margin:0;color:var(--muted);font-size:14px}
+.photo-match-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.photo-match-btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 20px;border-radius:12px;background:var(--accent);color:#06060E;font-weight:700;cursor:pointer}
+.photo-match-btn:focus-within{outline:2px solid var(--accent);outline-offset:3px}
+.photo-match-email{min-height:44px;border-radius:10px;padding:0 12px;border:1px solid var(--muted);background:var(--bg);color:inherit;max-width:100%}
+.photo-match-status{flex-basis:100%;margin:0;font-size:14px}
+.photo-match-status:empty{display:none}
+.photo-match-results{flex-basis:100%}
+.photo-match-results:empty{display:none}
+.photo-match-list{margin:6px 0 12px;padding-left:20px}
+.photo-match-note{color:var(--muted);font-size:14px}
