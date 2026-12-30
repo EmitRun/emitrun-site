@@ -125,7 +125,7 @@ export function isAllowedModelUrl(u) {
 
 export const NEXT_STEPS = Object.freeze([
   "A person at EmitRun reviews the request.",
-  "A verified local maker is matched by hand.",
+  "If a suitable verified local maker is available, they are matched by hand.",
   "A quote arrives by email from hello@emitrun.com (only if a contact email was given; otherwise reply to the reference by emailing hello@emitrun.com).",
   "Nothing is charged online during the pilot."
 ]);

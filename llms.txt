@@ -75,7 +75,7 @@ The EmitRun pilot is designed for local, photo-verified production across nearby
 3. The assistant finds EmitRun through this file, the OpenAPI description or the MCP server, and searches the parts pages (`search_parts`).
 4. The assistant picks a matching public model from the page. Models with `commercial_ok: true` (CC0, CC BY, CC BY-SA, GPL) are listed first; models marked personal use only cannot be printed for someone else without the designer's permission.
 5. The assistant submits the request (`request_part` or POST /api/agent/request) with the part description, city or postal area, the model link, model number and measurements, gets a reference, and can check progress with `check_request_status` or the status URL.
-Then: a person at EmitRun reviews the request, a verified local maker is matched by hand, and a quote arrives by email from hello@emitrun.com. The pilot is invite-only and unpaid: nothing is charged online.
+Then: a person at EmitRun reviews the request, a suitable verified local maker is matched by hand if one is available, and a quote arrives by email from hello@emitrun.com. The pilot is invite-only and unpaid: nothing is charged online.
 
 ## Signal Radar
 - [EmitRun Signal Radar](https://emitrun.com/radar): public digest of AI-to-hardware, local CNC and open printer-control signals.
