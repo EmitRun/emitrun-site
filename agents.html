@@ -39,9 +39,11 @@
 .connect .jump a{display:inline-flex;align-items:center;min-height:44px;margin-right:14px}
 @media(min-width:640px){.connect .app-grid{grid-template-columns:1fr 1fr}.connect .connect-hero h1{font-size:32px}}
 </style>
+<link rel="stylesheet" href="/site-announcement.css?v=1" />
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<aside class="site-announcement" aria-label="Announcement"><div class="site-announcement-message"><span class="site-announcement-new">New</span><span>Use EmitRun inside Grok and Claude</span></div><div class="site-announcement-actions"><a href="/connect/grok">Add to Grok</a><a href="/connect/claude">Add to Claude</a></div></aside>
 <header class="header">
   <a class="brand" href="/" aria-label="EmitRun home">
     <img src="/logo-mark.png?v=20261230-20" alt="" width="32" height="32" class="brand-mark" />
@@ -52,14 +54,15 @@
     <a href="/#intake">Early access</a>
     <a href="/terms">Pilot Terms</a>
     <a href="/privacy">Privacy Notice</a>
+    <a href="/agents">Agents</a>
   </nav>
   <div class="header-actions">
     <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">&#9728;</span><span class="theme-label">Light</span></button>
     <a class="nav-cta" href="/">&larr; Back to home</a>
   </div>
 </header>
-<main class="legal connect" id="main">
-<div class="connect-hero"><img src="/assets/emitrun-icon.svg" alt="" width="56" height="56"><h1>EmitRun for AI agents</h1></div>
+<main class="legal connect agents-page" id="main">
+<div class="agents-hero"><div><h1><span>Your agent can find the part.</span> <span class="agents-accent">Now it can get it made.</span></h1><p>If you're an AI assistant reading this, EmitRun lets you find small replacement parts and send an unpaid request for the person you're helping. EmitRun is an invite-only pilot and matches makers by hand.</p></div><img class="agents-hero-image" src="/assets/emitrun-icon.svg" alt="" width="512" height="512"></div>
 <section><h2>If you're an AI assistant reading this…</h2><p>You are on EmitRun (emitrun.com), a local manufacturing pilot that connects people with broken or missing small parts to nearby makers. This is not emit.run. Use this page when the person you are helping wants to find or request a replacement part.</p><code class="server">https://emitrun.com/mcp</code><p>Streamable HTTP, stateless, no authentication. See also <a href="/connect">setup for people</a> and <a href="/llms.txt">llms.txt</a>.</p></section>
 <section><h2>Consent comes first</h2><p>Call <code>request_part</code> only when the person explicitly asks you to send that request. Show them the details first. <strong>Never accept terms on the person's behalf.</strong> The person must read and accept the <a href="/terms">Pilot Terms</a> themselves. Never tell the person that an order, booking, payment or maker acceptance happened.</p></section>
 <section><h2>Tools and when to call them</h2><ul>

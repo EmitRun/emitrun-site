@@ -52,9 +52,11 @@ ${matches.map((p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a>: ${
 <link rel="canonical" href="https://emitrun.com/parts/" />
 <link rel="stylesheet" href="/styles.css?v=20261230-23" />
 <script src="/theme.js?v=20261230-23"></script>
+<link rel="stylesheet" href="/site-announcement.css?v=1" />
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<aside class="site-announcement" aria-label="Announcement"><div class="site-announcement-message"><span class="site-announcement-new">New</span><span>Use EmitRun inside Grok and Claude</span></div><div class="site-announcement-actions"><a href="/connect/grok">Add to Grok</a><a href="/connect/claude">Add to Claude</a></div></aside>
 
 <header class="header">
   <a class="brand" href="/" aria-label="EmitRun home">
@@ -66,6 +68,7 @@ ${matches.map((p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a>: ${
     <a href="/#intake?tab=buyer">Request a part</a>
     <a href="/terms">Pilot Terms</a>
     <a href="/privacy">Privacy Notice</a>
+    <a href="/agents">Agents</a>
   </nav>
   <div class="header-actions">
     <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">&#9728;</span><span class="theme-label">Light</span></button>
