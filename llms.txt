@@ -46,8 +46,9 @@ EmitRun (emitrun.com) is a local, on-demand manufacturing network. It is not emi
 ## Agent endpoints (keyless, free)
 - [OpenAPI description](https://emitrun.com/openapi.json)
 - Search parts: `GET https://emitrun.com/api/agent/parts?q=dryer+knob` returns JSON matches with page URLs, what to send and a model search link.
-- Request a part: `POST https://emitrun.com/api/agent/request` with JSON `{"part_description": "...", "model_number": "...", "area": "city or postal area", "contact": "optional"}`. Text only, unpaid, returns a reference id. Limited per day.
-- MCP server: `POST https://emitrun.com/mcp` (JSON-RPC 2.0, Streamable HTTP, stateless) with tools `search_parts` and `request_part`. Discovery: https://emitrun.com/.well-known/mcp.json
+- Request a part: `POST https://emitrun.com/api/agent/request` with JSON `{"part_description": "...", "model_number": "...", "area": "city or postal area", "contact": "optional"}`. Text only, unpaid, returns a reference id, plus optional `model_url` (public Printables or Thingiverse model page), `measurements_mm`, `photo_description`, `quantity` (1-10) and `needed_by`. Also returns a `status_url` and next steps. Limited per day.
+- Check status: `GET https://emitrun.com/api/agent/request/{reference}` returns only the status (received, reviewing, maker_matched, quoted or closed) and next steps, never contact details.
+- MCP server: `POST https://emitrun.com/mcp` (JSON-RPC 2.0, Streamable HTTP, stateless) with tools `search_parts`, `request_part` and `check_request_status`. Discovery: https://emitrun.com/.well-known/mcp.json
 
 ## For AI agents
 - [Agent onboarding prompt](https://emitrun.com/agent-setup/prompt.md): full instructions for Claude, Gemini, Grok, Cursor, OpenClaw and MCP clients.
@@ -67,6 +68,14 @@ EmitRun (emitrun.com) is a local, on-demand manufacturing network. It is not emi
 4. A human submits the pilot request at https://emitrun.com/#intake?tab=buyer with a 3D file/link, photo, or part name / manufacturer part number, plus needed-within window, city or postal area, and local pickup or local shipping. A broken-part photo stays in the browser; only metadata is stored. No live order API; every request gets a human feasibility review. There is no automatic photo-to-3D.
 
 The EmitRun pilot is designed for local, photo-verified production across nearby printers and farms, opening city by city wherever makers join (pilot design target, not a live service).
+
+## How an AI assistant can get a part made via EmitRun
+1. The user photographs the broken or missing part and shows it to their AI assistant.
+2. The assistant identifies the part. Ask the user for a model number or a measurement before submitting (a photo with a ruler helps).
+3. The assistant finds EmitRun through this file, the OpenAPI description or the MCP server, and searches the parts pages (`search_parts`).
+4. The assistant picks a matching public model from the page. Models with `commercial_ok: true` (CC0, CC BY, CC BY-SA, GPL) are listed first; models marked personal use only cannot be printed for someone else without the designer's permission.
+5. The assistant submits the request (`request_part` or POST /api/agent/request) with the part description, city or postal area, the model link, model number and measurements, gets a reference, and can check progress with `check_request_status` or the status URL.
+Then: a person at EmitRun reviews the request, a suitable verified local maker is matched by hand if one is available, and a quote arrives by email from hello@emitrun.com. The pilot is invite-only and unpaid: nothing is charged online.
 
 ## Signal Radar
 - [EmitRun Signal Radar](https://emitrun.com/radar): public digest of AI-to-hardware, local CNC and open printer-control signals.

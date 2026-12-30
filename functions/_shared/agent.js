@@ -1,6 +1,6 @@
 // EmitRun keyless agent interface: parts search, unpaid text-only requests, AI referral counting.
 // No file uploads, no R2 writes, no raw IP addresses, no cookies.
-import { PARTS, PILOT_NOTE, publicPart, searchParts } from "./parts-catalog.js";
+import { PARTS, PILOT_NOTE, findModel, publicPart, searchParts } from "./parts-catalog.js";
 import { notifyLater } from "./notify.js";
 
 export const AGENT_LIMITS = Object.freeze({ perVisitorPerDay: 5, globalPerDay: 500, maxBodyBytes: 4 * 1024 });
@@ -94,8 +94,43 @@ export function validateAgentRequest(body) {
     if (looksLikeStreetAddress(out[key])) return { error: "Please share only a city or postal area, no street address." };
   }
   if (out.contact && out.contact.length < 3) return { error: "contact is too short." };
+  const extra = { measurements_mm: 120, photo_description: 500, needed_by: 60 };
+  for (const [key, max] of Object.entries(extra)) {
+    if (body[key] == null || body[key] === "") continue;
+    if (typeof body[key] !== "string") return { error: key + " must be text." };
+    const v = clean(body[key], max);
+    if (v.length > max) return { error: key + " is too long (maximum " + max + " characters)." };
+    if (looksLikeStreetAddress(v)) return { error: "Please share only a city or postal area, no street address." };
+    out[key] = v;
+  }
+  if (body.model_url != null && body.model_url !== "") {
+    if (typeof body.model_url !== "string") return { error: "model_url must be text." };
+    const u = body.model_url.trim();
+    if (u.length > 300 || !isAllowedModelUrl(u)) return { error: "model_url must be an https link to a public model page on printables.com/model/... or thingiverse.com/thing:..." };
+    out.model_url = u;
+  }
+  if (body.quantity != null && body.quantity !== "") {
+    const q = typeof body.quantity === "string" && /^\d{1,2}$/.test(body.quantity.trim()) ? Number(body.quantity.trim()) : body.quantity;
+    if (!Number.isInteger(q) || q < 1 || q > 10) return { error: "quantity must be a whole number from 1 to 10." };
+    out.quantity = q;
+  }
   return { value: out };
 }
+
+export function isAllowedModelUrl(u) {
+  if (typeof u !== "string") return false;
+  return /^https:\/\/(www\.)?printables\.com\/model\/[A-Za-z0-9][A-Za-z0-9._-]*\/?$/.test(u) ||
+    /^https:\/\/(www\.)?thingiverse\.com\/thing:\d+\/?$/.test(u);
+}
+
+export const NEXT_STEPS = Object.freeze([
+  "A person at EmitRun reviews the request.",
+  "If a suitable verified local maker is available, they are matched by hand.",
+  "A quote arrives by email from hello@emitrun.com (only if a contact email was given; otherwise reply to the reference by emailing hello@emitrun.com).",
+  "Nothing is charged online during the pilot."
+]);
+
+export const LICENSE_NOTE = "This file is personal-use only (or its license is unknown to EmitRun); we'll look for a free-to-use alternative or ask the designer.";
 
 function refId() {
   const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
@@ -170,6 +205,14 @@ export async function createAgentRequest(env, request, parsed, now = Date.now(),
     unpaid: true
   };
   if (d.model_number) payload.model_number = d.model_number;
+  for (const key of ["model_url", "measurements_mm", "photo_description", "quantity", "needed_by"]) {
+    if (d[key] !== undefined) payload[key] = d[key];
+  }
+  const model = d.model_url ? findModel(d.model_url) : null;
+  if (d.model_url) {
+    payload.model_license = model ? model.license : "unknown";
+    payload.model_commercial_ok = !!(model && model.commercial_ok);
+  }
   const createdAt = new Date(now).toISOString();
   for (let attempt = 0; attempt < 3; attempt++) {
     const id = refId();
@@ -184,6 +227,10 @@ export async function createAgentRequest(env, request, parsed, now = Date.now(),
           ok: true,
           reference: id,
           message: "Request saved as an unpaid expression of interest. Keep the reference. " + PILOT_NOTE,
+          status: "received",
+          status_url: "https://emitrun.com/api/agent/request/" + id,
+          next_steps: NEXT_STEPS,
+          ...(d.model_url && !payload.model_commercial_ok ? { model_license_note: LICENSE_NOTE } : {}),
           pilot: PILOT_TERMS
         }
       };
@@ -245,3 +292,63 @@ export async function countAiReferral(env, source, now = Date.now()) {
 }
 
 export { PARTS };
+
+// ---- Request status (reference only; never returns contact details or the request contents) ----
+export const REQUEST_STATUSES = Object.freeze(["received", "reviewing", "maker_matched", "quoted", "closed"]);
+const STATUS_NEXT = {
+  received: NEXT_STEPS,
+  reviewing: ["A person at EmitRun is reviewing the request and looking for a verified local maker.", "A quote arrives by email from hello@emitrun.com.", "Nothing is charged online during the pilot."],
+  maker_matched: ["A verified local maker has been matched by hand.", "A quote arrives by email from hello@emitrun.com.", "Nothing is charged online during the pilot."],
+  quoted: ["A quote was sent by email from hello@emitrun.com. Check the inbox and spam folder of the contact email, or email hello@emitrun.com with the reference.", "Nothing is charged online during the pilot."],
+  closed: ["This request is closed. Questions: email hello@emitrun.com with the reference."]
+};
+
+export function normalizeReference(ref) {
+  const r = typeof ref === "string" ? ref.trim().toUpperCase() : "";
+  return /^ER-(AGT|BUY)-[A-Z0-9]{8}$/.test(r) ? r : null;
+}
+
+// Returns { status, body }. Works before migration 0007 (missing table => "received").
+export async function getRequestStatus(env, reference) {
+  const ref = normalizeReference(reference);
+  if (!ref) return { status: 400, body: { ok: false, error: "Give a reference like ER-AGT-XXXXXXXX." } };
+  const db = env && env.DB;
+  if (!db) return { status: 503, body: { ok: false, error: "Status is not available right now. Email hello@emitrun.com with the reference." } };
+  let row;
+  try {
+    row = await db.prepare("SELECT id, created_at FROM submissions WHERE id = ?1").bind(ref).first();
+  } catch (e) {
+    return { status: 503, body: { ok: false, error: "Status is not available right now. Email hello@emitrun.com with the reference." } };
+  }
+  if (!row) return { status: 404, body: { ok: false, error: "No request with this reference." } };
+  let status = "received";
+  let updated = row.created_at || null;
+  try {
+    const s = await db.prepare("SELECT status, updated_at FROM request_status WHERE reference = ?1").bind(ref).first();
+    if (s && REQUEST_STATUSES.includes(s.status)) { status = s.status; updated = s.updated_at || updated; }
+  } catch (e) {
+    // Table not created yet: default to "received".
+  }
+  return { status: 200, body: { ok: true, reference: ref, status, updated_at: updated, next_steps: STATUS_NEXT[status], pilot: PILOT_TERMS } };
+}
+
+// Light per-isolate limit for status reads (best effort; never blocks on error).
+const statusHits = new Map();
+export function statusRateLimited(request, now = Date.now()) {
+  try {
+    const ip = (request && request.headers.get("CF-Connecting-IP")) || "unknown";
+    const minute = Math.floor(now / 60000);
+    if (statusHits.size > 5000) statusHits.clear();
+    const key = minute + ":" + ip;
+    const n = (statusHits.get(key) || 0) + 1;
+    statusHits.set(key, n);
+    for (const k of statusHits.keys()) if (!k.startsWith(minute + ":")) statusHits.delete(k);
+    return n > 60;
+  } catch (e) { return false; }
+}
+
+export async function handleRequestStatusGet(context, reference) {
+  if (statusRateLimited(context.request)) return jsonResponse({ ok: false, error: "Too many status checks. Please try again in a minute." }, 429);
+  const r = await getRequestStatus(context.env, reference);
+  return jsonResponse(r.body, r.status);
+}
