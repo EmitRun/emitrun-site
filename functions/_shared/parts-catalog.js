@@ -320,6 +320,94 @@ export const PARTS = [
   }
 ];
 
+// Curated links only: model files and images remain on their original sites.
+const PUBLIC_MODELS = {
+  "appliance-knob": [
+    {"title": "Universal Knob", "designer": "Pieter.L", "license": "Standard Digital File License", "source": "Printables", "url": "https://www.printables.com/model/907886-universal-knob"},
+    {"title": "Customizable Oven Knobs", "designer": "Kayden Asay", "license": "CC BY-NC-SA", "source": "Printables", "url": "https://www.printables.com/model/1346234-customizable-oven-knobs"},
+    {"title": "Oven Knob (Beko Brand)", "designer": "Steven Robinson", "license": "CC BY-NC", "source": "Printables", "url": "https://www.printables.com/model/562847-oven-knob-beko-brand"},
+  ],
+  "dishwasher-rack-wheel": [
+    {"title": "Bosch Dishwasher Wheel", "designer": "ScooterMAC", "license": "CC BY-NC", "source": "Printables", "url": "https://www.printables.com/model/509143-bosch-dishwasher-wheel"},
+    {"title": "Top Rack Wheel and Clip for Bosch Dishwasher", "designer": "cedarrapidsboy", "license": "CC0", "source": "Printables", "url": "https://www.printables.com/model/174190-top-rack-wheel-and-clip-for-bosch-dishwasher"},
+    {"title": "Dishwasher rack wheel holder - Miele 10 mm - Spülmaschine", "designer": "flow", "license": "CC BY-NC-SA", "source": "Printables", "url": "https://www.printables.com/model/533911-dishwasher-rack-wheel-holder-miele-10-mm-spulmasch"},
+  ],
+  "drawer-shelf-clip": [
+    {"title": "Drawer track clip", "designer": "Wyldesyde007", "license": "CC BY-NC", "source": "Printables", "url": "https://www.printables.com/model/357785-drawer-track-clip"},
+    {"title": "Ikea Nordli drawer fixation clips", "designer": "MOO", "license": "CC BY-NC-SA", "source": "Printables", "url": "https://www.printables.com/model/74029-ikea-nordli-drawer-fixation-clips"},
+    {"title": "Ikea Komplement Shelf Pin super strong replacement", "designer": "Bob", "license": "CC BY-NC-SA", "source": "Printables", "url": "https://www.printables.com/model/603657-ikea-komplement-shelf-pin-super-strong-replacement"},
+  ],
+  "battery-cover": [
+    {"title": "Hess Toy Truck Battery Cover", "designer": "Inevergiveup", "license": "CC BY", "source": "Printables", "url": "https://www.printables.com/model/454958-hess-toy-truck-battery-cover"},
+    {"title": "Battery cover for a toy laptop", "designer": "tearandfix", "license": "GNU General Public License v2.0", "source": "Printables", "url": "https://www.printables.com/model/719845-battery-cover-for-a-toy-laptop"},
+    {"title": "Sherwood Remote Control Battery Cover", "designer": "delecti", "license": "CC BY", "source": "Printables", "url": "https://www.printables.com/model/1485760-sherwood-remote-control-battery-cover"},
+  ],
+  "cable-hose-clip": [
+    {"title": "Universal cable wall clip / holder / organizer", "designer": "ImproveMan", "license": "CC BY-SA", "source": "Printables", "url": "https://www.printables.com/model/411592-universal-cable-wall-clip-holder-organizer"},
+    {"title": "Simple cable clip", "designer": "CharlesTownsend", "license": "CC BY-NC-SA", "source": "Printables", "url": "https://www.printables.com/model/1166747-simple-cable-clip"},
+    {"title": "Simple Cable Clips", "designer": "Creative Mindz", "license": "CC BY-NC-ND", "source": "Printables", "url": "https://www.printables.com/model/1653430-simple-cable-clips"},
+  ],
+  "small-gear-bracket": [
+    {"title": "Lomi2 Motor Gear Replacement", "designer": "SkyWolf", "license": "CC BY-NC", "source": "Printables", "url": "https://www.printables.com/model/1626815-lomi2-motor-gear-replacement"},
+    {"title": "Plastic replacement gear in the Singer 786 sewing machine", "designer": "Yurii", "license": "CC BY-NC-SA", "source": "Printables", "url": "https://www.printables.com/model/715973-plastic-replacement-gear-in-the-singer-786-sewing-"},
+    {"title": "CGEM RA/DEC Motor Gearbox Replacement Spur Gear (Internal Plastic Gear)", "designer": "guttyV", "license": "CC0", "source": "Printables", "url": "https://www.printables.com/model/1772919-cgem-radec-motor-gearbox-replacement-spur-gear-int"},
+  ],
+  "bosch-dishwasher-rack-wheel": [
+    {"title": "Rack Wheel replacement - Suitable for Bosch Dishwasher", "designer": "Kubasda", "license": "CC BY-NC-SA", "source": "Printables", "url": "https://www.printables.com/model/1593332-rack-wheel-replacement-suitable-for-bosch-dishwash"},
+    {"title": "Bosch Dishwasher Wheel", "designer": "ScooterMAC", "license": "CC BY-NC", "source": "Printables", "url": "https://www.printables.com/model/509143-bosch-dishwasher-wheel"},
+    {"title": "Top Rack Wheel and Clip for Bosch Dishwasher", "designer": "cedarrapidsboy", "license": "CC0", "source": "Printables", "url": "https://www.printables.com/model/174190-top-rack-wheel-and-clip-for-bosch-dishwasher"},
+    {"title": "Improved Bosch dishwasher wheel", "designer": "crazymittens", "license": "CC0", "source": "Printables", "url": "https://www.printables.com/model/1408363-improved-bosch-dishwasher-wheel"},
+  ],
+  "bosch-dishwasher-cutlery-basket-clip": [
+  ],
+  "miele-dishwasher-rack-wheel": [
+    {"title": "Dishwasher rack wheel holder - Miele 10 mm - Spülmaschine", "designer": "flow", "license": "CC BY-NC-SA", "source": "Printables", "url": "https://www.printables.com/model/533911-dishwasher-rack-wheel-holder-miele-10-mm-spulmasch"},
+    {"title": "Dishwasher Wheele Clip for Miele G2432-60 SCi and similar", "designer": "designerei", "license": "CC BY", "source": "Printables", "url": "https://www.printables.com/model/1818372-dishwasher-wheele-clip-for-miele-g2432-60-sci-and"},
+    {"title": "Miele dishwasher top rack wheel stop clip", "designer": "Lo_squitto", "license": "CC BY", "source": "Printables", "url": "https://www.printables.com/model/358910-miele-dishwasher-top-rack-wheel-stop-clip"},
+  ],
+  "whirlpool-dryer-knob": [
+    {"title": "Whirlpool Washer/Dryer Knob", "designer": "MakeCents", "license": "CC BY-SA", "source": "Printables", "url": "https://www.printables.com/model/60103-whirlpool-washerdryer-knob"},
+    {"title": "Maytag / Whirlpool Washer & Dryer Knobs", "designer": "HappyKatz", "license": "CC BY", "source": "Printables", "url": "https://www.printables.com/model/1347673-maytag-whirlpool-washer-dryer-knobs"},
+  ],
+  "samsung-washer-knob": [
+    {"title": "Samsung Washer or Dryer  Replacement Selector Knob", "designer": "mgranger114", "license": "CC BY-NC-SA", "source": "Printables", "url": "https://www.printables.com/model/1389351-samsung-washer-or-dryer-replacement-selector-knob"},
+    {"title": "Knob for Samsung washer or dryer", "designer": "TJ Hunter", "license": "CC BY", "source": "Printables", "url": "https://www.printables.com/model/394930-knob-for-samsung-washer-or-dryer"},
+    {"title": "Samsung Washer Knob", "designer": "Adam Blomfield", "license": "CC0", "source": "Printables", "url": "https://www.printables.com/model/593002-samsung-washer-knob"},
+  ],
+  "lg-washer-knob": [
+  ],
+  "ikea-drawer-clip-shelf-pin": [
+    {"title": "Ikea Nordli drawer fixation clips", "designer": "MOO", "license": "CC BY-NC-SA", "source": "Printables", "url": "https://www.printables.com/model/74029-ikea-nordli-drawer-fixation-clips"},
+    {"title": "Ikea Komplement Shelf Pin super strong replacement", "designer": "Bob", "license": "CC BY-NC-SA", "source": "Printables", "url": "https://www.printables.com/model/603657-ikea-komplement-shelf-pin-super-strong-replacement"},
+    {"title": "IKEA Shelf Pin", "designer": "Grinn 3D", "license": "CC BY-NC", "source": "Printables", "url": "https://www.printables.com/model/1659128-ikea-shelf-pin"},
+  ],
+  "dyson-vacuum-clip": [
+    {"title": "Dyson v6 dust bin clip fix", "designer": "tearandfix", "license": "GNU General Public License v2.0", "source": "Printables", "url": "https://www.printables.com/model/717691-dyson-v6-dust-bin-clip-fix"},
+    {"title": "Dyson V7 battery clip", "designer": "Zneuzity", "license": "CC0", "source": "Printables", "url": "https://www.printables.com/model/598516-dyson-v7-battery-clip"},
+    {"title": "Dyson clip on dual attachment holder", "designer": "richspencer71", "license": "CC BY", "source": "Printables", "url": "https://www.printables.com/model/185128-dyson-clip-on-dual-attachment-holder"},
+  ],
+  "philips-shaver-trimmer-comb-clip": [
+    {"title": "Philips 7000: Long Hair Trimmer Clipper Comb", "designer": "zuern", "license": "CC BY-SA", "source": "Printables", "url": "https://www.printables.com/model/1410457-philips-7000-long-hair-trimmer-clipper-comb"},
+    {"title": "Philips Fixables | Hair Clipper Comb 7-24 mm", "designer": "Philips", "license": "CC BY-NC-ND", "source": "Printables", "url": "https://www.printables.com/model/1344860-philips-fixables-hair-clipper-comb-7-24-mm"},
+  ],
+  "remote-control-battery-cover": [
+    {"title": "Sherwood Remote Control Battery Cover", "designer": "delecti", "license": "CC BY", "source": "Printables", "url": "https://www.printables.com/model/1485760-sherwood-remote-control-battery-cover"},
+    {"title": "Electra AC remote control battery covers", "designer": "The_Mad_Inventor", "license": "CC0", "source": "Printables", "url": "https://www.printables.com/model/1176973-electra-ac-remote-control-battery-covers"},
+    {"title": "Naim NARCOM - Remote Control Battery Cover", "designer": "mwood77", "license": "CC BY-NC", "source": "Printables", "url": "https://www.printables.com/model/1456565-naim-narcom-remote-control-battery-cover"},
+  ],
+  "garden-hose-clip": [
+    {"title": "Garden Water Hose Clip Holder", "designer": "NachoParty", "license": "CC BY", "source": "Printables", "url": "https://www.printables.com/model/581174-garden-water-hose-clip-holder"},
+    {"title": "Double Garden Water Hose Clip Holder", "designer": "iapetus3D", "license": "CC BY-SA", "source": "Printables", "url": "https://www.printables.com/model/1392989-double-garden-water-hose-clip-holder"},
+    {"title": "Greenstalk garden hose holder", "designer": "lowrizzle", "license": "CC BY-SA", "source": "Printables", "url": "https://www.printables.com/model/517873-greenstalk-garden-hose-holder"},
+  ],
+  "nespresso-drip-tray-part": [
+    {"title": "Nespresso CitiZ Drip Tray", "designer": "Clampazzo", "license": "CC BY-NC-SA", "source": "Printables", "url": "https://www.printables.com/model/893757-nespresso-citiz-drip-tray"},
+    {"title": "Nespresso Inissia Drip Tray", "designer": "Plastikinator", "license": "CC BY-NC-SA", "source": "Printables", "url": "https://www.printables.com/model/1236636-nespresso-inissia-drip-tray"},
+    {"title": "Nespresso Vertuo Pop Drip tray (Lower and larger)", "designer": "B45op", "license": "CC BY-NC-SA", "source": "Printables", "url": "https://www.printables.com/model/910779-nespresso-vertuo-pop-drip-tray-lower-and-larger"},
+  ],
+};
+for (const part of PARTS) part.models = PUBLIC_MODELS[part.slug] || [];
+
 export function modelSearchUrl(part) {
   return "https://www.printables.com/search/models?q=" + encodeURIComponent(part.name.toLowerCase());
 }
@@ -336,6 +424,7 @@ export function publicPart(part) {
     page_url: partUrl(part),
     what_to_send: part.send,
     model_search_url: modelSearchUrl(part),
+    models: part.models || [],
     request_url: "https://emitrun.com/#intake?tab=buyer"
   };
 }

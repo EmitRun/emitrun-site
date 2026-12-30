@@ -34,7 +34,10 @@ for (const p of brandPages) {
   assert.equal(JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@type"], "FAQPage");
   if (p.brand) assert.ok(html.includes(`not affiliated with ${p.brand}; brand names only describe compatibility`), p.slug + " affiliation");
   assert.ok(html.includes("https://www.printables.com/search/models?q=") && html.includes("https://www.thingiverse.com/search?q="), p.slug + " model search");
-  assert.doesNotMatch(html, /printables\.com\/model\/|thingiverse\.com\/thing:/, p.slug);
+  for (const link of html.matchAll(/https:[/][/](?:www[.])?(?:printables[.]com[/]model[/]|thingiverse[.]com[/]thing:)[^<>"']+/g)) {
+    const listed = p;
+    assert.ok(listed && listed.models.some((m) => m.url === link[0]), p.slug + " no invented model URLs");
+  }
   assert.ok(html.includes("25 MB per file") && /invite-only, unpaid/.test(html), p.slug + " honest wording");
   assert.ok(html.includes('href="/#intake?tab=buyer"'));
 }
