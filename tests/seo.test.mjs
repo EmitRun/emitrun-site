@@ -111,3 +111,6 @@ console.log("SEO tests passed: " + pages.length + " pages, " + sitemap.length + 
 await import("./ai-answer.test.mjs");
 
 await import("./parts-search.test.mjs");
+
+await import("./agent-flow.test.mjs");
+await import("./public-models.test.mjs");

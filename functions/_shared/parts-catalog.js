@@ -406,7 +406,29 @@ const PUBLIC_MODELS = {
     {"title": "Nespresso Vertuo Pop Drip tray (Lower and larger)", "designer": "B45op", "license": "CC BY-NC-SA", "source": "Printables", "url": "https://www.printables.com/model/910779-nespresso-vertuo-pop-drip-tray-lower-and-larger"},
   ],
 };
-for (const part of PARTS) part.models = PUBLIC_MODELS[part.slug] || [];
+// commercial_ok: true only for licenses that allow commercial printing with credit
+// (CC0, CC BY, CC BY-SA, GPL). NC, ND, the Standard Digital File License and anything unknown are false.
+export function isCommercialOk(license) {
+  const l = String(license || "").trim().toLowerCase();
+  if (!l || /\bnc\b|non-?commercial|\bnd\b|no-?deriv/.test(l)) return false;
+  return l === "cc0" || /^cc0\b/.test(l) || /^cc by(-sa)?( \d(\.\d)?)?$/.test(l) || /gnu general public license|\bgpl\b/.test(l);
+}
+
+// Adds commercial_ok and lists free-to-use models first (stable within each group).
+export function withLicenseFlags(models) {
+  return (models || []).map((m) => ({ ...m, commercial_ok: isCommercialOk(m.license) }))
+    .sort((a, b) => Number(b.commercial_ok) - Number(a.commercial_ok));
+}
+
+for (const part of PARTS) part.models = withLicenseFlags(PUBLIC_MODELS[part.slug] || []);
+
+// Finds a catalog model by its public URL (ignores www and a trailing slash).
+export function findModel(url) {
+  const norm = (u) => String(u || "").trim().replace(/^https:\/\/www\./, "https://").replace(/\/+$/, "");
+  const target = norm(url);
+  for (const part of PARTS) for (const m of part.models) if (norm(m.url) === target) return m;
+  return null;
+}
 
 export function modelSearchUrl(part) {
   return "https://www.printables.com/search/models?q=" + encodeURIComponent(part.name.toLowerCase());

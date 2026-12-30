@@ -95,7 +95,7 @@ const FILE = "You do not need a 3D file. A photo and the model number are enough
 const publicModelsHtml = (p) => (p.models && p.models.length) ? [
   "<h3>Public models that may fit</h3>",
   '  <ul class="public-models">',
-  ...p.models.map((m) => '    <li><a href="' + esc(m.url) + '" target="_blank" rel="nofollow noopener">' + esc(m.title) + '</a> by ' + esc(m.designer) + " &middot; " + esc(m.license) + " on " + esc(m.source) + "</li>"),
+  ...p.models.map((m) => '    <li><a href="' + esc(m.url) + '" target="_blank" rel="nofollow noopener">' + esc(m.title) + '</a> by ' + esc(m.designer) + " &middot; " + esc(m.license) + (m.commercial_ok ? "" : " (personal use only)") + " on " + esc(m.source) + "</li>"),
   "  </ul>",
   "  <p class=\"public-models-note\">Links to public models on other sites. EmitRun doesn't host or sell these files; each file's license applies. Designers: ask us to remove a link via hello@emitrun.com.</p>",
   "  "

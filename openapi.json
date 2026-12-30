@@ -11,7 +11,7 @@
       "get": {
         "operationId": "searchParts",
         "summary": "Search EmitRun parts pages",
-        "description": "Returns matching parts with page URL, what to send and a free model search link. An empty or general query returns the whole catalog.",
+        "description": "Returns matching parts with page URL, what to send, public model links (with designer, license and commercial_ok; free-to-use models listed first) and a free model search link. An empty or general query returns the whole catalog.",
         "parameters": [{ "name": "q", "in": "query", "required": false, "schema": { "type": "string", "maxLength": 200 }, "example": "dryer knob" }],
         "responses": { "200": { "description": "Matches", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/PartsResult" } } } } }
       }
@@ -20,7 +20,7 @@
       "post": {
         "operationId": "requestPart",
         "summary": "Send an unpaid text-only part request",
-        "description": "Creates an unpaid expression of interest. Text only: no file uploads. Give a city or postal area, never a street address. Limited to 5 requests per visitor per UTC day and 500 per day in total.",
+        "description": "Creates an unpaid expression of interest. Text only: no file uploads. Give a city or postal area, never a street address. Optional fit details: model_url (public Printables or Thingiverse model page), model_number, measurements_mm, photo_description, quantity, needed_by. Returns a reference, a status_url and next steps. Limited to 5 requests per visitor per UTC day and 500 per day in total.",
         "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AgentRequest" } } } },
         "responses": {
           "201": { "description": "Saved. Returns a reference id and the pilot terms.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AgentRequestResult" } } } },
@@ -30,11 +30,25 @@
         }
       }
     },
+    "/api/agent/request/{reference}": {
+      "get": {
+        "operationId": "checkRequestStatus",
+        "summary": "Check the status of a request",
+        "description": "Returns only the reference, status (received, reviewing, maker_matched, quoted or closed), updated_at and next steps. Never returns contact details or the request contents.",
+        "parameters": [{ "name": "reference", "in": "path", "required": true, "schema": { "type": "string" }, "example": "ER-AGT-XXXXXXXX" }],
+        "responses": {
+          "200": { "description": "Status", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RequestStatus" } } } },
+          "400": { "description": "Invalid reference" },
+          "404": { "description": "No request with this reference" },
+          "429": { "description": "Too many status checks" }
+        }
+      }
+    },
     "/mcp": {
       "post": {
         "operationId": "mcp",
         "summary": "Remote MCP server (JSON-RPC 2.0, Streamable HTTP, stateless)",
-        "description": "Supports initialize, ping, tools/list and tools/call with tools search_parts and request_part. Discovery: https://emitrun.com/.well-known/mcp.json",
+        "description": "Supports initialize, ping, tools/list and tools/call with tools search_parts, request_part and check_request_status. Discovery: https://emitrun.com/.well-known/mcp.json",
         "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } },
         "responses": { "200": { "description": "JSON-RPC response" } }
       }
@@ -59,7 +73,7 @@
                 "page_url": { "type": "string" },
                 "what_to_send": { "type": "string" },
                 "model_search_url": { "type": "string" },
-                "models": {"type": "array", "description": "Links to public third-party models that may fit. EmitRun does not host or sell these files; each file's license applies. Designers can request removal via hello@emitrun.com.", "items": {"type": "object", "properties": {"title": {"type": "string"}, "designer": {"type": "string"}, "license": {"type": "string", "description": "License shown on the original model page."}, "source": {"type": "string", "enum": ["Printables", "Thingiverse"]}, "url": {"type": "string", "format": "uri"}}, "required": ["title", "designer", "license", "source", "url"]}},
+                "models": {"type": "array", "description": "Links to public third-party models that may fit. EmitRun does not host or sell these files; each file's license applies. Designers can request removal via hello@emitrun.com.", "items": {"type": "object", "properties": {"title": {"type": "string"}, "designer": {"type": "string"}, "license": {"type": "string", "description": "License shown on the original model page."}, "source": {"type": "string", "enum": ["Printables", "Thingiverse"]}, "url": {"type": "string", "format": "uri"}, "commercial_ok": {"type": "boolean", "description": "True only for CC0, CC BY, CC BY-SA or GPL. False means personal use only (NC, ND, Standard Digital File License) or unknown."}}, "required": ["title", "designer", "license", "source", "url", "commercial_ok"]}},
                 "request_url": { "type": "string" }
               }
             }
@@ -73,7 +87,12 @@
           "part_description": { "type": "string", "minLength": 3, "maxLength": 500 },
           "model_number": { "type": "string", "maxLength": 120 },
           "area": { "type": "string", "minLength": 2, "maxLength": 120, "description": "City or postal area only, no street address." },
-          "contact": { "type": "string", "maxLength": 160, "description": "Optional email or handle." }
+          "contact": { "type": "string", "maxLength": 160, "description": "Optional email or handle." },
+          "model_url": { "type": "string", "maxLength": 300, "description": "https link to a public model page on printables.com/model/... or thingiverse.com/thing:..." },
+          "measurements_mm": { "type": "string", "maxLength": 120 },
+          "photo_description": { "type": "string", "maxLength": 500, "description": "What the assistant saw in the user's photo of the broken part." },
+          "quantity": { "type": "integer", "minimum": 1, "maximum": 10 },
+          "needed_by": { "type": "string", "maxLength": 60 }
         }
       },
       "AgentRequestResult": {
@@ -82,6 +101,21 @@
           "ok": { "type": "boolean" },
           "reference": { "type": "string", "example": "ER-AGT-XXXXXXXX" },
           "message": { "type": "string" },
+          "status": { "type": "string", "example": "received" },
+          "status_url": { "type": "string", "example": "https://emitrun.com/api/agent/request/ER-AGT-XXXXXXXX" },
+          "next_steps": { "type": "array", "items": { "type": "string" } },
+          "model_license_note": { "type": "string", "description": "Present when model_url points to a file that is personal-use only or whose license EmitRun does not know." },
+          "pilot": { "type": "object" }
+        }
+      },
+      "RequestStatus": {
+        "type": "object",
+        "properties": {
+          "ok": { "type": "boolean" },
+          "reference": { "type": "string" },
+          "status": { "type": "string", "enum": ["received", "reviewing", "maker_matched", "quoted", "closed"] },
+          "updated_at": { "type": ["string", "null"] },
+          "next_steps": { "type": "array", "items": { "type": "string" } },
           "pilot": { "type": "object" }
         }
       }

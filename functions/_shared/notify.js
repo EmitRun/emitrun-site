@@ -66,7 +66,9 @@ async function notify(env, { id, role, createdAt, payload, area, contact }) {
     ? [["categories", "Machine categories"], ["models", "Machines"], ["materials", "Materials"],
        ["hourly_rate", "Hourly rate"], ["local_pickup", "Local pickup"], ["turnaround", "Turnaround"]]
     : [["project", "Part"], ["part_number", "Part number"], ["model_number", "Model number"],
-       ["quantity", "Quantity"], ["process", "Process"], ["timeline", "Timeline"],
+       ["quantity", "Quantity"], ["model_url", "Model link"], ["model_license", "Model license"],
+       ["measurements_mm", "Measurements (mm)"], ["photo_description", "Photo description"], ["needed_by", "Needed by"],
+       ["process", "Process"], ["timeline", "Timeline"],
        ["fulfillment", "Fulfilment"], ["buyer_type", "Buyer type"], ["file_details", "File details"]];
   for (const [key, label] of fields) {
     if (p[key] !== undefined && p[key] !== null && p[key] !== "") lines.push(label + ": " + line(p[key]));
