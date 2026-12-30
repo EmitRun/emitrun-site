@@ -196,6 +196,7 @@ ${BRAND.map(listItem).join("\n")}
   <h2>Your part is not listed?</h2>
   <p>You can still describe it. ${esc(FILE)}</p>
   <p><a class="btn-primary" href="/#intake?tab=buyer">Request a part</a></p>
+  <p>Prefer email? Send a description and a photo of the broken part to <a href="mailto:parts@emitrun.com">parts@emitrun.com</a>. You get an automatic reply with the closest matching parts, and a person may follow up.</p>
   <p>${esc(PILOT_NOTE)}</p>
 
   <h2>Questions</h2>
