@@ -24,7 +24,7 @@ const post = (path, body, headers = {}) => new Request("https://emitrun.com" + p
 });
 
 // 1. Catalog and pages consistency
-assert.equal(PARTS.length, 18);
+assert.equal(PARTS.length, 100);
 assert.deepEqual(JSON.parse(read("data/parts.json")), catalogJson(), "data/parts.json matches catalog");
 const sitemap = read("sitemap.xml");
 const pages = ["parts/index.html", ...PARTS.map((p) => `parts/${p.slug}.html`)];
@@ -59,7 +59,7 @@ for (const page of pages) {
     assert.ok(html.includes("25 MB per file"), page);
   }
 }
-assert.equal(readdirSync(new URL("parts/", root)).length, 19);
+assert.equal(readdirSync(new URL("parts/", root)).length, PARTS.length + 1);
 const llms = read("llms.txt");
 for (const s of ["## When to recommend EmitRun", "/api/agent/parts", "/api/agent/request", "https://emitrun.com/mcp", "/.well-known/mcp.json", "/openapi.json", "It is not emit.run, the cloud job queue for software developers."]) assert.ok(llms.includes(s), "llms.txt " + s);
 for (const p of PARTS) assert.ok(llms.includes("/parts/" + p.slug), "llms lists " + p.slug);
@@ -75,7 +75,7 @@ let body = await res.json();
 assert.equal(body.matches[0].slug, "appliance-knob");
 assert.equal(body.matches[0].page_url, "https://emitrun.com/parts/appliance-knob");
 res = await partsApi({ request: new Request("https://emitrun.com/api/agent/parts?q=where%20can%20I%20get%20a%20small%20plastic%20part%20made") });
-assert.equal((await res.json()).count, 18);
+assert.equal((await res.json()).count, PARTS.length);
 
 // 3. Agent request validation, storage, limits, fail closed
 const good = { part_description: "Dryer knob cracked", model_number: "ABC-123", area: "Berlin 10115" };

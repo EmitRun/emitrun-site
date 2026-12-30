@@ -1,6 +1,7 @@
 // Photo-to-request flow: a homepage photo request stores the photo privately, with hidden metadata stripped on the server.
 import { onRequest, stripJpegMetadata, cleanPhoto } from "../functions/api/intake.js";
 import { matchKeywords } from "../functions/api/photo-match.js";
+import { rankByPictureDetailed } from "../functions/_shared/picture-match.js";
 import { sqliteDb } from "./sqlite-helper.mjs";
 
 function assert(cond, msg) { if (!cond) throw new Error(msg); }
@@ -65,4 +66,7 @@ assert(broken.status === 400, "broken JPEG rejected");
 
 const m = matchKeywords("dishwasher rack wheel");
 assert(m.length && m[0].model && typeof m[0].model.commercial_ok === "boolean" && m[0].stl === null, "matches carry model info");
+const zeroVec = new Array(768).fill(0);
+const detailed = rankByPictureDetailed(zeroVec, "frayed iphone cable");
+assert(detailed.matches.length === 0 && detailed.closest.length === 3, "never-dead-end returns 3 closest parts even below threshold");
 console.log("photo-request tests passed");

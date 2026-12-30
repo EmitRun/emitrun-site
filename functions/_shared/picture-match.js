@@ -1,7 +1,7 @@
 // Picture-based ranking for the homepage photo check.
 // The photo's EmbeddingGemma 2 vector is compared (cosine) with stored vectors of catalog model thumbnails
-// and part-page texts. That picture score is blended with the existing keyword score, and only matches
-// above MATCH_THRESHOLD are shown.
+// and part-page texts. That picture score is blended with the existing keyword score, and matches above
+// MATCH_THRESHOLD are shown (with the top closest parts returned when nothing clears the threshold).
 import { PARTS, searchParts } from "./parts-catalog.js";
 import { PICTURE_INDEX } from "./picture-index.js";
 
@@ -9,6 +9,26 @@ export const EMBED_MODEL = "@cf/google/embeddinggemma-2";
 export const PICTURE_WEIGHT = 0.75;
 export const MATCH_THRESHOLD = 0.68;
 const TEXT_SCORE_CAP = 6;
+
+const decodedCache = new WeakMap();
+
+export function decodeVec(entry) {
+  if (Array.isArray(entry)) return entry;
+  const v = entry && entry.v;
+  if (Array.isArray(v) || v instanceof Float32Array) return v;
+  if (typeof v !== "string") return [];
+  const cached = decodedCache.get(entry);
+  if (cached) return cached;
+  const bin = atob(v);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  const view = new DataView(bytes.buffer);
+  const n = bytes.length >> 1;
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) out[i] = view.getInt16(i * 2, true) / 32767;
+  decodedCache.set(entry, out);
+  return out;
+}
 
 export function cosine(a, b) {
   let dot = 0, na = 0, nb = 0;
@@ -36,7 +56,7 @@ export async function embedPhoto(ai, bytes, mime) {
   }
 }
 
-function card(part) {
+export function partCard(part) {
   const m = (part.models || [])[0];
   return {
     slug: part.slug, title: part.title, url: "https://emitrun.com/parts/" + part.slug,
@@ -45,12 +65,13 @@ function card(part) {
   };
 }
 
-// Ranks parts by picture similarity blended with the keyword score. Returns up to "limit" cards above the threshold.
-export function rankByPicture(photoVec, keywords, limit = 3, index = PICTURE_INDEX) {
+// Ranks parts by picture similarity blended with keyword score.
+// Returns { matches, closest } where matches clear MATCH_THRESHOLD and closest are the top "limit" overall.
+export function rankByPictureDetailed(photoVec, keywords, limit = 3, index = PICTURE_INDEX) {
   const pic = new Map();
   const bump = (slug, s) => { if (!pic.has(slug) || s > pic.get(slug)) pic.set(slug, s); };
-  for (const m of index.models) bump(m.slug, cosine(photoVec, m.v));
-  for (const p of index.parts) bump(p.slug, cosine(photoVec, p.v));
+  for (const m of index.models) bump(m.slug, cosine(photoVec, decodeVec(m)));
+  for (const p of index.parts) bump(p.slug, cosine(photoVec, decodeVec(p)));
   const text = new Map();
   if (keywords) for (const { part, score } of searchParts(keywords)) if (score > 0) text.set(part.slug, Math.min(score, TEXT_SCORE_CAP) / TEXT_SCORE_CAP);
   const ranked = [];
@@ -62,6 +83,13 @@ export function rankByPicture(photoVec, keywords, limit = 3, index = PICTURE_IND
     ranked.push({ part, picture, text: t, score });
   }
   ranked.sort((a, b) => b.score - a.score);
-  return ranked.slice(0, limit).filter((r) => r.score >= MATCH_THRESHOLD)
-    .map((r) => ({ ...card(r.part), score: Math.round(r.score * 1000) / 1000 }));
+  const format = (r) => ({ ...partCard(r.part), score: Math.round(r.score * 1000) / 1000 });
+  const top = ranked.slice(0, limit);
+  const matches = top.filter((r) => r.score >= MATCH_THRESHOLD).map(format);
+  const closest = top.map(format);
+  return { matches, closest };
+}
+
+export function rankByPicture(photoVec, keywords, limit = 3, index = PICTURE_INDEX) {
+  return rankByPictureDetailed(photoVec, keywords, limit, index).matches;
 }

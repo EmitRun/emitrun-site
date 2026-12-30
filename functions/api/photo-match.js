@@ -1,14 +1,14 @@
 // POST /api/photo-match: a visitor's photo of a broken part is described by free Cloudflare Workers AI,
 // matched against the parts catalog, and the matches are returned. Photos are processed in memory and never stored.
 import { checkPhotoSafety } from "../_shared/safety.js";
-import { searchParts } from "../_shared/parts-catalog.js";
-import { embedPhoto, rankByPicture } from "../_shared/picture-match.js";
+import { PARTS, searchParts } from "../_shared/parts-catalog.js";
+import { embedPhoto, rankByPictureDetailed, partCard } from "../_shared/picture-match.js";
 import { turnstileConfig } from "../_shared/turnstile.js";
 import { isEmail, MAIL_LIMITS } from "../_shared/notify.js";
 
 export const PHOTO_LIMITS = Object.freeze({ visitorDaily: 10, aiDaily: 300, maxBytes: 3 * 1024 * 1024 });
 export const VISION_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct";
-const PROMPT = "Look at this photo of a broken or missing household part. Reply with 3 to 8 short English keywords naming the part, the object it belongs to and any visible brand, separated by commas. No sentences. If the main object carries mains electricity, handles gas, heat, flame or pressure, or is for vehicle or child safety, medical use, climbing or lifting, weapons, or contact with hot food, begin your reply with the word unsafe followed by a comma.";
+const PROMPT = "Look at this photo of a broken or missing household part. Reply with 3 to 8 short English keywords naming the part, the object it belongs to and any visible brand, separated by commas. No sentences. If the main object carries mains wall electricity (such as a wall plug, mains socket or breaker — not low-voltage USB or phone charging cables), handles gas, heat, flame or pressure, or is for vehicle or child safety, medical use, climbing or lifting, weapons, or contact with hot food, begin your reply with the word unsafe followed by a comma.";
 const FALLBACK = { ok: false, fallback: true, search_url: "/parts/search", message: "Photo matching is not available right now. Type what's broken instead." };
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -193,15 +193,30 @@ export async function onRequest({ request, env }) {
   }
   // Picture ranking when the embedding worked; otherwise the earlier keyword-only matching.
   const pictureRanked = Boolean(photoVec);
-  const matches = pictureRanked ? rankByPicture(photoVec, keywords) : matchKeywords(keywords);
+  let matches = [];
+  let closest = [];
+  if (pictureRanked) {
+    const ranked = rankByPictureDetailed(photoVec, keywords);
+    matches = ranked.matches;
+    closest = ranked.closest;
+  } else {
+    matches = matchKeywords(keywords);
+    closest = matches;
+  }
+  let note = "";
+  if (/\b(cable|cord|wire|charger|lightning|usb|usb-c)\b/i.test(keywords)) {
+    note = "The cable itself cannot be 3D printed, but a local maker can print a snap-on cable protector or strain relief sleeve.";
+    if (!matches.some((m) => m.slug === "usb-lightning-cable-protector") && !closest.some((m) => m.slug === "usb-lightning-cable-protector")) {
+      const protector = PARTS.find((p) => p.slug === "usb-lightning-cable-protector");
+      if (protector) closest = [partCard(protector), ...closest].slice(0, 3);
+    }
+  }
   let emailed = false;
   const email = form.get("email");
   if (typeof email === "string" && email.trim() && isEmail(email)) {
-    emailed = await emailMatches(env, email.trim(), keywords, matches);
+    emailed = await emailMatches(env, email.trim(), keywords, matches.length ? matches : closest);
   }
-  return json({
-    ok: true, description: keywords || "a part we could not describe", matches,
-    no_match: pictureRanked && matches.length === 0,
-    request_url: requestUrl(keywords || "Photo request"), emailed
-  });
+  const body = { ok: true, description: keywords || "a part we could not describe", matches, closest: matches.length ? [] : closest, no_match: pictureRanked && matches.length === 0, request_url: requestUrl(keywords || "Photo request"), emailed };
+  if (note) body.note = note;
+  return json(body);
 }

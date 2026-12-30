@@ -5,6 +5,33 @@ import { PARTS, PILOT_NOTE, modelSearchUrl } from "../functions/_shared/parts-ca
 const BASE = PARTS.filter((p) => !p.brand && !p.parent);
 const BRAND = PARTS.filter((p) => p.brand || p.parent);
 const listItem = (p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a>: ${esc(p.summary)}</li>`;
+import { readFileSync } from "node:fs";
+import { catalogJson } from "../functions/_shared/parts-catalog.js";
+
+function relatedParts(p) {
+  const out = [];
+  const add = (o) => { if (o && o.slug !== p.slug && !out.includes(o) && out.length < 12) out.push(o); };
+  if (p.parent) add(PARTS.find((o) => o.slug === p.parent));
+  for (const o of PARTS) if (p.parent && o.parent === p.parent) add(o);
+  for (const o of PARTS) if (p.category && o.category === p.category) add(o);
+  for (const o of PARTS) if (!o.brand && !o.parent && !o.category) add(o);
+  return out;
+}
+
+function groupedCommonHtml() {
+  const core = BASE.filter((p) => !p.category);
+  const cats = [...new Set(BASE.map((p) => p.category).filter(Boolean))];
+  const blocks = [];
+  if (core.length) {
+    blocks.push(`  <h2>Most requested parts</h2>\n  <ul data-parts-list>\n${core.map(listItem).join("\n")}\n  </ul>`);
+  }
+  for (const cat of cats) {
+    const items = BASE.filter((p) => p.category === cat);
+    blocks.push(`  <h2 data-parts-list>${esc(cat)}</h2>\n  <ul data-parts-list>\n${items.map(listItem).join("\n")}\n  </ul>`);
+  }
+  return blocks.join("\n");
+}
+
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
@@ -150,7 +177,7 @@ ${faqHtml(faqs)}
 
   <h2>Other parts</h2>
   <ul>
-${PARTS.filter((o) => o.slug !== p.slug && (!p.parent || !o.parent || o.parent === p.parent || o.slug === p.parent)).map((o) => `    <li><a href="/parts/${o.slug}">${esc(o.title)}</a></li>`).join("\n")}
+${relatedParts(p).map((o) => `    <li><a href="/parts/${o.slug}">${esc(o.title)}</a></li>`).join("\n")}
     <li><a href="/parts/">All parts and part search</a></li>
   </ul>
 </main>
@@ -188,11 +215,9 @@ ${footer}
   <div id="parts-results" aria-live="polite" hidden></div>
   <noscript><p>Search results open on a separate page.</p></noscript>
 
-  <h2>Common parts</h2>
-  <ul data-parts-list>
-${BASE.map(listItem).join("\n")}
-  </ul>
-  <h2>Parts by brand or product</h2>
+  <p class="fine">Browse <strong>${PARTS.length}</strong> common household part types below, or search above.</p>
+${groupedCommonHtml()}
+  <h2 data-parts-list>Parts by brand or product</h2>
   <ul data-parts-list>
 ${BRAND.map(listItem).join("\n")}
   </ul>
@@ -215,3 +240,15 @@ ${footer}
   writeFileSync("parts/index.html", html);
 }
 console.log("built", PARTS.length + 1, "pages");
+
+mkdirSync("data", { recursive: true });
+writeFileSync("data/parts.json", JSON.stringify(catalogJson(), null, 2) + "\n");
+
+const sm = readFileSync("sitemap.xml", "utf8");
+const keepLines = sm.split("\n").filter((l) => !/<loc>https:\/\/emitrun\.com\/parts\/[^<]+<\/loc>/.test(l) || l.includes("/parts/</loc>"));
+const partsIdxSm = keepLines.findIndex((l) => l.includes("<loc>https://emitrun.com/parts/</loc>"));
+if (partsIdxSm >= 0) {
+  const partUrls = PARTS.map((p) => `  <url><loc>https://emitrun.com/parts/${p.slug}</loc></url>`);
+  keepLines.splice(partsIdxSm + 1, 0, ...partUrls);
+  writeFileSync("sitemap.xml", keepLines.join("\n"));
+}

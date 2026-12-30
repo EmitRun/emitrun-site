@@ -159,39 +159,43 @@
     results.innerHTML = "";
     if (data.unsafe) { showUnsafe(data.unsafe); return; }
     var matches = data.matches || [];
-    say(matches.length ? "Found " + matches.length + (matches.length === 1 ? " match" : " matches") : (data.no_match ? "We don't have this part yet" : "No close match in our parts list yet"));
+    var closest = !matches.length && Array.isArray(data.closest) ? data.closest : [];
+    var list = matches.length ? matches : closest;
+    say(matches.length ? "Found " + matches.length + (matches.length === 1 ? " match" : " matches") : "No exact match yet \u2014 here is the closest we have");
     var head = el("div", "pm-result-head");
     var img = el("img", "pm-thumb pm-thumb-sm");
     img.src = photoUrl;
     img.alt = "Your photo";
     head.appendChild(img);
-    head.appendChild(el("p", "pm-guess", "We think this is: " + data.description));
+    head.appendChild(el("p", "pm-guess", "Looks like: " + data.description));
     results.appendChild(head);
+    if (data.note) results.appendChild(el("p", "photo-match-note", data.note));
+
+    if (!matches.length && closest.length) {
+      results.appendChild(el("p", "pm-guess", "Closest we have"));
+    }
 
     var cards = el("div", "pm-cards");
-    matches.forEach(function (m, i) {
+    list.forEach(function (m, i) {
       var card = el("div", "pm-card");
       var a = el("a", "pm-card-title", m.title);
       a.href = m.url;
       card.appendChild(a);
       if (m.model) card.appendChild(el("p", "pm-card-model", "Model: " + m.model.title + " by " + m.model.designer));
-      var b = el("button", "btn-primary pm-make", "Make this part");
+      var b = el("button", matches.length ? "btn-primary pm-make" : "btn-ghost pm-make", "Make this part");
       b.type = "button";
       b.addEventListener("click", function () { finalStep(m, i); });
       card.appendChild(b);
       cards.appendChild(card);
     });
-    results.appendChild(cards);
+    if (list.length) results.appendChild(cards);
 
     var none = el("button", matches.length ? "btn-ghost pm-none" : "btn-primary pm-none", "None of these \u2014 request with my photo");
     none.type = "button";
     none.addEventListener("click", function () { finalStep(null, -1); });
+    results.appendChild(none);
     if (!matches.length) {
-      // Nothing cleared the confidence threshold: lead with the photo request.
-      results.appendChild(none);
-      results.appendChild(el("p", "photo-match-note", "We don't have this part yet. You can still request it with your photo."));
-    } else {
-      results.appendChild(none);
+      results.appendChild(el("p", "photo-match-note", "A local maker can model this from your photo."));
     }
     if (data.emailed) results.appendChild(el("p", "photo-match-note", "We also emailed these matches to you."));
   }
@@ -398,7 +402,3 @@
   /* Prefill the request form when arriving from "Request this part". */
   try {
     var part = new URLSearchParams(location.search).get("part");
-    var field = document.getElementById("buyerProject");
-    if (part && field && !field.value) field.value = part.slice(0, 160);
-  } catch (e) {}
-})();
