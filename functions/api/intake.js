@@ -182,7 +182,158 @@ function refId(role) {
   return (role === "maker" ? "ER-MKR-" : "ER-BUY-") + s;
 }
 
+const MAKER_FORM_FIELDS = ["models", "materials", "region", "hourly_rate", "local_pickup", "turnaround", "webhook_api_opt_in"];
+const BUYER_FORM_FIELDS = [
+  "project", "quantity", "process", "region", "timeline", "needed_within", "file_details",
+  "part_number", "fulfillment", "supplier_quote_amount", "supplier_quote_currency",
+  "supplier_wait", "max_pay_amount", "max_pay_currency", "buyer_type"
+];
+
+function hasUploadedContent(value) {
+  return Boolean(value && typeof value === "object" && typeof value.arrayBuffer === "function" && (value.size > 0 || value.name));
+}
+
+// Maps native browser form fields to the same shape as the JSON payload.
+function plainFormBody(form) {
+  const invalid = { error: "Invalid request." };
+  const scalar = (key) => {
+    const values = form.getAll(key);
+    if (values.length > 1) throw new Error("Duplicate field");
+    if (!values.length) return undefined;
+    if (typeof values[0] !== "string") throw new Error("Unexpected file");
+    return values[0];
+  };
+  try {
+    const role = scalar("role");
+    if (role !== "maker" && role !== "buyer") return { error: "role must be \"maker\" or \"buyer\"." };
+    const data = {};
+    for (const key of role === "maker" ? MAKER_FORM_FIELDS : BUYER_FORM_FIELDS) {
+      const value = scalar(key);
+      if (value !== undefined) data[key] = value;
+    }
+    if (role === "maker") {
+      const categories = form.getAll("categories");
+      if (categories.some((c) => typeof c !== "string")) return invalid;
+      data.categories = categories;
+      data.local_pickup = data.local_pickup === undefined || data.local_pickup === "" ? "" : asBool(data.local_pickup);
+      data.webhook_api_opt_in = asBool(data.webhook_api_opt_in);
+    } else {
+      if (!data.timeline && data.needed_within) data.timeline = data.needed_within;
+      const file = form.get("file");
+      if (typeof file === "string" && file !== "") return invalid;
+      if (hasUploadedContent(file) && !(data.file_details || "").trim()) {
+        data.file_details = safeFileName(file.name) + " (3D file selected)";
+      }
+      for (const prefix of ["supplier_quote", "max_pay"]) {
+        if (prefix === "supplier_quote" && !(data.supplier_quote_amount || "").trim()) delete data.supplier_quote_currency;
+        if (prefix === "max_pay" && !(data.max_pay_amount || "").trim()) delete data.max_pay_currency;
+      }
+    }
+    const files = form.getAll("file");
+    if (files.length > 1) return { error: "Please upload only one 3D file per request." };
+    for (const [key, value] of form.entries()) {
+      if (key !== "file" && typeof value !== "string" && hasUploadedContent(value)) {
+        if (key === "photo" || key === "broken_part_photo") {
+          return { error: "Photos stay in your browser. Enter a part name or part number instead." };
+        }
+        return { error: "Please upload only one 3D file per request." };
+      }
+    }
+    const consent = scalar("pilot_terms_accepted");
+    const body = {
+      role,
+      contact: scalar("contact") || "",
+      website_url: scalar("website_url") || "",
+      pilot_terms_accepted: consent === "true",
+      data
+    };
+    if (!body.website_url.trim()) {
+      if (role === "maker") {
+        if (data.local_pickup === "") return { error: "Say whether you offer local pickup." };
+        if (!data.turnaround) return { error: "Choose a valid turnaround window." };
+      } else if (!data.fulfillment) {
+        return { error: "Choose local pickup or local shipping." };
+      }
+    }
+    const text = JSON.stringify(body);
+    if (text.length > MAX_BYTES) return { error: "Payload too large." };
+    return { text };
+  } catch (e) {
+    return invalid;
+  }
+}
+
+function escapeHtml(v) {
+  return String(v == null ? "" : v).replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[c]);
+}
+
+async function htmlFormResponse(response, state) {
+  const body = await response.json();
+  const saved = (response.status === 201 || response.status === 200) && body.ok === true;
+  const savedWithoutFile = body.saved === true && body.id;
+  let heading, paragraphs = [];
+  if (saved || savedWithoutFile) {
+    heading = "Thank you — your request is in";
+    if (savedWithoutFile) {
+      heading = "Your request has been saved without the file";
+      paragraphs.push("Uploads are paused right now. Your request has been saved without the file. You do not need to send it again.");
+    } else if (body.id) {
+      paragraphs.push(state.role === "maker"
+        ? "Thanks for joining as a founding maker. We will reach out to the contact you shared before the first routed jobs."
+        : "Thanks. We will review your part and reply to the contact you shared with a pilot quote.");
+      if (body.file) paragraphs.push(body.file.stored ? "Your 3D file was stored privately." : "Your 3D file was not stored. Only its details were saved with your request.");
+    } else {
+      paragraphs.push("Thanks.");
+    }
+    if (body.id) paragraphs.push("Your reference: " + body.id);
+    paragraphs.push("This is an unpaid expression of interest. No payment was taken.");
+  } else {
+    heading = "We could not send your request";
+    paragraphs.push(body.error || "Something went wrong. Please check your details and try again.");
+  }
+  const ok = saved || savedWithoutFile;
+  const anchor = state.role === "maker" ? "/#intake" : state.role === "buyer" ? "/#formBuyer" : "/#intake";
+  const html = '<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
+    '<meta name="viewport" content="width=device-width, initial-scale=1" />' +
+    '<meta name="robots" content="noindex" />' +
+    '<title>EmitRun — Local Manufacturing ' + (ok ? 'Request Received' : 'Request Error') + '</title>' +
+    '<link rel="stylesheet" href="/styles.css" />' +
+    '<style>body{background:#fff;color:#111827;font-family:system-ui,sans-serif;margin:0;display:block;min-height:0}' +
+    '.intake-result{box-sizing:border-box;max-width:40rem;margin:0 auto;padding:32px 20px;font-size:16px;line-height:1.6;overflow-wrap:anywhere}' +
+    '.intake-result h1{font-size:28px;line-height:1.25}.intake-result a{color:#1d4ed8;text-decoration:underline;display:inline-flex;align-items:center;min-height:44px;margin-right:20px}</style>' +
+    '</head><body><main class="intake-result"><p><strong>EmitRun</strong></p><h1>' + escapeHtml(heading) + '</h1>' +
+    paragraphs.map((x, i) => '<p' + (!ok && i === 0 ? ' role="alert"' : '') + '>' + escapeHtml(x) + '</p>').join('') +
+    '<nav aria-label="Continue"><a href="' + anchor + '">Back to the forms</a><a href="/">EmitRun homepage</a></nav></main></body></html>';
+  return new Response(html, {
+    status: savedWithoutFile ? 201 : response.status,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+      "Content-Security-Policy": "default-src 'none'; style-src 'self' 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+      "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+      "Referrer-Policy": "strict-origin-when-cross-origin"
+    }
+  });
+}
+
 export async function onRequest(context) {
+  const { request } = context;
+  const type = request.headers.get("content-type") || "";
+  const accept = request.headers.get("accept") || "";
+  const isForm = /^(multipart\/form-data|application\/x-www-form-urlencoded)\b/i.test(type);
+  const state = {
+    html: request.method === "POST" && isForm && /text\/html/i.test(accept) && !/application\/json/i.test(accept),
+    role: null
+  };
+  const response = await handleIntake(context, state);
+  return state.html ? htmlFormResponse(response, state) : response;
+}
+
+async function handleIntake(context, state) {
   const { request, env } = context;
   if (request.method !== "POST") {
     return json({ ok: false, error: "Method not allowed. Use POST." }, 405, { Allow: "POST" });
@@ -224,12 +375,26 @@ export async function onRequest(context) {
       return json({ ok: false, error: tooLarge ? "The file is too large. Maximum size is 25 MB." : "Invalid request body." }, 400);
     }
     turnstileToken = form.get("cf-turnstile-response");
-    if (form.getAll("file").length > 1) return json({ ok: false, error: "Please upload only one 3D file per request." }, 400);
-    const payloadField = form.get("payload");
-    if (typeof payloadField !== "string" || payloadField.length > MAX_BYTES) {
-      return json({ ok: false, error: "Invalid request." }, 400);
+    if (!form.has("payload") && form.has("role")) {
+      state.html = true;
+      if (typeof form.get("role") === "string") state.role = form.get("role");
+    } else {
+      state.html = false;
     }
-    text = payloadField;
+    if (form.getAll("file").length > 1) return json({ ok: false, error: "Please upload only one 3D file per request." }, 400);
+    if (!form.has("payload") && form.has("role")) {
+      state.html = true;
+      const mapped = plainFormBody(form);
+      if (typeof form.get("role") === "string") state.role = form.get("role");
+      if (mapped.error) return json({ ok: false, error: mapped.error }, 400);
+      text = mapped.text;
+    } else {
+      const payloadField = form.get("payload");
+      if (typeof payloadField !== "string" || payloadField.length > MAX_BYTES) {
+        return json({ ok: false, error: "Invalid request." }, 400);
+      }
+      text = payloadField;
+    }
     const fileField = form.get("file");
     if (fileField && typeof fileField === "object" && typeof fileField.arrayBuffer === "function" && (fileField.size > 0 || fileField.name)) {
       if (fileField.size > MAX_FILE_BYTES) return json({ ok: false, error: "The file is too large. Maximum size is 25 MB." }, 400);
@@ -241,6 +406,20 @@ export async function onRequest(context) {
     text = new TextDecoder("utf-8", { fatal: true }).decode(buf);
   } catch (e) {
     return json({ ok: false, error: "Invalid request body." }, 400);
+  }
+
+  if (/^application\/x-www-form-urlencoded\b/i.test(request.headers.get("content-type") || "")) {
+    const form = new URLSearchParams(text);
+    if (form.has("payload")) {
+      if (form.getAll("payload").length !== 1) return json({ ok: false, error: "Invalid request." }, 400);
+      text = form.get("payload");
+    } else {
+      state.html = true;
+      state.role = form.get("role");
+      const mapped = plainFormBody(form);
+      if (mapped.error) return json({ ok: false, error: mapped.error }, 400);
+      text = mapped.text;
+    }
   }
 
   let body;

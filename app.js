@@ -82,7 +82,7 @@
   currentCurrency = readSavedCurrency();
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function extOf(name) { var m = /\.([a-z0-9]+)$/i.exec(name || ""); return m ? m[1].toLowerCase() : ""; }
-  var FORMAT_LABEL = { stl: "STL mesh", step: "STEP CAD (ISO 10303)", stp: "STEP CAD (ISO 10303)", "3mf": "3MF package", obj: "OBJ mesh", zip: "ZIP archive" };
+  var FORMAT_LABEL = { stl: "STL mesh", step: "STEP CAD (ISO 10303)", stp: "STEP CAD (ISO 10303)", "3mf": "3MF package" };
 
   var toastTimer;
   function showToast(msg) {
@@ -721,7 +721,7 @@
   function analyze(name, buf, hint, forcedParts, sampleKey, silentBoot) {
     var ext = extOf(name);
     if (!FORMAT_LABEL[ext]) {
-      showPlanError("Unsupported file type (." + (ext || "unknown") + "). Please drop an STL, STEP, 3MF, OBJ, or ZIP file.");
+      showPlanError("Please choose an STL, 3MF or STEP file.");
       return;
     }
     var a = { name: name, ext: ext, size: buf.byteLength, hint: hint, parts: forcedParts || 1, sampleKey: sampleKey || null };
@@ -788,15 +788,48 @@
         : makeSampleStlBuffer(140, 95, 70);
       return Promise.resolve({ name: "modular-desk-lamp-6-parts.stl", buf: buf, hint: "swarm", parts: 6, key: "lamp" });
     },
-    enclosure: function () { return Promise.resolve({ name: "custom-enclosure-assembly-12-parts.zip", buf: new ArrayBuffer(128400), hint: "swarm", parts: 12, key: "enclosure" }); }
+    enclosure: function () { return Promise.resolve({ name: "custom-enclosure-assembly-12-parts.3mf", buf: new ArrayBuffer(128400), hint: "swarm", parts: 12, key: "enclosure" }); }
   };
 
   /* ---------- Dropzone + Sample Wiring ---------- */
+  var localFileSeq = 0;
+  function rejectLocalFile(msg) {
+    lastPlanSummary = null;
+    showPlanError(msg);
+    var el = $("buyerFile");
+    if (el && (el.dataset.autofilled === "1" || el.dataset.autofilled === "plan")) {
+      el.value = "";
+      delete el.dataset.autofilled;
+      var hint = $("buyerFileHint");
+      if (hint) hint.hidden = true;
+    }
+  }
   function handleFile(file) {
     if (!file) return;
-    file.arrayBuffer().then(function (buf) {
-      document.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
-      analyze(file.name, buf, null, null, null);
+    var seq = ++localFileSeq;
+    var ext = extOf(file.name);
+    if (["stl", "3mf", "step", "stp"].indexOf(ext) < 0) {
+      rejectLocalFile(/^(gcode|gco|bgcode|g|nc|tap)$/.test(ext)
+        ? "Machine files (G-code) are not accepted. Please choose an STL, 3MF or STEP file."
+        : "Please choose an STL, 3MF or STEP file.");
+      return;
+    }
+    if (file.size > 26214400) {
+      rejectLocalFile("That file is larger than 25 MB. Please choose a smaller file or paste a link.");
+      return;
+    }
+    if (file.size === 0) { rejectLocalFile("That file is empty."); return; }
+    var checked = window.EmitRunIntakeFileCheck ? window.EmitRunIntakeFileCheck.inspect(file) : Promise.resolve({ ok: true });
+    checked.then(function (res) {
+      if (seq !== localFileSeq) return;
+      if (!res || res.blocking) { rejectLocalFile((res && res.message) || "Could not check this file."); return; }
+      return file.arrayBuffer().then(function (buf) {
+        if (seq !== localFileSeq) return;
+        document.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
+        analyze(file.name, buf, null, null, null);
+      });
+    }).catch(function () {
+      if (seq === localFileSeq) rejectLocalFile("Could not check this file.");
     });
   }
 
@@ -959,7 +992,11 @@
     ["dragleave", "drop"].forEach(function (ev) {
       dropzone.addEventListener(ev, function (e) { e.preventDefault(); dropzone.classList.remove("drag"); });
     });
-    dropzone.addEventListener("drop", function (e) { handleFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]); });
+    dropzone.addEventListener("drop", function (e) {
+      var files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files.length > 1) { localFileSeq++; rejectLocalFile("Please choose one file, up to 25 MB per file."); return; }
+      handleFile(files && files[0]);
+    });
   }
   window.addEventListener("dragover", function (e) { e.preventDefault(); });
   window.addEventListener("drop", function (e) { e.preventDefault(); });
@@ -967,6 +1004,7 @@
   document.querySelectorAll(".chip").forEach(function (chip) {
     chip.addEventListener("click", function (e) {
       e.stopPropagation();
+      localFileSeq++;
       document.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
       chip.classList.add("active");
       var key = chip.dataset.sample;
@@ -1074,6 +1112,7 @@
     if (!lastPlanSummary || !formBuyer) return;
     var fileEl = $("buyerFile"), hint = $("buyerFileHint"), proj = $("buyerProject");
     fileEl.value = lastPlanSummary.line;
+    fileEl.dataset.autofilled = "plan";
     if (hint) hint.hidden = false;
     if (proj && (!proj.value.trim() || proj.dataset.autofilled === "1")) {
       proj.value = lastPlanSummary.name.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ");
@@ -1297,31 +1336,30 @@
       var fileEl = $("buyerFile");
       clearBuyerCad();
       if (!file) {
-        if (fileEl && fileEl.dataset.autofilled === "1") { fileEl.value = ""; delete fileEl.dataset.autofilled; }
+        if (fileEl && fileEl.dataset.autofilled) { fileEl.value = ""; delete fileEl.dataset.autofilled; }
         return;
       }
       var seq = buyerCadState.seq;
-      if (!window.EmitRunIntakeFileCheck) {
+      if (fileEl && fileEl.dataset.autofilled) { fileEl.value = ""; delete fileEl.dataset.autofilled; }
+      var checked = window.EmitRunIntakeFileCheck ? window.EmitRunIntakeFileCheck.inspect(file) : Promise.resolve({ ok: false, blocking: true, message: "Could not check this file." });
+      checked.catch(function () { return { ok: false, blocking: true, message: "Could not check this file." }; }).then(function (res) {
+        if (seq !== buyerCadState.seq) return;
+        if (!res) res = { ok: false, blocking: true, message: "Could not check this file." };
+        buyerCadState.result = res;
+        if (res.blocking || !res.ok) {
+          buyerCadState.file = null;
+          if (fileEl && fileEl.dataset.autofilled) { fileEl.value = ""; delete fileEl.dataset.autofilled; }
+          hideBuyerCadCheck();
+          setFieldError(input, $("errBuyerCad"), res.message || "Could not check this file.");
+          return;
+        }
         buyerCadState.file = file;
-      } else {
-        window.EmitRunIntakeFileCheck.inspect(file).then(function (res) {
-          if (seq !== buyerCadState.seq) return;
-          buyerCadState.result = res;
-          if (res && res.blocking) {
-            buyerCadState.file = null;
-            setFieldError(input, $("errBuyerCad"), res.message);
-          } else {
-            buyerCadState.file = file;
-          }
-          renderBuyerCadCheck(file, res);
-        });
-      }
-      if (!fileEl) return;
-      var note = file.name + " (3D file selected)";
-      if (!fileEl.value.trim() || fileEl.dataset.autofilled === "1") {
-        fileEl.value = note;
-        fileEl.dataset.autofilled = "1";
-      }
+        if (fileEl && (!fileEl.value.trim() || fileEl.dataset.autofilled)) {
+          fileEl.value = file.name + " (3D file selected)";
+          fileEl.dataset.autofilled = "1";
+        }
+        renderBuyerCadCheck(file, res);
+      });
     });
   })();
 
@@ -1398,7 +1436,7 @@
       var fileDetails = val(form, "file_details");
       var cadInput = $("buyerCad");
       var cadFile = cadInput && cadInput.files && cadInput.files[0];
-      if (cadFile && !fileDetails) fileDetails = cadFile.name + " (3D file selected)";
+      if (cadFile && !fileDetails && !(buyerCadState.result && (buyerCadState.result.blocking || !buyerCadState.result.ok)) && buyerCadState.file === cadFile) fileDetails = cadFile.name + " (3D file selected)";
       if (cadFile && buyerCadState.result && buyerCadState.result.blocking) {
         setFieldError(cadInput, $("errBuyerCad"), buyerCadState.result.message);
         errors.push(cadInput);
@@ -1555,7 +1593,7 @@
             ? "Thanks for joining as a founding maker. We will reach out to the contact you shared before the first routed jobs."
             : "Thanks. We will review your part and reply to the contact you shared with a pilot quote.";
           if (uploadFile && res.body.file && res.body.file.stored === false) {
-            $("confirmText").textContent = (res.body.error || "Your 3D file was not stored.") +
+            $("confirmText").textContent = (savedWithoutFile ? "Uploads are paused right now." : (res.body.error || "Your 3D file was not stored.")) +
               " Your request has been saved without the file. You do not need to send it again.";
           }
           var cityNote = $("confirmCityNote");
@@ -1893,7 +1931,7 @@
           entries.slice(0, 8).forEach(function (e) { notes.push("· " + e.name); });
           if (entries.length > 8) notes.push("· … " + (entries.length - 8) + " more");
         } else {
-          notes.push(a.sampleKey ? "Built-in sample placeholder (" + (a.parts || 1) + " parts) — no real archive inside. Drop your own ZIP or 3MF to list its contents." : "Could not read an archive index (the file may be corrupt or not a ZIP container).");
+          notes.push(a.sampleKey ? "Built-in sample placeholder (" + (a.parts || 1) + " parts) — no real archive inside. Drop your own 3MF to list its contents." : "Could not read an archive index (the file may be corrupt or not a ZIP container).");
         }
         notes.push((a.ext === "3mf" ? "3MF" : "ZIP") + " geometry is not unpacked in the browser yet, so overhang, edge and exact bed-fit checks need an STL export of each part.");
       } else if (a.ext === "step" || a.ext === "stp") {

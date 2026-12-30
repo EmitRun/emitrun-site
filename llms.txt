@@ -7,7 +7,7 @@ EmitRun (emitrun.com) is a local, on-demand manufacturing network. It is not emi
 ## Key ideas
 - One flow: photo or 3D file in, full price shown upfront, printed near you, pickup or delivery.
 - Business-rescue use case: repair techs, shops, and small businesses with equipment down can request a nearby replacement part, same day where a local maker confirms availability.
-- Buyer request: upload a ready-made 3D file (STL / 3MF / STEP) or paste a link, or send a photo or manufacturer part number. EmitRun does not promise automatic photo-to-3D. A 3D file attached to the buyer form (up to 25 MB) is stored privately when file storage is available and deleted after 30 days; otherwise only its file details are recorded. Files used only for the quote preview stay in the browser.
+- Buyer request: upload a ready-made 3D file (STL / 3MF / STEP) or paste a link, or send a photo or manufacturer part number. EmitRun does not promise automatic photo-to-3D. A 3D file attached to the buyer form (one file, up to 25 MB per file) is stored privately when file storage is available and deleted after 30 days; otherwise only its file details are recorded. Files used only for the quote preview stay in the browser.
 - Maker-first: free to join, any printer brand, earn from idle printer time, makers choose pickup and turnaround.
 - Multi-city rollout: cities open where makers register. The city / postal field drives matching. No live city map and no public maker counts.
 - Hours such as “printed near you in X hours” appear only after a local maker confirms availability.

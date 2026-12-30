@@ -138,4 +138,19 @@ const renamedGcode = { name: "part.stl", bytes: enc.encode("; generated\nG28\nG1
   assert(r.status === 201 && !r.json.file, "multipart without file ok");
 }
 
+// Native no-JS form submission
+{
+  const env = { DB: mockDb(true), FILES: mockR2(false) };
+  const fd = new FormData();
+  for (const [key, value] of Object.entries({
+    role: "buyer", contact: "buyer@example.com", pilot_terms_accepted: "true",
+    region: "Area 1234", needed_within: "24h", fulfillment: "Local pickup", website_url: ""
+  })) fd.append(key, value);
+  fd.append("file", new Blob([stl.bytes]), stl.name);
+  const res = await onRequest({ request: new Request("https://emitrun.com/api/intake", { method: "POST", body: fd }), env });
+  assert(res.status === 201 && /text\/html/.test(res.headers.get("content-type")), "plain form returns HTML success");
+  assert(/Thank you/.test(await res.text()), "plain form thank-you page");
+  assert(env.DB.rows.length === 1 && env.FILES.objects.size === 1, "plain form saves request and guarded upload");
+
+}
 console.log("intake file upload tests passed");

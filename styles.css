@@ -1232,3 +1232,5 @@ html[data-theme="dark"] .confirm-invite a{color:#F8FAFC}
 .cad-check-note{color:var(--muted)}
 html[data-theme="dark"] .cad-check-warn{color:#FCD34D}
 html[data-theme="dark"] .cad-check-bad{color:#FCA5A5}
+
+.field input[type=text],.field input[type=number],.field input[type=file],.field textarea,.field select,input:not([type=hidden]):not([type=checkbox]):not([type=radio]),textarea,select,#buyerCad,#buyerPhoto{font-size:16px}

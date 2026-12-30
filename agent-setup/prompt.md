@@ -10,7 +10,7 @@ EmitRun is a decentralized manufacturing protocol. It turns a 3D file into a **r
 
 EmitRun exists to let everyday people with small home printers, and small independent machining shops, earn independently from their own machines.
 
-Supported inputs: `STL`, `STEP` / `STP`, `3MF`, `OBJ`, and multi-part `ZIP` archives containing any of these.
+Supported inputs: `STL`, `3MF`, `STEP` / `STP` — one file, up to 25 MB per file.
 
 ## 2. Core mechanisms
 
@@ -25,8 +25,8 @@ Protocol design (not live yet during the unpaid pilot): designed so each accepte
 
 ## 3. How an agent should work with EmitRun
 
-1. **Collect the design.** Ask the user for a 3D file (STL, STEP, 3MF, OBJ) or a ZIP of parts. If the user only describes an object, help them obtain or generate a model first and say clearly that it is generated.
-2. **Inspect locally when possible.** For STL, report triangle count, bounding box in mm and estimated volume in cm³. For ZIP, report the number of 3D model files (parts). For STEP / 3MF / OBJ, report file name, size and format, plus any metadata you can read.
+1. **Collect the design.** Ask the user for a 3D file (STL, 3MF or STEP; one file, up to 25 MB per file). If the user only describes an object, help them obtain or generate a model first and say clearly that it is generated.
+2. **Inspect locally when possible.** For STL, report triangle count, bounding box in mm and estimated volume in cm³. For STEP / 3MF, report file name, size and format, plus any metadata you can read.
 3. **Get an instant plan.** The website at https://emitrun.com has a drag-and-drop quote zone that builds an **EmitRun Production Plan** in the browser and offers a **Copy Agent Dispatch JSON** button. You may direct the user there, or build the same plan yourself using the rules in section 4.
 4. **Explain the plan honestly.** Always label costs as *instant estimates*, not binding quotes. Say which process is recommended and why, how many parallel nodes are proposed, and the estimated maker payout range.
 5. **Prepare a dispatch.** Produce an Agent Dispatch JSON (section 5) that the user can review. Do not claim that an order was placed, a maker accepted, or a payment happened.
@@ -77,8 +77,8 @@ When volume is unknown (STEP, or metadata-only files), estimate from format and 
   "protocol": "emitrun.dispatch.v0-draft",
   "status": "instant_estimate",
   "source": {
-    "file_name": "custom-enclosure-assembly-12-parts.zip",
-    "format": "ZIP",
+    "file_name": "custom-enclosure-assembly-12-parts.3mf",
+    "format": "3MF",
     "size_bytes": 123456,
     "parts": 12,
     "triangles": 144,

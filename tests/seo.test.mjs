@@ -19,6 +19,17 @@ for (const page of pages) {
     assert.match(value, /manufacturing|made nearby/i, page + ": " + value);
     assert.doesNotMatch(value, /\bEmit[ -]Run\b/i, page + ": " + value);
   }
+  for (const [attr, key, expected] of [
+    ["property", "og:title", titles[0]],
+    ["property", "og:description", desc[0]],
+    ["name", "twitter:card", "summary_large_image"],
+    ["name", "twitter:title", titles[0]],
+    ["name", "twitter:description", desc[0]]
+  ]) {
+    const tags = [...html.matchAll(new RegExp('<meta ' + attr + '="' + key + '" content="([^"]*)"', "g"))];
+    assert.equal(tags.length, 1, page + " " + key);
+    assert.equal(tags[0][1], expected, page + " " + key);
+  }
   for (const m of html.matchAll(/<meta (?:property|name)="(?:og|twitter):(title|description)" content="([^"]*)"/g)) {
     assert.equal(m[2], m[1] === "title" ? titles[0] : desc[0], page + " sharing metadata");
   }
