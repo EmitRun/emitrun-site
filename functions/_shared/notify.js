@@ -1,0 +1,116 @@
+// Best-effort request emails through Resend's free tier. Never affects the saved request.
+export const MAIL_LIMITS = Object.freeze({ daily: 90, monthly: 2900, confirmationDaily: 70 });
+
+const EMAIL = /^[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/;
+
+export function isEmail(v) {
+  if (typeof v !== "string") return false;
+  const email = v.trim();
+  return email.length <= 254 && email.split("@")[0].length <= 64 && EMAIL.test(email);
+}
+
+const escapeHtml = (v) => String(v).replace(/[&<>"']/g, (c) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+})[c]);
+
+const line = (v) => String(Array.isArray(v) ? v.join(", ") : v).replace(/[\r\n\t]+/g, " ");
+
+async function reserve(db, confirmation) {
+  const day = new Date().toISOString().slice(0, 10);
+  const month = day.slice(0, 7);
+  const daily = confirmation ? MAIL_LIMITS.confirmationDaily : MAIL_LIMITS.daily;
+  try {
+    // One atomic statement; the triggers update the monthly counter in the same transaction.
+    const row = await db.prepare(
+      "INSERT INTO mail_daily (day, month, attempts) " +
+      "SELECT ?1, ?2, 1 WHERE ?3 > 0 AND COALESCE((SELECT attempts FROM mail_monthly WHERE month = ?2), 0) < ?4 " +
+      "ON CONFLICT(day) DO UPDATE SET attempts = attempts + 1 " +
+      "WHERE attempts < ?3 AND COALESCE((SELECT attempts FROM mail_monthly WHERE month = ?2), 0) < ?4 " +
+      "RETURNING attempts"
+    ).bind(day, month, daily, MAIL_LIMITS.monthly).first();
+    return Boolean(row && Number(row.attempts) > 0);
+  } catch (e) {
+    return false; // missing table or D1 error: fail closed
+  }
+}
+
+async function send(env, confirmation, message) {
+  try {
+    if (!(await reserve(env.DB, confirmation))) return;
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + env.RESEND_API_KEY,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        from: env.MAIL_FROM || "EmitRun <hello@emitrun.com>",
+        reply_to: env.MAIL_REPLY_TO || "helloemitrun@proton.me",
+        ...message
+      }),
+      signal: AbortSignal.timeout(5000)
+    });
+  } catch (e) {
+    // The request is already saved. Do not log personal data or retry and risk duplicates.
+  }
+}
+
+async function notify(env, { id, role, createdAt, payload, area, contact }) {
+  const p = payload || {};
+  const lines = [
+    "Reference: " + id,
+    "Role: " + role,
+    "Created (UTC): " + new Date(createdAt).toISOString()
+  ];
+  const fields = role === "maker"
+    ? [["categories", "Machine categories"], ["models", "Machines"], ["materials", "Materials"],
+       ["hourly_rate", "Hourly rate"], ["local_pickup", "Local pickup"], ["turnaround", "Turnaround"]]
+    : [["project", "Part"], ["part_number", "Part number"], ["model_number", "Model number"],
+       ["quantity", "Quantity"], ["process", "Process"], ["timeline", "Timeline"],
+       ["fulfillment", "Fulfilment"], ["buyer_type", "Buyer type"], ["file_details", "File details"]];
+  for (const [key, label] of fields) {
+    if (p[key] !== undefined && p[key] !== null && p[key] !== "") lines.push(label + ": " + line(p[key]));
+  }
+  lines.push("Area: " + line(area || ""));
+  if (p.file) {
+    lines.push("File: " + line(p.file.name) + "; size: " + p.file.size_bytes + " bytes; format: " +
+      line(p.file.format) + "; stored: " + (p.file.stored === "r2" ? "yes" : "no"));
+  }
+  if (p.photo) {
+    lines.push("Photo: " + line(p.photo.name) + "; size: " + p.photo.size_bytes + " bytes; format: " +
+      line(p.photo.type) + "; stored: no");
+  }
+  lines.push("Contact: " + (contact ? line(contact) : "none provided"));
+
+  await send(env, false, {
+    to: [env.ALERT_TO || "helloemitrun@proton.me"],
+    subject: "New EmitRun request " + id + " (" + role + ")",
+    text: lines.join("\n")
+  });
+
+  if (!isEmail(contact)) return;
+  const paragraphs = [
+    "We received your EmitRun request. Your reference is " + id + ".",
+    "A person will review your request and reply from helloemitrun@proton.me.",
+    "EmitRun is an invite-only, unpaid early-access pilot. Nothing has been ordered and you have not been charged.",
+    "If you did not submit this request, you can ignore this email."
+  ];
+  await send(env, true, {
+    to: [contact.trim()],
+    subject: "We got your EmitRun request " + id,
+    text: paragraphs.join("\n\n") + "\n\nPilot terms: https://emitrun.com/terms\n\nEmitRun",
+    html: paragraphs.map((t) => "<p>" + escapeHtml(t) + "</p>").join("") +
+      '<p><a href="https://emitrun.com/terms">https://emitrun.com/terms</a></p><p>EmitRun</p>'
+  });
+}
+
+export function notifyLater(context, entry) {
+  try {
+    const env = context && context.env;
+    if (!env || !env.RESEND_API_KEY) return;
+    const task = notify(env, entry).catch(() => {});
+    if (typeof context.waitUntil === "function") context.waitUntil(task);
+  } catch (e) {
+    // Never throw into the request path.
+  }
+}

@@ -38,3 +38,15 @@ node tests/r2-quota.test.mjs
 ```
 
 The tests fail if storage is raised above 8 GB, monthly uploads above 500,000, or the file size above 25 MB. Keep these tests when changing intake or storage.
+
+## Request emails ($0)
+
+Notifications are sent through Resend only when `RESEND_API_KEY` is set. D1 migration `migrations/0006_mail_quota.sql` must be applied first.
+
+| Protection | Hard limit |
+| --- | --- |
+| All email attempts per UTC day | 90 (Resend free tier: 100) |
+| All email attempts per UTC month | 2,900 (Resend free tier: 3,000) |
+| Confirmation emails per UTC day | Stop once 70 total emails have been attempted that day |
+
+Every attempted send is counted before sending, including failed sends. The alert is always sent first. The last 20 daily sends are reserved for alerts. If the quota cannot be checked (for example, the migration is missing), no email is sent, but the request is still saved. Do not reset the counters, raise these limits or enable paid Resend usage without the project owner's approval.

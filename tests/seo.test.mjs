@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
+await import("./notify.test.mjs");
 const read = name => readFileSync(root + name, "utf8");
 const pages = readdirSync(root).filter(name => name.endsWith(".html"));
 const sitemap = [...read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map(m => m[1]);

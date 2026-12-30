@@ -1,6 +1,7 @@
 // EmitRun keyless agent interface: parts search, unpaid text-only requests, AI referral counting.
 // No file uploads, no R2 writes, no raw IP addresses, no cookies.
 import { PARTS, PILOT_NOTE, publicPart, searchParts } from "./parts-catalog.js";
+import { notifyLater } from "./notify.js";
 
 export const AGENT_LIMITS = Object.freeze({ perVisitorPerDay: 5, globalPerDay: 500, maxBodyBytes: 4 * 1024 });
 
@@ -131,7 +132,7 @@ async function readBody(request) {
 
 // Core used by POST /api/agent/request and the MCP request_part tool.
 // `parsed` is { body } or { error }. Returns { status, body }.
-export async function createAgentRequest(env, request, parsed, now = Date.now()) {
+export async function createAgentRequest(env, request, parsed, now = Date.now(), context = null) {
   if (parsed.error) return { status: 400, body: { ok: false, error: parsed.error } };
   const checked = validateAgentRequest(parsed.body);
   if (checked.error) return { status: 400, body: { ok: false, error: checked.error } };
@@ -176,6 +177,7 @@ export async function createAgentRequest(env, request, parsed, now = Date.now())
       await db.prepare(
         "INSERT INTO submissions (id, role, payload_json, contact, region, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)"
       ).bind(id, "agent", JSON.stringify(payload), d.contact || "", d.area, createdAt).run();
+      if (context) notifyLater(context, { id, role: "agent", createdAt, payload, area: d.area, contact: d.contact });
       return {
         status: 201,
         body: {
@@ -196,7 +198,7 @@ export async function handleAgentRequestPost(context) {
   const { request, env } = context;
   let parsed;
   try { parsed = await readBody(request); } catch (e) { parsed = { error: "Invalid request body." }; }
-  const r = await createAgentRequest(env, request, parsed);
+  const r = await createAgentRequest(env, request, parsed, Date.now(), context);
   return jsonResponse(r.body, r.status);
 }
 

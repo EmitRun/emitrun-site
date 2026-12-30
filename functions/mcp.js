@@ -62,7 +62,7 @@ async function handleOne(msg, context) {
       const args = params.arguments && typeof params.arguments === "object" && !Array.isArray(params.arguments) ? params.arguments : {};
       if (params.name === "search_parts") return rpcResult(id, toolText(searchPartsResult(typeof args.q === "string" ? args.q : "")));
       if (params.name === "request_part") {
-        const r = await createAgentRequest(context.env, context.request, { body: args });
+        const r = await createAgentRequest(context.env, context.request, { body: args }, Date.now(), context);
         return rpcResult(id, toolText(r.body, r.status >= 400));
       }
       return rpcError(id, -32602, "Unknown tool.");
