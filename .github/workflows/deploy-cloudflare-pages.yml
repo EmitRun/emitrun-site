@@ -40,7 +40,7 @@ jobs:
       - name: Stage static site (exclude git and workflow metadata)
         run: |
           mkdir -p /tmp/emitrun-pages-dist
-          rsync -av --exclude='.git' --exclude='.github' --exclude='functions' --exclude='scripts' ./ /tmp/emitrun-pages-dist/
+          rsync -av --exclude='.git' --exclude='tests' --exclude='.github' --exclude='functions' --exclude='scripts' ./ /tmp/emitrun-pages-dist/
 
       - name: Deploy to Cloudflare Pages
         uses: cloudflare/wrangler-action@v3

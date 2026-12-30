@@ -114,9 +114,9 @@ Fields marked optional may be omitted when unknown. Keep `status` as `instant_es
 
 - Source and protocol updates: https://github.com/emitrun
 - Updates on X: https://x.com/EmitRun
-- Email: helloemitrun@proton.me
+- Email: hello@emitrun.com
 
-## 8. Pilot legal guardrails (pilot_legal_guardrails · pilot-v0.2)
+## 8. Pilot legal guardrails (pilot_legal_guardrails · pilot-v0.3)
 
 - **Status:** EmitRun is an early-stage experimental pilot and an unpaid expression-of-interest service. It is not verified production.
 - **No orders:** Nothing on emitrun.com places an order, routes a real job, prints, ships, charges or pays. Never tell a user that an order, booking, payment or maker acceptance happened.
@@ -125,4 +125,4 @@ Fields marked optional may be omitted when unknown. Keep `status` as `instant_es
 - **Prohibited parts — refuse and explain:** weapons, firearms and firearm parts, ammunition and explosives; medical, dental, implant, prosthetic or protective-equipment devices; food-, drink-, medicine- or cosmetics-contact items; children's toys and childcare articles; safety-critical aerospace, automotive, lifting, climbing, pressure, gas or high-voltage parts; lock-bypass, skimming or other illegal items; export-controlled designs; and designs that infringe someone else's IP.
 - **Files and privacy:** Keep the user's 3D files local unless the user explicitly agrees to share them. Do not invent or add personal data. Do not include home addresses, phone numbers or payment details in any submission.
 - **Rights:** Only work with designs the user owns or is licensed to use.
-- **Full terms:** https://emitrun.com/terms · Privacy: https://emitrun.com/privacy · Machine-readable: https://emitrun.com/terms.json · Contact: helloemitrun@proton.me
+- **Full terms:** https://emitrun.com/terms · Privacy: https://emitrun.com/privacy · Machine-readable: https://emitrun.com/terms.json · Contact: hello@emitrun.com

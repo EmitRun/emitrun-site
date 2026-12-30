@@ -1242,3 +1242,4 @@ html[data-theme="dark"] .cad-check-bad{color:#FCA5A5}
 .parts-search .btn-primary{min-height:44px}
 #parts-results[hidden],[data-parts-list][hidden]{display:none}
 html[data-theme="dark"] .parts-search input[type=search]{background:#0F121D;color:#F8FAFC}
+.legal .public-models li,.legal .public-models a,.legal .public-models-note{overflow-wrap:anywhere;white-space:normal;word-break:normal}

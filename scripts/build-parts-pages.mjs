@@ -38,7 +38,7 @@ const footer = `<footer class="footer">
     <a href="/privacy">Privacy Notice</a>
     <a href="/llms.txt">llms.txt</a>
     <a href="/openapi.json">openapi.json</a>
-    <a href="mailto:helloemitrun@proton.me">helloemitrun@proton.me</a>
+    <a href="mailto:hello@emitrun.com">hello@emitrun.com</a>
   </div>
 </footer>`;
 
@@ -92,6 +92,16 @@ function faqHtml(faqs) {
 const COST = "Any price shown on EmitRun is an illustrative, non-binding estimate. The pilot is invite-only and unpaid, so nothing is charged and no order is placed. If paid runs open later, the full price would be shown upfront before anything is agreed.";
 const FILE = "You do not need a 3D file. A photo and the model number are enough to start. If you do have a 3D file, you can attach one STL, 3MF or STEP file, up to 25 MB per file.";
 
+const publicModelsHtml = (p) => (p.models && p.models.length) ? [
+  "<h3>Public models that may fit</h3>",
+  '  <ul class="public-models">',
+  ...p.models.map((m) => '    <li><a href="' + esc(m.url) + '" target="_blank" rel="nofollow noopener">' + esc(m.title) + '</a> by ' + esc(m.designer) + " &middot; " + esc(m.license) + " on " + esc(m.source) + "</li>"),
+  "  </ul>",
+  "  <p class=\"public-models-note\">Links to public models on other sites. EmitRun doesn't host or sell these files; each file's license applies. Designers: ask us to remove a link via hello@emitrun.com.</p>",
+  "  "
+].join("\n") : "";
+
+
 mkdirSync("parts", { recursive: true });
 
 for (const p of PARTS) {
@@ -120,7 +130,7 @@ for (const p of PARTS) {
 
   <h2>Look for a free 3D model first</h2>
   <p>Someone may already have shared a free model for this part. Search results are on an external site and are not checked by EmitRun.</p>
-  <p><a href="${esc(modelSearchUrl(p))}" target="_blank" rel="noopener">Search free models for &ldquo;${esc(p.name.toLowerCase())}&rdquo; on Printables</a></p>
+  ${publicModelsHtml(p)}<p><a href="${esc(modelSearchUrl(p))}" target="_blank" rel="noopener">Search free models for &ldquo;${esc(p.name.toLowerCase())}&rdquo; on Printables</a></p>
   <p><a href="https://www.thingiverse.com/search?q=${encodeURIComponent(p.name.toLowerCase())}" target="_blank" rel="noopener">Search free models for &ldquo;${esc(p.name.toLowerCase())}&rdquo; on Thingiverse</a></p>${(p.brand || p.parent) ? `\n\n  <p class="fine">${p.brand ? `EmitRun is not affiliated with ${esc(p.brand)}; brand names only describe compatibility.` : "This is a general part page for any brand."} This page lists no manufacturer part numbers.</p>` : ""}
 
   <h2>Good to know</h2>
@@ -145,7 +155,7 @@ ${footer}
 </body>
 </html>
 `;
-  writeFileSync(`parts/${p.slug}.html`, html);
+  writeFileSync(`parts/${p.slug}.html`, html.replace('/styles.css?v=20261230-21', '/styles.css?v=20261230-22'));
 }
 
 {

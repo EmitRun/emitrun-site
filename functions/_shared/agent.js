@@ -166,7 +166,7 @@ export async function createAgentRequest(env, request, parsed, now = Date.now(),
     project: d.part_description,
     part_description: d.part_description,
     region: d.area,
-    pilot_terms_version: "pilot-v0.2",
+    pilot_terms_version: "pilot-v0.3",
     unpaid: true
   };
   if (d.model_number) payload.model_number = d.model_number;

@@ -49,7 +49,10 @@ for (const page of pages) {
   assert.doesNotMatch(html, /\son[a-z]+=/i, page + " inline handler");
   assert.ok(html.includes('href="/#intake?tab=buyer"'), page + " CTA");
   assert.match(html, /invite-only and unpaid|invite-only, unpaid/, page + " pilot honesty");
-  assert.doesNotMatch(html, /printables\.com\/model\//, page + " no invented model URLs");
+  for (const link of html.matchAll(/https:[/][/](?:www[.])?(?:printables[.]com[/]model[/]|thingiverse[.]com[/]thing:)[^<>"']+/g)) {
+    const listed = PARTS.find((o) => page === "parts/" + o.slug + ".html");
+    assert.ok(listed && listed.models.some((m) => m.url === link[0]), page + " no invented model URLs");
+  }
   if (page !== "parts/index.html") {
     assert.ok(html.includes("Yes, this can usually be made nearby, same day where available."), page);
     assert.ok(html.includes("https://www.printables.com/search/models?q="), page + " model search");

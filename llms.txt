@@ -80,7 +80,7 @@ The EmitRun pilot is designed for local, photo-verified production across nearby
 ## Links
 - [GitHub](https://github.com/emitrun)
 - [X](https://x.com/EmitRun)
-- Contact: helloemitrun@proton.me
+- Contact: hello@emitrun.com
 
 ## Legal
 - [Early-Access Pilot Terms](https://emitrun.com/terms)
