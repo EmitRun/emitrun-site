@@ -93,6 +93,7 @@ ${matches.map((p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a>: ${
   <div class="footer-links">
     <a href="/">Home</a>
     <a href="/parts/">Parts</a>
+    <a href="/designers">For designers</a>
     <a href="/terms">Pilot Terms</a>
     <a href="/privacy">Privacy Notice</a>
     <a href="/llms.txt">llms.txt</a>

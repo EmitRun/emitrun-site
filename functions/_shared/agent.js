@@ -205,6 +205,7 @@ export async function createAgentRequest(env, request, parsed, now = Date.now(),
     unpaid: true
   };
   if (d.model_number) payload.model_number = d.model_number;
+  if (parsed.body && parsed.body.channel === "print_link") payload.channel = "print_link";
   for (const key of ["model_url", "measurements_mm", "photo_description", "quantity", "needed_by"]) {
     if (d[key] !== undefined) payload[key] = d[key];
   }
