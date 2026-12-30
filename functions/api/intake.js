@@ -74,17 +74,106 @@ function checkGeometryFile(name, bytes) {
   return { ok: true, format, ext: format === "STEP" ? "step" : ext };
 }
 
-// True if a JPEG carries APP1-APP15 segments (EXIF, XMP, ICC...) or a comment. A canvas re-draw has none.
-export function jpegHasMetadata(bytes) {
+// Removes APP1-APP15 segments (EXIF, XMP, ICC...) and comments from a JPEG, keeping APP0/JFIF and the image data.
+// Phones and browsers can add such segments even after a canvas re-draw, so the server strips them instead of rejecting.
+// Returns the cleaned bytes, or null if the JPEG structure is not valid.
+export function stripJpegMetadata(bytes) {
+  if (!(bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8)) return null;
+  const keep = [0xff, 0xd8];
   let i = 2;
-  while (i + 4 <= bytes.length) {
-    if (bytes[i] !== 0xff) return true;
-    const marker = bytes[i + 1];
-    if (marker === 0xda || marker === 0xd9) return false; // start of scan: header is over
-    if ((marker >= 0xe1 && marker <= 0xef) || marker === 0xfe) return true;
-    i += 2 + ((bytes[i + 2] << 8) | bytes[i + 3]);
+  while (i < bytes.length) {
+    if (bytes[i] !== 0xff) return null;
+    while (i < bytes.length && bytes[i] === 0xff) i++; // fill bytes
+    if (i >= bytes.length) return null;
+    const marker = bytes[i++];
+    if (marker === 0xd9) { keep.push(0xff, 0xd9); return new Uint8Array(keep); }
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd7)) { keep.push(0xff, marker); continue; }
+    if (marker === 0x00 || i + 2 > bytes.length) return null;
+    const len = (bytes[i] << 8) | bytes[i + 1];
+    if (len < 2 || i + len > bytes.length) return null;
+    const drop = (marker >= 0xe1 && marker <= 0xef) || marker === 0xfe;
+    if (!drop) {
+      keep.push(0xff, marker);
+      for (let k = 0; k < len; k++) keep.push(bytes[i + k]);
+    }
+    i += len;
+    if (marker === 0xda) {
+      // Entropy-coded scan data: copy until the next real marker (FF 00 and restart markers belong to the scan).
+      const start = i;
+      while (i < bytes.length) {
+        if (bytes[i] !== 0xff) { i++; continue; }
+        let j = i + 1;
+        while (j < bytes.length && bytes[j] === 0xff) j++;
+        if (j >= bytes.length) { i = bytes.length; break; }
+        const m = bytes[j];
+        if (m === 0x00 || (m >= 0xd0 && m <= 0xd7)) { i = j + 1; continue; }
+        break;
+      }
+      for (let k = start; k < i; k++) keep.push(bytes[k]);
+    }
   }
-  return false;
+  return new Uint8Array(keep);
+}
+
+// Removes metadata chunks from a PNG (eXIf, text, iCCP, tIME). Returns null if the structure is not valid.
+export function stripPngMetadata(bytes) {
+  const sig = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (bytes.length < 8 || !sig.every((b, k) => bytes[k] === b)) return null;
+  const out = [...sig];
+  let i = 8;
+  const drop = new Set(["eXIf", "tEXt", "zTXt", "iTXt", "iCCP", "tIME"]);
+  while (i + 12 <= bytes.length) {
+    const len = ((bytes[i] << 24) | (bytes[i + 1] << 16) | (bytes[i + 2] << 8) | bytes[i + 3]) >>> 0;
+    const end = i + 12 + len;
+    if (end > bytes.length) return null;
+    const type = String.fromCharCode(bytes[i + 4], bytes[i + 5], bytes[i + 6], bytes[i + 7]);
+    if (!drop.has(type)) for (let k = i; k < end; k++) out.push(bytes[k]);
+    i = end;
+    if (type === "IEND") return new Uint8Array(out);
+  }
+  return null;
+}
+
+// Removes EXIF, XMP and ICC chunks from a WebP and clears their VP8X flags. Returns null if not valid.
+export function stripWebpMetadata(bytes) {
+  const tag = (o) => String.fromCharCode(bytes[o], bytes[o + 1], bytes[o + 2], bytes[o + 3]);
+  if (bytes.length < 12 || tag(0) !== "RIFF" || tag(8) !== "WEBP") return null;
+  const chunks = [];
+  let i = 12;
+  while (i + 8 <= bytes.length) {
+    const type = tag(i);
+    const len = (bytes[i + 4] | (bytes[i + 5] << 8) | (bytes[i + 6] << 16) | (bytes[i + 7] << 24)) >>> 0;
+    const end = i + 8 + len + (len & 1);
+    if (i + 8 + len > bytes.length) return null;
+    if (type !== "EXIF" && type !== "XMP " && type !== "ICCP") chunks.push(bytes.slice(i, Math.min(end, bytes.length)));
+    i = end;
+  }
+  if (!chunks.length) return null;
+  const body = [];
+  for (const c of chunks) {
+    const t = String.fromCharCode(c[0], c[1], c[2], c[3]);
+    if (t === "VP8X" && c.length > 8) c[8] &= ~0x2c; // clear ICC, EXIF, XMP flags
+    for (const b of c) body.push(b);
+  }
+  const size = 4 + body.length;
+  return new Uint8Array([0x52, 0x49, 0x46, 0x46, size & 0xff, (size >> 8) & 0xff, (size >> 16) & 0xff, (size >>> 24) & 0xff, 0x57, 0x45, 0x42, 0x50, ...body]);
+}
+
+// Cleans a homepage photo. Returns { bytes, format, ext } or null if it is not a valid JPEG, PNG or WebP.
+export function cleanPhoto(bytes) {
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
+    const b = stripJpegMetadata(bytes);
+    return b ? { bytes: b, format: "JPEG", ext: "jpg" } : null;
+  }
+  if (bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47) {
+    const b = stripPngMetadata(bytes);
+    return b ? { bytes: b, format: "PNG", ext: "png" } : null;
+  }
+  if (bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[8] === 0x57 && bytes[9] === 0x45) {
+    const b = stripWebpMetadata(bytes);
+    return b ? { bytes: b, format: "WebP", ext: "webp" } : null;
+  }
+  return null;
 }
 
 async function sha256Hex(buf) {
@@ -424,9 +513,9 @@ async function handleIntake(context, state) {
     if (!upload && form.has("payload") && photoField && typeof photoField === "object" && typeof photoField.arrayBuffer === "function" && photoField.size > 0) {
       if (photoField.size > 3 * 1024 * 1024) return json({ ok: false, error: "The photo is too large." }, 400);
       const bytes = new Uint8Array(await photoField.arrayBuffer());
-      if (!(bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff)) return json({ ok: false, error: "The photo must be a JPEG." }, 400);
-      if (jpegHasMetadata(bytes)) return json({ ok: false, error: "The photo still contains hidden data. Please choose it again from the photo check." }, 400);
-      upload = { name: "photo.jpg", type: "image/jpeg", bytes, photo: true };
+      const cleaned = cleanPhoto(bytes);
+      if (!cleaned) return json({ ok: false, error: "Please send a photo (JPEG, PNG or WebP)." }, 400);
+      upload = { name: "photo." + cleaned.ext, type: "image/" + cleaned.ext.replace("jpg", "jpeg"), bytes: cleaned.bytes, photo: cleaned };
     }
   } else try {
     const buf = await request.arrayBuffer();
@@ -483,7 +572,7 @@ async function handleIntake(context, state) {
   let fileInfo = null;
   if (upload) {
     if (role !== "buyer") return json({ ok: false, error: "File uploads are only accepted with a buyer request." }, 400);
-    const check = upload.photo ? { ok: true, format: "JPEG", ext: "jpg" } : checkGeometryFile(upload.name, upload.bytes);
+    const check = upload.photo ? { ok: true, format: upload.photo.format, ext: upload.photo.ext } : checkGeometryFile(upload.name, upload.bytes);
     if (!check.ok) return json({ ok: false, error: check.error }, 400);
     fileInfo = {
       name: safeFileName(upload.name),
