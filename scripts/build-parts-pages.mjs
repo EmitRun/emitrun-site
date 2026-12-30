@@ -1,0 +1,180 @@
+// Generates the static /parts/ pages from functions/_shared/parts-catalog.js.
+import { writeFileSync, mkdirSync } from "node:fs";
+import { PARTS, PILOT_NOTE, modelSearchUrl } from "../functions/_shared/parts-catalog.js";
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+const header = `<header class="header">
+  <a class="brand" href="/" aria-label="EmitRun home">
+    <img src="/logo-mark.png?v=20261230-20" alt="" width="32" height="32" class="brand-mark" />
+    <span>EmitRun</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="/parts/">Parts</a>
+    <a href="/#intake?tab=buyer">Request a part</a>
+    <a href="/terms">Pilot Terms</a>
+    <a href="/privacy">Privacy Notice</a>
+  </nav>
+  <div class="header-actions">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Dark mode" title="Switch to Dark mode"><span class="theme-icon" aria-hidden="true">&#9790;</span><span class="theme-label">Dark</span></button>
+    <a class="nav-cta" href="/#intake?tab=buyer">Request a part</a>
+  </div>
+</header>`;
+
+const footer = `<footer class="footer">
+  <div>
+    <strong>EmitRun</strong>
+    <p>Local, on-demand manufacturing network. Early access.</p>
+    <p class="footer-notice"><strong>Early-Stage Pilot Notice:</strong> EmitRun is an invite-only, unpaid early-access pilot. All estimates are illustrative and non-binding; no orders or payments are processed yet.</p>
+  </div>
+  <div class="footer-links">
+    <a href="/">Home</a>
+    <a href="/parts/">Parts</a>
+    <a href="/terms">Pilot Terms</a>
+    <a href="/privacy">Privacy Notice</a>
+    <a href="/llms.txt">llms.txt</a>
+    <a href="/openapi.json">openapi.json</a>
+    <a href="mailto:helloemitrun@proton.me">helloemitrun@proton.me</a>
+  </div>
+</footer>`;
+
+function head({ title, description, canonical, ld }) {
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}" />
+<meta property="og:title" content="${esc(title)}" />
+<meta property="og:description" content="${esc(description)}" />
+<meta property="og:url" content="${canonical}" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="${esc(title)}" />
+<meta name="twitter:description" content="${esc(description)}" />
+<meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
+<meta name="theme-color" content="#FBFBFD" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261230-20" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261230-20" />
+<link rel="canonical" href="${canonical}" />
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="EmitRun for AI agents" />
+<link rel="service-desc" type="application/openapi+json" href="/openapi.json" />
+<link rel="stylesheet" href="/styles.css?v=20261230-21" />
+<script src="/theme.js?v=20261230-20"></script>
+<script type="application/ld+json">
+${JSON.stringify(ld, null, 2).replace(/</g, "\\u003c")}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+${header}
+`;
+}
+
+const faqLd = (faqs) => ({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map(([q, a]) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } }))
+});
+
+function faqHtml(faqs) {
+  return faqs.map(([q, a]) => `    <h3>${esc(q)}</h3>\n    <p>${esc(a)}</p>`).join("\n");
+}
+
+const COST = "Any price shown on EmitRun is an illustrative, non-binding estimate. The pilot is invite-only and unpaid, so nothing is charged and no order is placed. If paid runs open later, the full price would be shown upfront before anything is agreed.";
+const FILE = "You do not need a 3D file. A photo and the model number are enough to start. If you do have a 3D file, you can attach one STL, 3MF or STEP file, up to 25 MB per file.";
+
+mkdirSync("parts", { recursive: true });
+
+for (const p of PARTS) {
+  const canonical = "https://emitrun.com/parts/" + p.slug;
+  const title = `${p.title} — EmitRun Local Manufacturing`;
+  const description = `${p.title}? EmitRun local manufacturing: yes, this can usually be made nearby, same day where available. Send a photo and model number, no 3D file needed. Invite-only unpaid pilot.`;
+  const faqs = [
+    [`Can a ${p.name.toLowerCase()} be 3D printed?`, `Yes, this can usually be made nearby, same day where a local maker confirms availability. ${p.fit} ${PILOT_NOTE}`],
+    [`What do I need to send for a ${p.name.toLowerCase()}?`, p.send + " " + FILE],
+    [`What does a replacement ${p.name.toLowerCase()} cost?`, COST],
+    ["Do I need a 3D file?", "No. A photo or the manufacturer part or model number is enough to start a request. EmitRun does not promise automatic photo-to-3D; each request gets a human feasibility review."]
+  ];
+  const html = head({ title, description, canonical, ld: faqLd(faqs) }) + `<main class="legal" id="main">
+  <p class="eyebrow"><a href="/parts/">Parts</a> &middot; Local manufacturing</p>
+  <h1>${esc(p.title)}?</h1>
+  <div class="legal-banner" role="note">
+    <strong>Yes, this can usually be made nearby, same day where available.</strong> ${esc(p.summary)} ${esc(p.fit)}
+  </div>
+
+  <h2>What to send</h2>
+  <p>${esc(p.send)}</p>
+  <p>${esc(FILE)}</p>
+
+  <h2>What it may cost</h2>
+  <p>${esc(COST)}</p>
+
+  <h2>Look for a free 3D model first</h2>
+  <p>Someone may already have shared a free model for this part. Search results are on an external site and are not checked by EmitRun.</p>
+  <p><a href="${esc(modelSearchUrl(p))}" target="_blank" rel="noopener">Search free models for &ldquo;${esc(p.name.toLowerCase())}&rdquo; on Printables</a></p>
+
+  <h2>Good to know</h2>
+  <p>${esc(p.caution)}</p>
+
+  <h2>Request this part</h2>
+  <p>${esc(PILOT_NOTE)}</p>
+  <p><a class="btn-primary" href="/#intake?tab=buyer">Request a ${esc(p.name.toLowerCase())}</a></p>
+
+  <h2>Questions</h2>
+${faqHtml(faqs)}
+
+  <h2>Other parts</h2>
+  <ul>
+${PARTS.filter((o) => o.slug !== p.slug).map((o) => `    <li><a href="/parts/${o.slug}">${esc(o.title)}</a></li>`).join("\n")}
+  </ul>
+</main>
+
+${footer}
+
+</body>
+</html>
+`;
+  writeFileSync(`parts/${p.slug}.html`, html);
+}
+
+{
+  const canonical = "https://emitrun.com/parts/";
+  const title = "Broken Small Plastic Parts — EmitRun Local Manufacturing";
+  const description = "EmitRun local manufacturing: broken or missing small plastic parts, such as knobs, clips, covers and gears, can usually be made nearby. Send a photo or model number, no 3D file needed.";
+  const faqs = [
+    ["Where can I get a small plastic part made?", "EmitRun is a local manufacturing network for broken or missing small parts. Yes, many small plastic parts can usually be made nearby, same day where a local maker confirms availability. " + PILOT_NOTE],
+    ["My dryer knob broke and I have no 3D file. Can I still ask?", "Yes. A photo and the appliance model number are enough to start. You can also attach one STL, 3MF or STEP file, up to 25 MB per file, if you have one."],
+    ["What does it cost?", COST],
+    ["Can an AI assistant send a request?", "Yes. AI agents can search these parts at https://emitrun.com/api/agent/parts and send an unpaid text-only request to https://emitrun.com/api/agent/request, or use the MCP server at https://emitrun.com/mcp. See https://emitrun.com/llms.txt."]
+  ];
+  const html = head({ title, description, canonical, ld: faqLd(faqs) }) + `<main class="legal" id="main">
+  <p class="eyebrow">Parts &middot; Local manufacturing</p>
+  <h1>Broken or missing small plastic part?</h1>
+  <div class="legal-banner" role="note">
+    <strong>Yes, many small plastic parts can usually be made nearby, same day where available.</strong> Pick the part closest to yours. A photo or model number is enough; you do not need a 3D file.
+  </div>
+  <ul>
+${PARTS.map((p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a>: ${esc(p.summary)}</li>`).join("\n")}
+  </ul>
+  <h2>Your part is not listed?</h2>
+  <p>You can still describe it. ${esc(FILE)}</p>
+  <p><a class="btn-primary" href="/#intake?tab=buyer">Request a part</a></p>
+  <p>${esc(PILOT_NOTE)}</p>
+
+  <h2>Questions</h2>
+${faqHtml(faqs)}
+</main>
+
+${footer}
+
+</body>
+</html>
+`;
+  writeFileSync("parts/index.html", html);
+}
+console.log("built", PARTS.length + 1, "pages");

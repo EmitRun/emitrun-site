@@ -1,0 +1,130 @@
+{
+  "name": "EmitRun parts catalog",
+  "description": "Common broken small plastic parts that can often be made nearby through EmitRun local manufacturing. EmitRun is an invite-only, unpaid early-access pilot. A request is an expression of interest only: no order is placed, nothing is printed or charged, and every request gets a human feasibility review.",
+  "parts": [
+    {
+      "slug": "appliance-knob",
+      "name": "Appliance knob",
+      "summary": "A cracked, stripped or missing knob on a dryer, oven, washing machine, hob or similar appliance.",
+      "page_url": "https://emitrun.com/parts/appliance-knob",
+      "what_to_send": "A photo of the broken knob and of the shaft it sits on (take the broken knob off if you can), plus the appliance brand and model number from the rating label.",
+      "model_search_url": "https://www.printables.com/search/models?q=appliance%20knob",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "knob",
+        "dial",
+        "dryer",
+        "oven",
+        "washing machine",
+        "washer",
+        "hob",
+        "stove",
+        "cooker",
+        "timer knob",
+        "control knob",
+        "selector"
+      ]
+    },
+    {
+      "slug": "dishwasher-rack-wheel",
+      "name": "Dishwasher rack wheel or clip",
+      "summary": "A dishwasher rack wheel, roller or rack clip that is cracked, worn flat or missing, so the rack no longer rolls.",
+      "page_url": "https://emitrun.com/parts/dishwasher-rack-wheel",
+      "what_to_send": "A photo of the rack corner and the broken wheel or clip, with a ruler next to it if possible, plus the dishwasher brand and model number.",
+      "model_search_url": "https://www.printables.com/search/models?q=dishwasher%20rack%20wheel%20or%20clip",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "dishwasher",
+        "rack wheel",
+        "rack roller",
+        "rack clip",
+        "dish rack",
+        "wheel",
+        "roller",
+        "basket wheel"
+      ]
+    },
+    {
+      "slug": "drawer-shelf-clip",
+      "name": "Drawer or shelf clip",
+      "summary": "A broken drawer runner clip, shelf support pin, cabinet clip or furniture connector, including many flat-pack furniture clips.",
+      "page_url": "https://emitrun.com/parts/drawer-shelf-clip",
+      "what_to_send": "A photo of the broken clip and where it sits, with a ruler or coin for scale, plus the furniture or product name and any model or article number.",
+      "model_search_url": "https://www.printables.com/search/models?q=drawer%20or%20shelf%20clip",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "drawer",
+        "drawer clip",
+        "shelf",
+        "shelf clip",
+        "shelf pin",
+        "shelf support",
+        "cabinet",
+        "runner",
+        "flat-pack",
+        "furniture clip",
+        "bracket clip"
+      ]
+    },
+    {
+      "slug": "battery-cover",
+      "name": "Battery cover",
+      "summary": "A lost, cracked or snapped battery cover or battery door for a remote control, toy, camera, keyboard, scale or similar device.",
+      "page_url": "https://emitrun.com/parts/battery-cover",
+      "what_to_send": "A photo of the battery compartment without the cover, and of the cover if you still have it, plus the device brand and model number.",
+      "model_search_url": "https://www.printables.com/search/models?q=battery%20cover",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "battery cover",
+        "battery door",
+        "battery lid",
+        "remote",
+        "remote control",
+        "toy",
+        "camera",
+        "keyboard",
+        "scale"
+      ]
+    },
+    {
+      "slug": "cable-hose-clip",
+      "name": "Cable or hose clip",
+      "summary": "A broken cable clip, hose clip, pipe clamp, cord holder or vacuum hose clip.",
+      "page_url": "https://emitrun.com/parts/cable-hose-clip",
+      "what_to_send": "A photo of the broken clip and of the cable or hose it holds, with a ruler for scale, plus the product brand and model number if it belongs to an appliance.",
+      "model_search_url": "https://www.printables.com/search/models?q=cable%20or%20hose%20clip",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "cable clip",
+        "hose clip",
+        "hose clamp",
+        "pipe clip",
+        "cord holder",
+        "cable holder",
+        "vacuum hose",
+        "clip",
+        "clamp"
+      ]
+    },
+    {
+      "slug": "small-gear-bracket",
+      "name": "Small gear or bracket",
+      "summary": "A small broken plastic gear, cog, mounting bracket or holder from a printer, appliance, toy or household device.",
+      "page_url": "https://emitrun.com/parts/small-gear-bracket",
+      "what_to_send": "A photo of the broken gear or bracket, ideally with the intact part or its matching gear, plus the product brand and model number. A 3D file (STL, 3MF or STEP) helps if you have one.",
+      "model_search_url": "https://www.printables.com/search/models?q=small%20gear%20or%20bracket",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "gear",
+        "cog",
+        "small gear",
+        "plastic gear",
+        "bracket",
+        "mount",
+        "mounting bracket",
+        "holder",
+        "printer gear"
+      ]
+    }
+  ]
+}

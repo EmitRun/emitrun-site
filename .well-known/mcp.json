@@ -1,0 +1,8 @@
+{
+  "name": "EmitRun",
+  "description": "EmitRun local manufacturing: find pages for broken or missing small parts and send an unpaid, text-only early-access request. Tools: search_parts, request_part. Invite-only, unpaid pilot. Not emit.run.",
+  "url": "https://emitrun.com/mcp",
+  "transport": "streamable-http",
+  "authentication": "none",
+  "documentation": "https://emitrun.com/llms.txt"
+}
