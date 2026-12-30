@@ -63,6 +63,260 @@ export const PARTS = [
     fit: "Small gears and brackets can often be 3D printed, but gears need accurate teeth and the right material to last.",
     send: "A photo of the broken gear or bracket, ideally with the intact part or its matching gear, plus the product brand and model number. A 3D file (STL, 3MF or STEP) helps if you have one.",
     caution: "Gears that carry high load or run at high speed may wear quickly when printed. Say what the part drives."
+  },
+  {
+    "slug": "bosch-dishwasher-rack-wheel",
+    "brand": "Bosch",
+    "name": "Bosch dishwasher rack wheel",
+    "title": "Broken Bosch Dishwasher Rack Wheel",
+    "summary": "A rack wheel or roller on a Bosch dishwasher that is cracked, worn flat or missing, so the upper or lower rack no longer rolls smoothly.",
+    "keywords": [
+      "bosch",
+      "bosch dishwasher",
+      "bosch dishwasher rack wheel",
+      "dishwasher",
+      "rack wheel",
+      "rack roller",
+      "basket wheel"
+    ],
+    "fit": "Rack wheels and clips are small plastic parts with simple shapes, so they are often realistic to 3D print.",
+    "send": "A photo of the rack corner and the broken wheel, with a ruler next to it if possible, plus the Bosch model number (and E-Nr, if shown) from the rating plate on the door edge or frame.",
+    "caution": "Dishwashers get hot and wet. Mention that it is for a dishwasher so a suitable material can be considered.",
+    "parent": "dishwasher-rack-wheel"
+  },
+  {
+    "slug": "bosch-dishwasher-cutlery-basket-clip",
+    "brand": "Bosch",
+    "name": "Bosch dishwasher cutlery basket clip",
+    "title": "Broken Bosch Dishwasher Cutlery Basket Clip",
+    "summary": "A clip, handle clip or small holder on a Bosch dishwasher cutlery basket that is cracked or snapped, so the basket no longer holds together or hangs in place.",
+    "keywords": [
+      "bosch",
+      "bosch dishwasher",
+      "cutlery basket",
+      "cutlery basket clip",
+      "cutlery tray clip",
+      "basket clip",
+      "dishwasher"
+    ],
+    "fit": "Small basket clips are mostly rigid plastic, so 3D printing is often realistic.",
+    "send": "A photo of the cutlery basket and the broken clip, with a ruler or coin for scale, plus the Bosch model number from the rating plate on the door edge or frame.",
+    "caution": "Small clips can be under tension. Say whether the clip carries weight or only holds the basket together.",
+    "parent": "dishwasher-rack-wheel"
+  },
+  {
+    "slug": "miele-dishwasher-rack-wheel",
+    "brand": "Miele",
+    "name": "Miele dishwasher rack wheel",
+    "title": "Broken Miele Dishwasher Rack Wheel",
+    "summary": "A rack wheel or roller on a Miele dishwasher that is cracked, worn or missing, so the rack is hard to pull out.",
+    "keywords": [
+      "miele",
+      "miele dishwasher",
+      "miele dishwasher rack wheel",
+      "dishwasher",
+      "rack wheel",
+      "rack roller",
+      "basket wheel"
+    ],
+    "fit": "Rack wheels and clips are small plastic parts with simple shapes, so they are often realistic to 3D print.",
+    "send": "A photo of the rack corner and the broken wheel, with a ruler next to it if possible, plus the Miele model number from the rating plate on the door edge or frame.",
+    "caution": "Dishwashers get hot and wet. Mention that it is for a dishwasher so a suitable material can be considered.",
+    "parent": "dishwasher-rack-wheel"
+  },
+  {
+    "slug": "whirlpool-dryer-knob",
+    "brand": "Whirlpool",
+    "name": "Whirlpool dryer knob",
+    "title": "Broken Whirlpool Dryer Knob",
+    "summary": "A program or timer knob on a Whirlpool dryer that is cracked, stripped inside or missing, so the dial no longer turns the control.",
+    "keywords": [
+      "whirlpool",
+      "whirlpool dryer",
+      "whirlpool dryer knob",
+      "dryer",
+      "dryer knob",
+      "knob",
+      "dial",
+      "timer knob"
+    ],
+    "fit": "Knobs are usually small, rigid plastic parts, which makes them one of the most realistic parts to 3D print.",
+    "send": "A photo of the broken knob and of the shaft it sits on (take the broken knob off if you can), plus the Whirlpool model number from the rating plate, often inside the door opening or on the back.",
+    "caution": "If the knob is loose because the shaft itself is broken, say so, because the shaft may not be a printable part.",
+    "parent": "appliance-knob"
+  },
+  {
+    "slug": "samsung-washer-knob",
+    "brand": "Samsung",
+    "name": "Samsung washing machine knob",
+    "title": "Broken Samsung Washing Machine Knob",
+    "summary": "A program selector knob on a Samsung washing machine that is cracked, stripped or missing.",
+    "keywords": [
+      "samsung",
+      "samsung washer",
+      "samsung washing machine",
+      "samsung washer knob",
+      "washing machine",
+      "washer",
+      "knob",
+      "dial",
+      "selector"
+    ],
+    "fit": "Knobs are usually small, rigid plastic parts, which makes them one of the most realistic parts to 3D print.",
+    "send": "A photo of the broken knob and of the shaft it sits on, plus the Samsung model number from the rating plate, often on the back or inside the door.",
+    "caution": "Some washer knobs also press in as a button. Mention this if yours does, because the inside shape matters.",
+    "parent": "appliance-knob"
+  },
+  {
+    "slug": "lg-washer-knob",
+    "brand": "LG",
+    "name": "LG washing machine knob",
+    "title": "Broken LG Washing Machine Knob",
+    "summary": "A program selector knob on an LG washing machine that is cracked, stripped or missing.",
+    "keywords": [
+      "lg",
+      "lg washer",
+      "lg washing machine",
+      "lg washer knob",
+      "washing machine",
+      "washer",
+      "knob",
+      "dial",
+      "selector"
+    ],
+    "fit": "Knobs are usually small, rigid plastic parts, which makes them one of the most realistic parts to 3D print.",
+    "send": "A photo of the broken knob and of the shaft it sits on, plus the LG model number from the rating plate, often on the back or inside the door.",
+    "caution": "Some washer knobs also press in as a button. Mention this if yours does, because the inside shape matters.",
+    "parent": "appliance-knob"
+  },
+  {
+    "slug": "ikea-drawer-clip-shelf-pin",
+    "brand": "IKEA",
+    "name": "IKEA drawer clip or shelf pin",
+    "title": "Broken IKEA Drawer Clip or Shelf Pin",
+    "summary": "A broken drawer runner clip, drawer stop, shelf support pin or connector on IKEA furniture such as a chest of drawers, wardrobe or shelf.",
+    "keywords": [
+      "ikea",
+      "ikea drawer",
+      "ikea drawer clip",
+      "ikea shelf pin",
+      "ikea shelf support",
+      "drawer clip",
+      "shelf pin",
+      "shelf support",
+      "flat-pack",
+      "furniture clip"
+    ],
+    "fit": "Clips and shelf supports are small and mostly rigid, so 3D printing is often realistic.",
+    "send": "A photo of the broken clip or pin and where it sits, with a ruler or coin for scale, plus the IKEA product name and article number from the label or stamp on the furniture.",
+    "caution": "If the clip or pin carries heavy weight, say so, because strength and material matter.",
+    "parent": "drawer-shelf-clip"
+  },
+  {
+    "slug": "dyson-vacuum-clip",
+    "brand": "Dyson",
+    "name": "Dyson vacuum clip",
+    "title": "Broken Dyson Vacuum Clip",
+    "summary": "A broken clip, catch, tool holder or wand clip on a Dyson vacuum cleaner, so an attachment or the wand no longer stays in place.",
+    "keywords": [
+      "dyson",
+      "dyson vacuum",
+      "dyson clip",
+      "dyson vacuum clip",
+      "vacuum clip",
+      "wand clip",
+      "tool holder",
+      "catch",
+      "clip"
+    ],
+    "fit": "Vacuum clips are small parts and are often realistic to 3D print, though clips that must flex a lot may need a different material.",
+    "send": "A photo of the broken clip and where it sits, with a ruler or coin for scale, plus the Dyson model name or number from the rating label, often on the body or near the battery.",
+    "caution": "Clips that flex every time you use them can wear. Say how often the clip is opened.",
+    "parent": "cable-hose-clip"
+  },
+  {
+    "slug": "philips-shaver-trimmer-comb-clip",
+    "brand": "Philips",
+    "name": "Philips shaver or trimmer comb clip",
+    "title": "Broken Philips Shaver or Trimmer Comb Clip",
+    "summary": "A broken clip, click-on comb attachment or guard on a Philips shaver, beard trimmer or hair clipper, so the comb no longer clicks on or stays at the right length.",
+    "keywords": [
+      "philips",
+      "philips shaver",
+      "philips trimmer",
+      "comb clip",
+      "comb attachment",
+      "trimmer comb",
+      "clipper guard",
+      "guard",
+      "clip"
+    ],
+    "fit": "Comb clips and small attachments are often realistic to 3D print, but the click-on tabs must be accurate.",
+    "send": "A photo of the broken comb or clip and of the shaver or trimmer head it clicks onto, with a ruler for scale, plus the Philips model number (often starting with letters such as QP, MG, BT or S) from the device or its packaging.",
+    "caution": "Parts that touch skin should be smooth. Mention if the comb sets a cutting length.",
+    "parent": "small-gear-bracket"
+  },
+  {
+    "slug": "remote-control-battery-cover",
+    "brand": null,
+    "name": "remote control battery cover",
+    "title": "Lost or Broken Remote Control Battery Cover",
+    "summary": "A lost, cracked or snapped battery cover on a TV, audio, air conditioner or streaming remote control, of any brand.",
+    "keywords": [
+      "remote",
+      "remote control",
+      "remote battery cover",
+      "tv remote",
+      "battery cover",
+      "battery door",
+      "battery lid",
+      "universal"
+    ],
+    "fit": "Battery covers are thin plastic parts. Many can be 3D printed, but very thin snap tabs can be fragile.",
+    "send": "A photo of the battery compartment without the cover, and of the cover if you still have it, plus the remote or device brand and model number, often printed inside the battery compartment.",
+    "caution": "Small snap-fit tabs are the hardest part to reproduce. A photo of the compartment helps a lot.",
+    "parent": "battery-cover"
+  },
+  {
+    "slug": "garden-hose-clip",
+    "brand": null,
+    "name": "garden hose clip or holder",
+    "title": "Broken Garden Hose Clip or Holder",
+    "summary": "A broken garden hose clip, hose guide, wall holder or connector clip, so the hose is no longer held or guided.",
+    "keywords": [
+      "garden hose",
+      "garden hose clip",
+      "hose clip",
+      "hose holder",
+      "hose guide",
+      "hose hanger",
+      "hose connector clip",
+      "clip"
+    ],
+    "fit": "Hose clips and holders are small parts and are often realistic to 3D print, though outdoor parts need a material that copes with sun and weather.",
+    "send": "A photo of the broken clip or holder and of the hose, with a ruler for scale, plus the brand and model number if it belongs to a hose reel or watering product.",
+    "caution": "Outdoor parts are exposed to sunlight and frost. Say if it will be used outside.",
+    "parent": "cable-hose-clip"
+  },
+  {
+    "slug": "nespresso-drip-tray-part",
+    "brand": "Nespresso",
+    "name": "Nespresso drip tray part",
+    "title": "Broken Nespresso Drip Tray Part",
+    "summary": "A broken drip tray, drip tray grid, grid clip or small tray part on a Nespresso coffee machine.",
+    "keywords": [
+      "nespresso",
+      "nespresso drip tray",
+      "drip tray",
+      "drip tray grid",
+      "coffee machine",
+      "tray clip",
+      "tray"
+    ],
+    "fit": "Drip tray parts are often simple shapes, so 3D printing can be realistic, but parts that touch drinks need a suitable material.",
+    "send": "A photo of the drip tray and the broken part, with a ruler for scale, plus the Nespresso machine model name or number from the label on the bottom or back.",
+    "caution": "Parts that touch drinks or sit in water need a food-contact suitable material. Say if the part touches coffee or water.",
+    "parent": "small-gear-bracket"
   }
 ];
 
@@ -107,7 +361,10 @@ export function searchParts(query) {
     for (const w of words) if (hay.includes(w)) score += 1;
     if (score > 0) scored.push({ part, score });
   }
-  scored.sort((a, b) => b.score - a.score);
+  // Brand/product pages rank first only when the query names their brand; otherwise the general page leads.
+  const brandNamed = (p) => !!p.brand && new RegExp("\\b" + p.brand.toLowerCase() + "\\b").test(q);
+  const group = (p) => (brandNamed(p) ? 0 : p.brand || p.parent ? 2 : 1);
+  scored.sort((a, b) => group(a.part) - group(b.part) || b.score - a.score);
   return scored;
 }
 

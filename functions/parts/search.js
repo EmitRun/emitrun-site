@@ -1,0 +1,136 @@
+// No-JS parts search: GET /parts/search?q=... renders a simple results page.
+// Searches with no match are counted anonymously (cleaned search words only).
+import { PARTS, PILOT_NOTE, searchParts } from "../_shared/parts-catalog.js";
+import { logSearchMissLater } from "../_shared/search-miss.js";
+
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+export const NO_MATCH_TEXT = "We don't have this part page yet — tell us what you need";
+
+function page(q, matches) {
+  const shown = q.slice(0, 80);
+  const title = "Part Search Results — EmitRun Local Manufacturing";
+  const description = "Search EmitRun local manufacturing part pages for a broken or missing small part. Send a photo or model number, no 3D file needed.";
+  let body;
+  if (!q.trim()) {
+    body = `<p>Type a part, brand or model name to search, for example &ldquo;Bosch dishwasher rack wheel&rdquo;.</p>
+  <p><a href="/parts/">See all parts</a></p>`;
+  } else if (matches.length) {
+    body = `<p>${matches.length} part ${matches.length === 1 ? "page" : "pages"} for &ldquo;${esc(shown)}&rdquo;:</p>
+  <ul>
+${matches.map((p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a>: ${esc(p.summary)}</li>`).join("\n")}
+  </ul>`;
+  } else {
+    body = `<div class="legal-banner" role="note">
+    <strong>${esc(NO_MATCH_TEXT)}.</strong> No part page matches &ldquo;${esc(shown)}&rdquo; yet. You can still describe the part: a photo and the model number are enough, no 3D file needed.
+  </div>
+  <p><a class="btn-primary" href="/#intake?tab=buyer">Tell us what you need</a></p>
+  <p><a href="/parts/">See all parts</a></p>`;
+  }
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>${title}</title>
+<meta name="description" content="${description}" />
+<meta name="robots" content="noindex, follow" />
+<meta property="og:title" content="${title}" />
+<meta property="og:description" content="${description}" />
+<meta property="og:url" content="https://emitrun.com/parts/search" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="${title}" />
+<meta name="twitter:description" content="${description}" />
+<meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
+<meta name="theme-color" content="#FBFBFD" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261230-20" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261230-20" />
+<link rel="canonical" href="https://emitrun.com/parts/" />
+<link rel="stylesheet" href="/styles.css?v=20261230-21" />
+<script src="/theme.js?v=20261230-20"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="header">
+  <a class="brand" href="/" aria-label="EmitRun home">
+    <img src="/logo-mark.png?v=20261230-20" alt="" width="32" height="32" class="brand-mark" />
+    <span>EmitRun</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="/parts/">Parts</a>
+    <a href="/#intake?tab=buyer">Request a part</a>
+    <a href="/terms">Pilot Terms</a>
+    <a href="/privacy">Privacy Notice</a>
+  </nav>
+  <div class="header-actions">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Dark mode" title="Switch to Dark mode"><span class="theme-icon" aria-hidden="true">&#9790;</span><span class="theme-label">Dark</span></button>
+    <a class="nav-cta" href="/#intake?tab=buyer">Request a part</a>
+  </div>
+</header>
+
+<main class="legal" id="main">
+  <p class="eyebrow"><a href="/parts/">Parts</a> &middot; Local manufacturing</p>
+  <h1>Part search</h1>
+  <form class="field parts-search" action="/parts/search" method="get" role="search" aria-label="Search parts">
+    <label for="parts-q"><strong>Search for your part</strong></label>
+    <input type="search" id="parts-q" name="q" maxlength="80" value="${esc(shown)}" placeholder="For example: Bosch dishwasher rack wheel" autocomplete="off" />
+    <button type="submit" class="btn-primary">Search</button>
+  </form>
+  ${body}
+  <p>${esc(PILOT_NOTE)}</p>
+</main>
+
+<footer class="footer">
+  <div>
+    <strong>EmitRun</strong>
+    <p>Local, on-demand manufacturing network. Early access.</p>
+    <p class="footer-notice"><strong>Early-Stage Pilot Notice:</strong> EmitRun is an invite-only, unpaid early-access pilot. All estimates are illustrative and non-binding; no orders or payments are processed yet.</p>
+  </div>
+  <div class="footer-links">
+    <a href="/">Home</a>
+    <a href="/parts/">Parts</a>
+    <a href="/terms">Pilot Terms</a>
+    <a href="/privacy">Privacy Notice</a>
+    <a href="/llms.txt">llms.txt</a>
+    <a href="/openapi.json">openapi.json</a>
+    <a href="mailto:helloemitrun@proton.me">helloemitrun@proton.me</a>
+  </div>
+</footer>
+
+</body>
+</html>
+`;
+}
+
+export async function onRequest(context) {
+  const { request } = context;
+  if (request.method !== "GET" && request.method !== "HEAD") {
+    return new Response("Use GET.", { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
+  const q = (new URL(request.url).searchParams.get("q") || "").slice(0, 200);
+  let matches = [];
+  try {
+    matches = q.trim() ? searchParts(q).map(({ part }) => part) : [];
+  } catch (e) {
+    matches = [];
+  }
+  const html = page(q, matches);
+  if (q.trim() && !matches.length) {
+    try { await logSearchMissLater(context, q, "web"); } catch (e) {}
+  }
+  return new Response(request.method === "HEAD" ? null : html, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff",
+      "X-Robots-Tag": "noindex, follow"
+    }
+  });
+}
+
+export { PARTS };

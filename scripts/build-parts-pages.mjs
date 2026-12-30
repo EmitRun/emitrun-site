@@ -2,6 +2,10 @@
 import { writeFileSync, mkdirSync } from "node:fs";
 import { PARTS, PILOT_NOTE, modelSearchUrl } from "../functions/_shared/parts-catalog.js";
 
+const BASE = PARTS.filter((p) => !p.brand && !p.parent);
+const BRAND = PARTS.filter((p) => p.brand || p.parent);
+const listItem = (p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a>: ${esc(p.summary)}</li>`;
+
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 const header = `<header class="header">
@@ -117,6 +121,7 @@ for (const p of PARTS) {
   <h2>Look for a free 3D model first</h2>
   <p>Someone may already have shared a free model for this part. Search results are on an external site and are not checked by EmitRun.</p>
   <p><a href="${esc(modelSearchUrl(p))}" target="_blank" rel="noopener">Search free models for &ldquo;${esc(p.name.toLowerCase())}&rdquo; on Printables</a></p>
+  <p><a href="https://www.thingiverse.com/search?q=${encodeURIComponent(p.name.toLowerCase())}" target="_blank" rel="noopener">Search free models for &ldquo;${esc(p.name.toLowerCase())}&rdquo; on Thingiverse</a></p>${(p.brand || p.parent) ? `\n\n  <p class="fine">${p.brand ? `EmitRun is not affiliated with ${esc(p.brand)}; brand names only describe compatibility.` : "This is a general part page for any brand."} This page lists no manufacturer part numbers.</p>` : ""}
 
   <h2>Good to know</h2>
   <p>${esc(p.caution)}</p>
@@ -130,7 +135,8 @@ ${faqHtml(faqs)}
 
   <h2>Other parts</h2>
   <ul>
-${PARTS.filter((o) => o.slug !== p.slug).map((o) => `    <li><a href="/parts/${o.slug}">${esc(o.title)}</a></li>`).join("\n")}
+${PARTS.filter((o) => o.slug !== p.slug && (!p.parent || !o.parent || o.parent === p.parent || o.slug === p.parent)).map((o) => `    <li><a href="/parts/${o.slug}">${esc(o.title)}</a></li>`).join("\n")}
+    <li><a href="/parts/">All parts and part search</a></li>
   </ul>
 </main>
 
@@ -158,8 +164,22 @@ ${footer}
   <div class="legal-banner" role="note">
     <strong>Yes, many small plastic parts can usually be made nearby, same day where available.</strong> Pick the part closest to yours. A photo or model number is enough; you do not need a 3D file.
   </div>
-  <ul>
-${PARTS.map((p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a>: ${esc(p.summary)}</li>`).join("\n")}
+
+  <form class="field parts-search" action="/parts/search" method="get" role="search" aria-label="Search parts">
+    <label for="parts-q"><strong>Search for your part</strong></label>
+    <input type="search" id="parts-q" name="q" maxlength="80" placeholder="For example: Bosch dishwasher rack wheel" autocomplete="off" />
+    <button type="submit" class="btn-primary">Search</button>
+  </form>
+  <div id="parts-results" aria-live="polite" hidden></div>
+  <noscript><p>Search results open on a separate page.</p></noscript>
+
+  <h2>Common parts</h2>
+  <ul data-parts-list>
+${BASE.map(listItem).join("\n")}
+  </ul>
+  <h2>Parts by brand or product</h2>
+  <ul data-parts-list>
+${BRAND.map(listItem).join("\n")}
   </ul>
   <h2>Your part is not listed?</h2>
   <p>You can still describe it. ${esc(FILE)}</p>
@@ -172,6 +192,7 @@ ${faqHtml(faqs)}
 
 ${footer}
 
+<script src="/parts-search.js?v=20261230-1" defer></script>
 </body>
 </html>
 `;

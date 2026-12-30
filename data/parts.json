@@ -125,6 +125,236 @@
         "holder",
         "printer gear"
       ]
+    },
+    {
+      "slug": "bosch-dishwasher-rack-wheel",
+      "name": "Bosch dishwasher rack wheel",
+      "summary": "A rack wheel or roller on a Bosch dishwasher that is cracked, worn flat or missing, so the upper or lower rack no longer rolls smoothly.",
+      "page_url": "https://emitrun.com/parts/bosch-dishwasher-rack-wheel",
+      "what_to_send": "A photo of the rack corner and the broken wheel, with a ruler next to it if possible, plus the Bosch model number (and E-Nr, if shown) from the rating plate on the door edge or frame.",
+      "model_search_url": "https://www.printables.com/search/models?q=bosch%20dishwasher%20rack%20wheel",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "bosch",
+        "bosch dishwasher",
+        "bosch dishwasher rack wheel",
+        "dishwasher",
+        "rack wheel",
+        "rack roller",
+        "basket wheel"
+      ]
+    },
+    {
+      "slug": "bosch-dishwasher-cutlery-basket-clip",
+      "name": "Bosch dishwasher cutlery basket clip",
+      "summary": "A clip, handle clip or small holder on a Bosch dishwasher cutlery basket that is cracked or snapped, so the basket no longer holds together or hangs in place.",
+      "page_url": "https://emitrun.com/parts/bosch-dishwasher-cutlery-basket-clip",
+      "what_to_send": "A photo of the cutlery basket and the broken clip, with a ruler or coin for scale, plus the Bosch model number from the rating plate on the door edge or frame.",
+      "model_search_url": "https://www.printables.com/search/models?q=bosch%20dishwasher%20cutlery%20basket%20clip",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "bosch",
+        "bosch dishwasher",
+        "cutlery basket",
+        "cutlery basket clip",
+        "cutlery tray clip",
+        "basket clip",
+        "dishwasher"
+      ]
+    },
+    {
+      "slug": "miele-dishwasher-rack-wheel",
+      "name": "Miele dishwasher rack wheel",
+      "summary": "A rack wheel or roller on a Miele dishwasher that is cracked, worn or missing, so the rack is hard to pull out.",
+      "page_url": "https://emitrun.com/parts/miele-dishwasher-rack-wheel",
+      "what_to_send": "A photo of the rack corner and the broken wheel, with a ruler next to it if possible, plus the Miele model number from the rating plate on the door edge or frame.",
+      "model_search_url": "https://www.printables.com/search/models?q=miele%20dishwasher%20rack%20wheel",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "miele",
+        "miele dishwasher",
+        "miele dishwasher rack wheel",
+        "dishwasher",
+        "rack wheel",
+        "rack roller",
+        "basket wheel"
+      ]
+    },
+    {
+      "slug": "whirlpool-dryer-knob",
+      "name": "Whirlpool dryer knob",
+      "summary": "A program or timer knob on a Whirlpool dryer that is cracked, stripped inside or missing, so the dial no longer turns the control.",
+      "page_url": "https://emitrun.com/parts/whirlpool-dryer-knob",
+      "what_to_send": "A photo of the broken knob and of the shaft it sits on (take the broken knob off if you can), plus the Whirlpool model number from the rating plate, often inside the door opening or on the back.",
+      "model_search_url": "https://www.printables.com/search/models?q=whirlpool%20dryer%20knob",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "whirlpool",
+        "whirlpool dryer",
+        "whirlpool dryer knob",
+        "dryer",
+        "dryer knob",
+        "knob",
+        "dial",
+        "timer knob"
+      ]
+    },
+    {
+      "slug": "samsung-washer-knob",
+      "name": "Samsung washing machine knob",
+      "summary": "A program selector knob on a Samsung washing machine that is cracked, stripped or missing.",
+      "page_url": "https://emitrun.com/parts/samsung-washer-knob",
+      "what_to_send": "A photo of the broken knob and of the shaft it sits on, plus the Samsung model number from the rating plate, often on the back or inside the door.",
+      "model_search_url": "https://www.printables.com/search/models?q=samsung%20washing%20machine%20knob",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "samsung",
+        "samsung washer",
+        "samsung washing machine",
+        "samsung washer knob",
+        "washing machine",
+        "washer",
+        "knob",
+        "dial",
+        "selector"
+      ]
+    },
+    {
+      "slug": "lg-washer-knob",
+      "name": "LG washing machine knob",
+      "summary": "A program selector knob on an LG washing machine that is cracked, stripped or missing.",
+      "page_url": "https://emitrun.com/parts/lg-washer-knob",
+      "what_to_send": "A photo of the broken knob and of the shaft it sits on, plus the LG model number from the rating plate, often on the back or inside the door.",
+      "model_search_url": "https://www.printables.com/search/models?q=lg%20washing%20machine%20knob",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "lg",
+        "lg washer",
+        "lg washing machine",
+        "lg washer knob",
+        "washing machine",
+        "washer",
+        "knob",
+        "dial",
+        "selector"
+      ]
+    },
+    {
+      "slug": "ikea-drawer-clip-shelf-pin",
+      "name": "IKEA drawer clip or shelf pin",
+      "summary": "A broken drawer runner clip, drawer stop, shelf support pin or connector on IKEA furniture such as a chest of drawers, wardrobe or shelf.",
+      "page_url": "https://emitrun.com/parts/ikea-drawer-clip-shelf-pin",
+      "what_to_send": "A photo of the broken clip or pin and where it sits, with a ruler or coin for scale, plus the IKEA product name and article number from the label or stamp on the furniture.",
+      "model_search_url": "https://www.printables.com/search/models?q=ikea%20drawer%20clip%20or%20shelf%20pin",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "ikea",
+        "ikea drawer",
+        "ikea drawer clip",
+        "ikea shelf pin",
+        "ikea shelf support",
+        "drawer clip",
+        "shelf pin",
+        "shelf support",
+        "flat-pack",
+        "furniture clip"
+      ]
+    },
+    {
+      "slug": "dyson-vacuum-clip",
+      "name": "Dyson vacuum clip",
+      "summary": "A broken clip, catch, tool holder or wand clip on a Dyson vacuum cleaner, so an attachment or the wand no longer stays in place.",
+      "page_url": "https://emitrun.com/parts/dyson-vacuum-clip",
+      "what_to_send": "A photo of the broken clip and where it sits, with a ruler or coin for scale, plus the Dyson model name or number from the rating label, often on the body or near the battery.",
+      "model_search_url": "https://www.printables.com/search/models?q=dyson%20vacuum%20clip",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "dyson",
+        "dyson vacuum",
+        "dyson clip",
+        "dyson vacuum clip",
+        "vacuum clip",
+        "wand clip",
+        "tool holder",
+        "catch",
+        "clip"
+      ]
+    },
+    {
+      "slug": "philips-shaver-trimmer-comb-clip",
+      "name": "Philips shaver or trimmer comb clip",
+      "summary": "A broken clip, click-on comb attachment or guard on a Philips shaver, beard trimmer or hair clipper, so the comb no longer clicks on or stays at the right length.",
+      "page_url": "https://emitrun.com/parts/philips-shaver-trimmer-comb-clip",
+      "what_to_send": "A photo of the broken comb or clip and of the shaver or trimmer head it clicks onto, with a ruler for scale, plus the Philips model number (often starting with letters such as QP, MG, BT or S) from the device or its packaging.",
+      "model_search_url": "https://www.printables.com/search/models?q=philips%20shaver%20or%20trimmer%20comb%20clip",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "philips",
+        "philips shaver",
+        "philips trimmer",
+        "comb clip",
+        "comb attachment",
+        "trimmer comb",
+        "clipper guard",
+        "guard",
+        "clip"
+      ]
+    },
+    {
+      "slug": "remote-control-battery-cover",
+      "name": "remote control battery cover",
+      "summary": "A lost, cracked or snapped battery cover on a TV, audio, air conditioner or streaming remote control, of any brand.",
+      "page_url": "https://emitrun.com/parts/remote-control-battery-cover",
+      "what_to_send": "A photo of the battery compartment without the cover, and of the cover if you still have it, plus the remote or device brand and model number, often printed inside the battery compartment.",
+      "model_search_url": "https://www.printables.com/search/models?q=remote%20control%20battery%20cover",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "remote",
+        "remote control",
+        "remote battery cover",
+        "tv remote",
+        "battery cover",
+        "battery door",
+        "battery lid",
+        "universal"
+      ]
+    },
+    {
+      "slug": "garden-hose-clip",
+      "name": "garden hose clip or holder",
+      "summary": "A broken garden hose clip, hose guide, wall holder or connector clip, so the hose is no longer held or guided.",
+      "page_url": "https://emitrun.com/parts/garden-hose-clip",
+      "what_to_send": "A photo of the broken clip or holder and of the hose, with a ruler for scale, plus the brand and model number if it belongs to a hose reel or watering product.",
+      "model_search_url": "https://www.printables.com/search/models?q=garden%20hose%20clip%20or%20holder",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "garden hose",
+        "garden hose clip",
+        "hose clip",
+        "hose holder",
+        "hose guide",
+        "hose hanger",
+        "hose connector clip",
+        "clip"
+      ]
+    },
+    {
+      "slug": "nespresso-drip-tray-part",
+      "name": "Nespresso drip tray part",
+      "summary": "A broken drip tray, drip tray grid, grid clip or small tray part on a Nespresso coffee machine.",
+      "page_url": "https://emitrun.com/parts/nespresso-drip-tray-part",
+      "what_to_send": "A photo of the drip tray and the broken part, with a ruler for scale, plus the Nespresso machine model name or number from the label on the bottom or back.",
+      "model_search_url": "https://www.printables.com/search/models?q=nespresso%20drip%20tray%20part",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "nespresso",
+        "nespresso drip tray",
+        "drip tray",
+        "drip tray grid",
+        "coffee machine",
+        "tray clip",
+        "tray"
+      ]
     }
   ]
 }

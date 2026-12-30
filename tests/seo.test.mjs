@@ -108,3 +108,5 @@ assert.ok(workflow.slice(notify).includes("github.event_name == 'push' || github
 console.log("SEO tests passed: " + pages.length + " pages, " + sitemap.length + " sitemap URLs.");
 
 await import("./ai-answer.test.mjs");
+
+await import("./parts-search.test.mjs");
