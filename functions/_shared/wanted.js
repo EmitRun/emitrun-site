@@ -48,6 +48,8 @@ export async function logPhotoMiss(env, keywords, now = Date.now()) {
     const label = wantedLabel(keywords);
     if (!label || !labelAllowed(label)) return false;
     const at = new Date(now).toISOString();
+    const cutoff = new Date(now - 365 * 86400000).toISOString();
+    await db.prepare("DELETE FROM photo_misses WHERE last_seen < ?1").bind(cutoff).run();
     const r = await db.prepare(
       "INSERT INTO photo_misses (label, count, first_seen, last_seen) " +
       "SELECT ?1, 1, ?2, ?2 WHERE EXISTS (SELECT 1 FROM photo_misses WHERE label = ?1) " +

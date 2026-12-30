@@ -772,7 +772,7 @@ async function handleIntake(context, state) {
       if (learnCandidate && role === "buyer" && upload && upload.photo && !uploadUnverified) {
         const verified = turnstileChecked || await verifyUploadTurnstile(env, request, turnstileToken);
         if (verified) {
-          const save = saveLearnedVector(env.DB, learnCandidate.slug, learnCandidate.vec, id);
+          const save = saveLearnedVector(env.DB, learnCandidate.slug, learnCandidate.vec, null);
           if (typeof context.waitUntil === "function") context.waitUntil(save); else await save;
         }
       }

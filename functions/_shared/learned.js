@@ -78,8 +78,8 @@ export async function saveLearnedVector(db, slug, encoded, requestId, now = Date
     await db.prepare("DELETE FROM learned_vectors WHERE created_at < ?1").bind(cutoff(now)).run();
     await db.prepare(
       "INSERT INTO learned_vectors (part_slug, vector, created_at, source_request_id) " +
-      "SELECT ?1, ?2, ?3, ?4 WHERE (SELECT COUNT(*) FROM learned_vectors) < ?5"
-    ).bind(slug, encoded, at, requestId || null, LEARN_LIMITS.total).run();
+      "SELECT ?1, ?2, ?3, NULL WHERE (SELECT COUNT(*) FROM learned_vectors) < ?4"
+    ).bind(slug, encoded, at, LEARN_LIMITS.total).run();
     await db.prepare(
       "DELETE FROM learned_vectors WHERE part_slug = ?1 AND id NOT IN " +
       "(SELECT id FROM learned_vectors WHERE part_slug = ?1 ORDER BY id DESC LIMIT ?2)"

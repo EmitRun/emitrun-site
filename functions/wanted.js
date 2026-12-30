@@ -22,7 +22,7 @@ export function renderWanted(items) {
 '.wanted-label{font-weight:700}\n.wanted-count{opacity:.85}\n' +
 '.wanted-empty{padding:16px;border:1px dashed var(--line,#2a2f3d);border-radius:12px;margin:16px 0}\n' +
 '.wanted-designers{margin-top:24px;padding:14px;border-radius:12px;border:1px solid var(--line,#2a2f3d)}\n' +
-'.wanted-designers a,.wanted-empty a,.wanted-page p a{display:inline-flex;align-items:center;min-height:44px}\n' +
+'.wanted-designers .wanted-action{display:flex;width:fit-content;max-width:100%;align-items:center;min-height:44px;overflow-wrap:anywhere}\n' +
 '</style>\n</head>\n<body>\n' +
 '<a class="skip" href="#main">Skip to content</a>\n' +
 '<aside class="site-announcement" aria-label="Announcement"><div class="site-announcement-message"><span class="site-announcement-new">New</span><span class="site-announcement-long">Use EmitRun inside Grok and Claude</span><span class="site-announcement-short">EmitRun in Grok &amp; Claude</span></div><div class="site-announcement-actions"><a href="/connect/grok">Add to Grok</a><a href="/connect/claude">Add to Claude</a></div></aside>\n' +
@@ -32,7 +32,7 @@ export function renderWanted(items) {
 '<main id="main" class="legal wanted-page">\n  <h1>Wanted parts</h1>\n' +
 '  <p>Parts people looked for with a photo or a search, but that we don\'t have yet. Each photo helps this list grow, and every confirmed match makes our photo matching better. Only anonymous counts are shown: no photos, no names, no contact details.</p>\n' +
 list + '\n' +
-'  <div class="wanted-designers">\n    <p>Designed one of these? Tell us at <a href="mailto:hello@emitrun.com">hello@emitrun.com</a>. See also <a href="/designers">EmitRun for designers</a>.</p>\n  </div>\n</main>\n\n' +
+'  <div class="wanted-designers">\n    <p>Designed one of these? Tell us, or learn more about making parts with EmitRun.</p><a class="wanted-action" href="mailto:hello@emitrun.com">hello@emitrun.com</a><a class="wanted-action" href="/designers">EmitRun for designers</a>\n  </div>\n</main>\n\n' +
 '<footer class="footer">\n  <div>\n    <strong>EmitRun</strong>\n    <p>Local, on-demand manufacturing network. Early access.</p>\n    <p class="footer-notice"><strong>Early-Stage Pilot Notice:</strong> EmitRun is an invite-only, unpaid early-access pilot. All estimates are illustrative and non-binding; no orders or payments are processed yet.</p>\n  </div>\n' +
 '  <div class="footer-links">\n    <a href="/">Home</a>\n    <a href="/parts/">Parts</a>\n    <a href="/designers">For designers</a>\n    <a href="/terms">Pilot Terms</a>\n    <a href="/privacy">Privacy Notice</a>\n    <a href="/llms.txt">llms.txt</a>\n    <a href="mailto:hello@emitrun.com">hello@emitrun.com</a>\n  </div>\n</footer>\n</body>\n</html>\n';
 }

@@ -46,7 +46,11 @@ test("photo misses are counted and the board renders aggregated labels only", as
   assert.deepEqual(items.map((i) => i.label).sort(), ["iphone cable protector", "mouse scroll wheel"]);
   const html = renderWanted(items);
   assert.match(html, /Wanted: mouse scroll wheel<\/span> <span class="wanted-count">&mdash; 2 requests/);
-  assert.match(html, /Designed one of these\? Tell us at/);
+  const designerHtml = html.split('<div class="wanted-designers">')[1].split("</div>")[0];
+  assert.ok(designerHtml.includes("<p>Designed one of these? Tell us, or learn more about making parts with EmitRun.</p>"));
+  assert.equal((designerHtml.match(/<a class="wanted-action"/g) || []).length, 2);
+  assert.ok(designerHtml.includes('href="mailto:hello@emitrun.com"'));
+  assert.ok(designerHtml.includes('href="/designers"'));
   assert.match(renderWanted([]), /No wanted parts yet/);
   const r = await wanted({ request: new Request("https://emitrun.com/wanted?format=json"), env: { DB: d } });
   assert.equal((await r.json()).wanted.length, 2);
@@ -81,7 +85,8 @@ test("learned vectors respect per-part caps and 30-day expiry", async () => {
   for (let i = 0; i < LEARN_LIMITS.perPart + 3; i++) assert.equal(await saveLearnedVector(d, slug, enc, "R" + i), true);
   const rows = await loadLearnedVectors(d, [slug]);
   assert.equal(rows.length, LEARN_LIMITS.perPart);
-  assert.equal(d.sql.prepare("SELECT COUNT(*) AS n FROM learned_vectors WHERE source_request_id = 'OLD'").get().n, 0);
+  assert.equal(d.sql.prepare("SELECT COUNT(*) AS n FROM learned_vectors WHERE created_at = ?").get(new Date(old).toISOString()).n, 0);
+  assert.equal(d.sql.prepare("SELECT COUNT(*) AS n FROM learned_vectors WHERE source_request_id IS NOT NULL").get().n, 0);
   assert.deepEqual(await loadLearnedVectors(d, []), []);
 });
 
@@ -89,4 +94,13 @@ test("an 'unsafe' word from the vision model alone never blocks a harmless part"
   assert.equal(stripUnsafeWord("Unsafe, keyboard, keycap"), "keyboard, keycap");
   assert.equal(checkPhotoSafety("Unsafe, keyboard, keycap"), null);
   assert.ok(checkPhotoSafety("unsafe, wall socket"));
+});
+
+test("logging a photo miss removes wanted counters older than 365 days", async () => {
+  const d = db();
+  const now = Date.parse("2027-12-30T12:00:00.000Z");
+  await logPhotoMiss({ DB: d }, "old cabinet hinge", now - 366 * 86400000);
+  await logPhotoMiss({ DB: d }, "recent drawer handle", now - 364 * 86400000);
+  await logPhotoMiss({ DB: d }, "mouse scroll wheel", now);
+  assert.deepEqual(d.sql.prepare("SELECT label FROM photo_misses ORDER BY label").all().map((r) => r.label), ["mouse scroll wheel", "recent drawer handle"]);
 });
