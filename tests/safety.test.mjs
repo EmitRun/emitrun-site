@@ -15,7 +15,7 @@ const refused = [
   "medical inhaler", "climbing harness", "lifting hook", "pressure vessel", "firearm trigger",
   "weapon part", "spoon for hot food"
 ];
-const allowed = ["dishwasher rack wheel", "cabinet knob", "remote control battery cover", "garden hose clip", "sink drain plug", "oven knob"];
+const allowed = ["dishwasher rack wheel", "cabinet knob", "remote control battery cover", "garden hose clip", "sink drain plug", "oven knob", "sink plug", "vacuum hose socket", "drawer plug clip", "light switch cover plate"];
 
 const post = (path, body) => new Request("https://emitrun.com" + path, {
   method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body)

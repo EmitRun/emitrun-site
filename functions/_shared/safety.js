@@ -1,7 +1,7 @@
 // Small keyword-based safety check shared by all EmitRun request channels.
 // Each field is checked separately so neighbouring fields cannot combine into a false match.
 const RULES = [
-  ["electrical", /\b(?:mains(?: electricity| plug| socket| power| cable| cord| voltage)?|power (?:plug|cord|cable|socket|outlet|adapter|adaptor|connector|switch|strip|supply)s?|electrical (?:plug|socket|outlet|switch|cord|cable|connector|part|wiring|adapter|adaptor)s?|electric (?:plug|socket|outlet|switch|cord|cable|connector)s?|wall (?:socket|outlet|plug)s?|three pin plugs?|two pin plugs?|schuko|eu plugs?|uk plugs?|us plugs?|ac (?:plug|adapter|adaptor|cord|cable|outlet|power)s?|(?:110|120|220|230|240) ?v(?:olts?)?|sockets?|power outlets?|plugs?|extension (?:cord|lead|cable)s?|(?:light|electrical|electric|wall|mains|power|toggle|rocker) switch(?:es)?|switch(?:es)?|fuse(?:s| ?holders?| ?box(?:es)?| ?covers?)?|circuit breakers?|terminal blocks?|junction box(?:es)?)\b/, "This part may carry mains electricity."],
+  ["electrical", /\b(?:mains(?: electricity| plug| socket| power| cable| cord| voltage)?|power (?:plug|cord|cable|socket|outlet|adapter|adaptor|connector|switch|strip|supply)s?|electrical (?:plug|socket|outlet|switch|cord|cable|connector|part|wiring|adapter|adaptor)s?|electric (?:plug|socket|outlet|switch|cord|cable|connector)s?|wall (?:socket|outlet|plug)s?|three pin plugs?|two pin plugs?|schuko|eu plugs?|uk plugs?|us plugs?|ac (?:plug|adapter|adaptor|cord|cable|outlet|power)s?|(?:110|120|220|230|240) ?v(?:olts?)?|outlets?|plug sockets?|socket outlets?|extension (?:cord|lead|cable)s?|(?:light|electrical|electric|wall|mains|power|toggle|rocker) switch(?:es)?|fuse(?:s| ?holders?| ?box(?:es)?| ?covers?)?|circuit breakers?|terminal blocks?|junction box(?:es)?)\b/, "This part may carry mains electricity."],
   ["gas", /\b(?:gas(?: (?:valve|regulator|burner|stove|hob|cooker|grill|line|pipe|hose|fitting|connector|cylinder|bottle|nozzle|jet|cartridge|leak|part|canister)s?)?|lpg|propane|butane|burners?(?: caps?)?|flame (?:spreader|cap|guard|holder|diffuser)s?)\b/, "This part may handle gas or flame."],
   ["heat", /\b(?:candle ?holders?|candlesticks?|incense (?:holder|burner)s?|fire ?pits?|fireplaces?|chimneys?|heating elements?|heat(?:ing)? shields?|heat resistant (?:holder|handle|cover|part)s?|hot plates?|ash ?trays?|kerosene|oil lamps?|blow ?torch(?:es)?|lighters?|crucibles?|wood ?stoves?|exhaust (?:pipe|manifold)s?|oven (?:rack|tray|handle|door|inner|lamp)s?|toaster parts?)\b/, "This part may hold heat or flame."],
   ["vehicle", /\b(?:brakes?|brake (?:pad|lever|caliper|disc|handle|light|pedal|line|hose|cable|shoe)s?|braking|steering(?: wheel| column| rack| knuckle| linkage)?|seat ?belts?|safety belts?|air ?bags?|abs sensors?)\b/, "This is a vehicle or cycling safety part."],
@@ -14,7 +14,7 @@ const RULES = [
 ];
 
 // Harmless phrases that contain an otherwise restricted word.
-const EXCEPTIONS = /\b(?:nintendo switch|switch cases?|glue guns?|(?:sink|drain|bath|bathtub|basin|ear|dust|furniture|rubber) plugs?|headphone sockets?)\b/g;
+const EXCEPTIONS = /\b(?:nintendo switch|switch cases?|glue guns?|(?:sink|drain|bath|bathtub|basin|ear|dust|furniture|rubber) plugs?|headphone sockets?|light switch(?:es)? (?:cover ?plates?|covers?|face ?plates?|plates?|knobs?))\b/g;
 
 export const SAFETY_TITLE = "We can't make this one safely";
 export const SAFETY_SUGGESTION = "Please contact the manufacturer or a qualified repairer.";
