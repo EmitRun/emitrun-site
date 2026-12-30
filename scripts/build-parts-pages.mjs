@@ -20,7 +20,7 @@ const header = `<header class="header">
     <a href="/privacy">Privacy Notice</a>
   </nav>
   <div class="header-actions">
-    <button type="button" class="theme-toggle" data-theme-toggle aria-pressed="false" aria-label="Switch to Dark mode" title="Switch to Dark mode"><span class="theme-icon" aria-hidden="true">&#9790;</span><span class="theme-label">Dark</span></button>
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">&#9728;</span><span class="theme-label">Light</span></button>
     <a class="nav-cta" href="/#intake?tab=buyer">Request a part</a>
   </div>
 </header>`;
@@ -60,15 +60,16 @@ function head({ title, description, canonical, ld }) {
 <meta name="twitter:title" content="${esc(title)}" />
 <meta name="twitter:description" content="${esc(description)}" />
 <meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
-<meta name="theme-color" content="#FBFBFD" />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#06060E" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261230-20" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261230-20" />
 <link rel="canonical" href="${canonical}" />
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="EmitRun for AI agents" />
 <link rel="service-desc" type="application/openapi+json" href="/openapi.json" />
-<link rel="stylesheet" href="/styles.css?v=20261230-21" />
-<script src="/theme.js?v=20261230-20"></script>
+<link rel="stylesheet" href="/styles.css?v=20261230-23" />
+<script src="/theme.js?v=20261230-23"></script>
 <script type="application/ld+json">
 ${JSON.stringify(ld, null, 2).replace(/</g, "\\u003c")}
 </script>
@@ -156,7 +157,7 @@ ${footer}
 </body>
 </html>
 `;
-  writeFileSync(`parts/${p.slug}.html`, html.replace('/styles.css?v=20261230-21', '/styles.css?v=20261230-22'));
+  writeFileSync(`parts/${p.slug}.html`, html);
 }
 
 {

@@ -17,6 +17,9 @@ const HEADER = `<header class="header">
     <a href="/terms">Pilot Terms</a>
     <a href="/privacy">Privacy Notice</a>
   </nav>
+  <div class="header-actions">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">&#9728;</span><span class="theme-label">Light</span></button>
+  </div>
 </header>`;
 
 const FOOTER = `<footer class="footer">
@@ -45,11 +48,12 @@ function layout(main) {
 <title>Get This Model Printed Nearby — EmitRun Local Manufacturing</title>
 <meta name="description" content="Get a public 3D model printed by a maker nearby through EmitRun local manufacturing. Invite-only, unpaid pilot." />
 <meta name="robots" content="noindex, follow" />
-<meta name="theme-color" content="#FBFBFD" />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#06060E" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261230-20" />
 <link rel="icon" href="/favicon.ico" sizes="any" />
-<link rel="stylesheet" href="/styles.css?v=20261230-22" />
-<script src="/theme.js?v=20261230-20"></script>
+<link rel="stylesheet" href="/styles.css?v=20261230-23" />
+<script src="/theme.js?v=20261230-23"></script>
 <script src="/print-link.js?v=20261230-22" defer></script>
 </head>
 <body>

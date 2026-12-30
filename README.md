@@ -9,7 +9,7 @@ The `main` branch is the site currently served at emitrun.com (asset version `?v
 - **Hosting:** Cloudflare Pages (project `emitrun`). Static files in this repository are the Pages asset root.
 - **Intake API:** `functions/api/intake.js` is a Cloudflare Pages Function. It accepts early-access maker and buyer submissions and stores them in Cloudflare D1 through the `DB` binding (database `emitrun-intake`).
 - **Browser-only 3D workbench:** STL inspection, the spinning build-plate viewer (`viewer3d.js`), overhang and open-edge overlays, and one-click mesh repair (`mesh-repair.js`) all run in the visitor's browser. Dropped 3D files are not uploaded.
-- **Theme:** `theme.js` stores the Light / Dark choice in `localStorage`.
+- **Theme:** `theme.js` defaults to dark and stores the Light / Dark choice in `localStorage`.
 - **Agent docs:** `llms.txt` and `agent-setup/prompt.md` describe the pilot for AI agents. The open protocol lives separately at [EmitRun/protocol](https://github.com/EmitRun/protocol).
 
 ## Content Security Policy

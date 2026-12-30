@@ -192,7 +192,7 @@
       geo.setAttribute("position", new THREE.BufferAttribute(positions.subarray(0, n), 3));
       geo.computeVertexNormals();
       geo.computeBoundingSphere();
-      var dark = document.documentElement.getAttribute("data-theme") === "dark";
+      var dark = document.documentElement.getAttribute("data-theme") !== "light";
       var mat = new THREE.MeshStandardMaterial({ color: dark ? 0x7dd3fc : 0x2563eb, roughness: 0.55, metalness: 0.05, flatShading: true });
       var mesh = new THREE.Mesh(geo, mat);
       var scene = new THREE.Scene();
