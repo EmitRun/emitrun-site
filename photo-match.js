@@ -28,27 +28,34 @@
     results.appendChild(p);
   }
 
-  function shrink(file) {
+  // data: URLs are used instead of blob: URLs because the site security policy (img-src) allows data: but not blob:.
+  function dataUrl(blob) {
     return new Promise(function (resolve, reject) {
-      var url = URL.createObjectURL(file);
-      var img = new Image();
-      img.onload = function () {
-        try {
-        var max = 1024;
-        var scale = Math.min(1, max / Math.max(img.width, img.height));
-        var c = document.createElement("canvas");
-        c.width = Math.max(1, Math.round(img.width * scale));
-        c.height = Math.max(1, Math.round(img.height * scale));
-        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-        URL.revokeObjectURL(url);
-        c.toBlob(function (b) { b ? resolve(b) : reject(new Error("resize")); }, "image/jpeg", 0.82);
-        } catch (e) {
-          URL.revokeObjectURL(url);
-          reject(e);
-        }
-      };
-      img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("image")); };
-      img.src = url;
+      var fr = new FileReader();
+      fr.onload = function () { resolve(String(fr.result)); };
+      fr.onerror = function () { reject(new Error("read")); };
+      fr.readAsDataURL(blob);
+    });
+  }
+
+  function shrink(file) {
+    return dataUrl(file).then(function (url) {
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var max = 1024;
+            var scale = Math.min(1, max / Math.max(img.width, img.height));
+            var c = document.createElement("canvas");
+            c.width = Math.max(1, Math.round(img.width * scale));
+            c.height = Math.max(1, Math.round(img.height * scale));
+            c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+            c.toBlob(function (b) { b ? resolve(b) : reject(new Error("resize")); }, "image/jpeg", 0.82);
+          } catch (e) { reject(e); }
+        };
+        img.onerror = function () { reject(new Error("image")); };
+        img.src = url;
+      });
     });
   }
 
@@ -345,8 +352,8 @@
     say("Preparing your photo\u2026");
     shrink(file).then(function (blob) {
       photoBlob = blob;
-      if (photoUrl) URL.revokeObjectURL(photoUrl);
-      photoUrl = URL.createObjectURL(blob);
+      return dataUrl(blob).then(function (u) {
+      photoUrl = u;
       var timer = scanning();
       return token().then(function (t) {
         var fd = new FormData();
@@ -361,6 +368,7 @@
           else if (data && data.error && r.status < 500 && r.status !== 429) { results.innerHTML = ""; say(data.error); }
           else fallback(data && data.message);
         });
+      });
       });
     }, function () {
       fallback("We couldn't prepare this photo, so it was not sent. Please try another photo or type what's broken.");
