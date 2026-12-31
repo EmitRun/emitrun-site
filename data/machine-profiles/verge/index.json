@@ -1,8 +1,8 @@
 {
   "verge_version": "0.5.5",
   "verge_commit": "323ea79",
-  "count": 60,
-  "supported": 50,
+  "count": 61,
+  "supported": 51,
   "profiles": [
     {
       "id": "bambu-a1-mini",
@@ -80,6 +80,15 @@
       "id": "prusa-mini",
       "file": "prusa-mini.json",
       "name": "Prusa Mini+",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": true,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "creality-ender3",
+      "file": "creality-ender3.json",
+      "name": "Creality Ender-3",
       "kind": "fdm",
       "verge_supported": true,
       "build_dimensions_verified": true,

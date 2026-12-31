@@ -13,7 +13,7 @@ test("direct payment details are cleaned and never imply EmitRun holds money", (
   assert.ok(lines.some((l) => l.includes("$12.50")));
   assert.ok(lines.some((l) => /does not take payment/.test(l)));
   const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  assert.ok(home.includes("jobs are paid to the maker directly"));
+  assert.ok(home.includes("US pilot · pay the maker directly"));
   assert.ok(home.includes("Snap a photo"));
   const terms = readFileSync(new URL("../terms.html", import.meta.url), "utf8");
   assert.ok(terms.includes("not a party to the sale"));

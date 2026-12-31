@@ -269,11 +269,13 @@
     }
 
     function getPlate() {
+      if (opts.cardPreview) return { id: "preview", label: "Preview", w: 220, d: 220, h: 10000 };
       for (var i = 0; i < PLATES.length; i++) if (PLATES[i].id === state.plateId) return PLATES[i];
       return PLATES[0];
     }
 
     function checkFitsPlate(dims, plate) {
+      if (opts.cardPreview) return true;
       if (!dims) return true;
       var pDims = dims.slice().sort(function (a, b) { return b - a; });
       var bDims = [plate.w, plate.d, plate.h].sort(function (a, b) { return b - a; });
@@ -471,8 +473,8 @@
     function resize() {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var rect = canvasEl.getBoundingClientRect();
-      var w = Math.max(260, Math.round(rect.width * dpr));
-      var h = Math.max(220, Math.round(rect.height * dpr));
+      var w = opts.cardPreview ? Math.max(1, Math.round(rect.width * dpr)) : Math.max(260, Math.round(rect.width * dpr));
+      var h = opts.cardPreview ? Math.max(1, Math.round(rect.height * dpr)) : Math.max(220, Math.round(rect.height * dpr));
       if (canvasEl.width !== w || canvasEl.height !== h) {
         canvasEl.width = w;
         canvasEl.height = h;
@@ -502,6 +504,10 @@
       return out;
     }
 
+    function previewDistance(w, h) {
+      return 440 * Math.max(1, 1.0 * h / Math.max(1, w)) / state.zoom;
+    }
+
     function renderWebGL() {
       resize();
       var w = canvasEl.width, h = canvasEl.height;
@@ -515,8 +521,8 @@
       var plate = getPlate();
       var plateR = Math.max(plate.w, plate.d) * 0.56;
       var modelR = state.model ? state.model.radius : 80;
-      var targetY = state.model ? state.model.height * (opts.heroClean ? 0.5 : 0.42) : 20;
-      var dist = (opts.focusModel && state.model ? modelR * 3.5 * Math.max(1, h / w) : Math.max(modelR * 2.35, plateR * 1.42)) / state.zoom;
+      var targetY = opts.cardPreview ? (state.model ? state.model.height * 0.42 : 20) + 22 : state.model ? state.model.height * (opts.heroClean ? 0.5 : 0.42) : 20;
+      var dist = opts.cardPreview ? previewDistance(w, h) : (opts.focusModel && state.model ? modelR * 3.5 * Math.max(1, h / w) : Math.max(modelR * 2.35, plateR * 1.42)) / state.zoom;
       var cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
       var eye = [
         Math.sin(state.yaw) * cp * dist,
@@ -546,7 +552,7 @@
       if (meshVertCount > 0) {
         gl.useProgram(meshProg);
         gl.uniformMatrix4fv(gl.getUniformLocation(meshProg, "uMVP"), false, mvp);
-        var base = isDark ? [0.64, 0.72, 0.84] : [0.38, 0.46, 0.58];
+        var base = opts.cardPreview && opts.color ? opts.color : isDark ? [0.64, 0.72, 0.84] : [0.38, 0.46, 0.58];
         gl.uniform3fv(gl.getUniformLocation(meshProg, "uBaseColor"), base);
         gl.uniform3fv(gl.getUniformLocation(meshProg, "uOverColor"), [0.965, 0.51, 0.122]);
         gl.uniform1f(gl.getUniformLocation(meshProg, "uShowOver"), state.showOverhangs ? 1.0 : 0.0);
@@ -625,8 +631,8 @@
       var plate = getPlate();
       var plateR = Math.max(plate.w, plate.d) * 0.56;
       var modelR = state.model ? state.model.radius : 80;
-      var targetY = state.model ? state.model.height * (opts.heroClean ? 0.5 : 0.42) : 20;
-      var dist = (opts.focusModel && state.model ? modelR * 3.5 : Math.max(modelR * 2.35, plateR * 1.42)) / state.zoom;
+      var targetY = opts.cardPreview ? (state.model ? state.model.height * 0.42 : 20) + 22 : state.model ? state.model.height * (opts.heroClean ? 0.5 : 0.42) : 20;
+      var dist = opts.cardPreview ? previewDistance(w, h) : (opts.focusModel && state.model ? modelR * 3.5 : Math.max(modelR * 2.35, plateR * 1.42)) / state.zoom;
       var cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
       var cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
       var fov = Math.min(w, h) * 1.15;
@@ -677,7 +683,7 @@
           } else if (isOver) {
             ctx2d.fillStyle = "rgb(246,130,31)";
           } else {
-            var base = isDark ? [155, 175, 205] : [96, 116, 145];
+            var base = opts.cardPreview && opts.color ? opts.color.map(function (c) { return c * 255; }) : isDark ? [155, 175, 205] : [96, 116, 145];
             ctx2d.fillStyle = "rgb(" + Math.round(base[0] * shade) + "," + Math.round(base[1] * shade) + "," + Math.round(base[2] * shade) + ")";
           }
           if (it.printing) {
@@ -723,7 +729,46 @@
       }
     }
 
-    function tick() {
+    var disposed = false, connected = false, observer = null, lastTick = 0;
+    function onResize() { state.dirty = true; }
+    function onTheme(e) {
+      state.theme = (e && e.detail && e.detail.theme === "dark") ? "dark" : "light";
+      if (gl) rebuildGridBuffers();
+      state.dirty = true;
+    }
+    function dispose() {
+      if (disposed) return;
+      disposed = true;
+      cancelAnimationFrame(state.rafId);
+      if (observer) observer.disconnect();
+      window.removeEventListener("resize", onResize);
+      window.removeEventListener("emitrun:themechange", onTheme);
+      if (gl) {
+        [meshPosBuf, meshNormBuf, meshFlagBuf, openEdgeBuf, repairEdgeBuf, gridBuf, gridColorBuf].forEach(function (b) { if (b) gl.deleteBuffer(b); });
+        if (meshProg) gl.deleteProgram(meshProg);
+        if (lineProg) gl.deleteProgram(lineProg);
+        var lose = gl.getExtension("WEBGL_lose_context");
+        if (lose) lose.loseContext();
+      }
+      state.model = null;
+      canvasEl._buyerViewer = null;
+    }
+
+    function tick(now) {
+      if (disposed) return;
+      if (opts.cardPreview) {
+        if (canvasEl.isConnected) connected = true;
+        else if (connected) { dispose(); return; }
+        var rect = canvasEl.getBoundingClientRect();
+        if (!canvasEl.isConnected || rect.width < 2 || rect.height < 2) {
+          state.dirty = true;
+          lastTick = 0;
+          state.rafId = requestAnimationFrame(tick);
+          return;
+        }
+        var dpr = Math.min(window.devicePixelRatio || 1, 2);
+        if (canvasEl.width !== Math.max(1, Math.round(rect.width * dpr)) || canvasEl.height !== Math.max(1, Math.round(rect.height * dpr))) state.dirty = true;
+      }
       if (repairStart !== null) {
         var elapsed = (performance.now() - repairStart) / 1200;
         repairProgress = Math.max(0, Math.min(1, (elapsed - 0.15) / 0.85));
@@ -731,13 +776,15 @@
         state.dirty = true;
       }
       if (state.spinning && !state.dragging) {
-        state.yaw += 0.0085;
+        if (opts.cardPreview) state.yaw += (lastTick && now ? Math.min(80, now - lastTick) : 16) * 0.0003;
+        else state.yaw += 0.0085;
         state.dirty = true;
       }
       if (state.dirty) {
         state.dirty = false;
         if (gl) renderWebGL(); else if (ctx2d) render2D();
       }
+      lastTick = now || 0;
       state.rafId = requestAnimationFrame(tick);
     }
 
@@ -762,23 +809,26 @@
     canvasEl.addEventListener("pointerup", endDrag);
     canvasEl.addEventListener("pointercancel", endDrag);
     canvasEl.addEventListener("wheel", function (e) {
+      if (opts.cardPreview) return;
       e.preventDefault();
       var factor = e.deltaY > 0 ? 0.92 : 1.09;
       state.zoom = Math.max(0.45, Math.min(3.2, state.zoom * factor));
       state.dirty = true;
     }, { passive: false });
 
-    window.addEventListener("resize", function () { state.dirty = true; });
-    window.addEventListener("emitrun:themechange", function (e) {
-      state.theme = (e && e.detail && e.detail.theme === "dark") ? "dark" : "light";
-      if (gl) rebuildGridBuffers();
-      state.dirty = true;
-    });
+    window.addEventListener("resize", onResize);
+    window.addEventListener("emitrun:themechange", onTheme);
+    if (opts.cardPreview && window.ResizeObserver) {
+      observer = new ResizeObserver(onResize);
+      observer.observe(canvasEl.parentElement || canvasEl);
+    }
 
     state.rafId = requestAnimationFrame(tick);
 
     return {
       mode: state.mode,
+      dispose: dispose,
+      redraw: function () { if (!disposed) state.dirty = true; },
       plates: PLATES,
       setMesh: setMesh,
       showRepair: showRepair,

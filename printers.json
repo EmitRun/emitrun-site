@@ -1,5 +1,5 @@
 {
-  "count": 60,
+  "count": 61,
   "url": "https://emitrun.com/printers",
   "note": "Unverified specs have not been confirmed against the manufacturer. Check your printer before relying on them.",
   "printers": [
@@ -219,6 +219,29 @@
       "process": "FDM",
       "enclosure": "Not recorded",
       "url": "https://emitrun.com/printers#prusa-mini"
+    },
+    {
+      "id": "creality-ender3",
+      "brand": "Creality",
+      "model": "Ender-3",
+      "label": "Creality Ender-3",
+      "kind": "fdm",
+      "build": [
+        220,
+        220,
+        250
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": true,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#creality-ender3"
     },
     {
       "id": "creality-ender3-v3",

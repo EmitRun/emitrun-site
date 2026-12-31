@@ -298,3 +298,53 @@ html[data-theme="light"] .pv-label{color:#9A4700}
 }
 
 #photoMatch #heroVisualResult .buyer-match-visual .buyer-part-icon{position:absolute;inset:0;margin:auto;width:78%;height:78%;max-width:160px;max-height:160px;aspect-ratio:auto;flex:none;filter:none;overflow:visible}
+
+/* Buyer and uploaded-file 3D previews. */
+#photoMatch #heroVisualResult .buyer-match-visual{display:block;position:relative;min-width:0;height:auto;min-height:200px;background:#0B0E17}
+html[data-theme="light"] #photoMatch #heroVisualResult .buyer-match-visual{background:#F4F6FA}
+#photoMatch .buyer-match-visual canvas{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;touch-action:pan-y;cursor:grab}
+#photoMatch .buyer-match-visual canvas:active{cursor:grabbing}
+.buyer-home-only .buyer-match-visual{height:220px;min-height:220px}
+.buyer-shape-label,.buyer-preview-credit{position:absolute;left:10px;bottom:8px;margin:0;padding:2px 6px;border-radius:6px;background:rgba(11,14,23,.72);color:#CBD5E1;font-size:10px;line-height:16px}
+.buyer-shape-label{pointer-events:none}
+.buyer-preview-credit a{color:inherit}
+html[data-theme="light"] .buyer-shape-label,html[data-theme="light"] .buyer-preview-credit{background:rgba(255,255,255,.85);color:#475569}
+
+/* Keep the printer security check visible when Cloudflare asks for interaction. */
+#photoMatch #makerSnapTurnstile{scroll-margin:24px;max-width:100%}
+#photoMatch #makerSnapTurnstile:empty{display:none}
+#photoMatch #makerSnap #makerSnapTurnstile:not(:empty){margin:16px 0 0}
+@media(min-width:960px){
+ #heroVisualMaker.has-scan:has(#makerSnapTurnstile:not(:empty)){grid-template-rows:auto minmax(0,1fr) auto}
+ #heroVisualMaker #makerSnapTurnstile:not(:empty){grid-row:1;grid-column:1;align-self:start}
+ #heroVisualMaker.has-scan:has(#makerSnapTurnstile:not(:empty)) #makerSnapResults{grid-row:2}
+ #heroVisualMaker.has-scan:has(#makerSnapTurnstile:not(:empty)) #makerSnapStatus{grid-row:3}
+}
+
+/* Matching mobile structure for Need a part and Have a printer. */
+@media(max-width:959px){
+ #photoMatch .hero-main>.hero-panel{padding:0;margin:0;border:0;min-width:0;box-sizing:border-box}
+ #photoMatch .hero-kicker{display:block;height:20px;margin:0 0 8px;font-size:12.5px;line-height:20px;white-space:nowrap}
+ #photoMatch #heroTitle,#photoMatch #makerSnapTitle{display:block;width:100%;max-width:none;margin:0;padding:0;font-size:clamp(28px,8.2vw,34px);line-height:1.05;font-weight:700;letter-spacing:-.035em;text-wrap:balance;height:calc(3 * 1.05em);min-height:calc(3 * 1.05em);box-sizing:border-box}
+ #photoMatch .hero-main>.hero-panel>.hero-snap{margin:24px 0 0;padding:0}
+ #photoMatch .hero-main>.hero-panel>.hero-photo-notice{margin:16px 0 0;height:80px;max-width:none;font-size:13px;line-height:20px;box-sizing:border-box}
+ #photoMatch .hero-main>.hero-panel>.hero-alt-links{display:flex;align-items:center;flex-wrap:nowrap;gap:0 16px;height:44px;margin:8px 0 0;box-sizing:border-box}
+ #photoMatch .hero-main>.hero-panel>.hero-alt-links a,#photoMatch .hero-main>.hero-panel>.hero-alt-links button{white-space:nowrap;font-size:14px;margin:0}
+}
+@media(max-width:380px){
+ #photoMatch #heroTitle,#photoMatch #makerSnapTitle{font-size:30px}
+ #photoMatch .hero-main>.hero-panel>.hero-alt-links{gap:0 12px}
+}
+
+@media(max-width:959px){
+ #photoMatch .maker-pay-note{display:block}
+ #photoMatch #makerSnap .maker-pay-note{margin-top:8px}
+}
+
+@media(max-width:959px){
+ .hero-mobile-break{display:inline}
+}
+.hero-mobile-break{display:none}
+@media(max-width:959px){
+ #photoMatch .hero-mobile-break{display:inline}
+}

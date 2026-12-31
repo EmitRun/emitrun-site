@@ -4,7 +4,7 @@ import { PRINTERS, identifyPrinter } from "../functions/_shared/printers.js";
 import { onRequest } from "../functions/api/printer-identify.js";
 
 test("machine database has about 60 printers with specs", () => {
-  assert.equal(PRINTERS.length, 60);
+  assert.equal(PRINTERS.length, 61);
   for (const p of PRINTERS) {
     assert.ok(p.id && p.brand && p.model);
     assert.ok(p.kind === "fdm" || p.kind === "resin");

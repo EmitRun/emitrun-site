@@ -18,7 +18,7 @@ test("homepage demo uses the real Philips Fixables kit and plain words", () => {
   assert.match(read("demo-kit.css"), /clamp\(260px,calc\(100vh - 370px\),520px\)/);
   assert.doesNotMatch(stage, /Sensor Enclosure|Desk Lamp|Explode|Quorum|Swarm status/);
   assert.match(home, /id="heroSnap"[^>]*>&#128247; Snap a photo<\/label>/);
-  assert.match(home, /<h1 id="heroTitle">Broken\? Snap it\. Get the part made nearby\.<\/h1>/);
+  assert.match(home.replaceAll('<br class="hero-mobile-break">', ""), /<h1 id="heroTitle">Broken\? Snap it\. Get the part made nearby\.<\/h1>/);
   assert.match(home, /let your AI agent dispatch it/);
 
   const js = read("demo-kit.js");

@@ -91,9 +91,23 @@
             var timer = setTimeout(function () { finish(""); }, 20000);
             run.cancelCheck = function () { finish(""); };
             try {
+              if (!desktopCard()) {
+                var snap = section.querySelector(".hero-snap");
+                if (snap && snap.nextElementSibling !== box) snap.insertAdjacentElement("afterend", box);
+              }
               id = ts.render(box, {
                 sitekey: cfg.siteKey, action: "photo_match", appearance: "interaction-only",
-                size: window.innerWidth < 400 ? "compact" : "flexible",
+                theme: document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark",
+                size: box.getBoundingClientRect().width > 0 && box.getBoundingClientRect().width < 300 ? "compact" : "normal",
+                "before-interactive-callback": function () {
+                  if (finished || run.done) return;
+                  clearTimeout(timer);
+                  timer = setTimeout(function () { finish(""); }, 90000);
+                  if (run.interactive) run.interactive();
+                  requestAnimationFrame(function () {
+                    if (!finished && box.isConnected) box.scrollIntoView({ block: "center", behavior: "auto" });
+                  });
+                },
                 callback: function (t) { finish(t); },
                 "error-callback": function () { finish(""); return true; },
                 "expired-callback": function () { finish(""); },
@@ -471,12 +485,22 @@
     }
     cleanup = function () { end(); controller.abort(); };
     function retry() { start(file); }
-    var timeout = setTimeout(function () {
-      if (run.done || number !== current) return;
-      end();
-      controller.abort();
-      fail("Checking your printer photo took too long.", retry);
-    }, 35000);
+    var timeout;
+    function deadline(ms) {
+      clearTimeout(timeout);
+      timeout = setTimeout(function () {
+        if (run.done || number !== current) return;
+        end();
+        controller.abort();
+        fail("Checking your printer photo took too long.", retry);
+      }, ms);
+    }
+    deadline(35000);
+    run.interactive = function () {
+      stop();
+      say("Complete the security check to continue.");
+      deadline(95000);
+    };
 
     shrink(file).then(function (prepared) {
       if (run.done || number !== current) throw new Error("cancelled");
@@ -485,7 +509,9 @@
       if (frame) frame.insertBefore(photo(""), frame.firstChild);
       return token(run).then(function (t) {
         run.cancelCheck = null;
+        run.interactive = null;
         if (run.done || number !== current) throw new Error("cancelled");
+        deadline(30000);
         var fd = new FormData();
         fd.append("photo", prepared.blob, "printer.jpg");
         if (t) fd.append("cf-turnstile-response", t);
@@ -501,6 +527,10 @@
         if (run.done || number !== current) return;
         end();
         show(data, retry);
+        if (!desktopCard() && results.isConnected) {
+          var shown = results.getBoundingClientRect();
+          if (shown.top < 0 || shown.top > window.innerHeight - 240) results.scrollIntoView({ block: "start", behavior: "auto" });
+        }
       }, wait);
     }).catch(function (e) {
       if (run.done || number !== current) return;

@@ -16,6 +16,7 @@ const BASE_PRINTERS = Object.freeze([
   { id: "prusa-mk4s", brand: "Prusa", model: "MK4S", kind: "fdm", build: [250, 210, 220], materials: FDM_OPEN, verified: true },
   { id: "prusa-core-one", brand: "Prusa", model: "Core One", kind: "fdm", build: [250, 220, 270], materials: FDM_ENCLOSED, verified: true },
   { id: "prusa-mini", brand: "Prusa", model: "Mini+", kind: "fdm", build: [180, 180, 180], materials: FDM_OPEN, verified: true },
+  { id: "creality-ender3", brand: "Creality", model: "Ender-3", kind: "fdm", build: [220, 220, 250], materials: FDM_OPEN, enclosed: false, aliases: ["ender3", "ender 3 original"], verified: true },
   { id: "creality-ender3-v3", brand: "Creality", model: "Ender-3 V3", kind: "fdm", build: [220, 220, 250], materials: FDM_OPEN, verified: true },
   { id: "creality-k1", brand: "Creality", model: "K1 / K1C", kind: "fdm", build: [220, 220, 250], materials: FDM_ENCLOSED, verified: true },
   { id: "creality-k2-plus", brand: "Creality", model: "K2 Plus", kind: "fdm", build: [350, 350, 350], materials: FDM_ENCLOSED, verified: true },
@@ -1079,7 +1080,7 @@ export function printerCard(p) {
 // Returns { status: "match" | "unsure" | "not_printer", match?, choices, seen }.
 export function identifyPrinter(text) {
   const raw = String(text || "");
-  const t = norm(raw);
+  const t = norm(raw).replace(/\bbambulab\b/g, "bambu lab").replace(/\bcreality3d\b/g, "creality");
   if (!t || /\b(not a printer|no printer|not printer)\b/.test(t) || /^not\b/.test(t)) {
     return { status: "not_printer", choices: [], seen: raw.slice(0, 160) };
   }
@@ -1095,11 +1096,20 @@ export function identifyPrinter(text) {
     }
     if (score) scored.push({ p, score });
   }
+  // A named brand takes precedence over a model name shared by another brand.
+  const brandNames = [...new Set(PRINTERS.map((p) => norm(p.brand).replace(/ lab$/, "")))].filter((b) => b && b !== "other");
+  const foundBrands = brandNames.map((b) => ({ b, at: (" " + t + " ").indexOf(" " + b + " ") })).filter((x) => x.at >= 0).sort((a, b) => a.at - b.at);
+  const primaryBrand = foundBrands.length ? foundBrands[0].b : "";
+  if (primaryBrand) {
+    for (let i = scored.length - 1; i >= 0; i--) {
+      if (norm(scored[i].p.brand).replace(/ lab$/, "") !== primaryBrand) scored.splice(i, 1);
+    }
+  }
   scored.sort((a, b) => b.score - a.score || b.p.model.length - a.p.model.length);
   const confident = /\bconfidence\s*[:=]?\s*(high|0\.[89]|1)\b/.test(t) || /\bhigh confidence\b/.test(t);
   const low = /\b(low|unsure|uncertain|maybe)\b/.test(t);
   if (!scored.length) {
-    const brandHits = PRINTERS.filter((p) => p.id !== "resin-other" && (" " + t + " ").includes(" " + norm(p.brand).replace(/ lab$/, "") + " "));
+    const brandHits = PRINTERS.filter((p) => p.id !== "resin-other" && primaryBrand && norm(p.brand).replace(/ lab$/, "") === primaryBrand);
     if (brandHits.length) {
       return { status: "unsure", choices: brandHits.slice(0, 3).map(printerCard), seen: raw.slice(0, 160) };
     }

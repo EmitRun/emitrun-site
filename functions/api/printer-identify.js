@@ -6,7 +6,7 @@ import { PHOTO_LIMITS, VISION_MODEL } from "./photo-match.js";
 
 export const PRINTER_PHOTO_LIMITS = Object.freeze({ visitorDaily: 10, maxBytes: PHOTO_LIMITS.maxBytes });
 
-const PROMPT = "Look at this photo. If it shows a 3D printer, reply with the brand and model, then a comma and confidence high or low. Example: Bambu Lab P1S, confidence high. Read any visible brand or model labels; common brands are Bambu Lab, Prusa, Creality, Elegoo, Anycubic, Sovol, Qidi, Flashforge, Formlabs and Ultimaker. If you cannot identify the exact model, give the brand with confidence low. If it is not a 3D printer, reply exactly: not a printer.";
+const PROMPT = "Look at this photo. First read any visible brand name, logo and model label on the 3D printer, including small text on its frame, screen, print head or base. Identify the brand first, then the model from that brand. Common brands are Bambu Lab, Prusa, Creality, Elegoo, Anycubic, Sovol, Qidi, Flashforge, Formlabs and Ultimaker. If no brand or label is readable, identify the printer by its shape. Reply only with the brand and model, then a comma and confidence high or low. Example: Bambu Lab P1S, confidence high. If you cannot identify the exact model, give the brand with confidence low. If it is not a 3D printer, reply exactly: not a printer.";
 const FALLBACK = { ok: false, fallback: true, message: "Printer photo check is not available right now. Pick your printer from the list instead." };
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -59,7 +59,7 @@ async function describe(ai, bytes, mime) {
       { type: "text", text: PROMPT },
       { type: "image_url", image_url: { url: "data:" + mime + ";base64," + toBase64(bytes) } }
     ] }],
-    max_tokens: 40
+    max_tokens: 60
   });
   const content = result && result.choices && result.choices[0] && result.choices[0].message && result.choices[0].message.content;
   const text = typeof content === "string" ? content : Array.isArray(content)
@@ -110,7 +110,7 @@ export async function onRequest(context) {
   try {
     seen = await Promise.race([
       describe(env.AI, bytes, mime),
-      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), 12000); })
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), 20000); })
     ]);
   } catch (e) { return json(FALLBACK, 503); }
   finally { clearTimeout(timer); bytes.fill(0); }

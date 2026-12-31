@@ -216,18 +216,80 @@
     } catch (e) { return ""; }
   }
 
+  var previews = [];
   function releaseViewers(container) {
-    Array.prototype.forEach.call(container.querySelectorAll("canvas"), function (c) {
-      if (c._buyerViewer) c._buyerViewer.setSpinning(false);
+    previews.slice().forEach(function (v) {
+      if (container === v.visual || container.contains(v.visual)) v.release();
     });
+  }
+  window.EmitRunReleasePartPreviews = releaseViewers;
+  if (window.MutationObserver && results) {
+    new MutationObserver(function () {
+      previews.slice().forEach(function (v) {
+        if (v.visual.isConnected) v.seen = true;
+        else if (v.seen) v.release();
+      });
+    }).observe(results, { childList: true, subtree: true });
+  }
+
+  var modelCache = {};
+  function matchModel(m) {
+    if (m.licence === "home-print-only") return "";
+    if (m.mesh && m.mesh.rawTris && m.mesh.rawTris.length) return m.mesh;
+    if (m.userStl && typeof m.userStl.arrayBuffer === "function") return m.userStl;
+    var candidates = [m.stl, typeof m.userStl === "string" ? m.userStl : "", m.model && m.model.stl];
+    for (var i = 0; i < candidates.length; i++) {
+      var candidate = candidates[i];
+      if (typeof candidate !== "string" || !candidate || candidate.indexOf("data:") === 0) continue;
+      var local = localAsset(candidate);
+      if (local) return local;
+    }
+    var text = (String(m.title || "") + " " + String(m.slug || "") + " " + String(m.model && m.model.title || "")).toLowerCase().replace(/[-_]/g, " ");
+    if (text.indexOf("screw organizer") >= 0 || text.indexOf("screw organiser") >= 0) {
+      return location.origin + "/demo-models/" + (text.indexOf("cabinet") >= 0 ? "screw-organizer-cabinet-3-bay.stl" : "screw-organizer-drawer-m3.stl");
+    }
+    return "";
+  }
+  function normalizedPreview(parsed) {
+    if (!parsed || !parsed.rawTris || !parsed.rawTris.length) throw new Error("model");
+    var size = Math.max(parsed.dims[0], parsed.dims[1], parsed.dims[2]);
+    if (!isFinite(size) || size <= 0) throw new Error("model");
+    var scale = 145 / size;
+    return {
+      rawTris: parsed.rawTris.map(function (t) { return t.map(function (q) { return [q[0] * scale, q[1] * scale, q[2] * scale]; }); }),
+      min: parsed.min.map(function (v) { return v * scale; }),
+      max: parsed.max.map(function (v) { return v * scale; }),
+      dims: parsed.dims.map(function (v) { return v * scale; })
+    };
+  }
+  function parsePreview(buf) {
+    return normalizedPreview(window.EmitRunParseStl && window.EmitRunParseStl(buf));
+  }
+  function loadPreview(source) {
+    if (source.rawTris) return Promise.resolve().then(function () { return normalizedPreview(source); });
+    if (typeof source !== "string") return source.arrayBuffer().then(parsePreview);
+    if (!modelCache[source]) {
+      modelCache[source] = fetch(source).then(function (res) {
+        if (!res.ok) throw new Error("model");
+        return res.arrayBuffer();
+      }).then(parsePreview).catch(function (e) { delete modelCache[source]; throw e; });
+    }
+    return modelCache[source];
   }
 
   function partVisual(m) {
     var visual = el("div", "buyer-match-visual");
-    function icon() {
-      visual.innerHTML = "";
-      visual.appendChild(partIcon(m));
-      attachPhoto();
+    var disposed = false, frame = 0, viewer = null;
+    var source = matchModel(m);
+    var entry = { visual: visual, seen: false, release: release };
+    previews.push(entry);
+    function release() {
+      if (disposed) return;
+      disposed = true;
+      cancelAnimationFrame(frame);
+      if (viewer) viewer.dispose();
+      viewer = null;
+      previews = previews.filter(function (v) { return v !== entry; });
     }
     function attachPhoto() {
       if (photoUrl) {
@@ -236,38 +298,63 @@
         if (!visual.querySelector(".buyer-match-photo")) visual.appendChild(thumb);
       }
     }
-    function image() {
-      var src = localAsset(m.image || m.image_url || (m.model && (m.model.image || m.model.image_url)));
-      if (!src) { icon(); return; }
-      visual.innerHTML = "";
-      var img = el("img", "buyer-match-image");
-      img.src = src; img.alt = m.title;
-      img.addEventListener("error", icon);
-      visual.appendChild(img);
-      attachPhoto();
-    }
-    var stl = m.licence === "home-print-only" ? "" : localAsset(m.stl);
-    if (stl && window.EmitRunViewer3D) {
-      icon();
-      fetch(stl).then(function (res) {
-        if (!res.ok) throw new Error("model");
-        return res.arrayBuffer();
-      }).then(function (buf) {
-        if (!visual.isConnected) return;
-        var parsed = window.EmitRunParseStl && window.EmitRunParseStl(buf);
-        if (!parsed || !parsed.rawTris.length) throw new Error("model");
-        var c = el("canvas");
-        c.setAttribute("aria-label", "3D model: " + m.title);
+    function start(parsed, procedural) {
+      var shape = procedural && window.EmitRunPartShapes ? window.EmitRunPartShapes.make(m) : null;
+      var mesh = shape ? shape.mesh : parsed;
+      visual.dataset.preview = shape ? shape.type : "model";
+      function attempt() {
+        if (disposed) return;
+        if (visual.isConnected) entry.seen = true;
+        else if (entry.seen) { release(); return; }
+        var rect = visual.getBoundingClientRect();
+        if (!visual.isConnected || rect.width < 2 || rect.height < 2) {
+          frame = requestAnimationFrame(attempt);
+          return;
+        }
         visual.innerHTML = "";
+        if (!mesh || !window.EmitRunViewer3D) {
+          visual.appendChild(partIcon(m));
+          attachPhoto();
+          return;
+        }
+        var c = el("canvas");
+        c.setAttribute("role", "img");
+        c.setAttribute("aria-label", (shape ? "Shape preview: " : "3D model: ") + (m.title || "part") + ". Drag to rotate.");
         visual.appendChild(c);
-        var v = window.EmitRunViewer3D.create(c, { focusModel: true, heroClean: true });
-        if (!v) { icon(); return; }
-        c._buyerViewer = v;
-        v.setShowOverhangs(false); v.setShowOpenEdges(false); v.setMesh(parsed);
+        viewer = window.EmitRunViewer3D.create(c, {
+          cardPreview: true,
+          color: shape ? shape.color : [0.96, 0.53, 0.20]
+        });
+        if (!viewer) return;
+        c._buyerViewer = viewer;
+        viewer.setShowOverhangs(false);
+        viewer.setShowOpenEdges(false);
+        viewer.setMesh(mesh);
+        viewer.redraw();
+        frame = requestAnimationFrame(function () { if (!disposed && viewer) viewer.redraw(); });
+
+        if (shape) visual.appendChild(el("span", "buyer-shape-label", "Shape preview"));
+        else if (typeof source === "string" && new URL(source).pathname.indexOf("/demo-models/") === 0) {
+          var credit = el("span", "buyer-preview-credit");
+          credit.appendChild(document.createTextNode("Ivan Marchand · "));
+          var license = el("a", null, "CC BY 4.0");
+          license.href = "https://creativecommons.org/licenses/by/4.0/";
+          license.target = "_blank"; license.rel = "noopener";
+          credit.appendChild(license);
+          visual.appendChild(credit);
+        }
         attachPhoto();
-      }).catch(function () { if (visual.isConnected) image(); });
-    } else if (m.licence === "home-print-only") icon();
-    else image();
+      }
+      frame = requestAnimationFrame(attempt);
+    }
+    if (source && window.EmitRunViewer3D) {
+      loadPreview(source).then(function (parsed) {
+        if (!disposed) start(parsed, false);
+      }).catch(function () {
+        if (!disposed) start(null, true);
+      });
+    } else start(null, true);
+    attachPhoto();
     return visual;
   }
 

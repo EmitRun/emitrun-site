@@ -219,6 +219,7 @@
 
   var desktopClose = action("×", "buyer-desktop-close", function () {
     restoreFileElements();
+    if (window.EmitRunReleasePartPreviews) window.EmitRunReleasePartPreviews(results);
     results.innerHTML = "";
     buyerStatus.textContent = "";
     buyerMode = "";
@@ -261,6 +262,7 @@
     target.appendChild(e);
   }
   function restoreFileElements() {
+    if (fileViewer) { fileViewer.dispose(); fileViewer = null; }
     moved.forEach(function (item) {
       if (item.marker.parentNode) {
         item.marker.parentNode.insertBefore(item.e, item.marker);
@@ -284,7 +286,7 @@
     showVisual();
   }
 
-  var fileRequest = false, fileSeq = 0;
+  var fileRequest = false, fileSeq = 0, fileViewer = null;
   var fileInput = document.getElementById("fileInput");
   var planCard = document.getElementById("planCard");
   var quoteChips = document.getElementById("quoteChips");
@@ -314,8 +316,17 @@
         var parsed = parseStl(buf);
         if (!parsed.rawTris.length) throw new Error("empty");
         if (window.EmitRunViewer3D) {
-          var v = window.EmitRunViewer3D.create(c, { focusModel: true, heroClean: true });
-          if (v) { v.setShowOverhangs(false); v.setShowOpenEdges(false); v.setMesh(parsed); }
+          var size = Math.max(parsed.dims[0], parsed.dims[1], parsed.dims[2]);
+          if (!isFinite(size) || size <= 0) throw new Error("empty");
+          var scale = 145 / size;
+          var previewMesh = {
+            rawTris: parsed.rawTris.map(function (t) { return t.map(function (q) { return [q[0] * scale, q[1] * scale, q[2] * scale]; }); }),
+            min: parsed.min.map(function (n) { return n * scale; }),
+            max: parsed.max.map(function (n) { return n * scale; }),
+            dims: parsed.dims.map(function (n) { return n * scale; })
+          };
+          var v = window.EmitRunViewer3D.create(c, { cardPreview: true });
+          if (v) { fileViewer = v; v.setShowOverhangs(false); v.setShowOpenEdges(false); v.setMesh(previewMesh); }
         }
       }).catch(function () {
         if (seq === fileSeq) stage.appendChild(make("p", "buyer-file-note", "A 3D preview isn't available for this file."));
