@@ -271,6 +271,11 @@
     if (window.EmitRunPhoto) {
       window.EmitRunPhoto.voice(data);
     } else {
+      if (data.not_a_part) {
+        output.appendChild(el("p", "", data.not_a_part.message || "This doesn't look like a broken household part. Please describe the broken part instead."));
+        idleControls();
+        return;
+      }
       var matches = data.matches || [];
       output.appendChild(el("p", "", matches.length ? "Matching parts:" : "No matching part page yet. Try editing the description."));
       var list = el("ul");

@@ -3,6 +3,9 @@
 import { checkSafety, safetyResponse } from "../_shared/safety.js";
 import { turnstileConfig } from "../_shared/turnstile.js";
 import { matchKeywords, requestUrl, PHOTO_LIMITS } from "./photo-match.js";
+import { searchParts } from "../_shared/parts-catalog.js";
+import { notAPart, clarifyingQuestion } from "../_shared/match-quality.js";
+import { logOutcomeLater } from "../_shared/match-outcomes.js";
 
 export const VOICE_LIMITS = Object.freeze({ visitorDaily: 10, maxSeconds: 30, maxBytes: 44 + 16000 * 2 * 30 });
 export const WHISPER_MODEL = "@cf/openai/whisper-large-v3-turbo";
@@ -12,16 +15,33 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), {
 });
 const unavailable = () => json({ ok: false, error: "Voice description is not available right now. Please type what's broken instead." }, 503);
 
-function resultFor(text) {
+function resultFor(text, context) {
   const transcript = String(text || "").replace(/\s+/g, " ").trim();
   const unsafe = checkSafety(transcript);
-  if (unsafe) return json(safetyResponse(unsafe), 422);
+  if (unsafe) {
+    logOutcomeLater(context, "unsafe", "voice", unsafe.category || "unsafe");
+    return json(safetyResponse(unsafe), 422);
+  }
   if (!transcript) return json({ ok: false, error: "We couldn't hear a description. Please try again or type what's broken." }, 422);
   // Spoken descriptions contain filler words; keep the full transcript for display and editing.
   const shown = transcript.slice(0, 600);
   const searchable = shown.replace(/\b(i|have|need|want|looking|for|the|this|that|there|here|lost|lost|just|please|can|you|help|make|made|get|got|some|something|thing|really|very|about|with|and|its|it's)\b/gi, " ");
-  const matches = matchKeywords(searchable, 6).filter(Boolean);
-  return json({ ok: true, voice: true, transcript: shown, description: shown.slice(0, 150), matches, closest: [], request_url: requestUrl(shown) });
+  const notPart = notAPart(shown);
+  if (notPart) {
+    logOutcomeLater(context, "not_a_part", "voice", shown);
+    return json({ ok: true, voice: true, transcript: shown, description: shown.slice(0, 150), not_a_part: notPart, matches: [], closest: [], request_url: requestUrl(shown) });
+  }
+  const scored = searchParts(searchable).slice(0, 6);
+  const matches = matchKeywords(searchable, 6).filter(Boolean).map((m) => {
+    const hit = scored.find((x) => x.part.slug === m.slug);
+    return { ...m, score: hit ? hit.score : 0 };
+  });
+  if (!matches.length) logOutcomeLater(context, "miss", "voice", shown);
+  const clarify = clarifyingQuestion(matches, { lowConfidence: matches.length > 1 && matches[0].score <= 2 });
+  if (clarify) logOutcomeLater(context, "clarify_asked", "voice", shown);
+  const body = { ok: true, voice: true, transcript: shown, description: shown.slice(0, 150), matches, closest: [], request_url: requestUrl(shown) };
+  if (clarify) body.clarify = clarify;
+  return json(body);
 }
 
 async function readForm(request) {
@@ -119,7 +139,7 @@ export async function onRequest(context) {
   const edited = form.get("text");
   if (typeof edited === "string") {
     if (edited.length > 600) return json({ ok: false, error: "Please shorten the description to 600 characters." }, 400);
-    return resultFor(edited);
+    return resultFor(edited, context);
   }
 
   const audio = form.get("audio");
@@ -149,7 +169,7 @@ export async function onRequest(context) {
     } finally {
       input.audio = "";
     }
-    return resultFor(result && result.text);
+    return resultFor(result && result.text, context);
   } catch (e) {
     return unavailable();
   } finally {

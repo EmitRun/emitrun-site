@@ -2,12 +2,17 @@
 // Searches with no match are counted anonymously (cleaned search words only).
 import { PARTS, PILOT_NOTE, searchParts } from "../_shared/parts-catalog.js";
 import { logSearchMissLater } from "../_shared/search-miss.js";
+import { checkSafety } from "../_shared/safety.js";
+import { notAPart, clarifyingQuestion, NOT_PART_MESSAGE } from "../_shared/match-quality.js";
+import { logOutcomeLater } from "../_shared/match-outcomes.js";
+import { PARTS as ALL_PARTS } from "../_shared/parts-catalog.js";
 
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export const NO_MATCH_TEXT = "We don't have this part page yet — tell us what you need";
 
-function page(q, matches) {
+function page(q, matches, extra) {
+  extra = extra || {};
   const shown = q.slice(0, 80);
   const title = "Part Search Results — EmitRun Local Manufacturing";
   const description = "Search EmitRun local manufacturing part pages for a broken or missing small part. Send a photo or model number, no 3D file needed.";
@@ -15,11 +20,31 @@ function page(q, matches) {
   if (!q.trim()) {
     body = `<p>Type a part, brand or model name to search, for example &ldquo;Bosch dishwasher rack wheel&rdquo;.</p>
   <p><a href="/parts/">See all parts</a></p>`;
+  } else if (extra.unsafe) {
+    body = `<div class="legal-banner" role="note">
+    <strong>${esc(extra.unsafe.title || "We can't make this one safely")}.</strong> ${esc(extra.unsafe.reason || "")} ${esc(extra.unsafe.suggestion || "")}
+  </div>
+  <p><a href="/parts/">See all parts</a></p>`;
+  } else if (extra.notPart) {
+    body = `<div class="legal-banner" role="note">
+    <strong>This doesn't look like a broken household part.</strong> ${esc(NOT_PART_MESSAGE)}
+  </div>
+  <p><a class="btn-primary" href="/parts/search">Describe the part instead</a></p>`;
   } else if (matches.length) {
     body = `<p>${matches.length} part ${matches.length === 1 ? "page" : "pages"} for &ldquo;${esc(shown)}&rdquo;:</p>
   <ul>
 ${matches.map((p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a>: ${esc(p.summary)}</li>`).join("\n")}
   </ul>`;
+    if (extra.clarify) {
+      const qParam = encodeURIComponent(q.slice(0, 80));
+      body += `<div class="legal-banner" role="group" aria-label="One quick question">
+    <strong>${esc(extra.clarify.question)}</strong>
+    <ul>
+${extra.clarify.options.map((o) => `      <li><a href="/parts/search?q=${qParam}&pick=${encodeURIComponent(o.slug)}">${esc(o.label)}</a></li>`).join("\n")}
+      <li><a href="/parts/search?q=${qParam}&none=1">${esc(extra.clarify.none)}</a></li>
+    </ul>
+  </div>`;
+    }
   } else {
     body = `<div class="legal-banner" role="note">
     <strong>${esc(NO_MATCH_TEXT)}.</strong> No part page matches &ldquo;${esc(shown)}&rdquo; yet. You can still describe the part: a photo and the model number are enough, no 3D file needed.
@@ -122,15 +147,46 @@ export async function onRequest(context) {
   if (request.method !== "GET" && request.method !== "HEAD") {
     return new Response("Use GET.", { status: 405, headers: { Allow: "GET, HEAD" } });
   }
-  const q = (new URL(request.url).searchParams.get("q") || "").slice(0, 200);
+  const url = new URL(request.url);
+  const q = (url.searchParams.get("q") || "").slice(0, 200);
+  const pick = (url.searchParams.get("pick") || "").slice(0, 80);
+  const none = url.searchParams.get("none") === "1";
   let matches = [];
+  let scored = [];
+  const extra = {};
   try {
-    matches = q.trim() ? searchParts(q).map(({ part }) => part) : [];
+    scored = q.trim() ? searchParts(q) : [];
+    matches = scored.map(({ part }) => part);
   } catch (e) {
     matches = [];
   }
-  const html = page(q, matches);
-  if (q.trim() && !matches.length) {
+  if (q.trim()) {
+    const unsafe = checkSafety(q);
+    const notPart = !unsafe && notAPart(q);
+    if (unsafe) {
+      extra.unsafe = unsafe;
+      matches = [];
+      logOutcomeLater(context, "unsafe", "typed", unsafe.category || "unsafe");
+    } else if (notPart) {
+      extra.notPart = notPart;
+      matches = [];
+      logOutcomeLater(context, "not_a_part", "typed", q);
+    } else if (pick && ALL_PARTS.some((p) => p.slug === pick)) {
+      const chosen = ALL_PARTS.find((p) => p.slug === pick);
+      matches = [chosen, ...matches.filter((p) => p.slug !== pick)];
+      logOutcomeLater(context, "clarify_chosen", "typed", chosen.name || pick);
+    } else if (none) {
+      logOutcomeLater(context, "clarify_none", "typed", q);
+    } else if (matches.length > 1) {
+      const clarify = clarifyingQuestion(scored.slice(0, 3).map(({ part, score }) => ({ slug: part.slug, title: part.title, name: part.name, score })), { lowConfidence: scored[0] && scored[0].score <= 2 });
+      if (clarify) {
+        extra.clarify = clarify;
+        logOutcomeLater(context, "clarify_asked", "typed", q);
+      }
+    }
+  }
+  const html = page(q, matches, extra);
+  if (q.trim() && !matches.length && !extra.unsafe && !extra.notPart) {
     try { await logSearchMissLater(context, q, "web"); } catch (e) {}
   }
   return new Response(request.method === "HEAD" ? null : html, {

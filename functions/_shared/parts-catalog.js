@@ -3,7 +3,9 @@
 export const PILOT_NOTE =
   "EmitRun is an invite-only, unpaid early-access pilot. A request is an expression of interest only: no order is placed, nothing is printed or charged, and every request gets a human feasibility review.";
 
-export const PARTS = [
+import { EXTRA_PARTS } from "./parts-catalog-extra.js";
+
+const BASE_PARTS = [
   {
     slug: "appliance-knob",
     name: "Appliance knob",
@@ -1862,6 +1864,8 @@ export const PARTS = [
     "caution": "For everyday bags and backpacks only — never for climbing, child seats, car harnesses or safety gear."
   }
 ];
+
+export const PARTS = BASE_PARTS.concat(EXTRA_PARTS);
 
 // Curated links only: model files and images remain on their original sites.
 const PUBLIC_MODELS = {

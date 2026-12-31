@@ -166,6 +166,18 @@
     lastData = data;
     results.innerHTML = "";
     if (data.unsafe) { showUnsafe(data.unsafe); return; }
+    if (data.not_a_part) {
+      var np = el("div", "pm-card");
+      np.setAttribute("role", "status");
+      np.appendChild(el("p", "pm-final-title", data.not_a_part.title || "This doesn't look like a broken part"));
+      np.appendChild(el("p", "pm-card-model", data.not_a_part.message || ""));
+      var desc = el("a", "btn-primary", "Describe the part instead");
+      desc.href = "/parts/search";
+      np.appendChild(desc);
+      results.appendChild(np);
+      say("This doesn't look like a broken household part.");
+      return;
+    }
     var matches = data.matches || [];
     var closest = !matches.length && Array.isArray(data.closest) ? data.closest : [];
     var list = matches.length ? matches : closest;
@@ -212,6 +224,48 @@
       cards.appendChild(card);
     });
     if (list.length) results.appendChild(cards);
+    if (data.clarify && data.clarify.options && data.clarify.options.length > 1 && !data._clarified) {
+      var box = el("div", "pm-card pm-clarify");
+      box.setAttribute("role", "group");
+      box.setAttribute("aria-label", "One quick question");
+      box.appendChild(el("p", "pm-final-title", data.clarify.question));
+      var source = data.voice ? "voice" : "photo";
+      function report(kind, label) {
+        try {
+          var fd = new FormData();
+          fd.append("kind", kind);
+          fd.append("source", source);
+          fd.append("label", String(label || "").slice(0, 80));
+          fetch("/api/match-outcome", { method: "POST", body: fd });
+        } catch (e) {}
+      }
+      data.clarify.options.forEach(function (o) {
+        var b = el("button", "btn-ghost", o.label);
+        b.type = "button";
+        b.addEventListener("click", function () {
+          report("clarify_chosen", o.label || o.slug);
+          var copy = {};
+          for (var k in data) copy[k] = data[k];
+          var pool = (data.matches && data.matches.length ? data.matches : data.closest) || [];
+          var chosen = pool.filter(function (m) { return m.slug === o.slug; });
+          var rest = pool.filter(function (m) { return m.slug !== o.slug; });
+          copy.matches = chosen.concat(rest);
+          copy.closest = [];
+          copy._clarified = true;
+          copy.clarify = null;
+          show(copy);
+        });
+        box.appendChild(b);
+      });
+      var noneBtn = el("button", "btn-ghost", data.clarify.none || "None of these");
+      noneBtn.type = "button";
+      noneBtn.addEventListener("click", function () {
+        report("clarify_none", data.description || "");
+        box.remove();
+      });
+      box.appendChild(noneBtn);
+      results.insertBefore(box, cards);
+    }
 
     var none = el("button", matches.length ? "btn-ghost pm-none" : "btn-primary pm-none", data.voice ? "None of these \u2014 request this part" : "None of these \u2014 request with my photo");
     none.type = "button";

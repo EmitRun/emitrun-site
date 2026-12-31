@@ -4,6 +4,8 @@ import { checkPhotoSafety, stripUnsafeWord } from "../_shared/safety.js";
 import { PARTS, searchParts } from "../_shared/parts-catalog.js";
 import { embedPhoto, rankByPictureDetailed, partCard, candidateSlugs } from "../_shared/picture-match.js";
 import { logPhotoMissLater } from "../_shared/wanted.js";
+import { notAPart, clarifyingQuestion } from "../_shared/match-quality.js";
+import { logOutcomeLater } from "../_shared/match-outcomes.js";
 import { encodeInt16, loadLearnedVectors } from "../_shared/learned.js";
 import { turnstileConfig } from "../_shared/turnstile.js";
 import { isEmail, MAIL_LIMITS } from "../_shared/notify.js";
@@ -193,7 +195,13 @@ export async function onRequest(context) {
   const unsafe = checkPhotoSafety(keywords);
   if (unsafe) {
     const description = keywords;
+    logOutcomeLater(context, "unsafe", "photo", unsafe.category || "unsafe");
     return json({ ok: true, description: description || "a part we could not describe", matches: [], unsafe, emailed: false });
+  }
+  const notPart = notAPart(keywords);
+  if (notPart) {
+    logOutcomeLater(context, "not_a_part", "photo", keywords);
+    return json({ ok: true, not_a_part: notPart, description: keywords, matches: [], closest: [], emailed: false });
   }
   // Picture ranking when the embedding worked; otherwise the earlier keyword-only matching.
   const pictureRanked = Boolean(photoVec);
@@ -217,7 +225,11 @@ export async function onRequest(context) {
     closest = matches;
   }
   // Every photo without a match is counted on the public Wanted parts board (short label only, no photo).
-  if (matches.length === 0 && keywords) logPhotoMissLater(context, keywords);
+  if (matches.length === 0 && keywords) {
+    logPhotoMissLater(context, keywords);
+    logOutcomeLater(context, "miss", "photo", keywords);
+  }
+  const clarify = clarifyingQuestion((matches.length ? matches : closest).map((m) => ({ slug: m.slug, title: m.title, name: m.name, score: m.score })), { lowConfidence: pictureRanked && matches.length === 0 && closest.length > 1 });
   let note = "";
   if (/\b(cable|cord|wire|charger|lightning|usb|usb-c)\b/i.test(keywords)) {
     note = "The cable itself cannot be 3D printed, but a local maker can print a snap-on cable protector or strain relief sleeve.";
@@ -233,6 +245,10 @@ export async function onRequest(context) {
   }
   const body = { ok: true, description: keywords || "a part we could not describe", matches, closest: matches.length ? [] : closest, no_match: pictureRanked && matches.length === 0, request_url: requestUrl(keywords || "Photo request"), emailed };
   if (note) body.note = note;
+  if (clarify) {
+    body.clarify = clarify;
+    logOutcomeLater(context, "clarify_asked", "photo", keywords);
+  }
   // The photo's fingerprint goes back to the browser so a confirmed "Make this part" request can teach the matcher.
   if (photoVec && photoVec.length === 768) {
     try { body.learn_vec = encodeInt16(Array.from(photoVec, Number)); } catch (e) {}
