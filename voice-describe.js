@@ -346,6 +346,11 @@
         field.form.submit();
         return;
       }
+      if (field && field.id === "heroDescribeInput" && window.EmitRunPhoto && window.EmitRunPhoto.searching) {
+        sayMic("");
+        searchHeroDescription(text, note);
+        return;
+      }
       sayMic("Looking for matching parts…");
       var fd = new FormData();
       fd.append("text", text.slice(0, 600));
@@ -433,21 +438,37 @@
   });
 
   var describeForm = document.getElementById("heroDescribeBox");
+  var describeSeq = 0;
+  function searchHeroDescription(text, note) {
+    var seq = ++describeSeq;
+    if (note) note.textContent = "";
+    var began = window.EmitRunPhoto.searching(text);
+    var fd = new FormData();
+    fd.append("text", text.slice(0, 600));
+    fetch(url, { method: "POST", body: fd }).then(function (r) { return r.json(); }).then(function (d) {
+      var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var wait = reduced ? 0 : Math.max(0, 600 - (Date.now() - began));
+      setTimeout(function () {
+        if (seq !== describeSeq) return;
+        window.EmitRunPhoto.searchDone();
+        if (d && (d.unsafe || d.ok) && window.EmitRunPhoto) { window.EmitRunPhoto.voice(d); return; }
+        window.EmitRunPhoto.searchFail((d && d.error) || "Search is not available right now.");
+      }, wait);
+    }).catch(function () {
+      if (seq === describeSeq) window.EmitRunPhoto.searchFail("Search is not available right now.");
+    });
+  }
   if (describeForm) describeForm.addEventListener("submit", function (e) {
     e.preventDefault();
     var field = document.getElementById("heroDescribeInput");
     var text = field && field.value.trim();
     var note = document.querySelector("[data-mic-status]");
-    if (!text) { if (note) note.textContent = "Please describe the broken part."; return; }
-    if (note) note.textContent = "Looking for matching parts…";
-    var fd = new FormData();
-    fd.append("text", text.slice(0, 600));
-    fetch(url, { method: "POST", body: fd }).then(function (r) { return r.json(); }).then(function (d) {
-      if (note) note.textContent = "";
-      if (d && d.unsafe) { unsafeResult(d.unsafe); box.hidden = false; return; }
-      if (d && d.ok && window.EmitRunPhoto) { window.EmitRunPhoto.voice(d); return; }
-      if (note) note.textContent = (d && d.error) || "Search is not available right now.";
-    }).catch(function () { if (note) note.textContent = "Search is not available right now."; });
+    if (!text) {
+      if (window.EmitRunPhoto && window.EmitRunPhoto.searchFail) window.EmitRunPhoto.searchFail("Please describe the broken part.");
+      else if (note) note.textContent = "Please describe the broken part.";
+      return;
+    }
+    if (window.EmitRunPhoto && window.EmitRunPhoto.searching) { searchHeroDescription(text, note); return; }
   });
 
   window.EmitRunVoice = { close: close };

@@ -26,15 +26,24 @@
     history.replaceState(history.state, "", url.pathname + url.search + url.hash);
   }
 
+  var buyerMode = "";
+  var sheetClosed = false;
   function showVisual() {
     var demo = document.getElementById("heroVisualDemo");
     var result = document.getElementById("heroVisualResult");
     var maker = document.getElementById("heroVisualMaker");
+    var visual = document.getElementById("heroVisual");
     if (!demo) return;
-    var hasResult = result && result.childNodes.length > 0;
+    var hasResult = !!buyerMode;
     maker.hidden = side !== "maker";
     demo.hidden = side === "maker" || hasResult;
     result.hidden = side === "maker" || !hasResult;
+    var sheet = side === "buyer" && hasResult && !sheetClosed && !window.matchMedia("(min-width: 960px)").matches;
+    visual.classList.toggle("buyer-sheet-open", sheet);
+    var backdrop = document.getElementById("buyerSheetBackdrop");
+    if (backdrop) backdrop.hidden = !sheet;
+    var reopen = document.getElementById("buyerReopen");
+    if (reopen) reopen.hidden = !(side === "buyer" && hasResult && sheetClosed && !window.matchMedia("(min-width: 960px)").matches);
   }
 
   function setSide(next, updateUrl) {
@@ -86,11 +95,10 @@
   });
 
   var drop = document.getElementById("heroDropFile");
+  var heroFileRequested = false;
   if (drop) drop.addEventListener("click", function () {
-    var quote = document.getElementById("quote");
-    if (quote) quote.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
     var input = document.getElementById("fileInput");
-    if (input) input.click();
+    if (input) { heroFileRequested = true; input.click(); }
   });
 
   setSide(wantedSide(), false);
@@ -165,71 +173,315 @@
   ensureViewer();
   if (desktop.addEventListener) desktop.addEventListener("change", ensureViewer);
 
-  function showUserMesh(parsed, label) {
-    var result = document.getElementById("heroVisualResult");
-    if (!result || !parsed || !parsed.rawTris) return;
-    result.hidden = false;
-    result.innerHTML = "";
-    var c = document.createElement("canvas");
-    c.width = 520; c.height = 400;
-    c.setAttribute("aria-label", label || "Your 3D file");
-    var stage = document.createElement("div");
-    stage.className = "hero-visual-stage";
-    stage.appendChild(c);
-    result.appendChild(stage);
-    var p = document.createElement("p");
-    p.className = "hero-visual-caption";
-    p.textContent = label || "Your 3D file";
-    result.appendChild(p);
-    if (window.EmitRunViewer3D) {
-      var v = window.EmitRunViewer3D.create(c, { focusModel: true, heroClean: true });
-      if (v) { v.setShowOverhangs(false); v.setShowOpenEdges(false); v.setMesh(parsed); }
-    }
-    showVisual();
-  }
+  window.EmitRunParseStl = parseStl;
 
-  function showUserMatch() {
-    var results = document.getElementById("photoMatchResults");
-    var result = document.getElementById("heroVisualResult");
-    if (!results || !result || side !== "buyer") return;
-    var title = results.querySelector(".pm-card-title");
-    if (!title) return;
-    if (result.querySelector("canvas")) return;
-    result.innerHTML = "";
-    var p = document.createElement("p");
-    p.className = "hero-visual-caption";
-    p.textContent = "Part found: " + title.textContent;
-    result.appendChild(p);
-    var note = document.createElement("p");
-    note.className = "hero-visual-credit";
-    note.textContent = "Your matches are listed under the photo button.";
-    result.appendChild(note);
-    showVisual();
-  }
-
+  /* All buyer results stay in the right card, or in a bottom sheet on smaller screens. */
+  var result = document.getElementById("heroVisualResult");
   var results = document.getElementById("photoMatchResults");
-  if (results && window.MutationObserver) {
-    new MutationObserver(showUserMatch).observe(results, { childList: true, subtree: true });
+  var buyerStatus = document.getElementById("photoMatchStatus");
+  var visual = document.getElementById("heroVisual");
+  var photoPane = document.createElement("div");
+  var filePane = document.createElement("div");
+  photoPane.className = "buyer-photo-pane";
+  filePane.className = "buyer-file-pane";
+  filePane.hidden = true;
+
+  function make(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function action(text, cls, fn) {
+    var b = make("button", cls, text);
+    b.type = "button";
+    b.addEventListener("click", fn);
+    return b;
   }
 
+  var sheetHead = make("div", "buyer-sheet-head");
+  var handle = make("div", "buyer-sheet-handle");
+  handle.setAttribute("aria-hidden", "true");
+  sheetHead.appendChild(handle);
+  var sheetTitle = make("span", "buyer-sheet-title", "Your part");
+  sheetHead.appendChild(sheetTitle);
+  var lastFocus = null;
+  function closeSheet() {
+    sheetClosed = true;
+    visual.style.removeProperty("transform");
+    showVisual();
+    var restore = lastFocus && lastFocus.isConnected && !result.contains(lastFocus) ? lastFocus : document.getElementById("heroDescribeToggle");
+    if (restore) restore.focus({ preventScroll: true });
+  }
+  var close = action("×", "buyer-sheet-close", closeSheet);
+  close.setAttribute("aria-label", "Close results");
+  sheetHead.appendChild(close);
+
+  var desktopClose = action("×", "buyer-desktop-close", function () {
+    restoreFileElements();
+    results.innerHTML = "";
+    buyerStatus.textContent = "";
+    buyerMode = "";
+    showVisual();
+  });
+  desktopClose.setAttribute("aria-label", "Close results");
+  result.appendChild(desktopClose);
+
+  result.appendChild(sheetHead);
+  if (buyerStatus) photoPane.appendChild(buyerStatus);
+  if (results) photoPane.appendChild(results);
+  var photoTurnstile = document.getElementById("photoMatchTurnstile");
+  if (photoTurnstile) photoPane.appendChild(photoTurnstile);
+  result.appendChild(photoPane);
+  result.appendChild(filePane);
+
+  var backdrop = make("div", "buyer-sheet-backdrop");
+  backdrop.id = "buyerSheetBackdrop";
+  backdrop.hidden = true;
+  backdrop.addEventListener("click", closeSheet);
+  document.body.appendChild(backdrop);
+
+  var reopen = action("Show results", "hero-text-link buyer-reopen", function () {
+    sheetClosed = false;
+    showVisual();
+  });
+  reopen.id = "buyerReopen";
+  reopen.hidden = true;
+  partPanel.insertBefore(reopen, partPanel.querySelector(".pay-note"));
+
+  var moved = [];
+  function moveInto(e, target) {
+    if (!e) return;
+    for (var i = 0; i < moved.length; i++) {
+      if (moved[i].e === e) { target.appendChild(e); return; }
+    }
+    var marker = document.createComment("original position");
+    e.parentNode.insertBefore(marker, e);
+    moved.push({ e: e, marker: marker });
+    target.appendChild(e);
+  }
+  function restoreFileElements() {
+    moved.forEach(function (item) {
+      if (item.marker.parentNode) {
+        item.marker.parentNode.insertBefore(item.e, item.marker);
+        item.marker.remove();
+      }
+    });
+    moved = [];
+    fileRequest = false;
+  }
+
+  function openMode(mode) {
+    if (!visual.classList.contains("buyer-sheet-open")) lastFocus = document.activeElement;
+    if (mode !== buyerMode && mode === "photo") restoreFileElements();
+    buyerMode = mode;
+    sheetClosed = false;
+    photoPane.hidden = mode !== "photo";
+    filePane.hidden = mode !== "file";
+    result.classList.toggle("is-file", mode === "file");
+    result.scrollTop = 0;
+    if (side !== "buyer") setSide("buyer", true);
+    showVisual();
+  }
+
+  var fileRequest = false, fileSeq = 0;
   var fileInput = document.getElementById("fileInput");
+  var planCard = document.getElementById("planCard");
+  var quoteChips = document.getElementById("quoteChips");
+  var formBuyer = document.getElementById("formBuyer");
+  var intakeConfirm = document.getElementById("intakeConfirm");
+
+  function showFile(f) {
+    if (!f) return;
+    restoreFileElements();
+    var seq = ++fileSeq;
+    filePane.innerHTML = "";
+    openMode("file");
+    var stage = make("div", "hero-visual-stage buyer-file-stage");
+    var name = make("p", "hero-visual-caption", "Your file: " + f.name);
+    var c = make("canvas");
+    c.width = 520; c.height = 400;
+    c.setAttribute("aria-label", "Your file: " + f.name);
+    stage.appendChild(c);
+    filePane.appendChild(stage);
+    filePane.appendChild(name);
+    moveInto(planCard, filePane);
+    moveInto(quoteChips, filePane);
+
+    if (/\.stl$/i.test(f.name) && f.size > 0 && f.size <= 26214400) {
+      f.arrayBuffer().then(function (buf) {
+        if (seq !== fileSeq || buyerMode !== "file") return;
+        var parsed = parseStl(buf);
+        if (!parsed.rawTris.length) throw new Error("empty");
+        if (window.EmitRunViewer3D) {
+          var v = window.EmitRunViewer3D.create(c, { focusModel: true, heroClean: true });
+          if (v) { v.setShowOverhangs(false); v.setShowOpenEdges(false); v.setMesh(parsed); }
+        }
+      }).catch(function () {
+        if (seq === fileSeq) stage.appendChild(make("p", "buyer-file-note", "A 3D preview isn't available for this file."));
+      });
+    } else {
+      c.hidden = true;
+      stage.appendChild(make("p", "buyer-file-note", "Your file is checked privately in your browser."));
+    }
+  }
+
+  function showFileRequest() {
+    var request = filePane.querySelector(".buyer-file-request");
+    if (!request) {
+      request = make("div", "buyer-file-request");
+      var back = action("← Back to file", "pm-back", function () {
+        request.hidden = true;
+        Array.prototype.forEach.call(filePane.children, function (e) {
+          if (e !== request) e.hidden = false;
+        });
+        result.scrollTop = 0;
+      });
+      request.appendChild(back);
+      request.appendChild(make("p", "buyer-question", "Request this part"));
+      filePane.appendChild(request);
+    }
+    moveInto(formBuyer, request);
+    moveInto(intakeConfirm, request);
+    formBuyer.classList.remove("hidden");
+    Array.prototype.forEach.call(filePane.children, function (e) {
+      if (e !== request) e.hidden = true;
+    });
+    request.hidden = false;
+    result.scrollTop = 0;
+    window.dispatchEvent(new Event("resize"));
+  }
+
+  window.EmitRunBuyerStage = {
+    photo: function () { if (buyerMode !== "photo") openMode("photo"); },
+    takeFileRequest: function () {
+      if (buyerMode !== "file" || !fileRequest) return false;
+      return true;
+    },
+    fileRequest: function () {
+      fileRequest = true;
+      showFileRequest();
+    }
+  };
+
+  // Restore the shared intake form when the user opens the original intake section.
+  document.addEventListener("click", function (e) {
+    var a = e.target.closest && e.target.closest("[data-intake-tab]");
+    if (a && buyerMode === "file" && formBuyer && filePane.contains(formBuyer)) {
+      restoreFileElements();
+      buyerMode = "";
+      showVisual();
+    }
+  }, true);
+
   if (fileInput) fileInput.addEventListener("change", function () {
     var f = fileInput.files && fileInput.files[0];
-    if (!f || !/\.stl$/i.test(f.name)) return;
-    f.arrayBuffer().then(function (buf) { showUserMesh(parseStl(buf), "Your file: " + f.name); });
+    var fromHero = heroFileRequested;
+    heroFileRequested = false;
+    if (!f) return;
+    if (fromHero) showFile(f);
+  }, true);
+  // Reset the hero flag if the user opens the lower upload controls or cancels the picker.
+  ["browseBtn", "nonStlUploadBtn"].forEach(function (id) {
+    var b = document.getElementById(id);
+    if (b) b.addEventListener("click", function () { heroFileRequested = false; }, true);
   });
-  var zone = document.getElementById("dropzone");
-  if (zone) zone.addEventListener("drop", function (e) {
-    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-    if (!f || !/\.stl$/i.test(f.name)) return;
-    f.arrayBuffer().then(function (buf) { showUserMesh(parseStl(buf), "Your file: " + f.name); });
+  if (fileInput) fileInput.addEventListener("cancel", function () { heroFileRequested = false; });
+
+  hero.addEventListener("drop", function (e) {
+    if (!e.dataTransfer || !e.dataTransfer.files || !e.dataTransfer.files.length) return;
+    var f = e.dataTransfer.files[0];
+    if (!/\.(stl|3mf|step|stp)$/i.test(f.name) || !fileInput) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    hero.classList.remove("is-dropping");
+    try {
+      var transfer = new DataTransfer();
+      transfer.items.add(f);
+      fileInput.files = transfer.files;
+      heroFileRequested = true;
+      fileInput.dispatchEvent(new Event("change", { bubbles: true }));
+    } catch (err) {
+      showFile(f);
+    }
+  }, true);
+
+  filePane.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("#sendPlanBtn")) fileRequest = true;
+  }, true);
+
+  if (intakeConfirm && window.MutationObserver) {
+    new MutationObserver(function () {
+      if (buyerMode === "file" && filePane.contains(intakeConfirm) && !intakeConfirm.classList.contains("hidden")) {
+        formBuyer.classList.add("hidden");
+        result.scrollTop = 0;
+      }
+    }).observe(intakeConfirm, { attributes: true, attributeFilter: ["class"] });
+  }
+
+  var hadContent = false;
+  function buyerChanged(mutations) {
+    var content = !!(results && results.childNodes.length) || !!(buyerStatus && buyerStatus.textContent.trim());
+    if (content) {
+      var added = mutations && mutations.some(function (m) {
+        return m.addedNodes && m.addedNodes.length && (m.target === results || m.target === buyerStatus);
+      });
+      if (buyerMode !== "photo" || !hadContent || (added && sheetClosed)) openMode("photo");
+      else if (added && mutations.some(function (m) { return m.target === results; })) result.scrollTop = 0;
+    }
+    hadContent = content;
+  }
+  if (window.MutationObserver && results && buyerStatus) {
+    var observer = new MutationObserver(buyerChanged);
+    observer.observe(results, { childList: true });
+    observer.observe(buyerStatus, { childList: true, characterData: true, subtree: true });
+  }
+
+  var dragY = null;
+  sheetHead.addEventListener("pointerdown", function (e) {
+    if (!visual.classList.contains("buyer-sheet-open") || e.target.closest("button")) return;
+    dragY = e.clientY;
+    sheetHead.setPointerCapture(e.pointerId);
   });
+  sheetHead.addEventListener("pointermove", function (e) {
+    if (dragY === null) return;
+    visual.style.transform = "translateY(" + Math.max(0, e.clientY - dragY) + "px)";
+  });
+  function finishDrag(e) {
+    if (dragY === null) return;
+    var delta = e.clientY - dragY;
+    dragY = null;
+    visual.style.removeProperty("transform");
+    if (delta > 70) closeSheet();
+  }
+  sheetHead.addEventListener("pointerup", finishDrag);
+  sheetHead.addEventListener("pointercancel", function () {
+    dragY = null;
+    visual.style.removeProperty("transform");
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && visual.classList.contains("buyer-sheet-open")) {
+      e.stopImmediatePropagation();
+      closeSheet();
+    }
+  }, true);
+  window.matchMedia("(min-width: 960px)").addEventListener("change", showVisual);
+  showVisual();
+
   /* Keep the next section below the first desktop screen. */
   function fitFirstScreen() {
     if (desktop.matches) {
       var top = hero.getBoundingClientRect().top + window.scrollY;
-      hero.style.minHeight = Math.ceil(window.innerHeight - top) + "px";
-    } else hero.style.removeProperty("min-height");
+      var height = Math.ceil(window.innerHeight - top);
+      hero.style.minHeight = height + "px";
+      var hs = getComputedStyle(hero);
+      var available = height - parseFloat(hs.paddingTop) - parseFloat(hs.paddingBottom);
+      hero.querySelector(".hero-layout").style.height = Math.max(460, available) + "px";
+    } else {
+      hero.style.minHeight = "";
+      hero.style.removeProperty("min-height");
+      hero.querySelector(".hero-layout").style.removeProperty("height");
+    }
   }
   fitFirstScreen();
   window.addEventListener("resize", fitFirstScreen);

@@ -433,23 +433,10 @@
 
   function scan() {
     results.innerHTML = "";
-    var wrap = el("div", "printer-scan");
-    var frame = el("div", "printer-scan-frame");
-    if (preview) frame.appendChild(photo(""));
-    var line = el("div", "printer-scan-line");
-    line.setAttribute("aria-hidden", "true");
-    frame.appendChild(line);
-    ["tl", "tr", "bl", "br"].forEach(function (c) {
-      var corner = el("span", "printer-corner " + c);
-      corner.setAttribute("aria-hidden", "true");
-      frame.appendChild(corner);
-    });
-    wrap.appendChild(frame);
-    var steps = el("ol", "pm-steps");
-    ["Finding the brand…", "Reading the model…", "Matching specs…"].forEach(function (t, i) {
-      steps.appendChild(el("li", i === 0 ? "is-active" : "", t));
-    });
-    wrap.appendChild(steps);
+    var photoImg = preview ? photo("") : null;
+    var wrap = window.EmitRunScan(photoImg ? photoImg.src : null, ["Finding the brand…", "Reading the model…", "Matching specs…"], "Your printer photo");
+    var frame = wrap.querySelector(".printer-scan-frame");
+    var steps = wrap.querySelector(".pm-steps");
     results.appendChild(wrap);
     var index = 0;
     var interval = setInterval(function () {

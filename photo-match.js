@@ -125,29 +125,302 @@
       }).catch(function () { return ""; });
   }
 
-  /* Step 1: scanning feedback */
+  /* Shared scanning component for buyer photos, descriptions and printer photos. */
+  function scanComponent(src, labels, alt, text) {
+    var wrap = el("div", "printer-scan");
+    var frame = el("div", "printer-scan-frame");
+    if (src) {
+      var img = el("img");
+      img.src = src; img.alt = alt || "Your photo";
+      frame.appendChild(img);
+    } else if (text != null) {
+      frame.appendChild(el("p", "scan-description", text || "Searching…"));
+    }
+    var line = el("div", "printer-scan-line");
+    line.setAttribute("aria-hidden", "true");
+    frame.appendChild(line);
+    ["tl", "tr", "bl", "br"].forEach(function (c) {
+      var corner = el("span", "printer-corner " + c);
+      corner.setAttribute("aria-hidden", "true");
+      frame.appendChild(corner);
+    });
+    wrap.appendChild(frame);
+    var steps = el("ol", "pm-steps");
+    labels.forEach(function (t, i) { steps.appendChild(el("li", i === 0 ? "is-active" : "", t)); });
+    wrap.appendChild(steps);
+    return wrap;
+  }
   function scanning() {
     results.innerHTML = "";
     say("");
-    var wrap = el("div", "pm-scan");
-    var frame = el("div", "pm-scan-frame");
-    var img = el("img", "pm-thumb");
-    img.src = photoUrl;
-    img.alt = "Your photo";
-    frame.appendChild(img);
-    frame.appendChild(el("div", "pm-scan-line"));
-    wrap.appendChild(frame);
-    var steps = el("ol", "pm-steps");
-    ["Looking at your part\u2026", "Searching the catalog\u2026"].forEach(function (t, i) {
-      var li = el("li", i === 0 ? "is-active" : "", t);
-      steps.appendChild(li);
-    });
-    wrap.appendChild(steps);
+    var wrap = scanComponent(photoUrl, ["Looking at your part…", "Searching the catalog…", "Choosing the best matches…"], "Your photo");
     results.appendChild(wrap);
-    return setTimeout(function () {
-      var lis = steps.querySelectorAll("li");
-      if (lis.length === 2) { lis[0].className = "is-done"; lis[1].className = "is-active"; }
-    }, 1400);
+    var index = 0;
+    var interval = setInterval(function () {
+      if (!wrap.isConnected || index >= 2) { clearInterval(interval); return; }
+      index++;
+      Array.prototype.forEach.call(wrap.querySelectorAll(".pm-steps li"), function (li, i) {
+        li.className = i < index ? "is-done" : i === index ? "is-active" : "";
+      });
+    }, 700);
+    return interval;
+  }
+  window.EmitRunScan = scanComponent;
+
+  var matchIndex = 0, searchSequence = 0;
+  function smallButton(label, cls, fn) {
+    var b = el("button", cls, label);
+    b.type = "button";
+    b.addEventListener("click", fn);
+    return b;
+  }
+  function partIcon(m) {
+    var ns = "http://www.w3.org/2000/svg";
+    var text = String((m && (m.slug || "")) + " " + (m && m.title || "")).toLowerCase();
+    var paths, kind = "";
+    function has(words) { return words.some(function (w) { return text.indexOf(w) >= 0; }); }
+    if (has(["knob", "dial", "button"])) {
+      kind = "knob";
+      paths = ["M20 32a12 12 0 1 0 24 0a12 12 0 1 0-24 0", "M32 23v9", "M12 32a20 20 0 1 0 40 0a20 20 0 1 0-40 0", "M32 5v4", "M56 32h4", "M4 32h4", "M32 56v4"];
+    } else if (has(["wheel", "gear", "roller"])) {
+      paths = ["M24 32a8 8 0 1 0 16 0a8 8 0 1 0-16 0", "M28 6h8l3 9 9-3 6 6-3 9 8 3v8l-8 3 3 9-6 6-9-3-3 8h-8l-3-8-9 3-6-6 3-9-8-3v-8l8-3-3-9 6-6 9 3z"];
+    } else if (has(["cable", "cord", "charger", "usb"])) {
+      paths = ["M20 8h24v16H20z", "M25 8V3", "M39 8V3", "M16 24h32v10H16z", "M32 34v10c0 16 20 16 20 0"];
+    } else if (has(["clip", "bracket", "hook", "hinge", "latch"])) {
+      paths = ["M14 12h14v28h22v14H14z", "M20 12V8h20", "M40 20h12v12", "M22 46h2", "M40 46h2"];
+    } else if (has(["battery", "cover", "cap", "lid"])) {
+      paths = ["M20 14h24v5h5v39H15V19h5z", "M26 9h12v5", "M24 37h16", "M32 29v16"];
+    } else if (has(["comb", "brush"])) {
+      paths = ["M10 16h44v14H10z", "M14 30v20", "M23 30v20", "M32 30v20", "M41 30v20", "M50 30v20"];
+    } else {
+      paths = ["M32 8l22 12v24L32 56 10 44V20z", "M10 20l22 12 22-12", "M32 32v24"];
+    }
+    var svg = document.createElementNS(ns, "svg");
+    svg.setAttribute("viewBox", "0 0 64 64");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("class", "buyer-part-icon");
+    paths.forEach(function (d) {
+      var path = document.createElementNS(ns, "path");
+      path.setAttribute("d", d);
+      svg.appendChild(path);
+    });
+    return svg;
+  }
+
+  function localAsset(url) {
+    if (typeof url !== "string" || !url) return "";
+    if (url.indexOf("data:image/") === 0) return url;
+    try {
+      var u = new URL(url, location.origin);
+      return u.origin === location.origin ? u.href : "";
+    } catch (e) { return ""; }
+  }
+
+  function releaseViewers(container) {
+    Array.prototype.forEach.call(container.querySelectorAll("canvas"), function (c) {
+      if (c._buyerViewer) c._buyerViewer.setSpinning(false);
+    });
+  }
+
+  function partVisual(m) {
+    var visual = el("div", "buyer-match-visual");
+    function icon() {
+      visual.innerHTML = "";
+      visual.appendChild(partIcon(m));
+      attachPhoto();
+    }
+    function attachPhoto() {
+      if (photoUrl) {
+        var thumb = el("img", "buyer-match-photo");
+        thumb.src = photoUrl; thumb.alt = "Your photo";
+        if (!visual.querySelector(".buyer-match-photo")) visual.appendChild(thumb);
+      }
+    }
+    function image() {
+      var src = localAsset(m.image || m.image_url || (m.model && (m.model.image || m.model.image_url)));
+      if (!src) { icon(); return; }
+      visual.innerHTML = "";
+      var img = el("img", "buyer-match-image");
+      img.src = src; img.alt = m.title;
+      img.addEventListener("error", icon);
+      visual.appendChild(img);
+      attachPhoto();
+    }
+    var stl = m.licence === "home-print-only" ? "" : localAsset(m.stl);
+    if (stl && window.EmitRunViewer3D) {
+      icon();
+      fetch(stl).then(function (res) {
+        if (!res.ok) throw new Error("model");
+        return res.arrayBuffer();
+      }).then(function (buf) {
+        if (!visual.isConnected) return;
+        var parsed = window.EmitRunParseStl && window.EmitRunParseStl(buf);
+        if (!parsed || !parsed.rawTris.length) throw new Error("model");
+        var c = el("canvas");
+        c.setAttribute("aria-label", "3D model: " + m.title);
+        visual.innerHTML = "";
+        visual.appendChild(c);
+        var v = window.EmitRunViewer3D.create(c, { focusModel: true, heroClean: true });
+        if (!v) { icon(); return; }
+        c._buyerViewer = v;
+        v.setShowOverhangs(false); v.setShowOpenEdges(false); v.setMesh(parsed);
+        attachPhoto();
+      }).catch(function () { if (visual.isConnected) image(); });
+    } else if (m.licence === "home-print-only") icon();
+    else image();
+    return visual;
+  }
+
+  function sourceBadge(m) {
+    var model = m.model;
+    var official = m.official || String(m.slug || "").indexOf("official-") === 0 || (model && String(model.title || "").indexOf("Official") === 0);
+    var label;
+    if (m.licence === "home-print-only") label = "Print it yourself" + (model && model.license ? " · " + model.license : " · Home printing only");
+    else if (official) label = "Official" + (model && model.license ? " · " + model.license : "");
+    else if (model) label = "Community · " + (model.license || "See source");
+    else label = "Custom part · Made by a local maker";
+    return el("span", "buyer-badge" + (m.licence === "home-print-only" ? " is-home" : official ? " is-official" : ""), label);
+  }
+
+  function estimate(m) {
+    if (!window.EmitRunEstimate) return el("div");
+    var e = window.EmitRunEstimate.estimate(m && m.slug);
+    var p = el("p", "buyer-estimate");
+    p.title = e.label;
+    p.setAttribute("aria-label", e.text + ". " + e.label);
+    p.appendChild(el("strong", null, e.text));
+    p.appendChild(el("small", null, e.label));
+    return p;
+  }
+
+  function renderMatches(list, data, fullMatches) {
+    var carousel = el("div", "buyer-carousel");
+    carousel.tabIndex = 0;
+    carousel.setAttribute("role", "region");
+    carousel.setAttribute("aria-label", "Is it this one?");
+    var slide = el("div", "buyer-slide");
+    carousel.appendChild(el("p", "buyer-question", "Is it this one?"));
+    carousel.appendChild(slide);
+    var nav = el("div", "buyer-carousel-nav");
+    var dots = el("div", "buyer-dots");
+    var counter = el("span", "buyer-counter");
+    counter.setAttribute("aria-live", "polite");
+    function dispose() { releaseViewers(slide); }
+    function go(next) {
+      if (!list.length) return;
+      dispose();
+      matchIndex = (next + list.length) % list.length;
+      render();
+    }
+    function render() {
+      slide.innerHTML = "";
+      var m = list[matchIndex], index = matchIndex;
+      slide.appendChild(partVisual(m));
+      var details = el("div", "buyer-match-details");
+      var title = el("a", "pm-card-title buyer-match-title", m.title);
+      title.href = m.url;
+      details.appendChild(title);
+      var meta = el("div", "buyer-match-meta");
+      meta.appendChild(sourceBadge(m));
+      if (m.licence !== "home-print-only") meta.appendChild(estimate(m));
+      details.appendChild(meta);
+      if (m.licence === "home-print-only") details.appendChild(el("p", "pm-card-model", m.message || "This part is for home printing only."));
+      else if (m.model) {
+        var credit = el("p", "buyer-model-credit");
+        var link = el("a", null, m.model.title);
+        link.href = m.model.url; link.target = "_blank"; link.rel = "nofollow noopener";
+        credit.appendChild(link);
+        credit.appendChild(document.createTextNode(" by " + m.model.designer));
+        details.appendChild(credit);
+      }
+      slide.appendChild(details);
+      var actions = el("div", "buyer-match-actions");
+      if (m.licence === "home-print-only") actions.appendChild(printYourselfLink(m));
+      else actions.appendChild(smallButton("Yes, this one", "btn-primary pm-make", function () {
+        dispose();
+        finalStep(m, index);
+      }));
+      if (list.length > 1) actions.appendChild(smallButton("Next →", "btn-ghost buyer-next", function () { go(matchIndex + 1); }));
+      slide.appendChild(actions);
+      counter.textContent = (matchIndex + 1) + " of " + list.length;
+      Array.prototype.forEach.call(dots.children, function (dot, i) {
+        dot.classList.toggle("is-active", i === matchIndex);
+        dot.setAttribute("aria-current", i === matchIndex ? "true" : "false");
+      });
+    }
+    list.forEach(function (m, i) {
+      var dot = smallButton("", "buyer-dot", function () { go(i); });
+      dot.setAttribute("aria-label", "Show match " + (i + 1));
+      dots.appendChild(dot);
+    });
+    nav.appendChild(counter); nav.appendChild(dots);
+    carousel.appendChild(nav);
+
+    var touch = null;
+    slide.addEventListener("touchstart", function (e) {
+      if (e.target.closest("canvas") || e.touches.length !== 1) { touch = null; return; }
+      touch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    }, { passive: true });
+    slide.addEventListener("touchend", function (e) {
+      if (!touch) return;
+      var t = e.changedTouches[0], dx = t.clientX - touch.x, dy = t.clientY - touch.y;
+      touch = null;
+      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+        if (e.cancelable) e.preventDefault();
+        go(matchIndex + (dx < 0 ? 1 : -1));
+      }
+    }, { passive: false });
+    carousel._go = go;
+    if (matchIndex >= list.length) matchIndex = 0;
+    render();
+    return carousel;
+  }
+
+  document.addEventListener("keydown", function (e) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || (e.key !== "ArrowLeft" && e.key !== "ArrowRight")) return;
+    var t = e.target;
+    if (t && t.closest && t.closest("input,textarea,select,[contenteditable=true],[role=tablist],canvas")) return;
+    var carousel = results.querySelector(".buyer-carousel");
+    if (!carousel || !carousel.getClientRects().length) return;
+    e.preventDefault();
+    carousel._go(matchIndex + (e.key === "ArrowRight" ? 1 : -1));
+  });
+
+  function noneOfThese(data) {
+    releaseViewers(results);
+    results.innerHTML = "";
+    say("");
+    var panel = el("div", "buyer-none");
+    panel.appendChild(el("p", "buyer-question", "Let's find your part"));
+    panel.appendChild(el("p", "pm-card-model", "Tell us a bit more about it, or send it as a custom request."));
+    var form = el("form", "buyer-more");
+    var label = el("label", null, "Describe it in more detail");
+    label.htmlFor = "buyerMoreDescription";
+    var area = el("textarea");
+    area.id = "buyerMoreDescription"; area.rows = 3; area.maxLength = 200;
+    area.value = data && data.voice ? (data.description || "") : "";
+    area.placeholder = "For example: a round cabinet door knob, about 3 cm wide";
+    form.appendChild(label); form.appendChild(area);
+    var search = el("button", "btn-ghost", "Search again");
+    search.type = "submit";
+    form.appendChild(search);
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var value = area.value.trim();
+      if (!value) { area.focus({ preventScroll: true }); return; }
+      var field = document.getElementById("heroDescribeInput");
+      var describe = document.getElementById("heroDescribeBox");
+      if (field && describe) {
+        describe.hidden = false;
+        document.getElementById("heroDescribeToggle").setAttribute("aria-expanded", "true");
+        field.value = value;
+        describe.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true }));
+      }
+    });
+    panel.appendChild(form);
+    panel.appendChild(smallButton(photoUrl ? "Send my photo as a custom request" : "Send as a custom request", "btn-primary", function () { finalStep(null, -1); }));
+    panel.appendChild(smallButton("← Back to matches", "pm-back", function () { if (lastData) show(lastData, true); }));
+    results.appendChild(panel);
   }
 
   /* Step 2: results with match cards */
@@ -175,16 +448,24 @@
   function showPrintYourself(u) {
     results.innerHTML = "";
     say("");
-    var card = el("div", "pm-card");
+    var card = el("div", "pm-card buyer-home-only");
     card.setAttribute("role", "status");
+    var home = { title: (lastData && lastData.description) || "Home-print part", licence: "home-print-only" };
+    card.appendChild(partVisual(home));
+    card.appendChild(el("p", "pm-final-title", home.title));
+    card.appendChild(sourceBadge(home));
     card.appendChild(el("p", "pm-card-model", u.message || u.error || ""));
     card.appendChild(printYourselfLink(u));
     results.appendChild(card);
   }
 
-  function show(data) {
+  function show(data, keepIndex) {
+    releaseViewers(results);
     lastData = data;
+    if (!keepIndex) matchIndex = 0;
     results.innerHTML = "";
+    if (window.EmitRunBuyerStage) window.EmitRunBuyerStage.photo();
+
     if (data.unsafe) { showUnsafe(data.unsafe); return; }
     if (data.licence === "home-print-only") { showPrintYourself(data); return; }
     if (data.not_a_part) {
@@ -227,29 +508,11 @@
     if (geoArea) geoInp.value = geoArea;
     geoInp.addEventListener("input", function () { geoArea = geoInp.value.trim(); });
     geoBox.appendChild(geoLab); geoBox.appendChild(geoInp);
+    geoBox.hidden = true;
     results.appendChild(geoBox);
     loadGeo().then(function (a) { if (a && !geoInp.value) { geoInp.value = a; geoArea = a; } });
 
-    var cards = el("div", "pm-cards");
-    list.forEach(function (m, i) {
-      var card = el("div", "pm-card");
-      var a = el("a", "pm-card-title", m.title);
-      a.href = m.url;
-      card.appendChild(a);
-      if (m.licence === "home-print-only") {
-        card.appendChild(el("p", "pm-card-model", m.message));
-        card.appendChild(printYourselfLink(m));
-        cards.appendChild(card);
-        return;
-      }
-      if (m.model) card.appendChild(el("p", "pm-card-model", "Model: " + m.model.title + " by " + m.model.designer));
-      var b = el("button", matches.length ? "btn-primary pm-make" : "btn-ghost pm-make", "Make this part");
-      b.type = "button";
-      b.addEventListener("click", function () { finalStep(m, i); });
-      card.appendChild(b);
-      if (window.EmitRunEstimate) { var ep = el("div", null, ""); ep.innerHTML = window.EmitRunEstimate.html(m.slug); card.appendChild(ep.firstChild); }
-      cards.appendChild(card);
-    });
+    var cards = list.length ? renderMatches(list, data, matches.length) : el("div", "pm-cards");
     if (list.length) results.appendChild(cards);
     if (data.clarify && data.clarify.options && data.clarify.options.length > 1 && !data._clarified) {
       var box = el("div", "pm-card pm-clarify");
@@ -291,12 +554,13 @@
         box.remove();
       });
       box.appendChild(noneBtn);
-      results.insertBefore(box, cards);
+      results.appendChild(box);
     }
 
     var none = el("button", matches.length ? "btn-ghost pm-none" : "btn-primary pm-none", data.voice ? "None of these \u2014 request this part" : "None of these \u2014 request with my photo");
     none.type = "button";
-    none.addEventListener("click", function () { finalStep(null, -1); });
+    none.textContent = "None of these";
+    none.addEventListener("click", function () { noneOfThese(data); });
     results.appendChild(none);
     if (!matches.length) {
       results.appendChild(el("p", "photo-match-note", data.voice ? "A local maker can model this from your description." : "A local maker can model this from your photo."));
@@ -312,7 +576,7 @@
     var panel = el("div", "pm-final");
     var back = el("button", "pm-back", "\u2190 Back to matches");
     back.type = "button";
-    back.addEventListener("click", function () { if (lastData) show(lastData); });
+    back.addEventListener("click", function () { if (lastData) show(lastData, true); });
     panel.appendChild(back);
 
     var stage = el("div", "pm-stage");
@@ -443,7 +707,8 @@
     form.appendChild(msg);
     panel.appendChild(form);
     results.appendChild(panel);
-    panel.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    var resultCard = document.getElementById("heroVisualResult");
+    if (resultCard) resultCard.scrollTop = 0;
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -517,7 +782,8 @@
           } catch (e) {}
         }
         results.appendChild(done);
-        done.scrollIntoView({ block: "nearest", behavior: "smooth" });
+        var resultCard = document.getElementById("heroVisualResult");
+    if (resultCard) resultCard.scrollTop = 0;
       }).catch(function () {
         submit.disabled = false;
         msg.textContent = "Could not send your request. Please check your connection and try again.";
@@ -540,6 +806,7 @@
       return dataUrl(blob).then(function (u) {
       photoUrl = u;
       var timer = scanning();
+      var scanBegan = Date.now();
       return token().then(function (t) {
         var fd = new FormData();
         fd.append("photo", blob, "photo.jpg");
@@ -547,8 +814,12 @@
         if (email && email.value.trim()) fd.append("email", email.value.trim());
         return fetch("/api/photo-match", { method: "POST", body: fd });
       }).then(function (r) {
-        clearTimeout(timer);
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var wait = reduced ? 0 : Math.max(0, 600 - (Date.now() - scanBegan));
+        return new Promise(function (resolve) { setTimeout(function () { resolve(r); }, wait); });
+      }).then(function (r) {
         return r.json().catch(function () { return {}; }).then(function (data) {
+          clearInterval(timer);
           if (seq !== photoSeq) return;
           if (data && data.ok) show(data);
           else if (data && data.error && r.status < 500 && r.status !== 429) { results.innerHTML = ""; say(data.error); }
@@ -563,10 +834,36 @@
   }
   input.addEventListener("change", function () { handlePhoto(input.files && input.files[0]); });
   if (uploadInput) uploadInput.addEventListener("change", function () { handlePhoto(uploadInput.files && uploadInput.files[0]); });
+  var describeTimer = null;
+  function stopDescribe() { clearInterval(describeTimer); describeTimer = null; }
   window.EmitRunPhoto = {
+    searching: function (text) {
+      stopDescribe();
+      ++photoSeq;
+      releaseViewers(results);
+      results.innerHTML = "";
+      say("");
+      var wrap = scanComponent(null, ["Reading your description…", "Searching the catalog…"], "", text);
+      results.appendChild(wrap);
+      describeTimer = setInterval(function () {
+        if (!wrap.isConnected) { stopDescribe(); return; }
+        var items = wrap.querySelectorAll(".pm-steps li");
+        items[0].className = "is-done";
+        items[1].className = "is-active";
+        stopDescribe();
+      }, 350);
+      return Date.now();
+    },
+    searchDone: stopDescribe,
+    searchFail: function (message) {
+      stopDescribe();
+      results.innerHTML = "";
+      say(message);
+    },
     photo: handlePhoto,
     voiceStart: function () { ++photoSeq; },
     voice: function (data) {
+      stopDescribe();
       ++photoSeq;
       photoBlob = null;
       photoUrl = null;

@@ -1125,6 +1125,11 @@
       if (radio.type === "hidden") radio.value = lastPlanSummary.process;
       else radio.checked = true;
     }
+    if (window.EmitRunBuyerStage && window.EmitRunBuyerStage.takeFileRequest()) {
+      setIntakeTab("buyer", false);
+      window.EmitRunBuyerStage.fileRequest();
+      return;
+    }
     scrollToIntake("buyer");
     try { history.replaceState(null, "", "#intake?tab=buyer"); } catch (e) {}
     var region = $("buyerRegion");

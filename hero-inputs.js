@@ -42,7 +42,7 @@
     describeToggle.setAttribute("aria-expanded", open ? "true" : "false");
     if (open) {
       var field = $("heroDescribeInput");
-      if (field) field.focus();
+      if (field) field.focus({ preventScroll: true });
     } else {
       document.dispatchEvent(new Event("emitrun:describe-close"));
       if (window.EmitRunVoice) window.EmitRunVoice.close();
