@@ -78,7 +78,7 @@ body = JSON.parse(text);
 assert.equal(body.status, "received");
 assert.equal(body.reference, ref);
 assert.ok(!text.includes("secret-contact") && !text.includes("Example City") && !text.includes("TEST"), "no contact or payload");
-assert.deepEqual(Object.keys(body).sort(), ["next_steps", "ok", "pilot", "reference", "status", "updated_at"]);
+assert.deepEqual(Object.keys(body).sort(), ["handover", "next_steps", "ok", "payment", "pickup", "pilot", "reference", "status", "updated_at"]);
 assert.equal((await get("ER-AGT-ZZZZZZZZ", d)).status, 404);
 assert.equal((await get("bad", d)).status, 400);
 

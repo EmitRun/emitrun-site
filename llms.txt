@@ -348,3 +348,5 @@ Then: a person at EmitRun reviews the request, a suitable verified local maker i
 - [Early-Access Pilot Terms](https://emitrun.com/terms)
 - [Privacy Notice](https://emitrun.com/privacy)
 - [Machine-readable pilot terms](https://emitrun.com/terms.json)
+
+- MCP tools also include get_estimate (illustrative price) and cancel_request (cancel by reference). check_request_status shows claimed status, the maker's final price and payment methods, and pickup at a shop or repair cafe after claim. Payment handles are not returned to agents.

@@ -340,7 +340,22 @@ export async function getRequestStatus(env, reference) {
   } catch (e) {
     // Table not created yet: default to "received".
   }
-  return { status: 200, body: { ok: true, reference: ref, status, updated_at: updated, next_steps: STATUS_NEXT[status], pilot: PILOT_TERMS } };
+  let payment = null;
+  let pickup = null;
+  if (status === "claimed" || status === "maker_matched") {
+    const pay = await loadPayment(db, ref);
+    if (pay) payment = { price: formatPrice(pay.price_cents, pay.currency), methods: methodLabels(pay.methods) };
+    try {
+      const c = await db.prepare("SELECT maker_id FROM job_claims WHERE request_id = ?1").bind(ref).first();
+      if (c) {
+        const m = await db.prepare("SELECT payload_json FROM submissions WHERE id = ?1 AND role = 'maker'").bind(c.maker_id).first();
+        let mp = {};
+        try { mp = JSON.parse((m && m.payload_json) || "{}"); } catch (e) {}
+        if (mp.business_name && mp.walk_in_pickup === true) pickup = "Pickup at " + String(mp.business_name).slice(0, 80);
+      }
+    } catch (e) {}
+  }
+  return { status: 200, body: { ok: true, reference: ref, status, updated_at: updated, next_steps: STATUS_NEXT[status], payment, pickup, handover: status === "claimed" ? "The maker contacts the buyer to arrange pickup or delivery. Payment is made to the maker at handover." : null, pilot: PILOT_TERMS } };
 }
 
 // Light per-isolate limit for status reads (best effort; never blocks on error).
@@ -362,4 +377,47 @@ export async function handleRequestStatusGet(context, reference) {
   if (statusRateLimited(context.request)) return jsonResponse({ ok: false, error: "Too many status checks. Please try again in a minute." }, 429);
   const r = await getRequestStatus(context.env, reference);
   return jsonResponse(r.body, r.status);
+}
+
+import { priceEstimate } from "./estimate.js";
+import { parseSize, parseMaterial } from "./printers.js";
+import { loadPayment, formatPrice, methodLabels } from "./payments.js";
+
+export function estimateForAgent(args = {}) {
+  const part = typeof args.part === "string" ? args.part.slice(0, 200) : "";
+  const material = typeof args.material === "string" ? args.material.slice(0, 80) : "";
+  const sizeText = typeof args.size === "string" ? args.size : "";
+  const size = parseSize(sizeText);
+  const qty = Number(args.quantity);
+  const est = priceEstimate({
+    slug: part,
+    size,
+    material: parseMaterial(material) || material,
+    quantity: Number.isInteger(qty) && qty >= 1 && qty <= 100 ? qty : 1
+  });
+  return {
+    ok: true,
+    part: part || null,
+    material: material || null,
+    size_mm: size,
+    area: typeof args.area === "string" ? args.area.slice(0, 120) : (typeof args.postal === "string" ? args.postal.slice(0, 120) : null),
+    country: typeof args.country === "string" ? args.country.slice(0, 40) : null,
+    estimate: { low: est.low, high: est.high, text: est.text, currency: "USD", label: "Illustrative estimate. The maker confirms the final price, and the buyer pays the maker directly at handover. EmitRun does not take payment." },
+    note: "Postal area and country do not change the estimate. They are used later to match a nearby maker."
+  };
+}
+
+export async function cancelAgentRequest(env, reference) {
+  const ref = normalizeReference(reference);
+  if (!ref) return { status: 400, body: { ok: false, error: "Give a reference like ER-AGT-XXXXXXXX." } };
+  const db = env && env.DB;
+  if (!db) return { status: 503, body: { ok: false, error: "Cancel is not available right now." } };
+  const row = await db.prepare("SELECT id FROM submissions WHERE id = ?1 AND role IN ('buyer', 'agent')").bind(ref).first();
+  if (!row) return { status: 404, body: { ok: false, error: "No request with this reference." } };
+  const nowIso = new Date().toISOString();
+  await db.prepare("INSERT INTO request_status (reference, status, updated_at) VALUES (?1, 'closed', ?2) ON CONFLICT(reference) DO UPDATE SET status = 'closed', updated_at = ?2").bind(ref, nowIso).run();
+  try {
+    await db.prepare("UPDATE job_searches SET cancelled_at = ?2, stage = 4, next_step_at = NULL WHERE request_id = ?1").bind(ref, nowIso).run();
+  } catch (e) {}
+  return { status: 200, body: { ok: true, reference: ref, status: "closed", message: "This request is cancelled. Nearby makers will not be asked to take it." } };
 }

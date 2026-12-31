@@ -1,11 +1,25 @@
 import { searchPrinters, PRINTER_SEARCH_SCHEMA } from "./api/printers.js";
 // Minimal stateless remote MCP server (JSON-RPC 2.0 over HTTP POST, Streamable HTTP style).
-import { createAgentRequest, getRequestStatus, jsonResponse, preflight, searchPartsResult } from "./_shared/agent.js";
+import { createAgentRequest, getRequestStatus, jsonResponse, preflight, searchPartsResult, estimateForAgent, cancelAgentRequest } from "./_shared/agent.js";
 import { logSearchMissLater } from "./_shared/search-miss.js";
 
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
 const TOOLS = [
+  {
+    name: "get_estimate",
+    title: "Estimate an EmitRun part",
+    description: "Returns an illustrative USD estimate for a part from its name, material and size. Postal area or country can be included but do not change the price. The maker confirms the final price. The buyer pays the maker directly.",
+    inputSchema: { type: "object", properties: { part: { type: "string" }, material: { type: "string" }, size: { type: "string", description: "Size in mm, for example 40 x 25 x 10 mm." }, area: { type: "string", description: "Postal area, no street address." }, country: { type: "string" }, quantity: { type: "integer", minimum: 1, maximum: 100 } } },
+    annotations: { title: "Estimate an EmitRun part", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
+  },
+  {
+    name: "cancel_request",
+    title: "Cancel an EmitRun request",
+    description: "Cancels an existing EmitRun request by its reference number so nearby makers are no longer asked to take it.",
+    inputSchema: { type: "object", properties: { reference: { type: "string" } }, required: ["reference"] },
+    annotations: { title: "Cancel an EmitRun request", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false }
+  },
   {
     name: "search_printers",
     title: "Search EmitRun 3D printers",
@@ -87,6 +101,11 @@ async function handleOne(msg, context) {
       const args = params.arguments && typeof params.arguments === "object" && !Array.isArray(params.arguments) ? params.arguments : {};
       if (params.name === "search_printers") {
         return rpcResult(id, toolText(searchPrinters(typeof args.q === "string" ? args.q : "", typeof args.process === "string" ? args.process : "")));
+      }
+      if (params.name === "get_estimate") return rpcResult(id, toolText(estimateForAgent(args)));
+      if (params.name === "cancel_request") {
+        const r = await cancelAgentRequest(context.env, args.reference);
+        return rpcResult(id, toolText(r.body, r.status >= 400));
       }
       if (params.name === "search_parts") {
         const q = typeof args.q === "string" ? args.q : "";
