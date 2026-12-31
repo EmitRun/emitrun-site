@@ -292,7 +292,7 @@ function refId(role) {
   return (role === "maker" ? "ER-MKR-" : "ER-BUY-") + s;
 }
 
-const MAKER_FORM_FIELDS = ["models", "materials", "region", "hourly_rate", "local_pickup", "turnaround", "webhook_api_opt_in"];
+const MAKER_FORM_FIELDS = ["models", "materials", "region", "hourly_rate", "local_pickup", "turnaround", "webhook_api_opt_in", "business_name", "business_type", "opening_hours", "walk_in_pickup"];
 const BUYER_FORM_FIELDS = [
   "project", "quantity", "process", "region", "timeline", "needed_within", "file_details",
   "part_number", "fulfillment", "supplier_quote_amount", "supplier_quote_currency",
@@ -617,6 +617,17 @@ async function handleIntake(context, state) {
     payload.materials = clean(data.materials, 200);
     payload.region = region;
     payload.hourly_rate = clean(data.hourly_rate, 40);
+    const business = clean(data.business_name, 80);
+    const types = ["hardware store", "repair cafe", "phone repair", "print shop", "library or makerspace", "other"];
+    if (business) {
+      payload.business_name = business;
+      const kind = clean(data.business_type, 40);
+      if (types.includes(kind)) payload.business_type = kind;
+      const hours = clean(data.opening_hours, 120);
+      if (hours) payload.opening_hours = hours;
+      if (data.walk_in_pickup === "yes" || data.walk_in_pickup === true) payload.walk_in_pickup = true;
+      if (data.walk_in_pickup === "no" || data.walk_in_pickup === false) payload.walk_in_pickup = false;
+    }
     if (data.local_pickup != null && data.local_pickup !== "") payload.local_pickup = asBool(data.local_pickup);
     const turnaround = clean(data.turnaround, 20);
     if (turnaround) {

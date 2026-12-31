@@ -490,6 +490,30 @@
           </label>
         </div>
 
+        <fieldset class="field field-full" id="makerShop">
+          <legend>We're a shop or repair cafe</legend>
+          <p class="field-help">Optional. For a hardware store, repair cafe, phone repair shop, print shop, library or makerspace. We only use a public business name and a city or postal area. Do not add a street address.</p>
+          <label for="makerBusiness">Business name</label>
+          <input type="text" id="makerBusiness" name="business_name" maxlength="80" placeholder="Business name" />
+          <label for="makerBusinessType">Type</label>
+          <select id="makerBusinessType" name="business_type">
+            <option value="">Not a shop or repair cafe</option>
+            <option value="hardware store">Hardware store</option>
+            <option value="repair cafe">Repair cafe</option>
+            <option value="phone repair">Phone repair</option>
+            <option value="print shop">Print shop</option>
+            <option value="library or makerspace">Library or makerspace</option>
+            <option value="other">Other</option>
+          </select>
+          <label for="makerHours">Opening hours</label>
+          <input type="text" id="makerHours" name="opening_hours" maxlength="120" placeholder="For example Tue-Sat 10:00-17:00" />
+          <fieldset class="field">
+            <legend>Walk-in pickup</legend>
+            <label class="pill-check"><input type="radio" name="walk_in_pickup" value="yes" /><span>Yes, walk-in pickup</span></label>
+            <label class="pill-check"><input type="radio" name="walk_in_pickup" value="no" /><span>No walk-in pickup</span></label>
+          </fieldset>
+        </fieldset>
+
         <div class="field field-full">
           <label for="makerContact">Contact <span class="req" aria-hidden="true">*</span></label>
           <input type="text" id="makerContact" name="contact" maxlength="160" placeholder="Email, X handle, or GitHub handle" required autocomplete="email" aria-describedby="errMakerContact" />
