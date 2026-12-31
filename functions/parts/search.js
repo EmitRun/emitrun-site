@@ -50,7 +50,7 @@ ${matches.map((p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a>: ${
 <link rel="icon" href="/favicon.ico" sizes="any" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261230-20" />
 <link rel="canonical" href="https://emitrun.com/parts/" />
-<link rel="stylesheet" href="/styles.css?v=20261230-23" />
+<link rel="stylesheet" href="/styles.css?v=20261231-inputs" />
 <script src="/theme.js?v=20261230-23"></script>
 <link rel="stylesheet" href="/site-announcement.css?v=2" />
 </head>
@@ -84,6 +84,10 @@ ${matches.map((p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a>: ${
     <input type="search" id="parts-q" name="q" maxlength="80" value="${esc(shown)}" placeholder="For example: Bosch dishwasher rack wheel" autocomplete="off" />
     <button type="submit" class="btn-primary">Search</button>
   </form>
+  <div class="hero-input-panel search-voice">
+    <button type="button" class="photo-match-btn hero-secondary" data-voice-start>&#127908; Describe it out loud</button>
+    <div id="voiceDescribe" data-voice hidden></div>
+  </div>
   ${body}
   <p>${esc(PILOT_NOTE)}</p>
 </main>
@@ -106,6 +110,7 @@ ${matches.map((p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a>: ${
   </div>
 </footer>
 
+<script src="/voice-describe.js?v=20261231-inputs" defer></script>
 </body>
 </html>
 `;

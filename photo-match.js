@@ -171,11 +171,13 @@
     var list = matches.length ? matches : closest;
     say(matches.length ? "Found " + matches.length + (matches.length === 1 ? " match" : " matches") : "No exact match yet \u2014 here is the closest we have");
     var head = el("div", "pm-result-head");
-    var img = el("img", "pm-thumb pm-thumb-sm");
-    img.src = photoUrl;
-    img.alt = "Your photo";
-    head.appendChild(img);
-    head.appendChild(el("p", "pm-guess", "Looks like: " + data.description));
+    if (photoUrl) {
+      var img = el("img", "pm-thumb pm-thumb-sm");
+      img.src = photoUrl;
+      img.alt = "Your photo";
+      head.appendChild(img);
+    }
+    head.appendChild(el("p", "pm-guess", (data.voice ? "You described: " : "Looks like: ") + data.description));
     results.appendChild(head);
     if (data.note) results.appendChild(el("p", "photo-match-note", data.note));
 
@@ -211,12 +213,12 @@
     });
     if (list.length) results.appendChild(cards);
 
-    var none = el("button", matches.length ? "btn-ghost pm-none" : "btn-primary pm-none", "None of these \u2014 request with my photo");
+    var none = el("button", matches.length ? "btn-ghost pm-none" : "btn-primary pm-none", data.voice ? "None of these \u2014 request this part" : "None of these \u2014 request with my photo");
     none.type = "button";
     none.addEventListener("click", function () { finalStep(null, -1); });
     results.appendChild(none);
     if (!matches.length) {
-      results.appendChild(el("p", "photo-match-note", "A local maker can model this from your photo."));
+      results.appendChild(el("p", "photo-match-note", data.voice ? "A local maker can model this from your description." : "A local maker can model this from your photo."));
     }
     if (data.emailed) results.appendChild(el("p", "photo-match-note", "We also emailed these matches to you."));
   }
@@ -236,9 +238,13 @@
     // Real 3D spin only when the server offers a hosted STL for a free-to-use model (m.stl). Otherwise a gentle tilt preview.
     var tilt = el("div", "pm-tilt");
     var pic = el("img");
-    pic.src = photoUrl;
-    pic.alt = "Your photo of the broken part";
-    tilt.appendChild(pic);
+    if (photoUrl) {
+      pic.src = photoUrl;
+      pic.alt = "Your photo of the broken part";
+      tilt.appendChild(pic);
+    } else {
+      view.hidden = true;
+    }
     view.appendChild(tilt);
     stage.appendChild(view);
     var info = el("div", "pm-final-info");
@@ -256,10 +262,10 @@
         info.appendChild(credit);
       }
     } else {
-      info.appendChild(el("p", "pm-final-title", "Your part, from your photo"));
+      info.appendChild(el("p", "pm-final-title", photoUrl ? "Your part, from your photo" : "Your part, from your description"));
       info.appendChild(el("p", "pm-credit", "We think this is: " + (lastData ? lastData.description : "")));
     }
-    info.appendChild(el("p", "pm-attached", "\u2713 Your photo and description are attached. Nothing to retype."));
+    info.appendChild(el("p", "pm-attached", photoUrl ? "\u2713 Your photo and description are attached. Nothing to retype." : "\u2713 Your description is attached. Nothing to retype."));
     stage.appendChild(info);
     panel.appendChild(stage);
 
@@ -364,7 +370,7 @@
       if (!terms.checked) { msg.textContent = "Please accept the early-access pilot terms."; terms.focus(); return; }
       var chosen = form.querySelector('input[name="pm_when"]:checked');
       var desc = (lastData && lastData.description) || "Photo request";
-      var details = ["Photo request from the homepage.", "AI description: " + desc];
+      var details = [photoUrl ? "Photo request from the homepage." : "Voice description from the homepage.", (photoUrl ? "AI description: " : "Description: ") + desc];
       if (match) {
         details.push("Chosen part: " + match.title + " (" + match.url + ")");
         if (match.model) details.push("Model: " + match.model.title + " by " + match.model.designer + ", " + match.model.license + " (" + match.model.url + ")");
@@ -435,9 +441,14 @@
     });
   }
 
-  input.addEventListener("change", function () {
-    var file = input.files && input.files[0];
+  var uploadInput = document.getElementById("photoMatchUpload");
+  var photoSeq = 0;
+  function handlePhoto(file) {
     if (!file) return;
+    var seq = ++photoSeq;
+    photoBlob = null;
+    photoUrl = null;
+    lastData = null;
     results.innerHTML = "";
     say("Preparing your photo\u2026");
     shrink(file).then(function (blob) {
@@ -454,6 +465,7 @@
       }).then(function (r) {
         clearTimeout(timer);
         return r.json().catch(function () { return {}; }).then(function (data) {
+          if (seq !== photoSeq) return;
           if (data && data.ok) show(data);
           else if (data && data.error && r.status < 500 && r.status !== 429) { results.innerHTML = ""; say(data.error); }
           else fallback(data && data.message);
@@ -463,8 +475,20 @@
     }, function () {
       fallback("We couldn't prepare this photo, so it was not sent. Please try another photo or type what's broken.");
       return null;
-    }).catch(function () { fallback(); }).then(function () { input.value = ""; });
-  });
+    }).catch(function () { fallback(); }).then(function () { input.value = ""; if (uploadInput) uploadInput.value = ""; });
+  }
+  input.addEventListener("change", function () { handlePhoto(input.files && input.files[0]); });
+  if (uploadInput) uploadInput.addEventListener("change", function () { handlePhoto(uploadInput.files && uploadInput.files[0]); });
+  window.EmitRunPhoto = {
+    photo: handlePhoto,
+    voiceStart: function () { ++photoSeq; },
+    voice: function (data) {
+      ++photoSeq;
+      photoBlob = null;
+      photoUrl = null;
+      show(data);
+    }
+  };
 
   /* Prefill the request form when arriving from "Request this part". */
   try {
