@@ -1,0 +1,19 @@
+EmitRun homepage demo: 3D model credits
+
+Screw organizer kit (4 parts)
+- Design: Parametric Screw Organizer by Ivan Marchand
+- Licence: Creative Commons Attribution 4.0 International (CC BY 4.0), https://creativecommons.org/licenses/by/4.0/
+  The repository states that the physical design and the models generated from it are CC BY 4.0.
+  Licence file: https://github.com/ivan-marchand/parametric-screw-organizer/blob/main/LICENSE-DESIGN
+- Source: https://github.com/ivan-marchand/parametric-screw-organizer
+- Files: GitHub release v0.2.0, screw-organizer-parts.zip
+  https://github.com/ivan-marchand/parametric-screw-organizer/releases/download/v0.2.0/screw-organizer-parts.zip
+- Changes: the ASCII STL files were converted to binary STL to reduce file size. The geometry is unchanged.
+  screw-organizer-cabinet-3-bay.stl  from cabinets/cabinet-3-bay.stl
+  screw-organizer-drawer-m2.stl      from drawers/raised/drawer-M2-raised.stl
+  screw-organizer-drawer-m3.stl      from drawers/raised/drawer-M3-raised.stl
+  screw-organizer-drawer-m4.stl      from drawers/raised/drawer-M4-raised.stl
+
+Philips Fixables kit
+- The Philips Fixables files are CC BY-NC-ND 4.0 (home printing only). EmitRun does not host, show or modify them.
+- The demo uses simple stand-in shapes labelled with the part names, and links to the official Philips pages on Printables.

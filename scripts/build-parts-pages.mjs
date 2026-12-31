@@ -149,11 +149,12 @@ for (const p of PARTS) {
     ["Do I need a 3D file?", "No. A photo or the manufacturer part or model number is enough to start a request. EmitRun does not promise automatic photo-to-3D; each request gets a human feasibility review."]
   ];
   const diy = printYourself(p);
+  const diyLabel = p.brand === "Philips" ? "Print it yourself, free from Philips" : "Print it yourself";
   if (diy) {
     description = p.title + "? EmitRun local manufacturing: " + diy.message + " Print it yourself using the official " + p.brand + " file.";
     faqs = [
       ["Can a " + p.name.toLowerCase() + " be 3D printed?", "Yes, you can print it yourself at home. " + diy.message + " " + p.fit],
-      ["Where can I get the file?", "Download it from the official " + p.brand + " page using Print it yourself."],
+      ["Where can I get the file?", "Download it from the official " + p.brand + " page using " + diyLabel + "."],
       ["Can an EmitRun maker print this for me?", "No. " + diy.message]
     ];
   }
@@ -203,8 +204,8 @@ ${footer}
     const before = html.slice(0, html.indexOf('<main class="legal" id="main">'));
     const after = html.slice(html.indexOf("</main>") + "</main>".length);
     const pageHeader = header
-      .split('<a href="/#intake?tab=buyer">Request a part</a>').join('<a ' + link + '>Print it yourself</a>')
-      .split('<a class="nav-cta" href="/#intake?tab=buyer">Request a part</a>').join('<a class="nav-cta" ' + link + '>Print it yourself</a>');
+      .split('<a href="/#intake?tab=buyer">Request a part</a>').join('<a ' + link + '>' + diyLabel + '</a>')
+      .split('<a class="nav-cta" href="/#intake?tab=buyer">Request a part</a>').join('<a class="nav-cta" ' + link + '>' + diyLabel + '</a>');
     const main = [
       '<main class="legal" id="main">',
       '  <p class="eyebrow parts-list"><a href="/parts/">Parts</a> &middot; Print it yourself</p>',
@@ -212,7 +213,7 @@ ${footer}
       '  <div class="legal-banner" role="note">',
       '    <p class="official-part"><strong>' + esc(p.official_label || p.brand) + '</strong></p>',
       '    <p>' + esc(p.summary) + ' ' + esc(p.fit) + '</p>',
-      '    <p><a class="btn-primary" style="background:#F6821F;color:#06060E" ' + link + '>Print it yourself</a></p>',
+      '    <p><a class="btn-primary" style="background:#F6821F;color:#06060E" ' + link + '>' + diyLabel + '</a></p>',
       '    <p>' + esc(diy.message) + '</p>',
       '  </div>',
       '  <h2>Good to know</h2>',

@@ -2298,7 +2298,7 @@ export function withLicenseFlags(models) {
 for (const part of PARTS) part.models = withLicenseFlags(PUBLIC_MODELS[part.slug] || []);
 for (const part of PARTS) {
   if (part.official && part.official_url && part.official_url.includes("printables.com/model/") && !part.models.some((m) => m.url === part.official_url)) {
-    part.models = withLicenseFlags([{ title: part.official_label, designer: part.brand, license: part.license_note, source: part.brand, url: part.official_url }, ...part.models]);
+    part.models = withLicenseFlags([{ title: part.official_label, designer: part.brand, license: part.brand === "Philips" ? "CC BY-NC-ND" : part.license_note, source: part.brand, url: part.official_url }, ...part.models]);
   }
 }
 
@@ -2363,8 +2363,11 @@ export function findHomePrintOnly(...values) {
   const hasWord = (w) => tokens.includes(w) || tokens.includes(w + "s");
   for (const p of PARTS) {
     if (p.licence !== "home-print-only") continue;
-    const ids = [p.slug, p.name, p.title, ...(p.models || []).map((m) => m.url)];
+    const ids = [p.slug, p.name, p.title, p.official_url, ...(p.models || []).map((m) => m.url)];
     if (ids.some((id) => id && has(id))) return p;
+  }
+  for (const p of PARTS) {
+    if (p.licence !== "home-print-only") continue;
     if ((!p.brand || has(p.brand)) && (p.licence_aliases || []).some((alias) =>
       has(alias) || licenceNorm(alias).split(" ").every(hasWord))) return p;
   }

@@ -37,3 +37,8 @@
   .demo-part{flex:0 0 auto;white-space:nowrap}
   .demo-sheet{left:6px;right:6px;bottom:6px;max-height:80%;overflow:auto}
 }
+
+.demo-kits{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.demo-kit-tab{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line,rgba(128,128,128,.35));background:transparent;color:var(--ink,inherit);font:inherit;font-weight:700;cursor:pointer}
+.demo-kit-tab.active{border-color:#F6821F;box-shadow:0 0 0 2px rgba(246,130,31,.35);background:rgba(246,130,31,.12)}
+.demo-licence-note{font-weight:600}

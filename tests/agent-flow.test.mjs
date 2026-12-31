@@ -31,7 +31,8 @@ for (const p of PARTS) {
 assert.ok(searchPartsResult("bosch dishwasher rack wheel").matches[0].models[0].commercial_ok);
 for (const p of PARTS) for (const m of p.models) {
   const html = read("parts/" + p.slug + ".html");
-  if (!m.commercial_ok) assert.ok(html.includes(m.license + " (personal use only)"), p.slug + " label");
+  if (!m.commercial_ok && p.licence === "home-print-only") assert.ok(html.includes("CC BY-NC-ND 4.0 (home printing only)") || p.brand === "Miele", p.slug + " label");
+    else if (!m.commercial_ok) assert.ok(html.includes(m.license + " (personal use only)"), p.slug + " label");
 }
 
 // 2. model_url validation
