@@ -5,6 +5,7 @@ import { advanceSearches, JOB_LIMITS } from "../_shared/jobs.js";
 import { priceEstimate } from "../_shared/estimate.js";
 import { requestNeeds, printerById, printerLabel } from "../_shared/printers.js";
 import { REQUEST_STATUSES } from "../_shared/agent.js";
+import { loadPayment, formatPrice, methodLabels } from "../_shared/payments.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }
@@ -62,7 +63,22 @@ export async function onRequest(context) {
     } catch (e) {}
     const needs = requestNeeds(payload);
     const est = priceEstimate({ slug: payload.chosen_part, size: needs.size, material: needs.material, quantity: payload.quantity });
-    return json({ ok: true, reference: id, status, search_stage: searchStage, printer, estimate: { text: est.text, label: est.label } });
+    let payment = null;
+    let pickup = null;
+    if (status === "claimed" || status === "maker_matched") {
+      const pay = await loadPayment(env.DB, id);
+      if (pay) payment = { price: formatPrice(pay.price_cents, pay.currency), methods: methodLabels(pay.methods), handle: pay.handle || "" };
+      try {
+        const c = await env.DB.prepare("SELECT maker_id FROM job_claims WHERE request_id = ?1").bind(id).first();
+        if (c) {
+          const m = await env.DB.prepare("SELECT payload_json FROM submissions WHERE id = ?1 AND role = 'maker'").bind(c.maker_id).first();
+          let mp = {};
+          try { mp = JSON.parse((m && m.payload_json) || "{}"); } catch (e) {}
+          if (mp.business_name && mp.walk_in_pickup === true) pickup = "Pickup at " + String(mp.business_name).slice(0, 80);
+        }
+      } catch (e) {}
+    }
+    return json({ ok: true, reference: id, status, search_stage: searchStage, printer, estimate: { text: est.text, label: est.label }, payment, pickup });
   } catch (e) {
     return json({ ok: false, error: "Status is not available right now." }, 503);
   }

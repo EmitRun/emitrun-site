@@ -7,6 +7,7 @@ import { PARTS, partUrl } from "./parts-catalog.js";
 import { makerCanMake, requestNeeds } from "./printers.js";
 import { priceEstimate } from "./estimate.js";
 import { sendWebPush } from "./webpush.js";
+import { loadPayment, paymentLines } from "./payments.js";
 
 export const JOB_LIMITS = Object.freeze({
   makersPerRequest: 5,
@@ -715,16 +716,18 @@ async function sendClaimEmails(env, requestId, req, maker) {
       text: ["You accepted this EmitRun job. Thank you!", "", "Reference: " + requestId, "Part: " + part,
         "Buyer area: " + line(req.region),
         "Buyer contact: " + (buyerContact || "none provided; email hello@emitrun.com with the reference"),
-        "", "Please contact the buyer to arrange pickup or delivery. This is an unpaid early-access request: agree any price directly with the buyer. EmitRun charges nothing.", "", "EmitRun"].join("\n")
+        "", "Please contact the buyer to arrange pickup or delivery. The buyer pays you directly at handover. EmitRun does not take payment.", "", "EmitRun"].join("\n")
     });
   }
+  const pay = env.DB ? await loadPayment(env.DB, requestId) : null;
+  const payText = paymentLines(pay, { includeHandle: true });
   if (isEmail(buyerContact)) {
     await sendMail(env, true, {
       to: [buyerContact],
       subject: "A nearby maker took your EmitRun request " + requestId,
       text: ["Good news: a nearby maker has accepted your request " + requestId + " (" + part + ").",
         "The maker will contact you from or through the email you gave, to arrange pickup or delivery.",
-        "This is an unpaid early-access pilot. Nothing is charged by EmitRun.",
+        ...(payText.length ? payText : ["The maker will confirm the final price and how they accept payment. You pay the maker directly at handover. EmitRun does not take payment."]),
         "Questions: reply to this email or write to hello@emitrun.com with your reference.", "", "EmitRun"].join("\n\n")
     });
   }

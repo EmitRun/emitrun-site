@@ -2,6 +2,7 @@
 // GET shows the job and a confirm button (so mail scanners cannot claim).
 // POST claims the job once. Buyer contact is ONLY shown after BOTH the buyer submits AND this maker claims.
 import { verifyToken, claimState, claimJob, roughArea, modelLinks, escapeHtml, page } from "../_shared/jobs.js";
+import { PAYMENT_METHODS, defaultPriceUsd, savePayment, loadPayment, formatPrice, methodLabels } from "../_shared/payments.js";
 
 const e = escapeHtml;
 
@@ -16,16 +17,45 @@ function summary(req) {
   return h;
 }
 
-function won(req) {
-  return "<p>You took this job. Thank you!</p>" + summary(req) +
-    "<p><strong>Buyer area:</strong> " + e(req.region || "") + "<br><strong>Buyer contact:</strong> " + e(req.contact || "none provided") + "</p>" +
-    "<p>Please contact the buyer to arrange pickup or delivery. This is an unpaid early-access request: agree any price directly with the buyer. EmitRun charges nothing.</p>";
+
+function priceForm(req, token, pay, error) {
+  const price = pay ? (pay.price_cents / 100).toFixed(2) : defaultPriceUsd(req.payload).toFixed(2);
+  const chosen = new Set(pay ? pay.methods : ["cash"]);
+  const boxes = PAYMENT_METHODS.map(([id, label]) =>
+    '<label class="pill-check"><input type="checkbox" name="methods" value="' + id + '"' + (chosen.has(id) ? " checked" : "") + " /><span>" + label + "</span></label>"
+  ).join("");
+  return (error ? '<p class="field-err">' + e(error) + "</p>" : "") +
+    '<form method="post" action="/jobs/claim">' +
+    '<input type="hidden" name="t" value="' + e(token) + '" />' +
+    '<p><label for="price"><strong>Final price (USD)</strong></label><br>' +
+    '<input id="price" name="price" inputmode="decimal" maxlength="8" value="' + e(price) + '" required /></p>' +
+    '<p class="field-help">Prefilled from the estimate. Change it if you and the buyer agree a different price.</p>' +
+    '<fieldset><legend>How the buyer can pay you</legend><div class="pill-checks">' + boxes + "</div></fieldset>" +
+    '<p><label for="handle">Payment handle or note, shown only to this buyer</label><br>' +
+    '<input id="handle" name="handle" maxlength="80" value="' + e(pay ? pay.handle : "") + '" placeholder="For example a Venmo or PayPal name" /></p>' +
+    '<p>The buyer pays you directly at handover. EmitRun never holds or processes the money.</p>' +
+    '<button type="submit" class="btn-primary">I\'ll take it</button></form>';
 }
 
-function reserved(req) {
+function termsHtml(pay) {
+  if (!pay) return "<p>Confirm the final price and how the buyer can pay you, so they can see it.</p>";
+  let h = "<p><strong>Final price:</strong> " + e(formatPrice(pay.price_cents, pay.currency)) +
+    "<br><strong>Payment:</strong> " + e(methodLabels(pay.methods).join(", ") || "not set") + "</p>";
+  if (pay.handle) h += "<p><strong>Your payment details for this buyer:</strong> " + e(pay.handle) + "</p>";
+  h += "<p>The buyer pays you directly at handover. EmitRun does not take payment.</p>";
+  return h;
+}
+
+function won(req, pay) {
+  return "<p>You took this job. Thank you!</p>" + summary(req) +
+    "<p><strong>Buyer area:</strong> " + e(req.region || "") + "<br><strong>Buyer contact:</strong> " + e(req.contact || "none provided") + "</p>" +
+    "<p>Please contact the buyer to arrange pickup or delivery.</p>" + termsHtml(pay);
+}
+
+function reserved(req, pay) {
   return "<p>You reserved this job! Thank you.</p>" + summary(req) +
     "<p>The buyer is still finishing their request. As soon as they submit, we will email you their contact so you can arrange pickup or delivery.</p>" +
-    "<p>If they do not finish within 10 minutes, the request is cancelled automatically.</p>";
+    "<p>If they do not finish within 10 minutes, the request is cancelled automatically.</p>" + termsHtml(pay);
 }
 
 const MESSAGES = {
@@ -35,18 +65,16 @@ const MESSAGES = {
   missing: ["Link not valid", "<p>This link is not valid or has expired.</p>"]
 };
 
-async function tokenFrom(request) {
-  const url = new URL(request.url);
-  if (request.method === "POST") {
-    const form = await request.formData().catch(() => null);
-    return form ? String(form.get("t") || "") : "";
-  }
-  return url.searchParams.get("t") || "";
+async function readPost(request) {
+  if (request.method !== "POST") return { token: new URL(request.url).searchParams.get("t") || "", form: null };
+  const form = await request.formData().catch(() => null);
+  return { token: form ? String(form.get("t") || "") : "", form };
 }
 
 async function handle(context) {
   const env = context.env || {};
-  const t = await tokenFrom(context.request);
+  const posted = await readPost(context.request);
+  const t = posted.token;
   const v = env.DB ? await verifyToken(env.JOB_LINK_SECRET, t, "claim") : null;
   if (!v) return page("Link not valid", MESSAGES.missing[1], 400);
   let r;
@@ -55,12 +83,42 @@ async function handle(context) {
   } catch (err) {
     return page("Not available", "<p>Jobs are not available right now. Please try again later.</p>", 503);
   }
-  if (r.state === "won" || r.state === "mine") return page("You took this job", won(r.req));
-  if (r.state === "reserved") return page("Job reserved", reserved(r.req));
+  const envDb = env.DB;
+  if (context.request.method === "POST" && posted.form && (r.state === "open" || r.state === "won" || r.state === "mine" || r.state === "reserved")) {
+    if (r.state === "open") {
+      const methods = posted.form.getAll("methods");
+      const saved = await savePayment(envDb, v.requestId, v.makerId, {
+        price: posted.form.get("price") || defaultPriceUsd(r.req.payload).toFixed(2),
+        methods: methods.length ? methods : ["cash"],
+        handle: posted.form.get("handle")
+      });
+      if (!saved.ok) {
+        return page("Take this job?", summary(r.req) + priceForm(r.req, t, null, saved.error), 400);
+      }
+      r = await claimJob(env, v.requestId, v.makerId);
+      if (r.state !== "won" && r.state !== "mine" && r.state !== "reserved") {
+        try { await envDb.prepare("DELETE FROM job_payments WHERE request_id = ?1 AND maker_id = ?2").bind(v.requestId, v.makerId).run(); } catch (e) {}
+      }
+    } else {
+      const laterMethods = posted.form.getAll("methods");
+      const saved = await savePayment(envDb, v.requestId, v.makerId, {
+        price: posted.form.get("price") || defaultPriceUsd(r.req.payload).toFixed(2),
+        methods: laterMethods.length ? laterMethods : ["cash"],
+        handle: posted.form.get("handle")
+      });
+      if (!saved.ok) return page("Payment details", "<p>" + e(saved.error) + "</p>", 400);
+    }
+  }
+  const pay = (r.state === "won" || r.state === "mine" || r.state === "reserved") ? await loadPayment(envDb, v.requestId) : null;
+  if (r.state === "won" || r.state === "mine") {
+    const edit = pay ? "" : priceForm(r.req, t, null, "");
+    return page("You took this job", won(r.req, pay) + edit);
+  }
+  if (r.state === "reserved") return page("Job reserved", reserved(r.req, pay));
   if (r.state === "open") {
     return page("Take this job?", summary(r.req) +
       "<p>The first maker to accept gets the job. After you accept (and the buyer finishes submitting), you receive the buyer's contact to arrange pickup or delivery.</p>" +
-      '<form method="post" action="/jobs/claim"><input type="hidden" name="t" value="' + e(t) + '" /><button type="submit" class="btn-primary">I\'ll take it</button></form>');
+      priceForm(r.req, t, null, ""));
   }
   const m = MESSAGES[r.state] || MESSAGES.missing;
   return page(m[0], m[1], r.state === "missing" ? 404 : 200);

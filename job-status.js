@@ -51,12 +51,19 @@
       est.hidden = false;
       est.innerHTML = '<strong>' + esc(e.text) + '</strong> <span class="jl-est-label">' + esc(e.label) + '</span>';
     }
-    function claimed(printer) {
+    function claimed(printer, payment, pickup) {
       done = true;
       host.classList.add("jl-claimed");
       host.querySelector(".jl-printer-wrap").hidden = false;
       title.textContent = printer ? "A maker with a " + printer + " in your area took your part" : "A maker in your area took your part";
-      sub.textContent = "The maker will email you to arrange pickup or delivery. Nothing is charged by EmitRun.";
+      var bits = ["The maker will email you to arrange pickup or delivery. You pay the maker directly at handover. EmitRun does not take payment."];
+      if (pickup) bits.unshift(pickup + ".");
+      if (payment && payment.price) {
+        bits.push("Final price: " + payment.price + ".");
+        if (payment.methods && payment.methods.length) bits.push("Payment methods: " + payment.methods.join(", ") + ".");
+        if (payment.handle) bits.push("Payment details: " + payment.handle);
+      }
+      sub.textContent = bits.join(" ");
       chime(660);
     }
     function stop(msg) {
@@ -73,7 +80,7 @@
         .then(function (b) {
           if (!b || !b.ok) { if (b && b.error && /not valid/.test(b.error)) stop("We'll email you about this request."); return; }
           showEstimate(b.estimate);
-          if (b.status === "claimed" || b.status === "maker_matched") { claimed(b.printer); return; }
+          if (b.status === "claimed" || b.status === "maker_matched") { claimed(b.printer, b.payment, b.pickup); return; }
           if (b.status === "closed") { stop("This request is closed."); return; }
           if (b.search_stage === 2) {
             title.textContent = "Widening the search to your region\u2026";
