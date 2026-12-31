@@ -80,6 +80,7 @@
   </style></noscript>
 <link rel="stylesheet" href="/site-announcement.css?v=2" />
 <link rel="stylesheet" href="/job-status.css?v=3" />
+<link rel="stylesheet" href="/demo-kit.css?v=1" />
 </head>
 <body>
 <a class="skip" href="#quote">Skip to quote</a>
@@ -286,114 +287,36 @@
 
   <section class="section" id="stage">
     <div class="section-head">
-      <p class="eyebrow">Nearby print demo</p>
-      <h2>A multi-part job, split across local machines</h2>
+      <p class="eyebrow">Demo</p>
+      <h2>A multi-part job, split across nearby printers</h2>
+      <p class="demo-kit-label">Philips Fixables kit · 5 parts</p>
     </div>
-    <div class="swarm-stage-card">
-      <div class="stage-head">
-        <div class="stage-samples" aria-label="Choose a 3D assembly to inspect">
-          <button type="button" class="chip active" data-sample="enclosure4">Sensor Enclosure · 4 parts</button>
-          <button type="button" class="chip" data-sample="lamp">Desk Lamp · 6 parts</button>
-          <button type="button" class="chip" data-sample="enclosure">Enclosure · 12 parts</button>
-        </div>
-        <div class="stage-controls">
-          <button type="button" class="btn-explode" id="toggleExplode" aria-pressed="false">
-            <span class="explode-dot" aria-hidden="true"></span>
-            <span id="explodeLabel">Explode &amp; Route Swarm</span>
-          </button>
-        </div>
+    <div class="swarm-stage-card demo-card" id="kitDemo">
+      <div class="demo-steps" role="tablist" aria-label="Demo steps">
+        <button type="button" class="demo-step" role="tab" data-step="0" aria-selected="true"><span aria-hidden="true">①</span> The object</button>
+        <button type="button" class="demo-step" role="tab" data-step="1" aria-selected="false"><span aria-hidden="true">②</span> It splits into parts</button>
+        <button type="button" class="demo-step" role="tab" data-step="2" aria-selected="false"><span aria-hidden="true">③</span> Each part goes to a printer nearby</button>
+        <button type="button" class="demo-step" role="tab" data-step="3" aria-selected="false"><span aria-hidden="true">④</span> It comes back together</button>
       </div>
-
-      <div class="stage-viewport-wrap">
-        <canvas id="swarmCanvas" class="swarm-canvas" width="960" height="440" aria-label="Interactive 3D assembly viewer showing Exploded Swarm Split animation"></canvas>
-
-        <div class="hud-top-left">
-          <span class="hud-pill" id="hudModelName">Sensor Enclosure · 4 sub-parts · 3D + CNC</span>
-          <span class="hud-hint">Drag to rotate · Tap Explode</span>
-        </div>
-
-        <div class="hud-quorum" id="quorumBadge" aria-live="polite">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-            <circle cx="8" cy="8" r="7" fill="#0F7B4F"/>
-            <path d="M5 8.2l2 2 4-4.2" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-          </svg>
-          <span>Quorum Verified ✓</span>
-        </div>
-
-        <div class="hud-bottom-bar">
-          <div class="hud-metric">
-            <span class="hud-label" id="hudMetric1Label">Swarm status</span>
-            <strong id="hudPhase">Assembled · Ready to route</strong>
-          </div>
-          <div class="hud-metric">
-            <span class="hud-label" id="hudMetric2Label">Est. maker payouts (instant estimate)</span>
-            <strong id="hudPayoutTicker">$0 est.</strong>
-          </div>
-        </div>
+      <p class="demo-caption" id="demoCaption" aria-live="polite">The Philips Fixables kit: 5 real parts from our catalog. Tap a part to see details.</p>
+      <div class="stage-viewport-wrap demo-viewport">
+        <canvas id="kitCanvas" class="swarm-canvas" width="960" height="440" aria-label="Demo of the Philips Fixables kit. Drag to rotate, tap a part for details."></canvas>
+        <p class="demo-hint">Drag to rotate · Tap a part</p>
+        <div class="demo-sheet" id="demoSheet" role="dialog" aria-modal="false" aria-labelledby="demoSheetName" hidden></div>
       </div>
-
-      <div class="routing-rail" aria-hidden="true">
-        <svg class="routing-svg" viewBox="0 0 800 38" preserveAspectRatio="none">
-          <path class="route-path" id="route0" d="M400 0 C400 18, 100 14, 100 38"/>
-          <path class="route-path" id="route1" d="M400 0 C400 18, 300 14, 300 38"/>
-          <path class="route-path" id="route2" d="M400 0 C400 18, 500 14, 500 38"/>
-          <path class="route-path" id="route3" d="M400 0 C400 18, 700 14, 700 38"/>
-        </svg>
+      <div class="demo-parts" id="demoParts" aria-label="Parts in this kit"></div>
+      <div class="demo-nav">
+        <button type="button" class="btn-ghost" id="demoPrev">← Back</button>
+        <span class="demo-count" id="demoCount">Step 1 of 4</span>
+        <button type="button" class="btn-primary demo-next" id="demoNext">Next →</button>
       </div>
-
-      <div class="machine-nodes" id="machineNodes">
-        <article class="mnode" data-node="0">
-          <div class="mnode-head">
-            <span class="mnode-swatch" style="background:#F6821F"></span>
-            <span class="mnode-type">Home 3D Printer #1</span>
-          </div>
-          <strong class="mnode-part" id="mnodePart0">Sensor Housing Top</strong>
-          <div class="mnode-meta">
-            <span id="mnodeSpec0">PETG-CF · 0.2mm</span>
-            <b class="mnode-pay" id="mnodePay0">$24 est.</b>
-          </div>
-          <div class="mnode-rate" id="mnodeRate0">~$58/hr est.</div>
-        </article>
-
-        <article class="mnode" data-node="1">
-          <div class="mnode-head">
-            <span class="mnode-swatch" style="background:#2563EB"></span>
-            <span class="mnode-type">Home 3D Printer #2</span>
-          </div>
-          <strong class="mnode-part" id="mnodePart1">Cable Gland Carrier</strong>
-          <div class="mnode-meta">
-            <span id="mnodeSpec1">ASA · 0.16mm</span>
-            <b class="mnode-pay" id="mnodePay1">$19 est.</b>
-          </div>
-          <div class="mnode-rate" id="mnodeRate1">~$62/hr est.</div>
-        </article>
-
-        <article class="mnode" data-node="2">
-          <div class="mnode-head">
-            <span class="mnode-swatch" style="background:#0D9488"></span>
-            <span class="mnode-type">Home 3D Printer #3</span>
-          </div>
-          <strong class="mnode-part" id="mnodePart2">PCB Cradle</strong>
-          <div class="mnode-meta">
-            <span id="mnodeSpec2">PETG · 0.2mm</span>
-            <b class="mnode-pay" id="mnodePay2">$16 est.</b>
-          </div>
-          <div class="mnode-rate" id="mnodeRate2">~$55/hr est.</div>
-        </article>
-
-        <article class="mnode mnode-cnc" data-node="3">
-          <div class="mnode-head">
-            <span class="mnode-swatch" style="background:#64748B"></span>
-            <span class="mnode-type">Small CNC Mill #1</span>
-          </div>
-          <strong class="mnode-part" id="mnodePart3">6061-T6 Mounting Bracket</strong>
-          <div class="mnode-meta">
-            <span id="mnodeSpec3">3-Axis · ±0.05mm</span>
-            <b class="mnode-pay" id="mnodePay3">$44 est.</b>
-          </div>
-          <div class="mnode-rate" id="mnodeRate3">~$86/hr est.</div>
-        </article>
-      </div>
+      <p class="demo-time" id="demoTime"></p>
+      <p class="demo-note">Demo only. The shapes are simple stand-ins labelled with the real Philips part names; the catalog links go to the real parts. Philips Fixables files are published by Philips; EmitRun does not host them.</p>
+      <p class="demo-maker-links">
+        <a href="#intake" data-intake-tab="maker">Got a 3D printer? Join as a maker →</a>
+        <a href="#makerSnap">Snap your printer</a>
+      </p>
+      <noscript><p>Turn on JavaScript to see the demo, or <a href="/parts">browse the parts catalog</a>.</p></noscript>
     </div>
   </section>
 
@@ -773,6 +696,7 @@
 <script src="/intake-file-check.js?v=20261231-unified" defer></script>
 <script src="/mesh-repair.js?v=20261230-20" defer></script>
 <script src="/viewer3d.js?v=20261231-unified" defer></script>
+<script src="/demo-kit.js?v=1" defer></script>
 <script src="/app.js?v=20261231-unified" defer></script>
 <script src="/estimate.js?v=2" defer></script>
 <script src="/job-status.js?v=3" defer></script>
