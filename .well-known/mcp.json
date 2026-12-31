@@ -1,8 +1,17 @@
 {
   "name": "EmitRun",
-  "description": "EmitRun local manufacturing: find pages for broken or missing small parts and send an unpaid, text-only early-access request. Tools: search_parts, request_part, check_request_status. Print links: with a public model URL, use https://emitrun.com/print?model=<model URL> or request_part with model_url. Invite-only, unpaid pilot. Not emit.run.",
+  "description": "Find replacement parts for broken household items, get a USD price estimate, and send a request to nearby makers. US pilot; no API key needed. The buyer pays the maker directly. Nearby makers are alerted automatically. Print links: use https://emitrun.com/print?model=<model URL> or request_part with model_url. Not emit.run.",
   "url": "https://emitrun.com/mcp",
   "transport": "streamable-http",
   "authentication": "none",
-  "documentation": "https://emitrun.com/llms.txt"
+  "documentation": "https://emitrun.com/connect",
+  "tools": [
+    "search_parts",
+    "get_estimate",
+    "search_printers",
+    "request_part",
+    "check_request_status",
+    "cancel_request"
+  ],
+  "server_card": "https://emitrun.com/mcp/server-card"
 }

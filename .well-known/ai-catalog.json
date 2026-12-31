@@ -1,0 +1,17 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "identifier": "https://emitrun.com",
+    "displayName": "EmitRun",
+    "documentationUrl": "https://emitrun.com/connect"
+  },
+  "entries": [
+    {
+      "url": "https://emitrun.com/mcp/server-card",
+      "type": "application/mcp-server-card+json",
+      "identifier": "urn:air:emitrun.com:mcp:emitrun",
+      "displayName": "EmitRun",
+      "description": "Find broken household parts, get price estimates, and request 3D prints from nearby makers."
+    }
+  ]
+}

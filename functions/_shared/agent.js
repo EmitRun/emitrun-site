@@ -1,6 +1,6 @@
 // EmitRun keyless agent interface: parts search, unpaid text-only requests, AI referral counting.
 // No file uploads, no R2 writes, no raw IP addresses, no cookies.
-import { PARTS, PILOT_NOTE, findModel, publicPart, searchParts, findHomePrintOnly, homePrintOnlyResponse, homePrintOnlyPayload, printYourself } from "./parts-catalog.js";
+import { PARTS, findModel, publicPart, searchParts, findHomePrintOnly, homePrintOnlyResponse, homePrintOnlyPayload, printYourself } from "./parts-catalog.js";
 import { checkSafety, safetyResponse } from "./safety.js";
 import { notifyLater } from "./notify.js";
 import { captureLocation, dispatchJobsLater } from "./jobs.js";
@@ -8,10 +8,10 @@ import { captureLocation, dispatchJobsLater } from "./jobs.js";
 export const AGENT_LIMITS = Object.freeze({ perVisitorPerDay: 5, globalPerDay: 500, maxBodyBytes: 4 * 1024 });
 
 export const PILOT_TERMS = Object.freeze({
-  status: "invite-only unpaid early-access pilot",
+  status: "US pilot",
   paid: false,
   order_placed: false,
-  note: PILOT_NOTE,
+  note: "EmitRun is a US pilot. Nearby makers are alerted automatically when a request is sent. A request is not a confirmed order; the maker confirms the final price, and the buyer pays the maker directly. EmitRun takes no payment.",
   terms_url: "https://emitrun.com/terms"
 });
 
@@ -75,7 +75,7 @@ export function searchPartsResult(query) {
     hint: restricted
       ? restricted.message + " Print it yourself: " + restricted.print_yourself_url
       : matches.length
-      ? "Open a page_url for details, or send an unpaid text-only request with POST https://emitrun.com/api/agent/request."
+      ? "Open a page_url for details, or send a text-only request with POST https://emitrun.com/api/agent/request."
       : "No catalog match. Other small parts can still be requested: describe the part in POST https://emitrun.com/api/agent/request or at https://emitrun.com/#intake?tab=buyer.",
     pilot: PILOT_TERMS
   };
@@ -130,9 +130,8 @@ export function isAllowedModelUrl(u) {
 }
 
 export const NEXT_STEPS = Object.freeze([
-  "A person at EmitRun reviews the request.",
-  "If a suitable verified local maker is available, they are matched by hand.",
-  "A quote arrives by email from hello@emitrun.com (only if a contact email was given; otherwise reply to the reference by emailing hello@emitrun.com).",
+  "Nearby makers are alerted automatically; the first maker to confirm an offer claims the job.",
+  "The maker confirms the final price and contacts the buyer.",
   "Nothing is charged online during the pilot."
 ]);
 
@@ -242,7 +241,7 @@ export async function createAgentRequest(env, request, parsed, now = Date.now(),
         body: {
           ok: true,
           reference: id,
-          message: "Request saved as an unpaid expression of interest. Keep the reference. " + PILOT_NOTE,
+          message: "Request received. Keep the reference. " + PILOT_TERMS.note,
           status: "received",
           status_url: "https://emitrun.com/api/agent/request/" + id,
           next_steps: NEXT_STEPS,
@@ -313,8 +312,8 @@ export { PARTS };
 export const REQUEST_STATUSES = Object.freeze(["received", "reviewing", "maker_matched", "claimed", "quoted", "closed"]);
 const STATUS_NEXT = {
   received: NEXT_STEPS,
-  reviewing: ["A person at EmitRun is reviewing the request and looking for a verified local maker.", "A quote arrives by email from hello@emitrun.com.", "Nothing is charged online during the pilot."],
-  maker_matched: ["A verified local maker has been matched by hand.", "A quote arrives by email from hello@emitrun.com.", "Nothing is charged online during the pilot."],
+  reviewing: ["EmitRun is looking for a nearby maker.", "A quote arrives by email from hello@emitrun.com.", "Nothing is charged online during the pilot."],
+  maker_matched: ["A local maker has been matched.", "A quote arrives by email from hello@emitrun.com.", "Nothing is charged online during the pilot."],
   claimed: ["A nearby maker accepted this request and will contact you by email to arrange pickup or delivery.", "Nothing is charged online during the pilot."],
   quoted: ["A quote was sent by email from hello@emitrun.com. Check the inbox and spam folder of the contact email, or email hello@emitrun.com with the reference.", "Nothing is charged online during the pilot."],
   closed: ["This request is closed. Questions: email hello@emitrun.com with the reference."]

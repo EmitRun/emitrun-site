@@ -3,7 +3,8 @@ import { searchPrinters, PRINTER_SEARCH_SCHEMA } from "./api/printers.js";
 import { createAgentRequest, getRequestStatus, jsonResponse, preflight, searchPartsResult, estimateForAgent, cancelAgentRequest } from "./_shared/agent.js";
 import { logSearchMissLater } from "./_shared/search-miss.js";
 
-const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
+const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05", "2025-11-25"];
+const LIMIT_SCHEMA = { type: "integer", minimum: 1, maximum: 25, default: 10, description: "Maximum number of results. Default 10, maximum 25." };
 
 const TOOLS = [
   {
@@ -23,31 +24,31 @@ const TOOLS = [
   {
     name: "search_printers",
     title: "Search EmitRun 3D printers",
-    description: "Lists or searches EmitRun's catalog of FDM and resin 3D printers. Returns build volume, process, materials, multi-colour units, enclosure and whether the specs are verified. Leave q empty to list all.",
-    inputSchema: PRINTER_SEARCH_SCHEMA,
+    description: "Lists or searches EmitRun's catalog of FDM and resin 3D printers. Returns build volume in mm, process, materials, multi-colour units, enclosure and whether the specs are verified. Leave q empty to list printers. Returns 10 results by default (limit: up to 25).",
+    inputSchema: { ...PRINTER_SEARCH_SCHEMA, properties: { ...PRINTER_SEARCH_SCHEMA.properties, q: { type: "string", description: "Brand, model, material or multi-colour unit. Leave empty to list printers." }, limit: LIMIT_SCHEMA } },
     annotations: { title: "Search EmitRun 3D printers", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
   },
   {
     name: "search_parts",
     title: "Search EmitRun parts",
-    description: "Searches EmitRun's catalog of small replacement parts and returns matching part pages, public 3D model links with designer and license details, and a link to search for more models. Use it when a user wants to find information or an existing design for a broken or missing small part. Results may be incomplete because the catalog is limited.",
+    description: "Searches EmitRun's catalog of small replacement parts and returns matching part pages, public 3D model links with designer and license details, and a link to search for more models. Use it when a user wants to find information or an existing design for a broken or missing small part. Returns the best 10 results by default (limit: up to 25). Results may be incomplete because the catalog is limited.",
     inputSchema: {
       type: "object",
-      properties: { q: { type: "string", description: "What is broken or needed, in plain words." } }
+      properties: { q: { type: "string", description: "What is broken or needed, in plain words." }, limit: LIMIT_SCHEMA }
     },
     annotations: { title: "Search EmitRun parts", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
   },
   {
     name: "request_part",
     title: "Request a part from EmitRun",
-    description: "Creates an unpaid, text-only early-access request for a replacement part and returns a reference number. Use it when the user asks to send a request to EmitRun. If an email address is provided, EmitRun sends a confirmation email. This does not place an order, print anything or charge money; EmitRun is an invite-only pilot and matches makers by hand.",
+    description: "Creates a text-only request for a replacement part, automatically alerts nearby makers, and returns a reference number. Only use it after the user approves. If an email address is provided, EmitRun sends a confirmation email. This is a US pilot; a request is not a confirmed order. The maker confirms the final price, and the buyer pays the maker directly. EmitRun takes no payment.",
     inputSchema: {
       type: "object",
       properties: {
         part_description: { type: "string", description: "What part is broken or needed (3 to 500 characters)." },
         model_number: { type: "string", description: "Optional brand and model number or part number." },
         area: { type: "string", description: "City or postal area only, no street address." },
-        contact: { type: "string", description: "Optional email or handle for a reply. An email gets a confirmation and the quote from hello@emitrun.com." },
+        contact: { type: "string", description: "Optional email or handle for a reply. An email gets a confirmation and the confirmation from hello@emitrun.com." },
         model_url: { type: "string", description: "Optional https link to the chosen public model page: https://www.printables.com/model/... or https://www.thingiverse.com/thing:..." },
         measurements_mm: { type: "string", description: "Optional key measurements in mm, for example 'outer diameter 38, bore 8, width 12' (max 120 characters)." },
         photo_description: { type: "string", description: "Optional: what you saw in the user's photo of the broken part (max 500 characters). No street addresses." },
@@ -75,6 +76,20 @@ const rpcError = (id, code, message, status = 200) => jsonResponse({ jsonrpc: "2
 const rpcResult = (id, result) => jsonResponse({ jsonrpc: "2.0", id, result });
 const toolText = (obj, isError = false) => ({ content: [{ type: "text", text: JSON.stringify(obj, null, 2) }], structuredContent: obj, isError });
 
+const compactText = (obj) => ({ content: [{ type: "text", text: JSON.stringify(obj) }], structuredContent: obj, isError: false });
+function compactPart(p) {
+  const out = { slug: p.slug, name: p.name, summary: p.summary, page_url: p.page_url };
+  if (p.models && p.models.length) {
+    out.models = p.models.slice(0, 2).map((x) => ({ title: x.title, designer: x.designer, license: x.license, url: x.url, commercial_ok: x.commercial_ok }));
+  } else if (p.model_search_url && !p.print_yourself) {
+    out.model_search_url = p.model_search_url;
+  }
+  for (const k of ["official_url", "licence", "print_yourself", "message", "print_yourself_url"]) {
+    if (p[k] !== undefined) out[k] = p[k];
+  }
+  return out;
+}
+
 async function handleOne(msg, context) {
   if (!msg || typeof msg !== "object" || Array.isArray(msg) || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") {
     return rpcError(msg && msg.id, -32600, "Invalid JSON-RPC request.", 400);
@@ -88,8 +103,18 @@ async function handleOne(msg, context) {
       return rpcResult(id, {
         protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "EmitRun", title: "EmitRun local manufacturing", version: "1.0.0", websiteUrl: "https://emitrun.com/connect" },
-        instructions: "EmitRun searches for replacement parts (search_parts), records unpaid text-only early-access requests (request_part) and returns request status (check_request_status). EmitRun is an invite-only, unpaid pilot. EmitRun (emitrun.com) is not emit.run. Documentation: https://emitrun.com/connect"
+        serverInfo: {
+          name: "EmitRun",
+          title: "EmitRun local manufacturing",
+          version: "1.0.0",
+          description: "Find broken household parts, get price estimates, and request 3D prints from nearby makers.",
+          websiteUrl: "https://emitrun.com/connect",
+          icons: [
+            { src: "https://emitrun.com/assets/emitrun-icon.png", mimeType: "image/png", sizes: ["512x512"] },
+            { src: "https://emitrun.com/assets/emitrun-icon.svg", mimeType: "image/svg+xml", sizes: ["any"] }
+          ]
+        },
+        instructions: "EmitRun has six tools: search replacement parts (search_parts), get a USD estimate (get_estimate), search 3D printers (search_printers), send a request (request_part), check its status (check_request_status) and cancel it (cancel_request). Nearby makers are alerted automatically when a request is sent. US pilot. Ask the user before sending or cancelling a request. The buyer pays the maker directly; EmitRun takes no payment. EmitRun (emitrun.com) is not emit.run. Documentation: https://emitrun.com/connect",
       });
     }
     case "ping":
@@ -99,8 +124,19 @@ async function handleOne(msg, context) {
     case "tools/call": {
       const params = msg.params && typeof msg.params === "object" ? msg.params : {};
       const args = params.arguments && typeof params.arguments === "object" && !Array.isArray(params.arguments) ? params.arguments : {};
+      const isSearch = params.name === "search_printers" || params.name === "search_parts";
+      const limit = args.limit === undefined ? 10 : args.limit;
+      if (isSearch && (!Number.isInteger(limit) || limit < 1 || limit > 25)) {
+        return rpcResult(id, toolText({ ok: false, error: "limit must be a whole number from 1 to 25." }, true));
+      }
       if (params.name === "search_printers") {
-        return rpcResult(id, toolText(searchPrinters(typeof args.q === "string" ? args.q : "", typeof args.process === "string" ? args.process : "")));
+        const r = searchPrinters(typeof args.q === "string" ? args.q : "", typeof args.process === "string" ? args.process : "");
+        const printers = r.printers.slice(0, limit).map((p) => ({
+          name: p.label, process: p.process, build_mm: p.build, materials: p.materials,
+          ...(p.multicolor ? { multicolor: p.multicolor } : {}),
+          enclosure: p.enclosure, verified: p.verified
+        }));
+        return rpcResult(id, compactText({ count: printers.length, total: r.count, printers, url: r.url }));
       }
       if (params.name === "get_estimate") return rpcResult(id, toolText(estimateForAgent(args)));
       if (params.name === "cancel_request") {
@@ -113,7 +149,12 @@ async function handleOne(msg, context) {
         if (q.trim() && result.count === 0) {
           try { await logSearchMissLater(context, q, "agent"); } catch (e) {}
         }
-        return rpcResult(id, toolText(result));
+        return rpcResult(id, compactText({
+          ...result,
+          count: Math.min(result.matches.length, limit),
+          total: result.count,
+          matches: result.matches.slice(0, limit).map(compactPart)
+        }));
       }
       if (params.name === "request_part") {
         const r = await createAgentRequest(context.env, context.request, { body: args }, Date.now(), context);

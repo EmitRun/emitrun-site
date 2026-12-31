@@ -1,0 +1,35 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.emitrun/emitrun",
+  "title": "EmitRun",
+  "description": "Find broken household parts, get price estimates, and request 3D prints from nearby makers.",
+  "repository": {
+    "url": "https://github.com/EmitRun/emitrun-site",
+    "source": "github",
+    "id": "1515647420"
+  },
+  "version": "1.0.0",
+  "websiteUrl": "https://emitrun.com/connect",
+  "icons": [
+    {
+      "src": "https://emitrun.com/assets/emitrun-icon.png",
+      "mimeType": "image/png",
+      "sizes": [
+        "512x512"
+      ]
+    },
+    {
+      "src": "https://emitrun.com/assets/emitrun-icon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": [
+        "any"
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://emitrun.com/mcp"
+    }
+  ]
+}
