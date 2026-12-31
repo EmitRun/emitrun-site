@@ -34,7 +34,7 @@
       "get": {
         "operationId": "checkRequestStatus",
         "summary": "Check the status of a request",
-        "description": "Returns only the reference, status (received, reviewing, maker_matched, quoted or closed), updated_at and next steps. Never returns contact details or the request contents.",
+        "description": "Returns only the reference, status (received, reviewing, maker_matched, claimed, quoted or closed), updated_at and next steps. Never returns contact details or the request contents.",
         "parameters": [{ "name": "reference", "in": "path", "required": true, "schema": { "type": "string" }, "example": "ER-AGT-XXXXXXXX" }],
         "responses": {
           "200": { "description": "Status", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/RequestStatus" } } } },
@@ -113,7 +113,7 @@
         "properties": {
           "ok": { "type": "boolean" },
           "reference": { "type": "string" },
-          "status": { "type": "string", "enum": ["received", "reviewing", "maker_matched", "quoted", "closed"] },
+          "status": { "type": "string", "enum": ["received", "reviewing", "maker_matched", "claimed", "quoted", "closed"] },
           "updated_at": { "type": ["string", "null"] },
           "next_steps": { "type": "array", "items": { "type": "string" } },
           "pilot": { "type": "object" }

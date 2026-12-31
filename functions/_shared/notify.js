@@ -34,7 +34,7 @@ async function reserve(db, confirmation) {
   }
 }
 
-async function send(env, confirmation, message) {
+export async function sendMail(env, confirmation, message) {
   try {
     if (!(await reserve(env.DB, confirmation))) return;
     await fetch("https://api.resend.com/emails", {
@@ -84,7 +84,7 @@ async function notify(env, { id, role, createdAt, payload, area, contact }) {
   }
   lines.push("Contact: " + (contact ? line(contact) : "none provided"));
 
-  await send(env, false, {
+  await sendMail(env, false, {
     to: [env.ALERT_TO || "helloemitrun@proton.me"],
     subject: "New EmitRun request " + id + " (" + role + ")",
     text: lines.join("\n")
@@ -97,7 +97,7 @@ async function notify(env, { id, role, createdAt, payload, area, contact }) {
     "EmitRun is an invite-only, unpaid early-access pilot. Nothing has been ordered and you have not been charged.",
     "If you did not submit this request, you can ignore this email."
   ];
-  await send(env, true, {
+  await sendMail(env, true, {
     to: [contact.trim()],
     subject: "We got your EmitRun request " + id,
     text: paragraphs.join("\n\n") + "\n\nPilot terms: https://emitrun.com/terms\n\nEmitRun",

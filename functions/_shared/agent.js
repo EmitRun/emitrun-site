@@ -3,6 +3,7 @@
 import { PARTS, PILOT_NOTE, findModel, publicPart, searchParts } from "./parts-catalog.js";
 import { checkSafety, safetyResponse } from "./safety.js";
 import { notifyLater } from "./notify.js";
+import { dispatchJobsLater } from "./jobs.js";
 
 export const AGENT_LIMITS = Object.freeze({ perVisitorPerDay: 5, globalPerDay: 500, maxBodyBytes: 4 * 1024 });
 
@@ -228,6 +229,7 @@ export async function createAgentRequest(env, request, parsed, now = Date.now(),
         "INSERT INTO submissions (id, role, payload_json, contact, region, created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)"
       ).bind(id, "agent", JSON.stringify(payload), d.contact || "", d.area, createdAt).run();
       if (context) notifyLater(context, { id, role: "agent", createdAt, payload, area: d.area, contact: d.contact });
+      if (context) dispatchJobsLater(context, { id, payload, area: d.area, contact: d.contact, photo: null });
       return {
         status: 201,
         body: {
@@ -301,11 +303,12 @@ export async function countAiReferral(env, source, now = Date.now()) {
 export { PARTS };
 
 // ---- Request status (reference only; never returns contact details or the request contents) ----
-export const REQUEST_STATUSES = Object.freeze(["received", "reviewing", "maker_matched", "quoted", "closed"]);
+export const REQUEST_STATUSES = Object.freeze(["received", "reviewing", "maker_matched", "claimed", "quoted", "closed"]);
 const STATUS_NEXT = {
   received: NEXT_STEPS,
   reviewing: ["A person at EmitRun is reviewing the request and looking for a verified local maker.", "A quote arrives by email from hello@emitrun.com.", "Nothing is charged online during the pilot."],
   maker_matched: ["A verified local maker has been matched by hand.", "A quote arrives by email from hello@emitrun.com.", "Nothing is charged online during the pilot."],
+  claimed: ["A nearby maker accepted this request and will contact you by email to arrange pickup or delivery.", "Nothing is charged online during the pilot."],
   quoted: ["A quote was sent by email from hello@emitrun.com. Check the inbox and spam folder of the contact email, or email hello@emitrun.com with the reference.", "Nothing is charged online during the pilot."],
   closed: ["This request is closed. Questions: email hello@emitrun.com with the reference."]
 };

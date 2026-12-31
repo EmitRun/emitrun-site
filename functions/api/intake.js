@@ -4,6 +4,7 @@ import { R2_LIMITS, UPLOADS_PAUSED, reserveUpload, rollbackUpload } from "../_sh
 import { verifyUploadTurnstile } from "../_shared/turnstile.js";
 import { checkSafety, safetyResponse } from "../_shared/safety.js";
 import { notifyLater } from "../_shared/notify.js";
+import { dispatchJobsLater } from "../_shared/jobs.js";
 import { validateLearnedVector, knownPart, plausibleForPart, saveLearnedVector } from "../_shared/learned.js";
 
 const MAX_BYTES = 12 * 1024; // includes room for the carried photo fingerprint (about 2 KB)
@@ -696,6 +697,7 @@ async function handleIntake(context, state) {
   let turnstileChecked = false;
   // Carried photo fingerprint from the homepage photo check, only for a confirmed "Make this part" choice.
   let learnCandidate = null;
+  if (role === "buyer" && typeof data.chosen_part === "string" && knownPart(data.chosen_part)) payload.chosen_part = data.chosen_part;
   if (role === "buyer" && typeof data.chosen_part === "string" && knownPart(data.chosen_part)) {
     const vec = validateLearnedVector(data.learn_vec);
     if (vec && plausibleForPart(vec, data.chosen_part)) learnCandidate = { slug: data.chosen_part, vec };
@@ -777,6 +779,7 @@ async function handleIntake(context, state) {
         }
       }
       notifyLater(context, { id, role, createdAt, payload, area: region, contact });
+      if (role === "buyer") dispatchJobsLater(context, { id, payload, area: region, contact, photo: upload && upload.photo ? { bytes: upload.photo.bytes, ext: upload.photo.ext } : null });
       if (uploadPaused) {
         return json({
           ok: false,
