@@ -171,6 +171,11 @@
     var meshProg = null, lineProg = null;
     var meshPosBuf = null, meshNormBuf = null, meshFlagBuf = null, meshVertCount = 0;
     var openEdgeBuf = null, openEdgeVertCount = 0;
+    var repairEdgeBuf = null, repairEdgeCount = 0, repairProgress = 1, repairStart = null, repair2d = [];
+    function repairColor() {
+      var t = repairProgress;
+      return [1.0 + (0.10 - 1.0) * t, 0.22 + (0.78 - 0.22) * t, 0.34 + (0.40 - 0.34) * t];
+    }
     var gridBuf = null, gridColorBuf = null, gridVertCount = 0;
 
     if (gl) {
@@ -195,6 +200,7 @@
         "uniform vec3 uOverColor;",
         "uniform float uShowOver;",
         "uniform float uIsDark;",
+        "uniform vec3 uRepairColor;",
         "void main(){",
         "  vec3 n = normalize(vNorm);",
         "  vec3 l1 = normalize(vec3(0.55, 0.72, 0.42));",
@@ -205,6 +211,7 @@
         "  float shade = (uIsDark > 0.5 ? 0.34 : 0.44) + d1 * 0.56 + d2 + hemi * 0.14;",
         "  bool isOver = (uShowOver > 0.5) && (vFlag > 0.5);",
         "  vec3 col = isOver ? uOverColor : uBaseColor;",
+        "  if (vFlag > 1.5) { col = uRepairColor; shade = max(shade, 0.9); }",
         "  if (isOver) shade = max(shade, 0.78);",
         "  gl_FragColor = vec4(col * min(shade, 1.18), 1.0);",
         "}"
@@ -234,6 +241,7 @@
         meshNormBuf = gl.createBuffer();
         meshFlagBuf = gl.createBuffer();
         openEdgeBuf = gl.createBuffer();
+        repairEdgeBuf = gl.createBuffer();
         gridBuf = gl.createBuffer();
         gridColorBuf = gl.createBuffer();
         gl.enable(gl.DEPTH_TEST);
@@ -306,6 +314,8 @@
     }
 
     function setMesh(parsed) {
+      repairEdgeCount = 0; repairStart = null; repairProgress = 1; repair2d = [];
+      state.repairHighlighted = false;
       if (!parsed || !parsed.rawTris || !parsed.rawTris.length) {
         state.model = null;
         meshVertCount = 0;
@@ -391,6 +401,60 @@
       if (opts.onPlateStatus) opts.onPlateStatus(getPlate(), state.fitsCurrentPlate);
     }
 
+    function showRepair(original, fixed, animate) {
+      setMesh(fixed);
+      if (!state.model) return;
+      var before = extractOverlays(original).openEdgePts;
+      var remaining = new Set();
+      function key(p) { return Math.round(p[0] * 1000) + "," + Math.round(p[1] * 1000) + "," + Math.round(p[2] * 1000); }
+      var after = extractOverlays(fixed).openEdgePts;
+      for (var r = 0; r < after.length; r += 2) {
+        remaining.add([key(after[r]), key(after[r + 1])].sort().join("|"));
+      }
+      var cx = (fixed.min[0] + fixed.max[0]) / 2;
+      var cy = (fixed.min[1] + fixed.max[1]) / 2;
+      var minZ = fixed.min[2];
+      var pts = [];
+      for (var i = 0; i < before.length; i += 2) {
+        var ek = [key(before[i]), key(before[i + 1])].sort().join("|");
+        if (remaining.has(ek)) continue;
+        for (var j = 0; j < 2; j++) {
+          var p = before[i + j];
+          pts.push([p[0] - cx, p[2] - minZ, -(p[1] - cy)]);
+        }
+      }
+      state.repairHighlighted = true;
+      repairProgress = animate && !reducedMotion ? 0 : 1;
+      repairStart = repairProgress < 1 ? performance.now() : null;
+      var added = fixed.stats ? (fixed.stats.addedFaces || 0) : 0;
+      var first = Math.max(0, fixed.rawTris.length - added);
+      if (gl) {
+        repairEdgeCount = pts.length;
+        var flat = [];
+        pts.forEach(function (p) { flat.push(p[0], p[1], p[2]); });
+        gl.bindBuffer(gl.ARRAY_BUFFER, repairEdgeBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(flat), gl.STATIC_DRAW);
+        var flags = new Float32Array(fixed.rawTris.length * 3);
+        var ov = extractOverlays(fixed);
+        for (var f = 0; f < fixed.rawTris.length; f++) {
+          var value = f >= first ? 2 : (ov.overhangFlags[f] ? 1 : 0);
+          flags[f * 3] = value; flags[f * 3 + 1] = value; flags[f * 3 + 2] = value;
+        }
+        gl.bindBuffer(gl.ARRAY_BUFFER, meshFlagBuf);
+        gl.bufferData(gl.ARRAY_BUFFER, flags, gl.STATIC_DRAW);
+      } else {
+        repair2d = pts;
+        if (added && state.model.tris2d) {
+          for (var q = first; q < fixed.rawTris.length; q++) {
+            var tr = fixed.rawTris[q];
+            var xy = tr.map(function (p) { return [p[0] - cx, p[2] - minZ, -(p[1] - cy)]; });
+            state.model.tris2d.push({ a: xy[0], b: xy[1], c: xy[2], n: [0, 1, 0], over: false, repaired: true });
+          }
+        }
+      }
+      state.dirty = true;
+    }
+
     function resize() {
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
       var rect = canvasEl.getBoundingClientRect();
@@ -451,6 +515,7 @@
         gl.uniform3fv(gl.getUniformLocation(meshProg, "uOverColor"), [0.965, 0.51, 0.122]);
         gl.uniform1f(gl.getUniformLocation(meshProg, "uShowOver"), state.showOverhangs ? 1.0 : 0.0);
         gl.uniform1f(gl.getUniformLocation(meshProg, "uIsDark"), isDark ? 1.0 : 0.0);
+        gl.uniform3fv(gl.getUniformLocation(meshProg, "uRepairColor"), repairColor());
 
         var aPos = gl.getAttribLocation(meshProg, "aPos");
         var aNorm = gl.getAttribLocation(meshProg, "aNorm");
@@ -480,6 +545,21 @@
         gl.disableVertexAttribArray(eCol);
         gl.vertexAttrib3f(eCol, 1.0, 0.22, 0.34);
         gl.drawArrays(gl.LINES, 0, openEdgeVertCount);
+        gl.depthRange(0.0, 1.0);
+      }
+      if (state.showOpenEdges && repairEdgeCount > 0) {
+        gl.useProgram(lineProg);
+        gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, "uMVP"), false, mvp);
+        gl.depthRange(0.0, 0.996);
+        var rp = gl.getAttribLocation(lineProg, "aPos");
+        var rc = gl.getAttribLocation(lineProg, "aCol");
+        var color = repairColor();
+        gl.bindBuffer(gl.ARRAY_BUFFER, repairEdgeBuf);
+        gl.enableVertexAttribArray(rp);
+        gl.vertexAttribPointer(rp, 3, gl.FLOAT, false, 0, 0);
+        gl.disableVertexAttribArray(rc);
+        gl.vertexAttrib3f(rc, color[0], color[1], color[2]);
+        gl.drawArrays(gl.LINES, 0, repairEdgeCount);
         gl.depthRange(0.0, 1.0);
       }
     }
@@ -527,14 +607,17 @@
         for (var i = 0; i < state.model.tris2d.length; i++) {
           var tr = state.model.tris2d[i];
           var pa = proj(tr.a), pb = proj(tr.b), pc = proj(tr.c);
-          list.push({ pa: pa, pb: pb, pc: pc, z: (pa[2] + pb[2] + pc[2]) / 3, over: tr.over, n: tr.n });
+          list.push({ pa: pa, pb: pb, pc: pc, z: (pa[2] + pb[2] + pc[2]) / 3, over: tr.over, repaired: tr.repaired, n: tr.n });
         }
         list.sort(function (u, v) { return v.z - u.z; });
         for (var j = 0; j < list.length; j++) {
           var it = list[j];
           var isOver = state.showOverhangs && it.over;
           var shade = Math.max(0.35, Math.min(1.0, 0.55 + it.n[1] * 0.35 + it.n[0] * 0.25));
-          if (isOver) {
+          if (it.repaired) {
+            var c2 = repairColor();
+            ctx2d.fillStyle = "rgb(" + c2.map(function (x) { return Math.round(x * 255); }).join(",") + ")";
+          } else if (isOver) {
             ctx2d.fillStyle = "rgb(246,130,31)";
           } else {
             var base = isDark ? [155, 175, 205] : [96, 116, 145];
@@ -560,9 +643,27 @@
         }
         ctx2d.stroke();
       }
+      if (state.showOpenEdges && repair2d.length) {
+        var rc2 = repairColor();
+        ctx2d.strokeStyle = "rgb(" + rc2.map(function (x) { return Math.round(x * 255); }).join(",") + ")";
+        ctx2d.lineWidth = 2;
+        ctx2d.beginPath();
+        for (var rk = 0; rk < repair2d.length; rk += 2) {
+          var ra = proj(repair2d[rk]), rb = proj(repair2d[rk + 1]);
+          ctx2d.moveTo(ra[0], ra[1]);
+          ctx2d.lineTo(rb[0], rb[1]);
+        }
+        ctx2d.stroke();
+      }
     }
 
     function tick() {
+      if (repairStart !== null) {
+        var elapsed = (performance.now() - repairStart) / 1200;
+        repairProgress = Math.max(0, Math.min(1, (elapsed - 0.15) / 0.85));
+        if (elapsed >= 1) { repairProgress = 1; repairStart = null; }
+        state.dirty = true;
+      }
       if (state.spinning && !state.dragging) {
         state.yaw += 0.0085;
         state.dirty = true;
@@ -614,6 +715,7 @@
       mode: state.mode,
       plates: PLATES,
       setMesh: setMesh,
+      showRepair: showRepair,
       setPlate: function (id) {
         state.plateId = id;
         if (gl) rebuildGridBuffers();
@@ -636,7 +738,9 @@
           spinning: state.spinning,
           theme: state.theme,
           overhangCount: state.model ? state.model.overhangCount : 0,
-          openEdgeCount: state.model ? state.model.openEdgeCount : 0
+          openEdgeCount: state.model ? state.model.openEdgeCount : 0,
+          repairHighlighted: !!state.repairHighlighted,
+          repairProgress: repairProgress
         };
       }
     };

@@ -365,5 +365,5 @@
     }).catch(function () { return false; });
   }
 
-  window.EmitRunIntakeFileCheck = { inspect: inspect, renderPreview: renderPreview, renderDetails: renderDetails, measurements: measurements, printerFit: printerFit, meshPrice: meshPrice, maxBytes: MAX_BYTES, allowed: ALLOWED };
+  window.EmitRunIntakeFileCheck = { inspect: inspect, renderPreview: renderPreview, renderDetails: renderDetails, measurements: measurements, printerFit: printerFit, meshPrice: meshPrice, measure: measure, edgeCheck: edgeCheck, bbox: bbox, loadPrinters: loadPrinters, maxBytes: MAX_BYTES, allowed: ALLOWED };
 })();

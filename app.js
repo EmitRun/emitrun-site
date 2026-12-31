@@ -190,7 +190,7 @@
     pushCylinder(tris, 0.62, 0.62, 0, 0.24, 0.22, 14, NODE_COLORS[3], 3);
     pushCylinder(tris, 0, -0.72, 0, 0.32, 0.18, 14, NODE_COLORS[3], 3);
     return {
-      label: "6-Part Modular Desk Lamp · Parallel Swarm",
+      label: "6-Part Modular Desk Lamp · Several printers",
       tris: tris,
       nodes: [
         { part: "Weighted Base + Lid", spec: "PLA Matte · 0.2mm", pay: 22, rate: 56 },
@@ -217,7 +217,7 @@
     // Part 3: CNC Rear I/O Faceplate
     pushBox(tris, 0, -0.18, -0.60, 1.48, 0.58, 0.12, NODE_COLORS[3], 3);
     return {
-      label: "12-Part Enclosure Assembly · Parallel Swarm",
+      label: "12-Part Enclosure Assembly · Several printers",
       tris: tris,
       nodes: [
         { part: "Chassis + 2 DIN Rails", spec: "ASA · 0.2mm (3 parts)", pay: 28, rate: 64 },
@@ -581,17 +581,17 @@
       process = "3-axis CNC (5-axis if undercuts)";
       reason = "STEP solids usually come from CAD with machined tolerances.";
     } else if (parts >= 4) {
-      process = "FDM 3D Print · Parallel Swarm";
-      reason = parts + " parts split across several local nodes simultaneously to cut wall-clock time.";
+      process = "FDM 3D Print · Several printers";
+      reason = parts + " parts that several local makers could print at the same time.";
     } else if (parts >= 2) {
-      process = "FDM 3D Print · Parallel Swarm";
-      reason = parts + " parts split across 2 parallel local nodes so both pieces print at the same time.";
+      process = "FDM 3D Print · Several printers";
+      reason = parts + " parts that two local makers could print at the same time.";
     } else if (a.volumeCm3 != null && a.volumeCm3 < 3 && a.triangles > 20000) {
       process = "SLA Resin 3D Print";
       reason = "Small, highly detailed geometry suited to resin.";
     } else {
       process = "FDM 3D Print";
-      reason = "Single functional part suited to calibrated local FDM.";
+      reason = "A single part suitable for local 3D printing.";
     }
     if (maxDim && maxDim > 256 && process.indexOf("CNC") < 0) {
       reason += " Larger than a 256 mm bed, so it may be split into keyed sections.";
@@ -601,25 +601,24 @@
     if (parts >= 12) nodes = 4; else if (parts >= 6) nodes = 5; else if (parts >= 4) nodes = 3; else if (parts >= 2) nodes = 2;
     if (a.hint === "hybrid") nodes = 4;
 
-    var vol = a.volumeCm3;
-    var low, high, basis;
-    if (vol != null && vol > 0) {
-      var grams = vol * 1.27 * 0.35;
-      var hours = Math.max(0.4, grams / 14);
-      var base = 18 + grams * 0.08 + hours * 6.5;
-      if (process.indexOf("Hybrid") === 0) base = base * 1.6 + 25;
-      if (process.indexOf("CNC") === 0) base = Math.max(69, 45 + grams * 2.7 * 0.25 + hours * 38);
-      low = Math.max(process.indexOf("CNC") === 0 ? 69 : 29, Math.round(base * 0.9));
-      high = Math.round(base * 1.35);
-      if (high < low) high = Math.round(low * 1.3);
-      basis = "geometry";
+    /* One price formula: docs/PRICE-ESTIMATE.md. Measured mesh grams take priority. */
+    var api = window.EmitRunIntakeFileCheck;
+    var measured = a.mesh || null;
+    var grams, basis;
+    if (measured) {
+      grams = measured.grams;
+      basis = "measured file";
+    } else if (a.dims && a.dims.some(function (v) { return v > 0; })) {
+      grams = Math.max(2, Math.round(a.dims[0] * a.dims[1] * a.dims[2] / 1000 * 0.25 * 1.24));
+      basis = "approximate size";
     } else {
-      var per = (process.indexOf("CNC") >= 0 && process.indexOf("Hybrid") !== 0) ? [69, 140] : [29, 49];
-      low = per[0] * Math.max(1, Math.round(parts * 0.6));
-      high = per[1] * parts;
-      basis = "format and part count";
+      grams = 20;
+      basis = "default size";
     }
-    var makerLow = Math.round(low * 0.74), makerHigh = Math.round(high * 0.74);
+    var price = api.meshPrice(grams);
+    var low = price.low, high = price.high;
+    /* Buyers pay makers directly; EmitRun takes no fee during the pilot. */
+    var makerLow = low, makerHigh = high;
 
     return {
       process: process,
@@ -629,16 +628,29 @@
       partsPerNode: Math.max(1, Math.ceil(parts / nodes)),
       cost: [low, high],
       makerPayout: [makerLow, makerHigh],
+      grams: grams,
       basis: basis
     };
   }
 
+  var currentDispatch = null;
   function renderPlan(a, plan) {
     if (!planEmpty || !planBody) return;
     planEmpty.classList.add("hidden");
     planBody.classList.remove("hidden");
+    lastRendered = { a: a, plan: plan };
+    if (meshSession && (meshSession.a === a || (meshSession.a.name === a.name && meshSession.a.size === a.size))) {
+      renderDfmView();
+      return;
+    }
+  }
 
-    var dispatch = {
+  function renderUnifiedPrice(a, plan, mesh, dfm) {
+    var priceText = plan.cost[0] === plan.cost[1] ? formatMoney(plan.cost[0]) : formatMoneyRange(plan.cost[0], plan.cost[1]);
+    var printers = quotePrinters || [];
+    var api = window.EmitRunIntakeFileCheck;
+    var fit = a.dims && printers.length ? api.printerFit(a.dims, printers) : [];
+    currentDispatch = {
       protocol: "emitrun.dispatch.v0-draft",
       status: "instant_estimate",
       source: {
@@ -647,112 +659,95 @@
         size_bytes: a.size,
         parts: plan.parts,
         triangles: a.triangles || undefined,
-        estimated_volume_cm3: a.volumeCm3 != null ? Number(a.volumeCm3.toFixed(1)) : undefined
+        size_mm: a.dims || undefined,
+        estimated_volume_cm3: a.volumeCm3 != null ? Number(a.volumeCm3.toFixed(2)) : undefined,
+        estimated_grams: Math.round(plan.grams * 100) / 100,
+        repaired: !!(meshSession && meshSession.repairedParsed),
+        watertight: mesh ? mesh.watertight : undefined,
+        open_edges: dfm ? dfm.openEdges : undefined
       },
       plan: {
         process: plan.process,
-        parallel_swarm_nodes: plan.nodes,
-        parts_per_node: plan.partsPerNode,
-        currency: currentCurrency,
+        currency: "USD",
         estimated_unit_cost_usd: plan.cost,
-        estimated_maker_payout_usd: plan.makerPayout,
-        estimated_unit_cost: [Math.round(convertFromUsd(plan.cost[0])), Math.round(convertFromUsd(plan.cost[1]))],
-        estimated_maker_payout: [Math.round(convertFromUsd(plan.makerPayout[0])), Math.round(convertFromUsd(plan.makerPayout[1]))],
-        estimated_unit_cost_eur: [Math.round(plan.cost[0] * FX_FROM_USD.EUR), Math.round(plan.cost[1] * FX_FROM_USD.EUR)],
-        estimated_maker_payout_eur: [Math.round(plan.makerPayout[0] * FX_FROM_USD.EUR), Math.round(plan.makerPayout[1] * FX_FROM_USD.EUR)]
+        estimated_maker_payout_usd: plan.cost,
+        printer_fit: printers.length && a.dims ? { fits: fit.length, total: printers.length, printers: fit.map(function (p) { return p.label; }) } : undefined
       },
-      verification: { method: "decentralized_quorum", passport: "hashed_job_evidence" },
-      royalties: { mode: "automatic_value_chain_split", maker_nodes_pct_default: 74 },
-      note: "Instant estimate. Not a binding quote or an order."
+      note: "Instant estimate for one part in PLA. Not a binding quote or an order."
     };
-
-    var dimsStr = a.dims ? (num(a.dims[0], 0) + " × " + num(a.dims[1], 0) + " × " + num(a.dims[2], 0) + " mm") : "CAD / archive";
-    var triStr = a.triangles ? num(a.triangles, 0) + " tris" : plan.parts + " part" + (plan.parts > 1 ? "s" : "");
-
-    planBody.innerHTML =
-      '<div class="plan-head">' +
-        '<span class="plan-file">' + esc(a.name) + '</span>' +
-        '<span class="plan-fmt">' + esc(FORMAT_LABEL[a.ext] || a.ext.toUpperCase()) + ' · ' + esc(fmtBytes(a.size)) + '</span>' +
-      '</div>' +
-      '<div class="metrics">' +
-        '<div class="metric"><span>Recommended process</span><strong>' + esc(plan.process) + '</strong></div>' +
-        '<div class="metric"><span>Est. unit cost (instant)</span><strong>' + formatMoneyRange(plan.cost[0], plan.cost[1]) + '</strong></div>' +
-        '<div class="metric"><span>Est. maker payout (74%)</span><strong>' + formatMoneyRange(plan.makerPayout[0], plan.makerPayout[1]) + '</strong></div>' +
-      '</div>' +
-      '<div class="plan-rows">' +
-        '<div class="plan-row"><b>Parallel Swarm split:</b><span>' + plan.nodes + ' parallel node' + (plan.nodes > 1 ? 's' : '') + ' (' + plan.parts + ' part' + (plan.parts > 1 ? 's' : '') + ')</span></div>' +
-        '<div class="plan-row"><b>Geometry:</b><span>' + esc(dimsStr) + ' · ' + esc(triStr) + (a.volumeCm3 ? ' · ~' + num(a.volumeCm3, 1) + ' cm³' : '') + '</span></div>' +
-        '<div class="plan-row"><b>Why:</b><span>' + esc(plan.reason) + '</span></div>' +
-      '</div>' +
-      '<div class="plan-actions">' +
-        '<button type="button" class="btn-primary" id="copyDispatchBtn">Copy Agent Dispatch JSON</button>' +
-        '<a class="btn-ghost" id="sendPlanBtn" href="#intake?tab=buyer">Send this plan to Pilot Quote ↓</a>' +
-      '</div>' +
-      '<p class="plan-disclaimer">Instant estimate based on ' + esc(plan.basis) + '. Shown in ' + esc(currentCurrency) + '. Early access — not a binding quote or order.</p>';
-
-    lastRendered = { a: a, plan: plan };
-    lastPlanSummary = { line: planSummaryLine(a, plan), name: a.name, process: processFromPlan(plan) };
-    var sendBtn = $("sendPlanBtn");
-    if (sendBtn) sendBtn.addEventListener("click", function (e) { e.preventDefault(); sendPlanToIntake(); });
-
-    var copyBtn = $("copyDispatchBtn");
-    if (copyBtn) {
-      copyBtn.addEventListener("click", function () {
-        copyText(JSON.stringify(dispatch, null, 2)).then(
-          function () { showToast("Agent Dispatch JSON copied."); },
-          function () { showToast("Could not copy Dispatch JSON."); }
-        );
-      });
+    var warning = "";
+    if (mesh && (!mesh.watertight || mesh.volume_cm3 <= 0)) {
+      warning = "The displayed model may not be fully closed. Fix the mesh for a more accurate estimate.";
+      if (a.ext !== "stl") warning = "This model may not be fully closed. Its weight and price may be inaccurate.";
+      if (meshSession && meshSession.repairedParsed && meshSession.repairedMesh && meshSession.repairedMesh.watertight) {
+        warning = "Showing the original model. The price uses the fixed file.";
+      } else if (meshSession && meshSession.repairedParsed) {
+        warning = "Some gaps remain. Weight and price may be inaccurate; check the file before printing.";
+      }
     }
+    var warnings = warning ? [warning] : [];
+    if (a.dims && a.ext === "stl" && Math.max.apply(null, a.dims) < 10)
+      warnings.push("This is very small. If the STL is in inches, multiply its size by 25.4 to get millimetres.");
+    if ((a.dims && Math.max.apply(null, a.dims) > 1000) || plan.grams > 1000)
+      warnings.push("This part is very large (over 1 metre or 1 kg). Check the file's units and scale.");
+    if (meshSession && meshSession.check && !meshSession.check.checked && a.ext !== "step" && a.ext !== "stp" && meshSession.check.message)
+      warnings.push(meshSession.check.message);
+
+    var overview = plan.basis === "measured file"
+      ? "For 1 part in PLA" + (meshSession && meshSession.repairedParsed ? ", using the fixed file" : "") + "."
+      : "Rough estimate: the weight could not be measured from this file.";
+    planEmpty.classList.add("hidden");
+    planBody.classList.remove("hidden");
+    planBody.innerHTML =
+      (warnings.length ? '<div class="uq-warnings">' + warnings.map(function (w) { return '<p>' + esc(w) + '</p>'; }).join("") + '</div>' : '') +
+      '<div class="uq-price-row"><div class="uq-price"><span>Estimated price</span><strong id="quotePrice">' + esc(priceText) + '</strong><small>' + esc(overview) + ' You pay the maker directly.</small></div>' +
+      '<div class="plan-actions"><a class="btn-primary" id="sendPlanBtn" href="#intake?tab=buyer">Request this part</a></div></div>' +
+      '<p class="plan-disclaimer">Prices in USD. This is an estimate, not a binding quote or an order.</p>';
+    lastPlanSummary = { line: planSummaryLine(a, plan), name: a.name, process: processFromPlan(plan) };
+    $("sendPlanBtn").addEventListener("click", function (e) { e.preventDefault(); sendPlanToIntake(); });
   }
 
   function showPlanError(msg) {
     if (dfmCard) dfmCard.classList.add("hidden");
+    ["viewerRepair", "quoteChips"].forEach(function (id) { if ($(id)) $(id).classList.add("hidden"); });
+    meshSession = null;
+    currentDispatch = null;
+    lastRendered = null;
     if (!planEmpty || !planBody) return;
     planEmpty.classList.add("hidden");
     planBody.classList.remove("hidden");
     planBody.innerHTML = '<div class="plan-err">' + esc(msg) + '</div>';
   }
 
-  function analyze(name, buf, hint, forcedParts, sampleKey, silentBoot) {
+  function analyze(name, buf, hint, forcedParts, sampleKey, silentBoot, checked) {
     var ext = extOf(name);
     if (!FORMAT_LABEL[ext]) {
       showPlanError("Please choose an STL, 3MF or STEP file.");
       return;
     }
     var a = { name: name, ext: ext, size: buf.byteLength, hint: hint, parts: forcedParts || 1, sampleKey: sampleKey || null };
-    if (ext === "stl") {
-      var parsed = parseStl(buf);
-      a.triangles = parsed.triangles;
-      a.dims = parsed.dims;
-      a.volumeCm3 = parsed.volumeCm3 > 0 ? parsed.volumeCm3 : null;
-      var plan = buildPlan(a);
-      renderPlan(a, plan);
-      var dfmRes = renderDfm(a, buf, parsed);
-      syncDropViewer(name, ext, parsed, dfmRes, !silentBoot);
-      if (sampleKey && SCENES[sampleKey]) {
-        setScene(SCENES[sampleKey]);
-      } else {
-        var customScene = stlToScene(name, parsed, plan.makerPayout[0]);
-        if (customScene) setScene(customScene);
-      }
-      return;
-    }
     if (ext === "zip") {
       var entries = parseZipEntries(buf);
       var models = entries.filter(function (e) { return e.ext === "stl" || e.ext === "step" || e.ext === "stp" || e.ext === "3mf" || e.ext === "obj"; });
       a.parts = forcedParts || Math.max(1, models.length);
-      var zPlan = buildPlan(a);
-      renderPlan(a, zPlan);
-      renderDfm(a, buf, null);
-      syncDropViewer(name, ext, null, null, !silentBoot);
-      if (sampleKey && SCENES[sampleKey]) setScene(SCENES[sampleKey]);
-      return;
     }
-    var planOther = buildPlan(a);
-    renderPlan(a, planOther);
-    renderDfm(a, buf, null);
-    syncDropViewer(name, ext, null, null, !silentBoot);
+    var parsed = ext === "stl" ? parseStl(buf) : null;
+    if (ext === "3mf" && checked && checked.checked && checked.tris && checked.tris.length) {
+      var api = window.EmitRunIntakeFileCheck;
+      var mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
+      checked.tris.forEach(function (t) { t.forEach(function (p) {
+        for (var k = 0; k < 3; k++) { if (p[k] < mn[k]) mn[k] = p[k]; if (p[k] > mx[k]) mx[k] = p[k]; }
+      }); });
+      parsed = { triangles: checked.tris.length, dims: api.bbox(checked.tris), min: mn, max: mx, volumeCm3: checked.mesh.volume_cm3, degenerate: checked.degenerate || 0, rawTris: checked.tris };
+    }
+    dfmCard.open = false;
+    var dfmRes = renderDfm(a, buf, parsed, checked);
+    syncDropViewer(name, ext, parsed, dfmRes, !silentBoot);
+    if (sampleKey && SCENES[sampleKey]) setScene(SCENES[sampleKey]);
+    else if (ext === "stl") {
+      var customScene = stlToScene(name, parsed, lastRendered && lastRendered.plan ? lastRendered.plan.cost[0] : 0);
+      if (customScene) setScene(customScene);
+    }
   }
 
   /* ---------- Synthetic Sample Buffers ---------- */
@@ -792,8 +787,6 @@
   var quoteMesh = null;
   function clearQuoteMesh() {
     quoteMesh = null;
-    var box = $("quoteCadCheck");
-    if (box) { box.hidden = true; box.textContent = ""; }
   }
   function rejectLocalFile(msg) {
     clearQuoteMesh();
@@ -830,22 +823,7 @@
       return file.arrayBuffer().then(function (buf) {
         if (seq !== localFileSeq) return;
         document.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
-        var quoteBox = $("quoteCadCheck");
-        if (quoteBox) {
-          quoteBox.hidden = false;
-          quoteBox.textContent = "";
-          var quoteList = document.createElement("ul");
-          quoteList.className = "cad-check-list";
-          quoteBox.appendChild(quoteList);
-          addCheckLine(quoteList, file.name);
-          if (res.checked) {
-            var qd = res.bounding_box_mm;
-            addCheckLine(quoteList, "Size: " + fmtMm(qd[0]) + " × " + fmtMm(qd[1]) + " × " + fmtMm(qd[2]) + " mm", "ok");
-            quoteMesh = window.EmitRunIntakeFileCheck.measurements ? window.EmitRunIntakeFileCheck.measurements(res) : null;
-            if (window.EmitRunIntakeFileCheck.renderDetails) window.EmitRunIntakeFileCheck.renderDetails(quoteBox, res);
-          } else addCheckLine(quoteList, res.message || "Could not check this file.", "warn");
-        }
-        analyze(file.name, buf, null, null, null);
+        analyze(file.name, buf, null, null, null, false, res);
       });
     }).catch(function () {
       if (seq === localFileSeq) rejectLocalFile("Could not check this file.");
@@ -905,6 +883,8 @@
   function updateLegendVisibility() {
     if (!viewerLegendPill || !dropViewer) return;
     var st = dropViewer.getState();
+    var fixedLegend = $("viewerFixedLegend");
+    if (fixedLegend) fixedLegend.classList.toggle("hidden", !(st.repairHighlighted && st.showOpenEdges));
     viewerLegendPill.classList.toggle("hidden", !st.showOverhangs && !st.showOpenEdges);
   }
 
@@ -1119,7 +1099,7 @@
     bits.push(plan.parts + " part" + (plan.parts > 1 ? "s" : ""));
     if (a.dims) bits.push(num(a.dims[0], 0) + " x " + num(a.dims[1], 0) + " x " + num(a.dims[2], 0) + " mm");
     bits.push("Suggested: " + plan.process);
-    bits.push(plan.nodes + " parallel node" + (plan.nodes > 1 ? "s" : ""));
+    if (quoteMesh) bits.push("Plastic ~" + num(quoteMesh.grams, 2) + " g");
     bits.push("Instant est. " + currentCurrency + " " + Math.round(convertFromUsd(plan.cost[0])) + "-" + Math.round(convertFromUsd(plan.cost[1])));
     return bits.join(" | ");
   }
@@ -1688,7 +1668,7 @@
   });
 
 
-  /* ---------- v12: In-Browser DFM & Machine Fit Check + Day-1 Job Card (client-side only) ---------- */
+  /* ---------- v12: In-Browser DFM & Machine Fit Check + print summary (client-side only) ---------- */
   var dfmCard = $("dfmCard"), dfmBody = $("dfmBody");
   var lastDfm = null;
 
@@ -1752,12 +1732,6 @@
     };
   }
 
-  var MACHINES = [
-    { name: "Bambu X1C / P1S", env: "256³ mm", bed: [256, 256, 256] },
-    { name: "Voron 2.4 / Trident", env: "350³ mm", bed: [350, 350, 350] },
-    { name: "Prusa XL", env: "360³ mm", bed: [360, 360, 360] },
-    { name: "3-Axis Desktop CNC", env: "300×200×80 mm", bed: [300, 200, 80] }
-  ];
   function perms3(a) { return [[a[0],a[1],a[2]],[a[0],a[2],a[1]],[a[1],a[0],a[2]],[a[1],a[2],a[0]],[a[2],a[0],a[1]],[a[2],a[1],a[0]]]; }
   function fitsBed(dims, bed) {
     var ps = perms3(dims), bs = bed.slice().sort(function (x, y) { return y - x; });
@@ -1797,16 +1771,6 @@
 
   function pill(kind, text) { return '<span class="dfm-pill dfm-' + kind + '">' + esc(text) + '</span>'; }
 
-  function machineBadges(dims) {
-    return MACHINES.map(function (mc) {
-      var ok = dims ? fitsBed(dims, mc.bed) : null;
-      return '<li class="dfm-machine">' +
-        '<span class="dfm-machine-name">' + esc(mc.name) + ' <small>(' + esc(mc.env) + ')</small></span>' +
-        (ok === null ? pill("muted", "Unknown size") : ok ? pill("ok", "Fits") : pill("muted", "Exceeds bed")) +
-        '</li>';
-    }).join("");
-  }
-
   var meshSession = null;
 
   function downloadRepairedStl() {
@@ -1825,214 +1789,329 @@
     showToast("Repaired STL downloaded (" + base + "-repaired.stl)");
   }
 
+  var quotePrinters = null;
+  var quotePrinterPromise = null;
+
+  function measuredMesh(parsed, format, dfm) {
+    var api = window.EmitRunIntakeFileCheck;
+    if (!api || !parsed || !parsed.rawTris || !parsed.rawTris.length) return null;
+    var m = api.measure(parsed.rawTris);
+    return {
+      format: format,
+      size_mm: api.bbox(parsed.rawTris).map(function (v) { return Math.round(v * 1000) / 1000; }),
+      volume_cm3: m.volume_cm3,
+      grams: m.grams,
+      watertight: !!dfm && !dfm.edgeCheckPartial && dfm.openEdges === 0 && dfm.nonManifold === 0
+    };
+  }
+
+  function fullMeshCheck(parsed, checked) {
+    if (!parsed || !parsed.triangles) return null;
+    var d = dfmAnalyzeMesh(parsed);
+    if (checked && checked.checked) {
+      d.openEdges = checked.openEdges; d.nonManifold = checked.nonManifold; d.edgeCheckPartial = false;
+    } else if (d.edgeCheckPartial) {
+      var ec = window.EmitRunIntakeFileCheck.edgeCheck(parsed.rawTris);
+      d.openEdges = ec.openEdges; d.nonManifold = ec.nonManifold; d.edgeCheckPartial = false;
+    }
+    return d;
+  }
+
+  function showSessionViewer(animate) {
+    var s = meshSession;
+    if (!s || !dropViewer || s.a.ext !== "stl") return;
+    var fixed = !!(s.repairedParsed && s.showingRepaired);
+    if (fixed && dropViewer.showRepair) {
+      dropViewer.showRepair(s.originalParsed, s.repairedParsed, !!animate);
+    } else {
+      dropViewer.setMesh(s.originalParsed);
+    }
+    var state = dropViewer.getState();
+    var show = fixed || state.openEdgeCount > 0;
+    if (toggleOpenEdgesBtn) {
+      toggleOpenEdgesBtn.setAttribute("aria-pressed", show ? "true" : "false");
+      toggleOpenEdgesBtn.classList.toggle("active", show);
+    }
+    dropViewer.setShowOpenEdges(show);
+    var legend = $("viewerFixedLegend");
+    if (legend) legend.classList.toggle("hidden", !fixed);
+    updateLegendVisibility();
+  }
+
   function runInBrowserRepair() {
-    if (!meshSession || !meshSession.originalParsed || !window.EmitRunRepair) return;
+    var s = meshSession;
+    if (!s || s.a.ext !== "stl" || !s.originalParsed || !s.originalParsed.triangles || !window.EmitRunRepair) return;
+    if (s.repairedParsed || s.repairing) return;
     var btn = $("repairMeshBtn");
-    if (btn) { btn.disabled = true; btn.textContent = "Repairing mesh…"; }
+    s.repairing = true;
+    if (btn) { btn.disabled = true; btn.textContent = "Fixing…"; }
     setTimeout(function () {
-      var rep = window.EmitRunRepair.repairStlMesh(meshSession.originalParsed.rawTris);
-      var repDfm = dfmAnalyzeMesh(rep);
-      meshSession.repairedParsed = rep;
-      meshSession.repairedDfm = repDfm;
-      meshSession.repairStats = rep.stats;
-      meshSession.showingRepaired = true;
-      renderDfmView();
-      if (dropViewer) {
-        dropViewer.setMesh(rep);
-        var hasEdges = repDfm.openEdges > 0;
-        if (toggleOpenEdgesBtn) {
-          toggleOpenEdgesBtn.setAttribute("aria-pressed", hasEdges ? "true" : "false");
-          toggleOpenEdgesBtn.classList.toggle("active", hasEdges);
-        }
-        dropViewer.setShowOpenEdges(hasEdges);
-        updateLegendVisibility();
+      if (meshSession !== s) return;
+      try {
+        var rep = window.EmitRunRepair.repairStlMesh(s.originalParsed.rawTris);
+        if (!rep || !rep.triangles) throw new Error("Empty mesh");
+        var repDfm = fullMeshCheck(rep);
+        s.repairedParsed = rep;
+        s.repairedDfm = repDfm;
+        s.repairedMesh = measuredMesh(rep, "STL", repDfm);
+        s.repairStats = rep.stats;
+        s.showingRepaired = true;
+        s.repairing = false;
+        renderDfmView();
+        clearScanTimers();
+        if (viewerScanOverlay) viewerScanOverlay.classList.add("hidden");
+        showSessionViewer(true);
+      } catch (err) {
+        s.repairing = false;
+        renderDfmView();
+        $("repairStatus").textContent = "Could not fix this mesh. Try another file or ask a maker to review it.";
       }
-      var beforeOpen = meshSession.originalDfm.openEdges;
-      var afterOpen = repDfm.openEdges;
-      showToast(afterOpen === 0
-        ? "Mesh repaired: " + beforeOpen + " → 0 open edges (Watertight ✓)"
-        : "Closed " + Math.max(0, beforeOpen - afterOpen) + " open edges (" + afterOpen + " remain)");
     }, 30);
   }
 
-  function toggleRepairBeforeAfter() {
-    if (!meshSession || !meshSession.repairedParsed) return;
-    meshSession.showingRepaired = !meshSession.showingRepaired;
+  function setRepairView(fixed) {
+    var s = meshSession;
+    if (!s || !s.repairedParsed) return;
+    s.showingRepaired = !!fixed;
     renderDfmView();
-    if (dropViewer) {
-      var activeParsed = meshSession.showingRepaired ? meshSession.repairedParsed : meshSession.originalParsed;
-      var activeDfm = meshSession.showingRepaired ? meshSession.repairedDfm : meshSession.originalDfm;
-      dropViewer.setMesh(activeParsed);
-      var hasEdges = activeDfm.openEdges > 0;
-      if (toggleOpenEdgesBtn) {
-        toggleOpenEdgesBtn.setAttribute("aria-pressed", hasEdges ? "true" : "false");
-        toggleOpenEdgesBtn.classList.toggle("active", hasEdges);
-      }
-      dropViewer.setShowOpenEdges(hasEdges);
-      updateLegendVisibility();
+    showSessionViewer(false);
+  }
+
+  function chip(text, kind, href) {
+    var cls = "uq-chip" + (kind ? " uq-" + kind : "");
+    if (href) return '<a class="' + cls + '" href="' + href + '">' + esc(text) + '</a>';
+    return '<span class="' + cls + '">' + esc(text) + '</span>';
+  }
+
+  function renderQuotePrinters() {
+    var s = meshSession;
+    if (!s || !lastRendered) return;
+    var api = window.EmitRunIntakeFileCheck;
+    var dims = lastRendered.a.dims;
+    var printers = quotePrinters;
+    var holder = $("quotePrinterChip");
+    var list = $("dfmMachines");
+    if (!holder || !list) return;
+    if (!printers) {
+      holder.innerHTML = chip("Checking printers…", "", "/printers");
+      list.innerHTML = "";
+      return;
     }
+    if (!printers.length) {
+      holder.innerHTML = chip("See printers →", "", "/printers");
+      list.innerHTML = '<li class="dfm-machine">Printer list is not available right now. <a href="/printers">See printers</a></li>';
+      return;
+    }
+    if (!dims) {
+      holder.innerHTML = chip("See printers →", "", "/printers");
+      list.innerHTML = '<li class="dfm-machine">Size unknown. Export an STL to check printer fit.</li>';
+      return;
+    }
+    var fit = api.printerFit(dims, printers);
+    holder.innerHTML = chip("Fits " + fit.length + " of " + printers.length + " printers →", fit.length ? "ok" : "warn", "/printers");
+    list.innerHTML = printers.map(function (p) {
+      var known = Array.isArray(p.build) && p.build.length === 3;
+      var ok = known && api.printerFit(dims, [p]).length > 0;
+      return '<li class="dfm-machine"><span class="dfm-machine-name">' + esc(p.label || ((p.brand || "") + " " + (p.model || "")).trim()) +
+        (known ? ' <small>(' + esc(p.build.join(" × ")) + ' mm)</small>' : '') + '</span>' +
+        pill(ok ? "ok" : "muted", !known ? "Unknown size" : ok ? "Fits" : "Too large for this printer") + '</li>';
+    }).join("");
+    if (lastDfm) lastDfm.machines = printers.map(function (p) {
+      return p.label + ": " + (api.printerFit(dims, [p]).length ? "Fits" : "Not confirmed");
+    });
+  }
+
+  function loadQuotePrinters() {
+    if (quotePrinters && quotePrinters.length) return;
+    if (quotePrinterPromise) return;
+    quotePrinterPromise = window.EmitRunIntakeFileCheck.loadPrinters().then(function (list) {
+      quotePrinters = list;
+      quotePrinterPromise = null;
+      renderQuotePrinters();
+      var s = meshSession;
+      if (s && lastRendered && currentDispatch) {
+        var a = lastRendered.a;
+        var fit = a.dims && list.length ? window.EmitRunIntakeFileCheck.printerFit(a.dims, list) : [];
+        currentDispatch.plan.printer_fit = a.dims && list.length
+          ? { fits: fit.length, total: list.length, printers: fit.map(function (p) { return p.label; }) } : undefined;
+      }
+    });
   }
 
   function renderDfmView() {
     if (!dfmCard || !dfmBody || !meshSession) return;
-    var a = meshSession.a;
-    var buf = meshSession.buf;
-    var isRep = !!(meshSession.repairedParsed && meshSession.showingRepaired);
-    var parsed = isRep ? meshSession.repairedParsed : meshSession.originalParsed;
-    var dfm = isRep ? meshSession.repairedDfm : meshSession.originalDfm;
+    var s = meshSession, base = s.a;
+    var isRep = !!(s.repairedParsed && s.showingRepaired);
+    var parsed = isRep ? s.repairedParsed : s.originalParsed;
+    var dfm = isRep ? s.repairedDfm : s.originalDfm;
+    var mesh = isRep ? s.repairedMesh : s.originalMesh;
+    var pricedMesh = s.repairedParsed ? s.repairedMesh : s.originalMesh;
+
+    var a = Object.assign({}, base);
+    a.dims = pricedMesh ? pricedMesh.size_mm.slice() : (s.otherDims || null);
+    a.mesh = pricedMesh || null;
+    a.volumeCm3 = pricedMesh ? pricedMesh.volume_cm3 : null;
+    a.triangles = (s.repairedParsed || s.originalParsed || {}).triangles || null;
+    var plan = buildPlan(a);
+    lastRendered = { a: a, plan: plan };
+    if (pricedMesh && !base.sampleKey) {
+      quoteMesh = {
+        format: pricedMesh.format,
+        size_mm: pricedMesh.size_mm.slice(),
+        volume_cm3: pricedMesh.volume_cm3,
+        grams: pricedMesh.grams,
+        watertight: pricedMesh.watertight
+      };
+    } else quoteMesh = null;
+
+    // The summary follows the displayed model; pricing and material use the fixed file after repair.
+    var chips = [];
+    var shownDims = mesh ? mesh.size_mm : a.dims;
+    if (shownDims) chips.push(chip("Size " + dimsText(shownDims)));
+    chips.push(chip((pricedMesh ? "Plastic ~" : "Rough plastic ~") + num(plan.grams, plan.grams < 1 ? 3 : 1) + " g"));
+    if (dfm) {
+      var supports = dfm.overhangPct >= 15;
+      chips.push(chip(supports ? "Supports likely" : "Few supports needed", supports ? "warn" : "ok"));
+    }
+    if (mesh) {
+      chips.push(chip(mesh.watertight ? "Watertight" : (dfm.openEdges ? num(dfm.openEdges, 0) + (dfm.openEdges === 1 ? " open edge" : " open edges") : "Check mesh"), mesh.watertight ? "ok" : "warn"));
+    }
+    var chipsEl = $("quoteChips");
+    chipsEl.innerHTML = chips.join("") + '<span id="quotePrinterChip" class="uq-printer-chip"></span>';
+    chipsEl.classList.remove("hidden");
+
+    var repairEl = $("viewerRepair");
+    var canRepair = base.ext === "stl" && !!s.originalParsed && s.originalParsed.triangles > 0;
+    repairEl.classList.toggle("hidden", !canRepair);
+    var fixedDone = !!s.repairedParsed;
+    var needs = canRepair && s.originalMesh && (!s.originalMesh.watertight || s.originalDfm.nonManifold > 0);
+    var fixBtn = $("repairMeshBtn");
+    fixBtn.disabled = !!s.repairing;
+    fixBtn.textContent = s.repairing ? "Fixing…" : "Fix the mesh";
+    fixBtn.classList.toggle("hidden", fixedDone || !needs);
+    $("downloadRepairedBtn").classList.toggle("hidden", !fixedDone);
+    $("repairToggle").classList.toggle("hidden", !fixedDone);
+    $("viewOriginalBtn").setAttribute("aria-pressed", fixedDone && !isRep ? "true" : "false");
+    $("viewOriginalBtn").classList.toggle("active", fixedDone && !isRep);
+    $("viewFixedBtn").setAttribute("aria-pressed", isRep ? "true" : "false");
+    $("viewFixedBtn").classList.toggle("active", isRep);
+
+    var status = $("repairStatus");
+    var statusText = "";
+    if (fixedDone) {
+      var holes = (s.repairStats && s.repairStats.holesFilled) || 0;
+      statusText = holes ? num(holes, 0) + (holes === 1 ? " hole closed" : " holes closed") : "Mesh checked and cleaned";
+      if (s.repairedDfm.openEdges || s.repairedDfm.nonManifold) {
+        statusText += " · " + (s.repairedDfm.openEdges
+          ? num(s.repairedDfm.openEdges, 0) + " open edges remain"
+          : "some mesh problems remain");
+      }
+    } else if (canRepair && !needs) {
+      statusText = "No repair needed";
+    }
+    status.textContent = statusText;
+    status.className = "uq-status" + (fixedDone ? (s.repairedMesh.watertight ? " uq-status-ok" : " uq-status-warn") : "");
+
+    renderUnifiedPrice(a, plan, mesh, dfm);
 
     var rec = {
-      name: a.name,
-      format: FORMAT_LABEL[a.ext] || a.ext.toUpperCase(),
-      size: a.size,
-      dims: parsed && parsed.triangles ? parsed.dims : null,
+      name: base.name,
+      format: FORMAT_LABEL[base.ext] || base.ext.toUpperCase(),
+      size: base.size,
+      dims: shownDims,
       triangles: parsed && parsed.triangles ? parsed.triangles : null,
-      volume: parsed && parsed.volumeCm3 > 0 ? parsed.volumeCm3 : null,
-      checks: [],
-      machines: [],
-      notes: [],
-      sample: !!a.sampleKey,
-      repairNote: null
+      volume: mesh ? mesh.volume_cm3 : null,
+      checks: [], machines: [], notes: [], sample: !!base.sampleKey, repairNote: null
     };
-
-    var head =
-      '<div class="dfm-head">' +
-        '<div><p class="plan-kicker">In-browser DFM &amp; machine fit check</p>' +
-        '<h3 class="dfm-file">' + esc(a.name) + ' <span class="plan-fmt">' + esc(rec.format) + ' · ' + esc(fmtBytes(a.size)) + '</span></h3></div>' +
-        '<span class="dfm-privacy">Checked locally · file never uploaded</span>' +
-      '</div>';
-
-    var html = "";
-    var needsRepair = false;
-    if (a.ext === "stl" && parsed && parsed.triangles > 0 && dfm) {
-      var checks = [];
-      var overOk = dfm.overhangPct < 15;
-      checks.push({ label: "Steep overhangs (>45°)", value: num(dfm.overhangPct, 1) + "% of downward area" + (dfm.overhangSampled ? " (sampled)" : ""), kind: overOk ? "ok" : "warn", pill: overOk ? "Pass" : "Supports likely" });
-      var manifoldOk = !dfm.edgeCheckPartial && dfm.openEdges === 0 && dfm.nonManifold === 0;
-      needsRepair = !dfm.edgeCheckPartial && (meshSession.originalDfm.openEdges > 0 || meshSession.originalDfm.nonManifold > 0);
-      checks.push({
-        label: "Mesh edges",
-        value: dfm.edgeCheckPartial
-          ? "Partial check (" + num(dfm.edgeTrisChecked, 0) + " triangles) · " + num(dfm.openEdges, 0) + " open edges"
-          : num(dfm.openEdges, 0) + " open edge" + (dfm.openEdges === 1 ? "" : "s") + (dfm.nonManifold ? " · " + num(dfm.nonManifold, 0) + " non-manifold" : ""),
-        kind: dfm.edgeCheckPartial ? "muted" : manifoldOk ? "ok" : "warn",
-        pill: dfm.edgeCheckPartial ? "Partial" : manifoldOk ? "Watertight" : "Check mesh edges",
-        isMeshRow: true
-      });
-      var shapeOk = !dfm.thin && !dfm.tall;
-      checks.push({ label: "Thin / tall shape", value: "Min. dimension " + num(dfm.minDim, 2) + " mm · height ÷ min. width " + num(dfm.tallRatio, 1), kind: shapeOk ? "ok" : "warn", pill: shapeOk ? "Pass" : (dfm.thin ? "Thin walls < 1.2 mm" : "Tall & thin") });
-      rec.checks = checks.map(function (c) { return c.label + ": " + c.pill + " (" + c.value + ")"; });
-      rec.dfm = dfm;
-
-      var repairBanner = "";
-      if (meshSession.repairedParsed && meshSession.repairedDfm) {
-        var bOpen = meshSession.originalDfm.openEdges;
-        var aOpen = meshSession.repairedDfm.openEdges;
-        var closed = Math.max(0, bOpen - aOpen);
-        var st = meshSession.repairStats || {};
-        var bannerMsg = aOpen === 0
-          ? "<strong>" + num(bOpen, 0) + " → 0 open edges · Watertight ✓</strong> (" + num(st.holesFilled || 0, 0) + " hole" + (st.holesFilled === 1 ? "" : "s") + " closed, " + num(st.addedFaces || 0, 0) + " faces added in " + num(st.ms || 0, 1) + " ms)"
-          : "<strong>" + num(bOpen, 0) + " → " + num(aOpen, 0) + " open edges</strong> — Closed " + num(closed, 0) + " open edges in-browser; " + num(aOpen, 0) + " complex gaps remain — finish in OrcaSlicer / PrusaSlicer before printing.";
-        rec.repairNote = "In-browser mesh repair: " + bOpen + " -> " + aOpen + " open edges (" + (aOpen === 0 ? "Watertight" : aOpen + " complex gaps remain") + ", " + (st.holesFilled || 0) + " holes filled).";
-        repairBanner =
-          '<div class="dfm-repair-banner ' + (aOpen === 0 ? 'is-ok' : 'is-warn') + '" id="dfmRepairBanner">' +
-            '<div class="dfm-repair-text">' + bannerMsg + '</div>' +
-            '<div class="dfm-repair-controls">' +
-              '<button type="button" class="btn-ghost btn-sm" id="toggleRepairViewBtn">' + (isRep ? 'Viewing: Repaired (show Original)' : 'Viewing: Original (show Repaired)') + '</button>' +
-              '<button type="button" class="btn-primary btn-sm" id="downloadRepairedBtn">Download repaired .stl</button>' +
-            '</div>' +
-          '</div>';
-      }
-
-      html = head +
-        repairBanner +
-        '<div class="dfm-metrics">' +
-          '<div class="metric"><span>Bounding box (X × Y × Z)</span><strong id="dfmDims">' + esc(dimsText(parsed.dims)) + '</strong></div>' +
-          '<div class="metric"><span>Triangles</span><strong id="dfmTris">' + num(parsed.triangles, 0) + '</strong></div>' +
-          '<div class="metric"><span>Solid volume (mesh)</span><strong id="dfmVol">' + (parsed.volumeCm3 > 0 ? num(parsed.volumeCm3, 1) + " cm³" : "n/a") + '</strong></div>' +
-        '</div>' +
-        (a.sampleKey ? '<p class="dfm-note">Built-in procedural sample mesh: drop your own .stl above to inspect &amp; repair your real part.</p>' : '') +
-        '<ul class="dfm-checks" id="dfmChecks">' + checks.map(function (c) {
-          var inlineRepair = (c.isMeshRow && needsRepair && !meshSession.repairedParsed)
-            ? '<button type="button" class="btn-repair-inline" id="repairMeshBtn">Repair mesh (in-browser)</button>'
-            : '';
-          return '<li><span class="dfm-check-label">' + esc(c.label) + '</span><span class="dfm-check-value">' + esc(c.value) + inlineRepair + '</span>' + pill(c.kind, c.pill) + '</li>';
-        }).join("") + '</ul>' +
-        '<p class="dfm-sub">Machine bed-fit (any 90° orientation)</p>' +
-        '<ul class="dfm-machines" id="dfmMachines">' + machineBadges(parsed.dims) + '</ul>';
-      rec.machines = MACHINES.map(function (mc) { return mc.name + " (" + mc.env + "): " + (fitsBed(parsed.dims, mc.bed) ? "Fits" : "Exceeds bed"); });
-    } else {
-      var notes = [];
-      var dims = null;
-      if (a.ext === "stl") notes.push("No readable triangles found in this STL. Re-export it as binary or ASCII STL.");
-      if (a.ext === "3mf" || a.ext === "zip") {
-        var entries = [];
-        try { entries = parseZipEntries(buf); } catch (e) { entries = []; }
-        var models = entries.filter(function (e) { return ["stl", "step", "stp", "3mf", "obj", "model"].indexOf(e.ext) >= 0; });
-        if (entries.length) {
-          notes.push("Archive index read: " + entries.length + " file" + (entries.length === 1 ? "" : "s") + ", " + models.length + " 3D model file" + (models.length === 1 ? "" : "s") + ".");
-          entries.slice(0, 8).forEach(function (e) { notes.push("· " + e.name); });
-          if (entries.length > 8) notes.push("· … " + (entries.length - 8) + " more");
-        } else {
-          notes.push(a.sampleKey ? "Built-in sample placeholder (" + (a.parts || 1) + " parts) — no real archive inside. Drop your own 3MF to list its contents." : "Could not read an archive index (the file may be corrupt or not a ZIP container).");
-        }
-        notes.push((a.ext === "3mf" ? "3MF" : "ZIP") + " geometry is not unpacked in the browser yet, so overhang, edge and exact bed-fit checks need an STL export of each part.");
-      } else if (a.ext === "step" || a.ext === "stp") {
-        var sb = stepBounds(buf);
-        if (sb) { dims = sb.unit === "mm" ? sb.dims : null; notes.push("STEP points scanned: " + num(sb.points, 0) + " · envelope ≈ " + num(sb.dims[0], 1) + " × " + num(sb.dims[1], 1) + " × " + num(sb.dims[2], 1) + " " + sb.unit + " (control points, so the true solid can be slightly smaller)."); }
-        else notes.push("STEP file received (" + fmtBytes(a.size) + "). No readable geometry points found for an envelope estimate.");
-        notes.push("Mesh checks (overhangs, open edges, volume) need an STL export. STEP solids are usually reviewed for CNC.");
-      } else if (a.ext === "obj") {
-        var ob = objBounds(buf);
-        if (ob) { dims = ob.dims; notes.push("OBJ vertices scanned: " + num(ob.vertices, 0) + " · envelope " + dimsText(ob.dims) + " (assuming mm)."); }
-        else notes.push("OBJ file received (" + fmtBytes(a.size) + "). No vertices found.");
-        notes.push("Full overhang / edge checks run on STL; export as STL for the complete check.");
-      }
-      rec.dims = dims; rec.notes = notes;
-      html = head +
-        '<ul class="dfm-notes">' + notes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' +
-        '<p class="dfm-sub">Machine bed-fit' + (dims ? " (envelope, any 90° orientation)" : "") + '</p>' +
-        '<ul class="dfm-machines" id="dfmMachines">' + machineBadges(dims) + '</ul>';
-      if (dims) rec.machines = MACHINES.map(function (mc) { return mc.name + " (" + mc.env + "): " + (fitsBed(dims, mc.bed) ? "Fits" : "Exceeds bed"); });
+    var rows = [
+      ["File", base.name + " · " + rec.format + " · " + fmtBytes(base.size)],
+      ["Suggested method", plan.process + " — " + plan.reason]
+    ];
+    if (base.parts > 1) rows.push(["Parts", num(base.parts, 0)]);
+    if (shownDims) rows.push(["Size (X × Y × Z)", dimsText(shownDims)]);
+    if (parsed && parsed.triangles) rows.push(["Triangles", num(parsed.triangles, 0)]);
+    if (mesh) {
+      rows.push(["Volume", num(mesh.volume_cm3, mesh.volume_cm3 < 1 ? 4 : 2) + " cm³"]);
+      rows.push(["Plastic", num(pricedMesh.grams, pricedMesh.grams < 1 ? 4 : 2) + " g PLA (20% infill + walls)" + (s.repairedParsed ? ", fixed file" : "")]);
     }
-
-    html += '<div class="dfm-actions"><button type="button" class="btn-primary" id="jobCardBtn">Download Day-1 Job Card (.md)</button>' +
-      '<a class="btn-ghost" href="#intake?tab=buyer" data-intake-tab="buyer">Request a free pilot quote</a></div>' +
-      '<p class="plan-disclaimer">Automated geometry hints only — not a print guarantee. A human reviews every pilot request. Early-access unpaid pilot.</p>';
-    dfmBody.innerHTML = html;
-    dfmCard.classList.remove("hidden");
+    if (dfm) {
+      rows.push(["Steep overhangs (over 45°)", num(dfm.overhangPct, 1) + "% of downward area" + (dfm.overhangSampled ? " (sampled)" : "")]);
+      rows.push(["Mesh edges", num(dfm.openEdges, 0) + " open edges" + (dfm.nonManifold ? " · " + num(dfm.nonManifold, 0) + " edges shared by more than two faces" : "")]);
+      rows.push(["Thin / tall shape", (dfm.thin ? "Thin — " : dfm.tall ? "Tall and narrow — " : "Pass — ") +
+        "smallest dimension " + num(dfm.minDim, 2) + " mm · height ÷ smallest width " + num(dfm.tallRatio, 1)]);
+    }
+    if (fixedDone) {
+      rec.repairNote = "Mesh repair: " + s.originalDfm.openEdges + " -> " + s.repairedDfm.openEdges + " open edges.";
+      rows.push(["Repair", num(s.originalDfm.openEdges, 0) + " → " + num(s.repairedDfm.openEdges, 0) + " open edges · " + num(s.repairStats.addedFaces || 0, 0) + " faces added"]);
+    }
+    rows.push(["Estimated price", formatMoneyRange(plan.cost[0], plan.cost[1]) + " USD"]);
+    if (base.sampleKey) rec.notes.push("This is a sample model. Upload your own file to check your part.");
+    rec.notes = rec.notes.concat(s.notes || []);
+    rec.checks = rows.map(function (r) { return r[0] + ": " + r[1]; });
+    if (dfm) rec.dfm = dfm;
     lastDfm = rec;
 
-    var jb = $("jobCardBtn");
-    if (jb) jb.addEventListener("click", downloadJobCard);
-    var rb = $("repairMeshBtn");
-    if (rb) rb.addEventListener("click", runInBrowserRepair);
-    var tb = $("toggleRepairViewBtn");
-    if (tb) tb.addEventListener("click", toggleRepairBeforeAfter);
-    var db = $("downloadRepairedBtn");
-    if (db) db.addEventListener("click", downloadRepairedStl);
+    dfmBody.innerHTML =
+      '<dl class="uq-details">' + rows.map(function (r) { return '<div><dt>' + esc(r[0]) + '</dt><dd>' + esc(r[1]) + '</dd></div>'; }).join("") + '</dl>' +
+      (rec.notes.length ? '<ul class="dfm-notes">' + rec.notes.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join("") + '</ul>' : '') +
+      '<p class="dfm-sub">Fit on each printer · <a href="/printers">See printers</a></p>' +
+      '<ul class="dfm-machines uq-machines" id="dfmMachines"></ul>' +
+      '<p class="plan-disclaimer">Checked in your browser. Choosing a file does not upload it. These are automatic hints, not a guarantee; a maker reviews every request.</p>';
+    dfmCard.classList.remove("hidden");
+    renderQuotePrinters();
+    loadQuotePrinters();
   }
 
-  function renderDfm(a, buf, parsed) {
+  function renderDfm(a, buf, parsed, checked) {
     if (!dfmCard || !dfmBody) return null;
-    var dfm = (a.ext === "stl" && parsed && parsed.triangles > 0) ? dfmAnalyzeMesh(parsed) : null;
+    var dfm = parsed && parsed.triangles > 0 ? fullMeshCheck(parsed, checked) : null;
+    var mesh = dfm ? measuredMesh(parsed, a.ext === "3mf" ? "3MF" : "STL", dfm) : null;
+    var notes = [], otherDims = null;
+    if (a.ext === "stl" && !dfm) notes.push("No readable triangles found in this STL. Re-export it as binary or ASCII STL.");
+    else if (!dfm && (a.ext === "3mf" || a.ext === "zip")) notes.push("The 3D shape could not be measured here. Upload an STL for a full check.");
+    else if (a.ext === "step" || a.ext === "stp") {
+      var sb = stepBounds(buf);
+      if (sb) {
+        otherDims = sb.unit === "mm" ? sb.dims : null;
+        notes.push("Approximate size of this STEP file: " + sb.dims.map(function (v) { return num(v, 1); }).join(" × ") + " " + (sb.unit === "mm" ? "mm" : sb.unit) + ".");
+      }
+      notes.push("Upload an STL to preview the model and check the mesh.");
+    } else if (!dfm && a.ext === "obj") {
+      var ob = objBounds(buf);
+      if (ob) otherDims = ob.dims;
+    }
     meshSession = {
-      a: a,
-      buf: buf,
-      originalParsed: parsed,
-      originalDfm: dfm,
-      repairedParsed: null,
-      repairedDfm: null,
-      repairStats: null,
-      showingRepaired: false
+      a: a, buf: buf, check: checked || null,
+      originalParsed: parsed, originalDfm: dfm, originalMesh: mesh,
+      repairedParsed: null, repairedDfm: null, repairedMesh: null,
+      repairStats: null, showingRepaired: false,
+      notes: notes, otherDims: otherDims
     };
     renderDfmView();
     return dfm;
   }
 
+  (function () {
+    function on(id, fn) {
+      var el = $(id);
+      if (el) el.addEventListener("click", function (e) { e.stopPropagation(); fn(); });
+    }
+    on("repairMeshBtn", runInBrowserRepair);
+    on("downloadRepairedBtn", downloadRepairedStl);
+    on("viewOriginalBtn", function () { setRepairView(false); });
+    on("viewFixedBtn", function () { setRepairView(true); });
+    on("copyDispatchBtn", function () {
+      if (!currentDispatch) return;
+      copyText(JSON.stringify(currentDispatch, null, 2)).then(
+        function () { showToast("Copied for your AI agent."); },
+        function () { showToast("Could not copy. Please try again."); }
+      );
+    });
+  })();
+
   function buildJobCard(r) {
     var L = [];
-    L.push("# EmitRun Day-1 Job Card");
+    L.push("# EmitRun print summary");
     L.push("");
     L.push("- Part / file: " + r.name);
     L.push("- Format: " + r.format + " (" + fmtBytes(r.size) + ")");
@@ -2077,7 +2156,7 @@
     link.href = url; link.download = "emitrun-day1-job-card-" + base + ".md";
     document.body.appendChild(link); link.click(); document.body.removeChild(link);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
-    showToast("Day-1 Job Card downloaded.");
+    showToast("print summary downloaded.");
   }
 
   /* ---------- Boot ---------- */

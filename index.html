@@ -28,7 +28,7 @@
 <meta name="twitter:title" content="EmitRun — Local Manufacturing, Dispatched by Your AI Agent" />
 <meta name="twitter:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Invite-only pilot, opening city by city." />
 <meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
-<link rel="stylesheet" href="/styles.css?v=20261231-mesh" />
+<link rel="stylesheet" href="/styles.css?v=20261231-unified" />
 <script src="/theme.js?v=20261230-23"></script>
 <script type="application/ld+json">
 {
@@ -187,7 +187,7 @@
     <div class="section-head">
       <p class="eyebrow">Instant estimate · private in your browser</p>
       <h2>Drop a 3D file for a local price</h2>
-      <p class="intake-lead">No 3D file yet? <a href="#intake" data-intake-tab="buyer">Request a pilot quote with a photo</a>.</p>
+      <p class="intake-lead">No 3D file yet? <a href="#intake" data-intake-tab="buyer">Request a part with a photo</a>.</p>
     </div>
 
     <div class="quote-grid">
@@ -210,6 +210,7 @@
             <span class="dz-legend-pill" id="viewerLegendPill">
               <span class="leg-dot leg-over" aria-hidden="true"></span>Overhangs
               <span class="leg-dot leg-edge" aria-hidden="true"></span>Open edges
+              <span id="viewerFixedLegend" class="hidden"><span class="leg-dot leg-fixed" aria-hidden="true"></span>Fixed</span>
             </span>
           </div>
 
@@ -233,12 +234,28 @@
           <div class="dz-nonstl-overlay hidden" id="viewerNonStlNote">
             <div class="dz-nonstl-box">
               <strong id="viewerNonStlTitle">CAD / archive loaded locally</strong>
-              <p>Live 3D spin, X-Ray overlays &amp; in-browser mesh repair currently support <b>.stl</b> files. Your file's local dimensions, process recommendation &amp; Day-1 Job Card are ready beside/below.</p>
+              <p>The 3D preview and mesh repair are available for <b>.stl</b> files. Your file's price and details are below.</p>
               <button type="button" class="btn-ghost dz-reupload-btn" id="nonStlUploadBtn">Drop or choose an .stl</button>
             </div>
           </div>
         </div>
 
+        <div class="uq-repair hidden" id="viewerRepair">
+          <button type="button" class="btn-primary" id="repairMeshBtn">Fix the mesh</button>
+          <button type="button" class="btn-primary hidden" id="downloadRepairedBtn">Download fixed file</button>
+          <div class="uq-toggle hidden" id="repairToggle" role="group" aria-label="Show original or fixed model">
+            <button type="button" class="dz-pill" id="viewOriginalBtn" aria-pressed="false">Original</button>
+            <button type="button" class="dz-pill" id="viewFixedBtn" aria-pressed="true">Fixed</button>
+          </div>
+          <span class="uq-status" id="repairStatus" role="status" aria-live="polite"></span>
+        </div>
+        <div class="uq-chips hidden" id="quoteChips" aria-label="Summary of your file"></div>
+        <div class="plan-card" id="planCard">
+          <div class="plan-empty" id="planEmpty">
+            <p class="plan-empty-text">Drop a file to see an instant price. Estimates are not orders.</p>
+          </div>
+          <div class="plan-body hidden" id="planBody"></div>
+        </div>
         <div class="dz-toolbar" role="toolbar" aria-label="3D viewer controls">
           <div class="dz-tool-group" role="group" aria-label="Printer build plate">
             <span class="dz-tool-label">Plate</span>
@@ -254,21 +271,15 @@
             <button type="button" class="dz-pill" id="resetViewBtn">Reset view</button>
           </div>
         </div>
-        <div class="cad-check" id="quoteCadCheck" hidden aria-live="polite"></div>
-        <div class="dz-note">Supported: <b>.stl</b> (live 3D spin, X-Ray &amp; mesh repair) · .3mf · .step / .stp — one file, up to 25 MB per file.</div>
+        <details class="dfm-card hidden" id="dfmCard">
+          <summary>Details</summary>
+          <div id="dfmBody"></div>
+          <div class="uq-agent">
+            <button type="button" class="btn-ghost" id="copyDispatchBtn">Copy for AI agent</button>
+          </div>
+        </details>
+        <div class="dz-note">Supported: <b>.stl</b> (3D preview and repair) · .3mf · .step / .stp — one file, up to 25 MB per file.</div>
       </div>
-
-      <div class="plan-card" id="planCard" aria-live="polite">
-        <div class="plan-empty" id="planEmpty">
-          <p class="plan-kicker">Instant estimate</p>
-          <p class="plan-empty-text">Drop a file to see process, nearby split, and an instant price. Estimates are not orders.</p>
-        </div>
-        <div class="plan-body hidden" id="planBody"></div>
-      </div>
-    </div>
-
-    <div class="dfm-card hidden" id="dfmCard" aria-live="polite">
-      <div id="dfmBody"></div>
     </div>
   </section>
 
@@ -758,10 +769,10 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/intake-file-check.js?v=20261231-mesh" defer></script>
+<script src="/intake-file-check.js?v=20261231-unified" defer></script>
 <script src="/mesh-repair.js?v=20261230-20" defer></script>
-<script src="/viewer3d.js?v=20261230-23" defer></script>
-<script src="/app.js?v=20261231-mesh" defer></script>
+<script src="/viewer3d.js?v=20261231-unified" defer></script>
+<script src="/app.js?v=20261231-unified" defer></script>
 <script src="/estimate.js?v=2" defer></script>
 <script src="/job-status.js?v=2" defer></script>
 <script src="/photo-match.js?v=20261231-licence" defer></script>

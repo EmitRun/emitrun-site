@@ -64,3 +64,5 @@ The buyer browser measures the mesh before submission without uploading it for t
 - Warnings: an open, inconsistent or unreadable mesh; no fitting printer; a tiny STL (largest dimension under 10 mm, possibly inches); or a huge part (over 1000 mm or over 1000 g). Open-mesh volume and weight may be inaccurate.
 
 The validated browser measurements are sent with the request. Maker matching uses the measured size, and stored estimates use the measured grams.
+
+The unified upload panel uses one estimate everywhere. After a mesh repair, its price, details, copied agent data and transferred request measurements use the fixed mesh.
