@@ -233,7 +233,40 @@
       opts.appendChild(listLink("Pick it myself"));
       card.appendChild(opts);
     }
+    if (desktopCard()) {
+      if (preview && data.status !== "not_printer") {
+        var oldThumb = card.querySelector(".pm-thumb");
+        if (oldThumb) oldThumb.remove();
+        card.insertBefore(resultFrame(), card.firstChild);
+      }
+      if (data.status === "match" && data.match) {
+        var confirmButton = card.querySelector(".printer-actions .btn-primary");
+        if (confirmButton) confirmButton.textContent = "Join as a maker";
+      } else if (data.status === "not_printer") {
+        var join = el("a", "btn-ghost", "Join as a maker");
+        join.href = "#intake?tab=maker";
+        join.addEventListener("click", function (e) { e.preventDefault(); openMaker(null); });
+        card.querySelector(".printer-actions").appendChild(join);
+      } else {
+        var uncertain = card.querySelector(".printer-actions .btn-primary");
+        if (uncertain) uncertain.textContent = "Join as a maker";
+      }
+    }
     results.appendChild(card);
+  }
+
+  function desktopCard() {
+    return !!document.getElementById("heroVisualMaker") && window.matchMedia("(min-width: 960px)").matches;
+  }
+  function resultFrame() {
+    var frame = el("div", "printer-scan-frame printer-result-frame");
+    frame.appendChild(photo(""));
+    ["tl", "tr", "bl", "br"].forEach(function (c) {
+      var corner = el("span", "printer-corner " + c);
+      corner.setAttribute("aria-hidden", "true");
+      frame.appendChild(corner);
+    });
+    return frame;
   }
 
   function fail(message, retry) {

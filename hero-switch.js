@@ -153,7 +153,7 @@
 
   function ensureViewer() {
     if (viewer || !canvas || !window.EmitRunViewer3D || !desktop.matches) return;
-    viewer = window.EmitRunViewer3D.create(canvas, { focusModel: true });
+    viewer = window.EmitRunViewer3D.create(canvas, { focusModel: true, heroClean: true });
     if (!viewer) return;
     viewer.setShowOverhangs(false);
     viewer.setShowOpenEdges(false);
@@ -173,13 +173,16 @@
     var c = document.createElement("canvas");
     c.width = 520; c.height = 400;
     c.setAttribute("aria-label", label || "Your 3D file");
-    result.appendChild(c);
+    var stage = document.createElement("div");
+    stage.className = "hero-visual-stage";
+    stage.appendChild(c);
+    result.appendChild(stage);
     var p = document.createElement("p");
     p.className = "hero-visual-caption";
     p.textContent = label || "Your 3D file";
     result.appendChild(p);
     if (window.EmitRunViewer3D) {
-      var v = window.EmitRunViewer3D.create(c, { focusModel: true });
+      var v = window.EmitRunViewer3D.create(c, { focusModel: true, heroClean: true });
       if (v) { v.setShowOverhangs(false); v.setShowOpenEdges(false); v.setMesh(parsed); }
     }
     showVisual();
@@ -221,4 +224,42 @@
     if (!f || !/\.stl$/i.test(f.name)) return;
     f.arrayBuffer().then(function (buf) { showUserMesh(parseStl(buf), "Your file: " + f.name); });
   });
+  /* Keep the next section below the first desktop screen. */
+  function fitFirstScreen() {
+    if (desktop.matches) {
+      var top = hero.getBoundingClientRect().top + window.scrollY;
+      hero.style.minHeight = Math.ceil(window.innerHeight - top) + "px";
+    } else hero.style.removeProperty("min-height");
+  }
+  fitFirstScreen();
+  window.addEventListener("resize", fitFirstScreen);
+  window.addEventListener("load", fitFirstScreen);
+
+  /* Desktop printer scanning reuses the existing scan and result elements inside the right card. */
+  var makerResults = document.getElementById("makerSnapResults");
+  var makerStatus = document.getElementById("makerSnapStatus");
+  var makerVisual = document.getElementById("heroVisualMaker");
+  var makerIdle = document.getElementById("heroMakerIdle");
+  var makerTurnstile = document.getElementById("makerSnapTurnstile");
+  function placeMakerScan() {
+    if (!makerResults || !makerVisual) return;
+    if (desktop.matches) {
+      if (makerResults.parentNode !== makerVisual) {
+        makerVisual.appendChild(makerResults);
+        if (makerStatus) makerVisual.appendChild(makerStatus);
+        if (makerTurnstile) makerVisual.appendChild(makerTurnstile);
+      }
+    } else if (makerResults.parentNode !== makerPanel) {
+      if (makerTurnstile) makerPanel.appendChild(makerTurnstile);
+      if (makerStatus) makerPanel.appendChild(makerStatus);
+      makerPanel.appendChild(makerResults);
+    }
+    makerVisual.classList.toggle("has-scan", makerResults.childNodes.length > 0);
+    if (makerIdle) makerIdle.hidden = makerVisual.classList.contains("has-scan");
+  }
+  placeMakerScan();
+  if (desktop.addEventListener) desktop.addEventListener("change", placeMakerScan);
+  if (makerResults && window.MutationObserver) {
+    new MutationObserver(placeMakerScan).observe(makerResults, { childList: true });
+  }
 })();

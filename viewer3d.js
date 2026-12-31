@@ -507,14 +507,15 @@
       var w = canvasEl.width, h = canvasEl.height;
       gl.viewport(0, 0, w, h);
       var isDark = state.theme === "dark";
-      if (isDark) gl.clearColor(0.043, 0.055, 0.090, 1.0);
+      if (opts.heroClean) { if (isDark) gl.clearColor(15/255, 18/255, 29/255, 1.0); else gl.clearColor(1, 1, 1, 1); }
+      else if (isDark) gl.clearColor(0.043, 0.055, 0.090, 1.0);
       else gl.clearColor(0.955, 0.963, 0.980, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
       var plate = getPlate();
       var plateR = Math.max(plate.w, plate.d) * 0.56;
       var modelR = state.model ? state.model.radius : 80;
-      var targetY = state.model ? state.model.height * 0.42 : 20;
+      var targetY = state.model ? state.model.height * (opts.heroClean ? 0.5 : 0.42) : 20;
       var dist = (opts.focusModel && state.model ? modelR * 3.5 * Math.max(1, h / w) : Math.max(modelR * 2.35, plateR * 1.42)) / state.zoom;
       var cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
       var eye = [
@@ -527,7 +528,7 @@
       var mvp = mat4Mul(proj, view);
 
       /* 1. Draw Build Plate Grid */
-      if (gridVertCount > 0) {
+      if (gridVertCount > 0 && !opts.heroClean) {
         gl.useProgram(lineProg);
         gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, "uMVP"), false, mvp);
         var lPos = gl.getAttribLocation(lineProg, "aPos");
@@ -618,13 +619,13 @@
       resize();
       var w = canvasEl.width, h = canvasEl.height;
       var isDark = state.theme === "dark";
-      ctx2d.fillStyle = isDark ? "#0B0E17" : "#F4F6FA";
+      ctx2d.fillStyle = opts.heroClean ? (isDark ? "#0F121D" : "#FFFFFF") : (isDark ? "#0B0E17" : "#F4F6FA");
       ctx2d.fillRect(0, 0, w, h);
 
       var plate = getPlate();
       var plateR = Math.max(plate.w, plate.d) * 0.56;
       var modelR = state.model ? state.model.radius : 80;
-      var targetY = state.model ? state.model.height * 0.42 : 20;
+      var targetY = state.model ? state.model.height * (opts.heroClean ? 0.5 : 0.42) : 20;
       var dist = (opts.focusModel && state.model ? modelR * 3.5 : Math.max(modelR * 2.35, plateR * 1.42)) / state.zoom;
       var cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
       var cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
@@ -649,7 +650,7 @@
       ctx2d.moveTo(corners[0][0], corners[0][1]);
       for (var c = 1; c < 4; c++) ctx2d.lineTo(corners[c][0], corners[c][1]);
       ctx2d.closePath();
-      ctx2d.stroke();
+      if (!opts.heroClean) ctx2d.stroke();
 
       /* Triangles sorted back-to-front */
       if (state.model && state.model.tris2d) {

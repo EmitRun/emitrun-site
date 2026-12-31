@@ -81,7 +81,7 @@
 <link rel="stylesheet" href="/site-announcement.css?v=2" />
 <link rel="stylesheet" href="/job-status.css?v=3" />
 <link rel="stylesheet" href="/demo-kit.css?v=3" />
-<link rel="stylesheet" href="/hero-switch.css?v=1" />
+<link rel="stylesheet" href="/hero-switch.css?v=2" />
 </head>
 <body>
 <a class="skip" href="#quote">Skip to quote</a>
@@ -107,12 +107,12 @@
 
 <main>
   <section class="hero photo-match" id="photoMatch" aria-labelledby="heroTitle">
+    <div class="hero-layout">
+    <div class="hero-main">
     <div class="hero-side" role="tablist" aria-label="Need a part or have a printer">
       <button type="button" class="hero-side-tab" role="tab" id="sidePart" aria-controls="heroPartPanel" aria-selected="true">Need a part</button>
       <button type="button" class="hero-side-tab" role="tab" id="sideMaker" aria-controls="makerSnap" aria-selected="false" tabindex="-1">Have a printer</button>
     </div>
-    <div class="hero-layout">
-    <div class="hero-main">
     <div class="hero-panel" id="heroPartPanel" role="tabpanel" aria-labelledby="sidePart">
     <p class="hero-kicker">US pilot · jobs are paid to the maker directly · EmitRun only matches</p>
     <h1 id="heroTitle">Broken? Snap it. Get the part made nearby.</h1>
@@ -164,6 +164,7 @@
       <a class="hero-text-link" id="makerPickList" href="/printers">Pick it from a list instead</a>
       <a class="hero-text-link" href="#intake" data-intake-tab="maker">Join as a maker</a>
     </p>
+    <p class="pay-note maker-pay-note">You get paid directly at pickup or delivery. EmitRun does not take payment.</p>
     <div id="makerSnapTurnstile"></div>
     <p class="photo-match-status" id="makerSnapStatus" role="status" aria-live="polite"></p>
     <div class="photo-match-results" id="makerSnapResults" aria-live="polite"></div>
@@ -171,7 +172,7 @@
     </div>
     <aside class="hero-visual" id="heroVisual" aria-label="Preview">
       <div class="hero-visual-demo" id="heroVisualDemo">
-        <canvas id="heroVisualCanvas" width="520" height="400" aria-label="Demo: a screw organizer drawer printed layer by layer"></canvas>
+        <div class="hero-visual-stage"><canvas id="heroVisualCanvas" width="520" height="400" aria-label="Demo: a screw organizer drawer printed layer by layer"></canvas></div>
         <ol class="hero-visual-steps" id="heroVisualSteps">
           <li data-vstep="0">Photo</li>
           <li data-vstep="1">Part found</li>
@@ -180,12 +181,16 @@
           <li data-vstep="4">Ready for pickup</li>
         </ol>
         <p class="hero-visual-caption" id="heroVisualCaption">Photo of the broken part</p>
-        <p class="hero-visual-credit">Screw organizer drawer by Ivan Marchand · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="/demo-models/CREDITS.txt">credits</a></p>
+        <p class="hero-visual-credit">Screw organizer drawer by Ivan Marchand · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
       </div>
       <div class="hero-visual-result" id="heroVisualResult" hidden></div>
       <div class="hero-visual-maker" id="heroVisualMaker" hidden>
-        <div class="hero-scan" aria-hidden="true"><span></span><span></span><span></span><span></span><i></i></div>
+        <div class="hero-maker-idle" id="heroMakerIdle">
+        <div class="hero-scan" aria-hidden="true"><span></span><span></span><span></span><span></span><i></i>
+          <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 14h76v92H22zM22 34h76M52 34v18h16V34M56 52h8l-4 8zM36 78h48M36 90h48M60 64v-4"/></svg>
+        </div>
         <p class="hero-visual-caption">Snap your printer. We match it to jobs nearby.</p>
+        </div>
       </div>
     </aside>
     </div>
@@ -728,7 +733,7 @@
 
 <script src="/intake-file-check.js?v=20261231-unified" defer></script>
 <script src="/mesh-repair.js?v=20261230-20" defer></script>
-<script src="/viewer3d.js?v=20261231-unified" defer></script>
+<script src="/viewer3d.js?v=20261231-hero2" defer></script>
 <script src="/demo-kit.js?v=4" defer></script>
 <script src="/app.js?v=20261231-unified" defer></script>
 <script src="/estimate.js?v=2" defer></script>
@@ -736,8 +741,8 @@
 <script src="/photo-match.js?v=20261231-licence" defer></script>
 <script src="/hero-inputs.js?v=20261231-clean" defer></script>
 <script src="/voice-describe.js?v=20261231-clean" defer></script>
-<script src="/printer-snap.js?v=20261231-printers" defer></script>
+<script src="/printer-snap.js?v=20261231-hero2" defer></script>
 <script src="/android-photo.js?v=20261231-android" defer></script>
-<script src="/hero-switch.js?v=1" defer></script>
+<script src="/hero-switch.js?v=2" defer></script>
 </body>
 </html>
