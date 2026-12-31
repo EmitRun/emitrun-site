@@ -1,55 +1,106 @@
 # EmitRun website
 
-Source for [https://emitrun.com](https://emitrun.com): the public EmitRun site and the client-side 3D DFM / mesh-repair workbench.
+Source for [https://emitrun.com](https://emitrun.com). EmitRun connects people who need a broken or missing part with local makers who have 3D printers.
 
-The `main` branch is the site currently served at emitrun.com (asset version `?v=20261229-18` on this preview branch).
+EmitRun is an invite-only, unpaid early-access pilot. A request is not an order: nothing is printed or charged automatically, and every request gets a human feasibility review. The site opens in dark mode and has a light mode switch.
 
-## Architecture
+## What is live
 
-- **Hosting:** Cloudflare Pages (project `emitrun`). Static files in this repository are the Pages asset root.
-- **Intake API:** `functions/api/intake.js` is a Cloudflare Pages Function. It accepts early-access maker and buyer submissions and stores them in Cloudflare D1 through the `DB` binding (database `emitrun-intake`).
-- **Browser-only 3D workbench:** STL inspection, the spinning build-plate viewer (`viewer3d.js`), overhang and open-edge overlays, and one-click mesh repair (`mesh-repair.js`) all run in the visitor's browser. Dropped 3D files are not uploaded.
-- **Theme:** `theme.js` defaults to dark and stores the Light / Dark choice in `localStorage`.
-- **Agent docs:** `llms.txt` and `agent-setup/prompt.md` describe the pilot for AI agents. The open protocol lives separately at [EmitRun/protocol](https://github.com/EmitRun/protocol).
+### Find the part
 
-## Content Security Policy
+- **Snap a photo:** choose a photo from the camera or your files, or drag, drop or paste one. On desktop, a QR code opens the same page on your phone.
+- **Describe it instead:** type a description, or use the microphone inside the text field. Whisper turns the recording into text.
+- Matching compares the input with a catalog of **250 household part types**, using both the picture and its description. Confirmed matches can help later photo checks.
+- If the input is clearly not a broken household part, EmitRun says so and asks the visitor to describe the part.
+- **Safety rule:** unsafe parts, such as heating elements, gas parts, electrical parts, weapons and other safety-critical items, are refused with an explanation.
+- If the best matches are close together or uncertain, EmitRun asks **one clarifying question** and reorders the results from the answer.
+- Parts that nobody has found a match for can appear as anonymous counts on the [Wanted parts](https://emitrun.com/wanted) board.
 
-`_headers` sets:
+### Send a request
 
+1. The buyer picks a match, requests a part that was not matched, or uses the request form to send a 3D file, a link, a photo or a part number.
+2. EmitRun shows a **non-binding price estimate in US dollars**. See [docs/PRICE-ESTIMATE.md](docs/PRICE-ESTIMATE.md).
+3. The buyer gives a city or postal area, chooses pickup or delivery, and adds contact details.
+4. Nearby makers are alerted. If the homepage search starts a draft before the form is finished, the draft is cancelled automatically after 10 minutes unless the buyer submits it.
+
+### For makers
+
+- **Printer picker:** makers choose their printers. Each printer has a build volume and supported materials, so requests are not sent to makers whose printers cannot make the part.
+- **Job alerts:** the first maker to confirm an offer claims the job, using a signed link that expires after 14 days.
+- **Maker page:** each maker gets a personal link, with no login. EmitRun can be installed as a web app. Makers can turn on notification pop-ups and switch themselves online; online status ends automatically after 8 hours.
+- **Widening search:** alerts start with online makers in the same postal-code area, widen to the region after 2 minutes, and reach the whole country after 7 minutes. If no eligible maker is nearby, makers elsewhere in the same country are contacted immediately. Offline makers receive email when no online maker is available. See [docs/JOB-ALERTS.md](docs/JOB-ALERTS.md).
+
+### Live status
+
+After sending a request, the buyer gets a personal link to a live status page. It shows the search progress, whether a maker claimed the job, that maker's printer model and the price estimate.
+
+### 3D tools and designers
+
+The homepage also has a 3D workbench that inspects and repairs mesh files entirely in the browser. [Designers](https://emitrun.com/designers) can link their public models, which are shown with the designer's name and licence.
+
+### AI agents and MCP
+
+The public MCP server is at **https://emitrun.com/mcp**. No API key is needed.
+
+| Tool | What it does |
+| --- | --- |
+| `search_parts` | Searches the parts catalog and returns part pages and public model links. |
+| `request_part` | Creates an unpaid, text-only request and returns a reference number. |
+| `check_request_status` | Returns the status of a request and its next steps. |
+
+See [https://emitrun.com/connect](https://emitrun.com/connect), `llms.txt` and the [EmitRun protocol](https://github.com/EmitRun/protocol).
+
+## Privacy
+
+- Location data and other metadata are removed from photos in the browser before they are sent. Photos are stored only if the visitor sends a request, and are deleted after 30 days.
+- Voice recordings are discarded after transcription.
+- Uploaded 3D files are private and are deleted after 30 days.
+- Buyer contact details go only to the maker who claimed the request, after the buyer has submitted it.
+- Missed searches and matching outcomes are counted as short anonymous labels.
+- No tracking cookies. Visitors can ask for their data to be deleted.
+
+Full details: [Privacy Notice](https://emitrun.com/privacy) (**privacy-v0.16**).
+
+## Free-tier limits
+
+The site runs within free hosting allowances. Hard daily limits can pause non-essential actions; they do not start paid usage.
+
+| Area | Limit |
+| --- | --- |
+| Photo matching and voice | 10 photos and 10 voice descriptions per visitor per day; 300 AI calls per day shared across the site |
+| Email and notifications | Daily caps per maker and across the site; at most 5 makers alerted per search step |
+| File uploads | 25 MB per file and 10 uploads per visitor per day |
+| R2 zero-cost guard | 8 GB of private stored data and 500,000 uploads per month; uploads stop if the quota cannot be checked |
+
+Details: [COST-GUARDS.md](COST-GUARDS.md). Do not remove or raise these limits.
+
+## Run the site and tests
+
+Serve this folder with any static server to preview the pages. API endpoints need Cloudflare Pages Functions and the database bindings.
+
+```bash
+node --test tests/*.test.mjs
+for f in *.js; do node --check "$f"; done
 ```
-Content-Security-Policy: default-src 'self'; script-src 'self'; ...
-```
 
-`script-src 'self'` means every script must be a same-origin file. Do not add inline `<script>` blocks, inline event handlers, or third-party CDN scripts. Keep JavaScript in the existing `.js` files. The homepage also contains a non-executable JSON-LD data block (`<script type="application/ld+json">`) for search engines.
+Other useful commands:
 
-When deploying with the Cloudflare Pages API, send `_headers` as a deployment form field. Uploading `_headers` as a normal asset can publish the file and drop the security headers.
+- `node scripts/build-parts-pages.mjs` regenerates the parts pages from the catalog.
+- `node scripts/build-picture-index.mjs` rebuilds the photo matching index.
 
-## Layout
+## Project layout
 
 | Path | Role |
 | --- | --- |
-| `index.html` | Homepage, intake form, 3D workbench |
-| `radar.html` | Public radar page |
-| `terms.html`, `privacy.html`, `terms.json` | Pilot terms and privacy |
-| `404.html` | Not-found page |
-| `styles.css`, `theme.js` | Styles and theme toggle |
-| `app.js`, `viewer3d.js`, `mesh-repair.js` | Client-side app, viewer, mesh repair |
-| `functions/api/intake.js` | Pages Function for `/api/intake` |
-| `_headers` | Security, CSP, and cache headers |
-| `llms.txt`, `agent-setup/prompt.md` | Agent-facing pilot notes |
+| `index.html`, `*.js`, `styles.css` | Homepage, request flows and browser scripts |
+| `parts/`, `data/parts.json` | Generated parts catalog pages and data |
+| `functions/` | Cloudflare Pages Functions: API, search, maker pages and MCP |
+| `migrations/` | Database migrations |
+| `workers/search-widener/` | Scheduled worker that widens unclaimed searches |
+| `tests/` | Automated tests |
 
-## Local preview
+The site is hosted on Cloudflare Pages and `main` is the live branch. `.github/workflows/deploy-cloudflare-pages.yml` deploys it. Scripts must be same-origin files under the Content Security Policy in `_headers`; Cloudflare Turnstile is the only external script exception. When deploying through the Pages API, send `_headers` as a deployment form field, never as a normal asset. Production deployments notify IndexNow; preview this with `bash scripts/indexnow-ping.sh --dry-run`.
 
-Serve this folder with any static server. The intake function needs Cloudflare Pages Functions and a D1 binding, so a plain static server will not run `/api/intake`.
+Open a pull request against `main` to contribute. Update the `?v=` query string when changing CSS or JavaScript, and never commit secrets or local backups.
 
-## Contributing
-
-Open a pull request against `main`. Keep the `?v=` query string consistent across pages when you change CSS or JavaScript, and do not commit `.wrangler/`, archives, secrets, or local backups.
-
-## R2 zero-cost guard
-
-File uploads have mandatory limits: 8 GB of stored data, 500,000 uploads per UTC calendar month, 25 MB per file and 10 uploads per visitor per UTC day. Files are private, use Standard storage and are deleted after 30 days. If the quota cannot be checked, files are not stored. Do not remove or raise these limits. See [COST-GUARDS.md](COST-GUARDS.md). The only external script exception to the Content Security Policy is Cloudflare Turnstile, loaded only when submitting a file while Turnstile is configured.
-
-## Search discovery
-
-Every production deployment to `main` notifies IndexNow with the URLs in `sitemap.xml`. Pull request deployments do not send notifications. The root IndexNow key file is a public domain-verification file and must stay published. To preview the payload without sending anything, run `bash scripts/indexnow-ping.sh --dry-run`. Run `node tests/seo.test.mjs` to check search metadata and crawler files.
+See the [changelog](CHANGELOG.md) for recent changes.
