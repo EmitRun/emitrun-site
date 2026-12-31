@@ -3,6 +3,7 @@
 import { R2_LIMITS, UPLOADS_PAUSED, reserveUpload, rollbackUpload } from "../_shared/r2-quota.js";
 import { verifyUploadTurnstile } from "../_shared/turnstile.js";
 import { checkSafety, safetyResponse } from "../_shared/safety.js";
+import { homePrintOnlyPayload, homePrintOnlyResponse } from "../_shared/parts-catalog.js";
 import { notifyLater } from "../_shared/notify.js";
 import { captureLocation, dispatchJobsLater, finalizeDraft, makerPageUrl, verifyDraftToken } from "../_shared/jobs.js";
 import { cleanPrinterIds, printerById, printerLabel, requestNeeds } from "../_shared/printers.js";
@@ -574,6 +575,17 @@ async function handleIntake(context, state) {
       upload && !upload.photo ? upload.name : ""
     );
     if (unsafe) return json(safetyResponse(unsafe), 422);
+    const restricted = homePrintOnlyPayload({ ...data, file: upload ? { name: upload.name } : data.file, photo: upload && upload.photo ? { name: upload.name } : data.photo })
+      || homePrintOnlyPayload({ photo: data.photo });
+    if (restricted) return json(homePrintOnlyResponse(restricted), 422);
+    if (env && env.DB && env.JOB_LINK_SECRET && typeof data.draft_id === "string" && typeof data.draft_token === "string" &&
+        await verifyDraftToken(env.JOB_LINK_SECRET, data.draft_token, data.draft_id)) {
+      const draft = await env.DB.prepare("SELECT payload_json FROM submissions WHERE id = ?1 AND role = 'buyer'").bind(data.draft_id).first().catch(() => null);
+      let previous = {};
+      try { previous = JSON.parse((draft && draft.payload_json) || "{}"); } catch (e) {}
+      const draftRestricted = homePrintOnlyPayload(previous);
+      if (draftRestricted) return json(homePrintOnlyResponse(draftRestricted), 422);
+    }
   }
   const contact = clean(body.contact, 160);
   if (contact.length < 3) return json({ ok: false, error: "A contact (email, X handle, or GitHub handle) is required." }, 400);

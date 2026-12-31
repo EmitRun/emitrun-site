@@ -1,6 +1,6 @@
 // EmitRun keyless agent interface: parts search, unpaid text-only requests, AI referral counting.
 // No file uploads, no R2 writes, no raw IP addresses, no cookies.
-import { PARTS, PILOT_NOTE, findModel, publicPart, searchParts } from "./parts-catalog.js";
+import { PARTS, PILOT_NOTE, findModel, publicPart, searchParts, findHomePrintOnly, homePrintOnlyResponse, homePrintOnlyPayload, printYourself } from "./parts-catalog.js";
 import { checkSafety, safetyResponse } from "./safety.js";
 import { notifyLater } from "./notify.js";
 import { captureLocation, dispatchJobsLater } from "./jobs.js";
@@ -64,13 +64,17 @@ export function looksLikeStreetAddress(v) {
 export function searchPartsResult(query) {
   const q = typeof query === "string" ? query.slice(0, 200) : "";
   const matches = searchParts(q).map(({ part }) => publicPart(part));
+  const restricted = printYourself(findHomePrintOnly(q));
   return {
     ok: true,
     query: q,
+    ...(restricted || {}),
     count: matches.length,
     matches,
     all_parts_url: "https://emitrun.com/parts/",
-    hint: matches.length
+    hint: restricted
+      ? restricted.message + " Print it yourself: " + restricted.print_yourself_url
+      : matches.length
       ? "Open a page_url for details, or send an unpaid text-only request with POST https://emitrun.com/api/agent/request."
       : "No catalog match. Other small parts can still be requested: describe the part in POST https://emitrun.com/api/agent/request or at https://emitrun.com/#intake?tab=buyer.",
     pilot: PILOT_TERMS
@@ -173,6 +177,8 @@ export async function createAgentRequest(env, request, parsed, now = Date.now(),
   if (parsed.error) return { status: 400, body: { ok: false, error: parsed.error } };
   const input = parsed.body;
   if (input && typeof input === "object" && !Array.isArray(input)) {
+    const restricted = homePrintOnlyPayload(input);
+    if (restricted) return { status: 422, body: homePrintOnlyResponse(restricted) };
     const unsafe = checkSafety(input.part_description, input.photo_description, input.model_number, input.measurements_mm, input.model_url);
     if (unsafe) return { status: 400, body: safetyResponse(unsafe) };
   }
@@ -384,6 +390,10 @@ import { parseSize, parseMaterial } from "./printers.js";
 import { loadPayment, formatPrice, methodLabels } from "./payments.js";
 
 export function estimateForAgent(args = {}) {
+  const restricted = args && typeof args === "object" ? homePrintOnlyPayload(args) : null;
+  if (restricted) {
+    return { ok: true, part: typeof args.part === "string" ? args.part.slice(0, 200) : restricted.name, estimate: null, ...printYourself(restricted) };
+  }
   const part = typeof args.part === "string" ? args.part.slice(0, 200) : "";
   const material = typeof args.material === "string" ? args.material.slice(0, 80) : "";
   const sizeText = typeof args.size === "string" ? args.size : "";

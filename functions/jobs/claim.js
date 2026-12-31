@@ -4,6 +4,7 @@
 import { verifyToken, claimState, claimJob, roughArea, modelLinks, escapeHtml, page } from "../_shared/jobs.js";
 import { PAYMENT_METHODS, defaultPriceUsd, savePayment, loadPayment, formatPrice, methodLabels } from "../_shared/payments.js";
 
+import { homePrintOnlyPayload, printYourself } from "../_shared/parts-catalog.js";
 const e = escapeHtml;
 
 function summary(req) {
@@ -83,6 +84,8 @@ async function handle(context) {
   } catch (err) {
     return page("Not available", "<p>Jobs are not available right now. Please try again later.</p>", 503);
   }
+  const restricted = r && r.state === "open" ? printYourself(homePrintOnlyPayload(r.req && r.req.payload)) : null;
+  if (restricted) return page("Print it yourself", "<p>" + e(restricted.message) + '</p><p><a class="btn-primary" style="background:#F6821F;color:#06060E" href="' + e(restricted.print_yourself_url) + '" target="_blank" rel="noopener">Print it yourself</a></p>', 422);
   const envDb = env.DB;
   if (context.request.method === "POST" && posted.form && (r.state === "open" || r.state === "won" || r.state === "mine" || r.state === "reserved")) {
     if (r.state === "open") {

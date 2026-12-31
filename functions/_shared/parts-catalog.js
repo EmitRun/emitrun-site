@@ -2328,7 +2328,66 @@ export function publicPart(part) {
     model_search_url: modelSearchUrl(part),
     models: part.models || [],
     ...(part.official ? { official: true, official_label: part.official_label, official_url: part.official_url, license_note: part.license_note } : {}),
-    request_url: "https://emitrun.com/#intake?tab=buyer"
+    request_url: "https://emitrun.com/#intake?tab=buyer",
+    ...(part.licence === "home-print-only" ? {
+      ...printYourself(part),
+      what_to_send: printYourself(part).message,
+      request_url: part.official_url
+    } : {})
+  };
+}
+
+const licenceNorm = (v) => String(v).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+// Generic notice for any brand whose files are licensed for home printing only.
+export function printYourself(part) {
+  if (!part || part.licence !== "home-print-only") return null;
+  return {
+    licence: part.licence,
+    print_yourself: true,
+    message: (part.brand || "The designer") + " allows these files for home printing only, so EmitRun makers can't sell them.",
+    print_yourself_url: part.official_url
+  };
+}
+
+// Finds a home-print-only part from slugs, names, official links or descriptive text.
+export function findHomePrintOnly(...values) {
+  const text = values.filter((v) => typeof v === "string" && v).join(" ");
+  if (!text) return null;
+  const n = " " + licenceNorm(text) + " ";
+  const tokens = n.trim().split(" ");
+  const has = (v) => {
+    const k = licenceNorm(v || "");
+    return !!k && (n.includes(" " + k + " ") || n.includes(" " + k + "s "));
+  };
+  const hasWord = (w) => tokens.includes(w) || tokens.includes(w + "s");
+  for (const p of PARTS) {
+    if (p.licence !== "home-print-only") continue;
+    const ids = [p.slug, p.name, p.title, ...(p.models || []).map((m) => m.url)];
+    if (ids.some((id) => id && has(id))) return p;
+    if ((!p.brand || has(p.brand)) && (p.licence_aliases || []).some((alias) =>
+      has(alias) || licenceNorm(alias).split(" ").every(hasWord))) return p;
+  }
+  for (const p of PARTS) {
+    if (p.licence === "home-print-only" && [p.official_url, p.licence_collection].some((id) => id && has(id))) return p;
+  }
+  return null;
+}
+
+export function homePrintOnlyPayload(payload) {
+  const p = payload || {};
+  return findHomePrintOnly(p.chosen_part, p.part, p.slug, p.part_slug, p.project, p.part_description,
+    p.description, p.file_details, p.part_number, p.model_number, p.photo_description, p.measurements_mm,
+    p.model_url, p.notes, p.note, p.file && p.file.name, p.photo && p.photo.name);
+}
+
+export function homePrintOnlyResponse(part) {
+  const info = printYourself(part);
+  return {
+    ok: false,
+    code: "home_print_only",
+    ...info,
+    error: info.message + " Print it yourself: " + info.print_yourself_url
   };
 }
 

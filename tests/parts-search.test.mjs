@@ -33,6 +33,11 @@ for (const p of brandPages) {
   assert.ok(sitemap.includes(`<loc>${url}</loc>`), p.slug + " sitemap");
   assert.equal(JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@type"], "FAQPage");
   if (p.brand) assert.ok(html.includes(`not affiliated with ${p.brand}; brand names only describe compatibility`), p.slug + " affiliation");
+  if (p.licence === "home-print-only") {
+    assert.ok(!html.includes('href="/#intake?tab=buyer"'), p.slug + " no request CTA");
+    assert.ok(html.includes(p.official_url) && html.includes("Print it yourself"), p.slug + " print yourself");
+    continue;
+  }
   assert.ok(html.includes("https://www.printables.com/search/models?q=") && html.includes("https://www.thingiverse.com/search?q="), p.slug + " model search");
   for (const link of html.matchAll(/https:[/][/](?:www[.])?(?:printables[.]com[/]model[/]|thingiverse[.]com[/]thing:)[^<>"']+/g)) {
     const listed = p;

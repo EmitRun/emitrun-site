@@ -47,6 +47,13 @@ for (const page of pages) {
   assert.ok(ld.mainEntity.length >= 3, page);
   for (const m of html.matchAll(/<script\b([^>]*)>/gi)) assert.ok(/\bsrc=/.test(m[1]) || /ld\+json/.test(m[1]), page + " inline script");
   assert.doesNotMatch(html, /\son[a-z]+=/i, page + " inline handler");
+  const diyPart = PARTS.find((p) => page === "parts/" + p.slug + ".html" && p.licence === "home-print-only");
+  if (diyPart) {
+    assert.ok(!html.includes('href="/#intake?tab=buyer"'), page + " no request CTA");
+    assert.ok(html.includes(diyPart.official_url), page + " official CTA");
+    assert.match(html, /invite-only and unpaid|invite-only, unpaid/, page + " pilot honesty");
+    continue;
+  }
   assert.ok(html.includes('href="/#intake?tab=buyer"'), page + " CTA");
   assert.match(html, /invite-only and unpaid|invite-only, unpaid/, page + " pilot honesty");
   for (const link of html.matchAll(/https:[/][/](?:www[.])?(?:printables[.]com[/]model[/]|thingiverse[.]com[/]thing:)[^<>"']+/g)) {

@@ -2,7 +2,7 @@
 // The photo's EmbeddingGemma 2 vector is compared (cosine) with stored vectors of catalog model thumbnails
 // and part-page texts. That picture score is blended with the existing keyword score, and matches above
 // MATCH_THRESHOLD are shown (with the top closest parts returned when nothing clears the threshold).
-import { PARTS, searchParts } from "./parts-catalog.js";
+import { PARTS, searchParts, printYourself } from "./parts-catalog.js";
 import { PICTURE_INDEX } from "./picture-index.js";
 
 export const EMBED_MODEL = "@cf/google/embeddinggemma-2";
@@ -61,7 +61,8 @@ export function partCard(part) {
   return {
     slug: part.slug, title: part.title, url: "https://emitrun.com/parts/" + part.slug,
     model: m ? { title: m.title, designer: m.designer, license: m.license, url: m.url, commercial_ok: !!m.commercial_ok } : null,
-    stl: null
+    stl: null,
+    ...(printYourself(part) || {})
   };
 }
 

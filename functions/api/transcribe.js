@@ -3,7 +3,7 @@
 import { checkSafety, safetyResponse } from "../_shared/safety.js";
 import { turnstileConfig } from "../_shared/turnstile.js";
 import { matchKeywords, requestUrl, PHOTO_LIMITS } from "./photo-match.js";
-import { searchParts } from "../_shared/parts-catalog.js";
+import { searchParts, findHomePrintOnly, homePrintOnlyResponse } from "../_shared/parts-catalog.js";
 import { notAPart, clarifyingQuestion } from "../_shared/match-quality.js";
 import { logOutcomeLater } from "../_shared/match-outcomes.js";
 
@@ -23,6 +23,8 @@ function resultFor(text, context) {
     return json(safetyResponse(unsafe), 422);
   }
   if (!transcript) return json({ ok: false, error: "We couldn't hear a description. Please try again or type what's broken." }, 422);
+  const restricted = findHomePrintOnly(transcript);
+  if (restricted) return json({ ...homePrintOnlyResponse(restricted), ok: true, voice: true, transcript, description: transcript.slice(0, 150), matches: [], closest: [], request_url: restricted.official_url });
   // Spoken descriptions contain filler words; keep the full transcript for display and editing.
   const shown = transcript.slice(0, 600);
   const searchable = shown.replace(/\b(i|have|need|want|looking|for|the|this|that|there|here|lost|lost|just|please|can|you|help|make|made|get|got|some|something|thing|really|very|about|with|and|its|it's)\b/gi, " ");

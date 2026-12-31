@@ -1,7 +1,7 @@
 // POST /api/photo-match: a visitor's photo of a broken part is described by free Cloudflare Workers AI,
 // matched against the parts catalog, and the matches are returned. Photos are processed in memory and never stored.
 import { checkPhotoSafety, stripUnsafeWord } from "../_shared/safety.js";
-import { PARTS, searchParts } from "../_shared/parts-catalog.js";
+import { PARTS, searchParts, printYourself, findHomePrintOnly, homePrintOnlyResponse } from "../_shared/parts-catalog.js";
 import { embedPhoto, rankByPictureDetailed, partCard, candidateSlugs } from "../_shared/picture-match.js";
 import { logPhotoMissLater } from "../_shared/wanted.js";
 import { notAPart, clarifyingQuestion } from "../_shared/match-quality.js";
@@ -78,7 +78,8 @@ export function matchKeywords(keywords, limit = 3) {
         slug: part.slug, title: part.title, url: "https://emitrun.com/parts/" + part.slug,
         // Best listed model (free-to-use first). stl is null: model files are not fetched or hosted, so the page shows a tilt preview.
         model: m ? { title: m.title, designer: m.designer, license: m.license, url: m.url, commercial_ok: !!m.commercial_ok } : null,
-        stl: null
+        stl: null,
+        ...(printYourself(part) || {})
       };
     });
   } catch (e) {
@@ -128,7 +129,10 @@ async function emailMatches(env, to, keywords, matches) {
   if (!env.RESEND_API_KEY || !env.DB) return false;
   if (!(await reserveMail(env.DB))) return false;
   const lines = ["Hi,", "", "Here are the closest matches for your photo (" + keywords + "):", ""];
-  if (matches.length) for (const m of matches) lines.push("- " + m.title + ": " + m.url);
+  if (matches.length) for (const m of matches) {
+    lines.push("- " + m.title + ": " + m.url);
+    if (m.print_yourself) lines.push("  " + m.message + " Print it yourself: " + m.print_yourself_url);
+  }
   else lines.push("No close match in our parts list yet. See all parts: https://emitrun.com/parts/");
   lines.push("", "To request this part: " + requestUrl(keywords), "",
     "EmitRun is an invite-only, unpaid early-access pilot. Nothing is ordered and nothing is charged.", "", "EmitRun");
@@ -203,6 +207,8 @@ export async function onRequest(context) {
     logOutcomeLater(context, "not_a_part", "photo", keywords);
     return json({ ok: true, not_a_part: notPart, description: keywords, matches: [], closest: [], emailed: false });
   }
+  const restricted = findHomePrintOnly(keywords, form.get("description"), form.get("chosen_part"));
+  if (restricted) return json({ ...homePrintOnlyResponse(restricted), ok: true, description: keywords, matches: [], closest: [], request_url: restricted.official_url, emailed: false });
   // Picture ranking when the embedding worked; otherwise the earlier keyword-only matching.
   const pictureRanked = Boolean(photoVec);
   let matches = [];

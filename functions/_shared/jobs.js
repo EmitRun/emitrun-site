@@ -3,7 +3,7 @@
 // Best effort: never affects a saved request. No payments. Buyer contact is shared only after BOTH submit and claim.
 import { isEmail, sendMail } from "./notify.js";
 import { checkSafety } from "./safety.js";
-import { PARTS, partUrl } from "./parts-catalog.js";
+import { PARTS, partUrl, homePrintOnlyPayload } from "./parts-catalog.js";
 import { makerCanMake, requestNeeds } from "./printers.js";
 import { priceEstimate } from "./estimate.js";
 import { sendWebPush } from "./webpush.js";
@@ -413,7 +413,7 @@ export async function dispatchStep(env, { id, payload, area, contact, photo, sta
   try {
     if (!env || !env.DB || !env.JOB_LINK_SECRET) return sent;
     if (!/^ER-(BUY|AGT)-[A-Z0-9]{8}$/.test(id || "")) return sent;
-    if (requestUnsafe(payload)) return sent;
+    if (requestUnsafe(payload) || homePrintOnlyPayload(payload)) return sent;
     area = routingArea(area, payload);
     if (!hasRoutingArea(area)) return sent;
     const db = env.DB;
@@ -574,7 +574,7 @@ export async function dispatchJobs(env, { id, payload, area, contact, photo, dra
   try {
     if (!env || !env.DB || !env.JOB_LINK_SECRET) return [];
     if (!/^ER-(BUY|AGT)-[A-Z0-9]{8}$/.test(id || "")) return [];
-    if (requestUnsafe(payload)) return [];
+    if (requestUnsafe(payload) || homePrintOnlyPayload(payload)) return [];
     area = routingArea(area, payload);
     if (!hasRoutingArea(area)) return [];
     const faster = await hasFasterTables(env.DB);
@@ -767,6 +767,7 @@ export async function claimJob(env, requestId, makerId, now = Date.now()) {
   const db = env.DB;
   const before = await claimState(env, requestId, makerId, now);
   if (before.state !== "open") return before;
+  if (homePrintOnlyPayload(before.req && before.req.payload)) return { state: "closed", req: { ...before.req, contact: "" }, maker: before.maker };
   const nowIso = new Date(now).toISOString();
   let won = false;
   try {

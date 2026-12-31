@@ -1,6 +1,6 @@
 // Generates the static /parts/ pages from functions/_shared/parts-catalog.js.
 import { writeFileSync, mkdirSync } from "node:fs";
-import { PARTS, PILOT_NOTE, modelSearchUrl } from "../functions/_shared/parts-catalog.js";
+import { PARTS, PILOT_NOTE, modelSearchUrl, printYourself } from "../functions/_shared/parts-catalog.js";
 
 const BASE = PARTS.filter((p) => !p.brand && !p.parent);
 const BRAND = PARTS.filter((p) => p.brand || p.parent);
@@ -141,13 +141,22 @@ mkdirSync("parts", { recursive: true });
 for (const p of PARTS) {
   const canonical = "https://emitrun.com/parts/" + p.slug;
   const title = `${p.title} — EmitRun Local Manufacturing`;
-  const description = `${p.title}? EmitRun local manufacturing: yes, this can usually be made nearby, same day where available. Send a photo and model number, no 3D file needed. Invite-only unpaid pilot.`;
-  const faqs = [
+  let description = `${p.title}? EmitRun local manufacturing: yes, this can usually be made nearby, same day where available. Send a photo and model number, no 3D file needed. Invite-only unpaid pilot.`;
+  let faqs = [
     [`Can a ${p.name.toLowerCase()} be 3D printed?`, `Yes, this can usually be made nearby, same day where a local maker confirms availability. ${p.fit} ${PILOT_NOTE}`],
     [`What do I need to send for a ${p.name.toLowerCase()}?`, p.send + " " + FILE],
     [`What does a replacement ${p.name.toLowerCase()} cost?`, COST],
     ["Do I need a 3D file?", "No. A photo or the manufacturer part or model number is enough to start a request. EmitRun does not promise automatic photo-to-3D; each request gets a human feasibility review."]
   ];
+  const diy = printYourself(p);
+  if (diy) {
+    description = p.title + "? EmitRun local manufacturing: " + diy.message + " Print it yourself using the official " + p.brand + " file.";
+    faqs = [
+      ["Can a " + p.name.toLowerCase() + " be 3D printed?", "Yes, you can print it yourself at home. " + diy.message + " " + p.fit],
+      ["Where can I get the file?", "Download it from the official " + p.brand + " page using Print it yourself."],
+      ["Can an EmitRun maker print this for me?", "No. " + diy.message]
+    ];
+  }
   const html = head({ title, description, canonical, ld: faqLd(faqs) }) + `<main class="legal" id="main">
   <p class="eyebrow parts-list"><a href="/parts/">Parts</a> &middot; Local manufacturing</p>
   <h1>${esc(p.title)}?</h1>
@@ -189,7 +198,40 @@ ${footer}
 </body>
 </html>
 `;
-  writeFileSync(`parts/${p.slug}.html`, html);
+  if (diy) {
+    const link = 'href="' + esc(diy.print_yourself_url) + '" target="_blank" rel="noopener"';
+    const before = html.slice(0, html.indexOf('<main class="legal" id="main">'));
+    const after = html.slice(html.indexOf("</main>") + "</main>".length);
+    const pageHeader = header
+      .split('<a href="/#intake?tab=buyer">Request a part</a>').join('<a ' + link + '>Print it yourself</a>')
+      .split('<a class="nav-cta" href="/#intake?tab=buyer">Request a part</a>').join('<a class="nav-cta" ' + link + '>Print it yourself</a>');
+    const main = [
+      '<main class="legal" id="main">',
+      '  <p class="eyebrow parts-list"><a href="/parts/">Parts</a> &middot; Print it yourself</p>',
+      '  <h1>' + esc(p.title) + '</h1>',
+      '  <div class="legal-banner" role="note">',
+      '    <p class="official-part"><strong>' + esc(p.official_label || p.brand) + '</strong></p>',
+      '    <p>' + esc(p.summary) + ' ' + esc(p.fit) + '</p>',
+      '    <p><a class="btn-primary" style="background:#F6821F;color:#06060E" ' + link + '>Print it yourself</a></p>',
+      '    <p>' + esc(diy.message) + '</p>',
+      '  </div>',
+      '  <h2>Good to know</h2>',
+      '  <p>' + esc(p.caution) + '</p>',
+      '  <p class="fine">' + esc(p.license_note || "") + '</p>',
+      '  <p class="fine">EmitRun is not affiliated with ' + esc(p.brand || "the designer") + '; brand names only describe compatibility.</p>',
+      '  <h2>Questions</h2>',
+      faqHtml(faqs),
+      '  <h2>Other parts</h2>',
+      '  <ul class="parts-list">',
+      ...relatedParts(p).map((o) => '    <li><a href="/parts/' + o.slug + '">' + esc(o.title) + '</a></li>'),
+      '    <li><a href="/parts/">All parts and part search</a></li>',
+      '  </ul>',
+      '</main>'
+    ].join(String.fromCharCode(10));
+    writeFileSync('parts/' + p.slug + '.html', before.replace(header, () => pageHeader) + main + after);
+  } else {
+    writeFileSync(`parts/${p.slug}.html`, html);
+  }
 }
 
 {

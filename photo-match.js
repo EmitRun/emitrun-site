@@ -162,10 +162,31 @@
     results.appendChild(card);
   }
 
+  function printYourselfLink(u) {
+    var a = el("a", "btn-primary pm-make", "Print it yourself");
+    a.href = u.print_yourself_url;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.style.background = "#F6821F";
+    a.style.color = "#06060E";
+    return a;
+  }
+
+  function showPrintYourself(u) {
+    results.innerHTML = "";
+    say("");
+    var card = el("div", "pm-card");
+    card.setAttribute("role", "status");
+    card.appendChild(el("p", "pm-card-model", u.message || u.error || ""));
+    card.appendChild(printYourselfLink(u));
+    results.appendChild(card);
+  }
+
   function show(data) {
     lastData = data;
     results.innerHTML = "";
     if (data.unsafe) { showUnsafe(data.unsafe); return; }
+    if (data.licence === "home-print-only") { showPrintYourself(data); return; }
     if (data.not_a_part) {
       var np = el("div", "pm-card");
       np.setAttribute("role", "status");
@@ -215,6 +236,12 @@
       var a = el("a", "pm-card-title", m.title);
       a.href = m.url;
       card.appendChild(a);
+      if (m.licence === "home-print-only") {
+        card.appendChild(el("p", "pm-card-model", m.message));
+        card.appendChild(printYourselfLink(m));
+        cards.appendChild(card);
+        return;
+      }
       if (m.model) card.appendChild(el("p", "pm-card-model", "Model: " + m.model.title + " by " + m.model.designer));
       var b = el("button", matches.length ? "btn-primary pm-make" : "btn-ghost pm-make", "Make this part");
       b.type = "button";
@@ -279,6 +306,7 @@
 
   /* Steps 3-5: inline final step */
   function finalStep(match, idx) {
+    if (match && match.licence === "home-print-only") { showPrintYourself(match); return; }
     results.innerHTML = "";
     say("");
     var panel = el("div", "pm-final");
@@ -370,6 +398,7 @@
           file_details: "Early photo request: " + desc0
         })
       }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (d) {
+        if (d && d.code === "home_print_only") { showPrintYourself(d); return; }
         if (d && d.ok && d.draft_id && d.draft_token) {
           draftState.id = d.draft_id;
           draftState.token = d.draft_token;
@@ -463,6 +492,7 @@
         var saved = (res.status === 201 && b.ok && b.id) || (res.status === 503 && b.saved === true && b.id);
         if (!saved) {
           if (b.code === "unsafe_part" && b.unsafe) { showUnsafe(b.unsafe); return; }
+          if (b.code === "home_print_only") { showPrintYourself(b); return; }
           submit.disabled = false;
           msg.textContent = b.error || "Could not send your request. Please try again.";
           return;

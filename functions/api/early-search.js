@@ -4,6 +4,7 @@ import { checkSafety, safetyResponse } from "../_shared/safety.js";
 import { parseArea, captureLocation, routingArea, dispatchJobs, signDraftToken } from "../_shared/jobs.js";
 import { statusToken } from "../_shared/status-link.js";
 import { knownPart } from "../_shared/learned.js";
+import { homePrintOnlyPayload, homePrintOnlyResponse } from "../_shared/parts-catalog.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }
@@ -32,6 +33,8 @@ export async function onRequestPost(context) {
   const chosenPart = typeof (body && body.chosen_part) === "string" && knownPart(body.chosen_part) ? body.chosen_part : null;
 
   if (!project) return json({ ok: false, error: "Part is required." }, 400);
+  const restricted = body && typeof body === "object" ? homePrintOnlyPayload(body) : null;
+  if (restricted) return json(homePrintOnlyResponse(restricted), 422);
   const unsafe = checkSafety(project, fileDetails, modelUrl);
   if (unsafe) return json(safetyResponse(unsafe), 422);
   const location = captureLocation({}, context.request, (body && body.country) || undefined);
