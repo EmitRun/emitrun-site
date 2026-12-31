@@ -25,6 +25,10 @@ These limits are mandatory and must not be removed, raised or bypassed without a
 - When Cloudflare Turnstile keys are configured, every file upload requires a valid server-verified token. A partial configuration or verification failure refuses the file.
 - All deployments and workers that write to this bucket must use the same D1 quota ledger. Do not add other writers, public bucket access or manual uploads that bypass this ledger. Do not delete or reset the quota ledger while the bucket contains files.
 
+### Private buyer preview reads
+
+The buyer's signed status link can retrieve only that buyer's own STL or 3MF through /api/job-model, within the 30-day retention period. The bucket remains private. Before each R2 read, D1 reserves one read: at most 20 per request per UTC day and 50,000 across the site per UTC month. If either limit is reached or the counter fails, no file is read and the page shows an icon. All other application routes remain unable to read R2.
+
 ### Remaining limits
 
 This guard controls uploads made by this website. It cannot limit writes or reads performed directly through Cloudflare credentials, or usage in other R2 buckets. The intake endpoint never reads stored files; keep it that way. The $1 USD account budget alert sends an email only and does not stop usage. The free allowances are shared across the Cloudflare account.

@@ -1,6 +1,7 @@
 // "I'll take it" link from a job-alert email or push notification.
 // GET shows the job and a confirm button (so mail scanners cannot claim).
 // POST claims the job once. Buyer contact is ONLY shown after BOTH the buyer submits AND this maker claims.
+import { changePrint, loadProgress, printControls } from "../_shared/print-progress.js";
 import { verifyToken, claimState, claimJob, roughArea, modelLinks, escapeHtml, page } from "../_shared/jobs.js";
 import { PAYMENT_METHODS, defaultPriceUsd, savePayment, loadPayment, formatPrice, methodLabels } from "../_shared/payments.js";
 
@@ -79,6 +80,22 @@ async function handle(context) {
   const t = posted.token;
   const v = env.DB ? await verifyToken(env.JOB_LINK_SECRET, t, "claim") : null;
   if (!v) return page("Link not valid", MESSAGES.missing[1], 400);
+  if (context.request.method === "POST" && posted.form && posted.form.has("print_action")) {
+    try {
+      const state = await claimState(env, v.requestId, v.makerId);
+      if (state.state !== "mine") {
+        const m = MESSAGES[state.state];
+        return page(m ? m[0] : "Not available", m ? m[1] : "<p>You can update print progress after you take this submitted job.</p>", 409);
+      }
+      const changed = await changePrint(context, v, state.req, posted.form);
+      if (!changed.ok) {
+        return page("Print progress", printControls(state.req, t, await loadProgress(env.DB, v.requestId), changed.error), changed.status);
+      }
+      return new Response(null, { status: 303, headers: { Location: "/jobs/claim?t=" + encodeURIComponent(t) + "#print-progress", "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } });
+    } catch (err) {
+      return page("Not available", "<p>Print progress is not available right now. Please try again later.</p>", 503);
+    }
+  }
   let r;
   try {
     r = context.request.method === "POST" ? await claimJob(env, v.requestId, v.makerId) : await claimState(env, v.requestId, v.makerId);
@@ -116,7 +133,9 @@ async function handle(context) {
   const pay = (r.state === "won" || r.state === "mine" || r.state === "reserved") ? await loadPayment(envDb, v.requestId) : null;
   if (r.state === "won" || r.state === "mine") {
     const edit = pay ? "" : priceForm(r.req, t, null, "");
-    return page("You took this job", won(r.req, pay) + edit);
+    let controls = "";
+    try { controls = printControls(r.req, t, await loadProgress(env.DB, v.requestId)); } catch (err) {}
+    return page("You took this job", won(r.req, pay) + controls + edit);
   }
   if (r.state === "reserved") return page("Job reserved", reserved(r.req, pay));
   if (r.state === "open") {

@@ -51,6 +51,55 @@
       est.hidden = false;
       est.innerHTML = '<strong>' + esc(e.text) + '</strong> <span class="jl-est-label">' + esc(e.label) + '</span>';
     }
+    var following = false, tracker = null, latestPrint = null, followStarted = Date.now(), loadingPrint = false;
+
+    function showPrint(p) {
+      latestPrint = p || null;
+      if (!p) return;
+      if (tracker) { tracker.update(p); return; }
+      function createTracker() {
+        if (tracker) { tracker.update(latestPrint); return; }
+        tracker = window.EmitRunPrintStatus.create(host, "r=" + encodeURIComponent(ref) + "&t=" + encodeURIComponent(token), ICON);
+        tracker.update(latestPrint);
+      }
+      if (window.EmitRunPrintStatus) { createTracker(); return; }
+      if (loadingPrint) return;
+      loadingPrint = true;
+      var script = document.createElement("script");
+      script.src = "/print-status.js?v=3";
+      script.onload = function () { loadingPrint = false; if (latestPrint) createTracker(); };
+      script.onerror = function () { loadingPrint = false; script.remove(); };
+      document.head.appendChild(script);
+    }
+
+    function followPrint() {
+      fetch("/api/job-status?r=" + encodeURIComponent(ref) + "&t=" + encodeURIComponent(token), { headers: { Accept: "application/json" }, cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (b) {
+          if (b && !b.ok && b.error && /not valid/.test(b.error)) { following = false; return; }
+          if (!b || !b.ok) return;
+          if (b.status === "closed") {
+            following = false;
+            latestPrint = null;
+            if (tracker) { tracker.remove(); tracker = null; }
+            stop("This request is closed.");
+            return;
+          }
+          showPrint(b.print);
+          if (b.print && b.print.done_at) following = false;
+        })
+        .catch(function () {})
+        .then(schedulePrint);
+    }
+
+    function schedulePrint() {
+      if (!following || Date.now() - followStarted > 24 * 60 * 60 * 1000) return;
+      timer = setTimeout(function () {
+        if (document.hidden) schedulePrint();
+        else followPrint();
+      }, 30000);
+    }
+
     function claimed(printer, payment, pickup) {
       done = true;
       host.classList.add("jl-claimed");
@@ -80,7 +129,22 @@
         .then(function (b) {
           if (!b || !b.ok) { if (b && b.error && /not valid/.test(b.error)) stop("We'll email you about this request."); return; }
           showEstimate(b.estimate);
-          if (b.status === "claimed" || b.status === "maker_matched") { claimed(b.printer, b.payment, b.pickup); return; }
+          if (b.status === "claimed" || b.status === "maker_matched") {
+            claimed(b.printer, b.payment, b.pickup);
+            showPrint(b.print);
+            if (!(b.print && b.print.done_at)) {
+              following = true;
+              followStarted = Date.now();
+              schedulePrint();
+              document.addEventListener("visibilitychange", function () {
+                if (!document.hidden && following && Date.now() - followStarted <= 24 * 60 * 60 * 1000) {
+                  clearTimeout(timer);
+                  followPrint();
+                }
+              });
+            }
+            return;
+          }
           if (b.status === "closed") { stop("This request is closed."); return; }
           if (b.search_stage === 2) {
             title.textContent = "Widening the search to your region\u2026";

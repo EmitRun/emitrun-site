@@ -5,6 +5,7 @@ import { advanceSearches, JOB_LIMITS } from "../_shared/jobs.js";
 import { priceEstimate } from "../_shared/estimate.js";
 import { requestNeeds, printerById, printerLabel } from "../_shared/printers.js";
 import { REQUEST_STATUSES } from "../_shared/agent.js";
+import { loadProgress, modelInfo } from "../_shared/print-progress.js";
 import { loadPayment, formatPrice, methodLabels } from "../_shared/payments.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -20,7 +21,7 @@ export async function onRequest(context) {
   const t = url.searchParams.get("t") || "";
   if (!env.DB || !(await checkStatusToken(env, id, t))) return json(NOT_FOUND, 404);
   try {
-    const row = await env.DB.prepare("SELECT id, payload_json FROM submissions WHERE id = ?1 AND role IN ('buyer', 'agent')").bind(id).first();
+    const row = await env.DB.prepare("SELECT id, payload_json, created_at FROM submissions WHERE id = ?1 AND role IN ('buyer', 'agent')").bind(id).first();
     if (!row) return json(NOT_FOUND, 404);
     let payload = {};
     try { payload = JSON.parse(row.payload_json); } catch (e) {}
@@ -78,7 +79,17 @@ export async function onRequest(context) {
         }
       } catch (e) {}
     }
-    return json({ ok: true, reference: id, status, search_stage: searchStage, printer, estimate: { text: est.text, label: est.label }, payment, pickup });
+    let print = null;
+    if (status === "claimed" || status === "maker_matched") {
+      try {
+        const p = await loadProgress(env.DB, id);
+        if (p.started_at || p.done_at) {
+          const model = await modelInfo(env, id, payload, row.created_at);
+          print = { ...p, server_time: new Date().toISOString(), model: model ? model.format : null };
+        }
+      } catch (e) {}
+    }
+    return json({ ok: true, reference: id, status, search_stage: searchStage, printer, estimate: { text: est.text, label: est.label }, payment, pickup, print });
   } catch (e) {
     return json({ ok: false, error: "Status is not available right now." }, 503);
   }

@@ -186,7 +186,9 @@
         "uniform mat4 uMVP;",
         "varying vec3 vNorm;",
         "varying float vFlag;",
+        "varying float vHeight;",
         "void main(){",
+        "  vHeight = aPos.y;",
         "  vNorm = aNorm;",
         "  vFlag = aFlag;",
         "  gl_Position = uMVP * vec4(aPos, 1.0);",
@@ -201,7 +203,12 @@
         "uniform float uShowOver;",
         "uniform float uIsDark;",
         "uniform vec3 uRepairColor;",
+        "varying float vHeight;",
+        "uniform float uPrintMode;",
+        "uniform float uPrintCut;",
         "void main(){",
+        "  if (uPrintMode > 0.5 && uPrintMode < 1.5 && vHeight > uPrintCut) discard;",
+        "  if (uPrintMode > 1.5 && vHeight <= uPrintCut) discard;",
         "  vec3 n = normalize(vNorm);",
         "  vec3 l1 = normalize(vec3(0.55, 0.72, 0.42));",
         "  vec3 l2 = normalize(vec3(-0.6, 0.3, -0.7));",
@@ -213,6 +220,12 @@
         "  vec3 col = isOver ? uOverColor : uBaseColor;",
         "  if (vFlag > 1.5) { col = uRepairColor; shade = max(shade, 0.9); }",
         "  if (isOver) shade = max(shade, 0.78);",
+        "  if (uPrintMode > 1.5) { gl_FragColor = vec4(col, 0.18); return; }",
+        "  if (uPrintMode > 0.5) {",
+        "    float layer = mod(vHeight, 0.2);",
+        "    shade *= (layer < 0.06 ? 0.94 : 1.0);",
+        "    if (uPrintCut - vHeight < 0.4) col = uOverColor;",
+        "  }",
         "  gl_FragColor = vec4(col * min(shade, 1.18), 1.0);",
         "}"
       ].join("\n");
@@ -467,6 +480,28 @@
       }
     }
 
+    /* The viewer's Y axis is the STL's Z axis, measured from the bottom of the part. */
+    function printCut() {
+      if (!state.model) return 0;
+      var height = state.model.dims[2] || 0;
+      var layer = Math.floor(height * state.printPercent / 100 / 0.2 + 1e-8);
+      return state.printPercent <= 0 ? -0.001 : layer * 0.2;
+    }
+    function clip2d(points, cut, above) {
+      var out = [];
+      for (var i = 0; i < points.length; i++) {
+        var a = points[i], b = points[(i + 1) % points.length];
+        var ai = above ? a[1] > cut : a[1] <= cut;
+        var bi = above ? b[1] > cut : b[1] <= cut;
+        if (ai) out.push(a);
+        if (ai !== bi) {
+          var f = (cut - a[1]) / (b[1] - a[1]);
+          out.push([a[0] + (b[0] - a[0]) * f, cut, a[2] + (b[2] - a[2]) * f]);
+        }
+      }
+      return out;
+    }
+
     function renderWebGL() {
       resize();
       var w = canvasEl.width, h = canvasEl.height;
@@ -480,7 +515,7 @@
       var plateR = Math.max(plate.w, plate.d) * 0.56;
       var modelR = state.model ? state.model.radius : 80;
       var targetY = state.model ? state.model.height * 0.42 : 20;
-      var dist = (Math.max(modelR * 2.35, plateR * 1.42)) / state.zoom;
+      var dist = (opts.focusModel && state.model ? modelR * 3.5 * Math.max(1, h / w) : Math.max(modelR * 2.35, plateR * 1.42)) / state.zoom;
       var cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
       var eye = [
         Math.sin(state.yaw) * cp * dist,
@@ -529,7 +564,22 @@
         gl.bindBuffer(gl.ARRAY_BUFFER, meshFlagBuf);
         gl.enableVertexAttribArray(aFlag);
         gl.vertexAttribPointer(aFlag, 1, gl.FLOAT, false, 0, 0);
+        var printing = state.printPercent != null && state.printPercent < 100;
+        var cut = printing ? printCut() : 0;
+        gl.uniform1f(gl.getUniformLocation(meshProg, "uPrintCut"), cut);
+        gl.uniform1f(gl.getUniformLocation(meshProg, "uPrintMode"), printing ? 1.0 : 0.0);
+        if (state.printPercent != null) gl.uniform3fv(gl.getUniformLocation(meshProg, "uBaseColor"), isDark ? [0.965, 0.51, 0.122] : [0.85, 0.38, 0.05]);
         gl.drawArrays(gl.TRIANGLES, 0, meshVertCount);
+        if (printing) {
+          gl.enable(gl.BLEND);
+          gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+          gl.depthMask(false);
+          gl.uniform1f(gl.getUniformLocation(meshProg, "uPrintMode"), 2.0);
+          gl.uniform3fv(gl.getUniformLocation(meshProg, "uBaseColor"), base);
+          gl.drawArrays(gl.TRIANGLES, 0, meshVertCount);
+          gl.depthMask(true);
+          gl.disable(gl.BLEND);
+        }
       }
 
       /* 3. Draw Open Mesh Edges X-Ray in bright coral-red */
@@ -575,7 +625,7 @@
       var plateR = Math.max(plate.w, plate.d) * 0.56;
       var modelR = state.model ? state.model.radius : 80;
       var targetY = state.model ? state.model.height * 0.42 : 20;
-      var dist = (Math.max(modelR * 2.35, plateR * 1.42)) / state.zoom;
+      var dist = (opts.focusModel && state.model ? modelR * 3.5 : Math.max(modelR * 2.35, plateR * 1.42)) / state.zoom;
       var cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
       var cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
       var fov = Math.min(w, h) * 1.15;
@@ -607,7 +657,13 @@
         for (var i = 0; i < state.model.tris2d.length; i++) {
           var tr = state.model.tris2d[i];
           var pa = proj(tr.a), pb = proj(tr.b), pc = proj(tr.c);
-          list.push({ pa: pa, pb: pb, pc: pc, z: (pa[2] + pb[2] + pc[2]) / 3, over: tr.over, repaired: tr.repaired, n: tr.n });
+          if (state.printPercent != null && state.printPercent < 100) {
+          var cut2d = printCut();
+          [[false], [true]].forEach(function (side) {
+            var poly = clip2d([tr.a, tr.b, tr.c], cut2d, side[0]).map(proj);
+            if (poly.length >= 3) list.push({ poly: poly, pa: pa, pb: pb, pc: pc, z: poly.reduce(function (sum, q) { return sum + q[2]; }, 0) / poly.length, over: tr.over, repaired: tr.repaired, n: tr.n, ghost: side[0], printing: true });
+          });
+        } else list.push({ pa: pa, pb: pb, pc: pc, z: (pa[2] + pb[2] + pc[2]) / 3, over: tr.over, repaired: tr.repaired, n: tr.n });
         }
         list.sort(function (u, v) { return v.z - u.z; });
         for (var j = 0; j < list.length; j++) {
@@ -622,6 +678,15 @@
           } else {
             var base = isDark ? [155, 175, 205] : [96, 116, 145];
             ctx2d.fillStyle = "rgb(" + Math.round(base[0] * shade) + "," + Math.round(base[1] * shade) + "," + Math.round(base[2] * shade) + ")";
+          }
+          if (it.printing) {
+            ctx2d.fillStyle = it.ghost ? (isDark ? "rgba(165,180,205,0.18)" : "rgba(80,100,130,0.18)") :
+              "rgb(" + Math.round(246 * shade) + "," + Math.round(130 * shade) + "," + Math.round(31 * shade) + ")";
+            ctx2d.beginPath();
+            it.poly.forEach(function (q, k) { if (k) ctx2d.lineTo(q[0], q[1]); else ctx2d.moveTo(q[0], q[1]); });
+            ctx2d.closePath();
+            ctx2d.fill();
+            continue;
           }
           ctx2d.beginPath();
           ctx2d.moveTo(it.pa[0], it.pa[1]);
@@ -716,6 +781,10 @@
       plates: PLATES,
       setMesh: setMesh,
       showRepair: showRepair,
+      setPrintProgress: function (percent) {
+        var next = percent == null ? null : Math.max(0, Math.min(100, Number(percent) || 0));
+        if (state.printPercent !== next) { state.printPercent = next; state.dirty = true; }
+      },
       setPlate: function (id) {
         state.plateId = id;
         if (gl) rebuildGridBuffers();
@@ -740,6 +809,7 @@
           overhangCount: state.model ? state.model.overhangCount : 0,
           openEdgeCount: state.model ? state.model.openEdgeCount : 0,
           repairHighlighted: !!state.repairHighlighted,
+          printPercent: state.printPercent == null ? null : state.printPercent,
           repairProgress: repairProgress
         };
       }

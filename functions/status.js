@@ -12,6 +12,6 @@ export async function onRequestGet(context) {
   }
   const body = '<div class="job-live" id="jobLive" data-ref="' + escapeHtml(id) + '" data-token="' + escapeHtml(t) + '"></div>' +
     '<noscript><p>Turn on JavaScript to see live updates, or check your email. Your reference is ' + escapeHtml(id) + '.</p></noscript>' +
-    '<link rel="stylesheet" href="/job-status.css" /><script src="/job-status.js" defer></script>';
+    '<link rel="stylesheet" href="/job-status.css?v=3" /><script src="/job-status.js?v=3" defer></script>';
   return page("Your part request", body);
 }

@@ -1,6 +1,7 @@
 import { searchPrinters, PRINTER_SEARCH_SCHEMA } from "./api/printers.js";
 // Minimal stateless remote MCP server (JSON-RPC 2.0 over HTTP POST, Streamable HTTP style).
 import { createAgentRequest, getRequestStatus, jsonResponse, preflight, searchPartsResult, estimateForAgent, cancelAgentRequest } from "./_shared/agent.js";
+import { loadProgress } from "./_shared/print-progress.js";
 import { logSearchMissLater } from "./_shared/search-miss.js";
 
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05", "2025-11-25"];
@@ -162,6 +163,16 @@ async function handleOne(msg, context) {
       }
       if (params.name === "check_request_status") {
         const r = await getRequestStatus(context.env, args.reference);
+        if (r.status < 400 && r.body && r.body.ok) {
+          let p;
+          try { p = await loadProgress(context.env.DB, r.body.reference); } catch (e) { p = null; }
+          const body = { ...r.body, print: {
+            started_at: p ? p.started_at : null,
+            percent: p ? p.percent : 0,
+            done_at: p ? p.done_at : null
+          } };
+          return rpcResult(id, toolText(body, false));
+        }
         return rpcResult(id, toolText(r.body, r.status >= 400));
       }
       return rpcError(id, -32602, "Unknown tool.");

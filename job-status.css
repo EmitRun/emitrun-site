@@ -41,3 +41,30 @@
 .pm-geo label{display:block;font-size:.88rem;margin-bottom:4px}
 .pm-geo input{width:100%;max-width:260px}
 .pm-early-pill{margin:0 0 8px;padding:6px 10px;border-radius:8px;font-size:.88rem;background:rgba(90,150,255,.15);border:1px solid rgba(90,150,255,.35)}
+
+/* Camera-free print progress */
+.jl-radar[hidden],.print-live [hidden]{display:none!important}
+.print-live{display:flex;flex-direction:column;gap:12px;width:100%;text-align:left}
+.print-visual{position:relative;width:100%;display:flex;align-items:center;justify-content:center}
+.print-canvas{display:block;width:100%;height:310px;border:1px solid var(--line,rgba(128,128,128,.3));border-radius:12px;touch-action:pan-y;cursor:grab}
+.print-icon svg{display:block;width:64px;height:64px}
+.print-label{font-weight:700;font-size:1.05rem;margin:0 0 10px;color:var(--ink,inherit)}
+.print-track{width:100%;height:12px;border-radius:99px;overflow:hidden;background:var(--line,rgba(128,128,128,.3))}
+.print-fill{height:100%;width:0;border-radius:99px;background:#F6821F;transition:width .3s ease}
+.print-note{margin:10px 0 0;font-size:.85rem;color:var(--muted,inherit)}
+.print-maker{margin:20px 0;padding:16px;border:1px solid var(--line,rgba(128,128,128,.3));border-radius:14px;background:var(--card,transparent);color:var(--ink,inherit)}
+.print-maker h2{margin:0 0 12px;font-size:1.2rem}
+.print-maker fieldset{border:0;padding:0;margin:0 0 12px;min-width:0}
+.print-maker legend{font-weight:700;margin-bottom:6px}
+.print-time{display:flex;gap:12px}
+.print-time label{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.print-time input{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line,#777);border-radius:8px;background:var(--field-bg,#fff);color:var(--field-ink,inherit);font:inherit}
+.print-maker form{margin:12px 0}
+.print-maker button{min-height:44px;max-width:100%;white-space:normal;background:#F6821F;color:#06060E;border:1px solid #F6821F;border-radius:10px;padding:10px 16px;font:inherit;font-weight:700;cursor:pointer}
+.print-maker .btn-ghost{background:transparent;color:var(--ink,inherit);border-color:var(--line,#777)}
+.print-maker summary{cursor:pointer;padding:10px 0;font-weight:600}
+@media(min-width:700px){
+ .print-live{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:20px}
+ .print-visual:has(.print-icon:not([hidden])){justify-content:flex-end}
+}
+@media(prefers-reduced-motion:reduce){.print-fill{transition:none}}
