@@ -1,3 +1,4 @@
+import { searchPrinters, PRINTER_SEARCH_SCHEMA } from "./api/printers.js";
 // Minimal stateless remote MCP server (JSON-RPC 2.0 over HTTP POST, Streamable HTTP style).
 import { createAgentRequest, getRequestStatus, jsonResponse, preflight, searchPartsResult } from "./_shared/agent.js";
 import { logSearchMissLater } from "./_shared/search-miss.js";
@@ -5,6 +6,13 @@ import { logSearchMissLater } from "./_shared/search-miss.js";
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05"];
 
 const TOOLS = [
+  {
+    name: "search_printers",
+    title: "Search EmitRun 3D printers",
+    description: "Lists or searches EmitRun's catalog of FDM and resin 3D printers. Returns build volume, process, materials, multi-colour units, enclosure and whether the specs are verified. Leave q empty to list all.",
+    inputSchema: PRINTER_SEARCH_SCHEMA,
+    annotations: { title: "Search EmitRun 3D printers", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
+  },
   {
     name: "search_parts",
     title: "Search EmitRun parts",
@@ -77,6 +85,9 @@ async function handleOne(msg, context) {
     case "tools/call": {
       const params = msg.params && typeof msg.params === "object" ? msg.params : {};
       const args = params.arguments && typeof params.arguments === "object" && !Array.isArray(params.arguments) ? params.arguments : {};
+      if (params.name === "search_printers") {
+        return rpcResult(id, toolText(searchPrinters(typeof args.q === "string" ? args.q : "", typeof args.process === "string" ? args.process : "")));
+      }
       if (params.name === "search_parts") {
         const q = typeof args.q === "string" ? args.q : "";
         const result = searchPartsResult(q);

@@ -1,0 +1,1407 @@
+{
+  "count": 60,
+  "url": "https://emitrun.com/printers",
+  "note": "Unverified specs have not been confirmed against the manufacturer. Check your printer before relying on them.",
+  "printers": [
+    {
+      "id": "bambu-a1-mini",
+      "brand": "Bambu Lab",
+      "model": "A1 mini",
+      "label": "Bambu Lab A1 mini",
+      "kind": "fdm",
+      "build": [
+        180,
+        180,
+        180
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": true,
+      "process": "FDM",
+      "enclosure": "Not recorded",
+      "url": "https://emitrun.com/printers#bambu-a1-mini"
+    },
+    {
+      "id": "bambu-a1",
+      "brand": "Bambu Lab",
+      "model": "A1",
+      "label": "Bambu Lab A1",
+      "kind": "fdm",
+      "build": [
+        256,
+        256,
+        256
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": true,
+      "process": "FDM",
+      "enclosure": "Not recorded",
+      "url": "https://emitrun.com/printers#bambu-a1"
+    },
+    {
+      "id": "bambu-p1s",
+      "brand": "Bambu Lab",
+      "model": "P1S",
+      "label": "Bambu Lab P1S",
+      "kind": "fdm",
+      "build": [
+        256,
+        256,
+        256
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": true,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#bambu-p1s"
+    },
+    {
+      "id": "bambu-p2s",
+      "brand": "Bambu Lab",
+      "model": "P2S",
+      "label": "Bambu Lab P2S",
+      "kind": "fdm",
+      "build": [
+        256,
+        256,
+        256
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#bambu-p2s"
+    },
+    {
+      "id": "bambu-x1c",
+      "brand": "Bambu Lab",
+      "model": "X1C",
+      "label": "Bambu Lab X1C",
+      "kind": "fdm",
+      "build": [
+        256,
+        256,
+        256
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": true,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#bambu-x1c"
+    },
+    {
+      "id": "bambu-h2d",
+      "brand": "Bambu Lab",
+      "model": "H2D",
+      "label": "Bambu Lab H2D",
+      "kind": "fdm",
+      "build": [
+        325,
+        320,
+        325
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": true,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#bambu-h2d"
+    },
+    {
+      "id": "prusa-mk4s",
+      "brand": "Prusa",
+      "model": "MK4S",
+      "label": "Prusa MK4S",
+      "kind": "fdm",
+      "build": [
+        250,
+        210,
+        220
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": true,
+      "process": "FDM",
+      "enclosure": "Not recorded",
+      "url": "https://emitrun.com/printers#prusa-mk4s"
+    },
+    {
+      "id": "prusa-core-one",
+      "brand": "Prusa",
+      "model": "Core One",
+      "label": "Prusa Core One",
+      "kind": "fdm",
+      "build": [
+        250,
+        220,
+        270
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": true,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#prusa-core-one"
+    },
+    {
+      "id": "prusa-mini",
+      "brand": "Prusa",
+      "model": "Mini+",
+      "label": "Prusa Mini+",
+      "kind": "fdm",
+      "build": [
+        180,
+        180,
+        180
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": true,
+      "process": "FDM",
+      "enclosure": "Not recorded",
+      "url": "https://emitrun.com/printers#prusa-mini"
+    },
+    {
+      "id": "creality-ender3-v3",
+      "brand": "Creality",
+      "model": "Ender-3 V3",
+      "label": "Creality Ender-3 V3",
+      "kind": "fdm",
+      "build": [
+        220,
+        220,
+        250
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": true,
+      "process": "FDM",
+      "enclosure": "Not recorded",
+      "url": "https://emitrun.com/printers#creality-ender3-v3"
+    },
+    {
+      "id": "creality-k1",
+      "brand": "Creality",
+      "model": "K1 / K1C",
+      "label": "Creality K1 / K1C",
+      "kind": "fdm",
+      "build": [
+        220,
+        220,
+        250
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": true,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#creality-k1"
+    },
+    {
+      "id": "creality-k2-plus",
+      "brand": "Creality",
+      "model": "K2 Plus",
+      "label": "Creality K2 Plus",
+      "kind": "fdm",
+      "build": [
+        350,
+        350,
+        350
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": true,
+      "process": "FDM",
+      "enclosure": "Not recorded",
+      "url": "https://emitrun.com/printers#creality-k2-plus"
+    },
+    {
+      "id": "elegoo-neptune-4-pro",
+      "brand": "Elegoo",
+      "model": "Neptune 4 Pro",
+      "label": "Elegoo Neptune 4 Pro",
+      "kind": "fdm",
+      "build": [
+        225,
+        225,
+        265
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": true,
+      "process": "FDM",
+      "enclosure": "Not recorded",
+      "url": "https://emitrun.com/printers#elegoo-neptune-4-pro"
+    },
+    {
+      "id": "elegoo-centauri-carbon",
+      "brand": "Elegoo",
+      "model": "Centauri Carbon",
+      "label": "Elegoo Centauri Carbon",
+      "kind": "fdm",
+      "build": [
+        256,
+        256,
+        256
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": true,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#elegoo-centauri-carbon"
+    },
+    {
+      "id": "elegoo-mars-5-ultra",
+      "brand": "Elegoo",
+      "model": "Mars 5 Ultra (resin)",
+      "label": "Elegoo Mars 5 Ultra (resin)",
+      "kind": "resin",
+      "build": [
+        153,
+        78,
+        165
+      ],
+      "materials": [
+        "Resin"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": true,
+      "process": "Resin",
+      "enclosure": "Not recorded",
+      "url": "https://emitrun.com/printers#elegoo-mars-5-ultra"
+    },
+    {
+      "id": "anycubic-kobra-3",
+      "brand": "Anycubic",
+      "model": "Kobra 3",
+      "label": "Anycubic Kobra 3",
+      "kind": "fdm",
+      "build": [
+        250,
+        250,
+        260
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": true,
+      "process": "FDM",
+      "enclosure": "Not recorded",
+      "url": "https://emitrun.com/printers#anycubic-kobra-3"
+    },
+    {
+      "id": "anycubic-photon-mono-4",
+      "brand": "Anycubic",
+      "model": "Photon Mono 4 (resin)",
+      "label": "Anycubic Photon Mono 4 (resin)",
+      "kind": "resin",
+      "build": [
+        153,
+        87,
+        165
+      ],
+      "materials": [
+        "Resin"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "Resin",
+      "enclosure": "Not recorded",
+      "url": "https://emitrun.com/printers#anycubic-photon-mono-4"
+    },
+    {
+      "id": "resin-other",
+      "brand": "Other",
+      "model": "resin printer",
+      "label": "Other resin printer",
+      "kind": "resin",
+      "build": null,
+      "materials": [
+        "Resin"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": true,
+      "process": "Resin",
+      "enclosure": "Not recorded",
+      "url": "https://emitrun.com/printers#resin-other"
+    },
+    {
+      "id": "bambu-p1p",
+      "brand": "Bambu Lab",
+      "model": "P1P",
+      "label": "Bambu Lab P1P",
+      "kind": "fdm",
+      "build": [
+        256,
+        256,
+        256
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#bambu-p1p"
+    },
+    {
+      "id": "bambu-x1e",
+      "brand": "Bambu Lab",
+      "model": "X1E",
+      "label": "Bambu Lab X1E",
+      "kind": "fdm",
+      "build": [
+        256,
+        256,
+        256
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": "AMS",
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#bambu-x1e"
+    },
+    {
+      "id": "bambu-h2s",
+      "brand": "Bambu Lab",
+      "model": "H2S",
+      "label": "Bambu Lab H2S",
+      "kind": "fdm",
+      "build": [
+        340,
+        320,
+        340
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": "AMS",
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#bambu-h2s"
+    },
+    {
+      "id": "bambu-x1",
+      "brand": "Bambu Lab",
+      "model": "X1",
+      "label": "Bambu Lab X1",
+      "kind": "fdm",
+      "build": [
+        256,
+        256,
+        256
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": "AMS",
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#bambu-x1"
+    },
+    {
+      "id": "prusa-mk4",
+      "brand": "Prusa",
+      "model": "MK4",
+      "label": "Prusa MK4",
+      "kind": "fdm",
+      "build": [
+        250,
+        210,
+        220
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": "MMU",
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#prusa-mk4"
+    },
+    {
+      "id": "prusa-mk3s",
+      "brand": "Prusa",
+      "model": "MK3S+",
+      "label": "Prusa MK3S+",
+      "kind": "fdm",
+      "build": [
+        250,
+        210,
+        210
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": "MMU",
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#prusa-mk3s"
+    },
+    {
+      "id": "prusa-xl",
+      "brand": "Prusa",
+      "model": "XL",
+      "label": "Prusa XL",
+      "kind": "fdm",
+      "build": [
+        360,
+        360,
+        360
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#prusa-xl"
+    },
+    {
+      "id": "creality-ender3-v3-se",
+      "brand": "Creality",
+      "model": "Ender-3 V3 SE",
+      "label": "Creality Ender-3 V3 SE",
+      "kind": "fdm",
+      "build": [
+        220,
+        220,
+        250
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#creality-ender3-v3-se"
+    },
+    {
+      "id": "creality-ender3-v3-ke",
+      "brand": "Creality",
+      "model": "Ender-3 V3 KE",
+      "label": "Creality Ender-3 V3 KE",
+      "kind": "fdm",
+      "build": [
+        220,
+        220,
+        240
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#creality-ender3-v3-ke"
+    },
+    {
+      "id": "creality-ender3-s1",
+      "brand": "Creality",
+      "model": "Ender-3 S1",
+      "label": "Creality Ender-3 S1",
+      "kind": "fdm",
+      "build": [
+        220,
+        220,
+        270
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#creality-ender3-s1"
+    },
+    {
+      "id": "creality-ender3-v2",
+      "brand": "Creality",
+      "model": "Ender-3 V2",
+      "label": "Creality Ender-3 V2",
+      "kind": "fdm",
+      "build": [
+        220,
+        220,
+        250
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#creality-ender3-v2"
+    },
+    {
+      "id": "creality-k1-max",
+      "brand": "Creality",
+      "model": "K1 Max",
+      "label": "Creality K1 Max",
+      "kind": "fdm",
+      "build": [
+        300,
+        300,
+        300
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#creality-k1-max"
+    },
+    {
+      "id": "creality-k1c",
+      "brand": "Creality",
+      "model": "K1C",
+      "label": "Creality K1C",
+      "kind": "fdm",
+      "build": [
+        220,
+        220,
+        250
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#creality-k1c"
+    },
+    {
+      "id": "creality-hi",
+      "brand": "Creality",
+      "model": "Hi",
+      "label": "Creality Hi",
+      "kind": "fdm",
+      "build": [
+        260,
+        260,
+        300
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": "CFS",
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#creality-hi"
+    },
+    {
+      "id": "creality-ender5-s1",
+      "brand": "Creality",
+      "model": "Ender-5 S1",
+      "label": "Creality Ender-5 S1",
+      "kind": "fdm",
+      "build": [
+        220,
+        220,
+        280
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#creality-ender5-s1"
+    },
+    {
+      "id": "creality-cr10-se",
+      "brand": "Creality",
+      "model": "CR-10 SE",
+      "label": "Creality CR-10 SE",
+      "kind": "fdm",
+      "build": [
+        220,
+        220,
+        265
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#creality-cr10-se"
+    },
+    {
+      "id": "elegoo-neptune-4",
+      "brand": "Elegoo",
+      "model": "Neptune 4",
+      "label": "Elegoo Neptune 4",
+      "kind": "fdm",
+      "build": [
+        225,
+        225,
+        265
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#elegoo-neptune-4"
+    },
+    {
+      "id": "elegoo-neptune-4-max",
+      "brand": "Elegoo",
+      "model": "Neptune 4 Max",
+      "label": "Elegoo Neptune 4 Max",
+      "kind": "fdm",
+      "build": [
+        420,
+        420,
+        480
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#elegoo-neptune-4-max"
+    },
+    {
+      "id": "elegoo-neptune-3-pro",
+      "brand": "Elegoo",
+      "model": "Neptune 3 Pro",
+      "label": "Elegoo Neptune 3 Pro",
+      "kind": "fdm",
+      "build": [
+        225,
+        225,
+        280
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#elegoo-neptune-3-pro"
+    },
+    {
+      "id": "elegoo-saturn-4-ultra",
+      "brand": "Elegoo",
+      "model": "Saturn 4 Ultra",
+      "label": "Elegoo Saturn 4 Ultra",
+      "kind": "resin",
+      "build": [
+        218,
+        122,
+        220
+      ],
+      "materials": [
+        "Resin"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": false,
+      "process": "Resin",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#elegoo-saturn-4-ultra"
+    },
+    {
+      "id": "elegoo-mars-4",
+      "brand": "Elegoo",
+      "model": "Mars 4",
+      "label": "Elegoo Mars 4",
+      "kind": "resin",
+      "build": [
+        153,
+        77,
+        175
+      ],
+      "materials": [
+        "Resin"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": false,
+      "process": "Resin",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#elegoo-mars-4"
+    },
+    {
+      "id": "anycubic-kobra-2",
+      "brand": "Anycubic",
+      "model": "Kobra 2",
+      "label": "Anycubic Kobra 2",
+      "kind": "fdm",
+      "build": [
+        220,
+        220,
+        250
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#anycubic-kobra-2"
+    },
+    {
+      "id": "anycubic-kobra-s1",
+      "brand": "Anycubic",
+      "model": "Kobra S1",
+      "label": "Anycubic Kobra S1",
+      "kind": "fdm",
+      "build": [
+        250,
+        250,
+        250
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": "ACE",
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#anycubic-kobra-s1"
+    },
+    {
+      "id": "anycubic-kobra-3-max",
+      "brand": "Anycubic",
+      "model": "Kobra 3 Max",
+      "label": "Anycubic Kobra 3 Max",
+      "kind": "fdm",
+      "build": [
+        420,
+        420,
+        500
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#anycubic-kobra-3-max"
+    },
+    {
+      "id": "anycubic-photon-mono-m5s",
+      "brand": "Anycubic",
+      "model": "Photon Mono M5s",
+      "label": "Anycubic Photon Mono M5s",
+      "kind": "resin",
+      "build": [
+        218,
+        123,
+        200
+      ],
+      "materials": [
+        "Resin"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": false,
+      "process": "Resin",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#anycubic-photon-mono-m5s"
+    },
+    {
+      "id": "anycubic-photon-mono-2",
+      "brand": "Anycubic",
+      "model": "Photon Mono 2",
+      "label": "Anycubic Photon Mono 2",
+      "kind": "resin",
+      "build": [
+        143,
+        89,
+        165
+      ],
+      "materials": [
+        "Resin"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": false,
+      "process": "Resin",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#anycubic-photon-mono-2"
+    },
+    {
+      "id": "sovol-sv06",
+      "brand": "Sovol",
+      "model": "SV06",
+      "label": "Sovol SV06",
+      "kind": "fdm",
+      "build": [
+        220,
+        220,
+        250
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#sovol-sv06"
+    },
+    {
+      "id": "sovol-sv06-plus",
+      "brand": "Sovol",
+      "model": "SV06 Plus",
+      "label": "Sovol SV06 Plus",
+      "kind": "fdm",
+      "build": [
+        300,
+        300,
+        340
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#sovol-sv06-plus"
+    },
+    {
+      "id": "sovol-sv07",
+      "brand": "Sovol",
+      "model": "SV07",
+      "label": "Sovol SV07",
+      "kind": "fdm",
+      "build": [
+        220,
+        220,
+        250
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#sovol-sv07"
+    },
+    {
+      "id": "sovol-sv08",
+      "brand": "Sovol",
+      "model": "SV08",
+      "label": "Sovol SV08",
+      "kind": "fdm",
+      "build": [
+        350,
+        350,
+        345
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#sovol-sv08"
+    },
+    {
+      "id": "qidi-q1-pro",
+      "brand": "QIDI",
+      "model": "Q1 Pro",
+      "label": "QIDI Q1 Pro",
+      "kind": "fdm",
+      "build": [
+        245,
+        245,
+        240
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#qidi-q1-pro"
+    },
+    {
+      "id": "qidi-plus-4",
+      "brand": "QIDI",
+      "model": "Plus 4",
+      "label": "QIDI Plus 4",
+      "kind": "fdm",
+      "build": [
+        305,
+        305,
+        280
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#qidi-plus-4"
+    },
+    {
+      "id": "qidi-x-plus-3",
+      "brand": "QIDI",
+      "model": "X-Plus 3",
+      "label": "QIDI X-Plus 3",
+      "kind": "fdm",
+      "build": [
+        280,
+        280,
+        270
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#qidi-x-plus-3"
+    },
+    {
+      "id": "qidi-x-max-3",
+      "brand": "QIDI",
+      "model": "X-Max 3",
+      "label": "QIDI X-Max 3",
+      "kind": "fdm",
+      "build": [
+        325,
+        325,
+        315
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#qidi-x-max-3"
+    },
+    {
+      "id": "flashforge-adventurer-5m",
+      "brand": "Flashforge",
+      "model": "Adventurer 5M",
+      "label": "Flashforge Adventurer 5M",
+      "kind": "fdm",
+      "build": [
+        220,
+        220,
+        220
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#flashforge-adventurer-5m"
+    },
+    {
+      "id": "flashforge-adventurer-5m-pro",
+      "brand": "Flashforge",
+      "model": "Adventurer 5M Pro",
+      "label": "Flashforge Adventurer 5M Pro",
+      "kind": "fdm",
+      "build": [
+        220,
+        220,
+        220
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#flashforge-adventurer-5m-pro"
+    },
+    {
+      "id": "flashforge-ad5x",
+      "brand": "Flashforge",
+      "model": "AD5X",
+      "label": "Flashforge AD5X",
+      "kind": "fdm",
+      "build": [
+        220,
+        220,
+        220
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#flashforge-ad5x"
+    },
+    {
+      "id": "formlabs-form-4",
+      "brand": "Formlabs",
+      "model": "Form 4",
+      "label": "Formlabs Form 4",
+      "kind": "resin",
+      "build": [
+        200,
+        125,
+        210
+      ],
+      "materials": [
+        "Resin"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": false,
+      "process": "Resin",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#formlabs-form-4"
+    },
+    {
+      "id": "formlabs-form-3",
+      "brand": "Formlabs",
+      "model": "Form 3",
+      "label": "Formlabs Form 3",
+      "kind": "resin",
+      "build": [
+        145,
+        145,
+        185
+      ],
+      "materials": [
+        "Resin"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": false,
+      "process": "Resin",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#formlabs-form-3"
+    },
+    {
+      "id": "formlabs-form-4l",
+      "brand": "Formlabs",
+      "model": "Form 4L",
+      "label": "Formlabs Form 4L",
+      "kind": "resin",
+      "build": [
+        353,
+        196,
+        350
+      ],
+      "materials": [
+        "Resin"
+      ],
+      "enclosed": true,
+      "multicolor": null,
+      "verified": false,
+      "process": "Resin",
+      "enclosure": "Enclosed",
+      "url": "https://emitrun.com/printers#formlabs-form-4l"
+    },
+    {
+      "id": "ultimaker-s5",
+      "brand": "UltiMaker",
+      "model": "S5",
+      "label": "UltiMaker S5",
+      "kind": "fdm",
+      "build": [
+        330,
+        240,
+        300
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU",
+        "ASA",
+        "ABS"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#ultimaker-s5"
+    },
+    {
+      "id": "ultimaker-s3",
+      "brand": "UltiMaker",
+      "model": "S3",
+      "label": "UltiMaker S3",
+      "kind": "fdm",
+      "build": [
+        230,
+        190,
+        200
+      ],
+      "materials": [
+        "PLA",
+        "PETG",
+        "TPU"
+      ],
+      "enclosed": false,
+      "multicolor": null,
+      "verified": false,
+      "process": "FDM",
+      "enclosure": "Open frame",
+      "url": "https://emitrun.com/printers#ultimaker-s3"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 // against the printer database. The photo is processed in memory and never stored.
 import { turnstileConfig } from "../_shared/turnstile.js";
 import { identifyPrinter, PRINTERS, printerCard } from "../_shared/printers.js";
-import { PHOTO_LIMITS, VISION_MODEL, reservePhotoCall } from "./photo-match.js";
+import { PHOTO_LIMITS, VISION_MODEL } from "./photo-match.js";
 
 export const PRINTER_PHOTO_LIMITS = Object.freeze({ visitorDaily: 10, maxBytes: PHOTO_LIMITS.maxBytes });
 
@@ -61,7 +61,10 @@ async function describe(ai, bytes, mime) {
     ] }],
     max_tokens: 40
   });
-  const text = result && result.choices && result.choices[0] && result.choices[0].message && result.choices[0].message.content;
+  const content = result && result.choices && result.choices[0] && result.choices[0].message && result.choices[0].message.content;
+  const text = typeof content === "string" ? content : Array.isArray(content)
+    ? content.map((c) => typeof c === "string" ? c : (c && c.text) || "").join(" ")
+    : result && typeof result.response === "string" ? result.response : "";
   return String(typeof text === "string" ? text : "").replace(/\s+/g, " ").trim().slice(0, 200);
 }
 
@@ -103,8 +106,15 @@ export async function onRequest(context) {
     return json(FALLBACK, 503);
   }
   let seen = "";
-  try { seen = await describe(env.AI, bytes, mime); } catch (e) { return json(FALLBACK, 503); }
-  finally { bytes.fill(0); }
+  let timer;
+  try {
+    seen = await Promise.race([
+      describe(env.AI, bytes, mime),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error("timeout")), 12000); })
+    ]);
+  } catch (e) { return json(FALLBACK, 503); }
+  finally { clearTimeout(timer); bytes.fill(0); }
+  if (!seen) return json(FALLBACK, 503);
   const found = identifyPrinter(seen);
   return json({ ok: true, status: found.status, description: found.seen, match: found.match || null, choices: found.choices || [] });
 }

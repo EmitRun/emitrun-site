@@ -54,7 +54,7 @@ assert.equal(db.rows.length, 1);
 // designers page, sitemap, badge, front page phrase
 assert.ok(existsSync(new URL("../designers.html", import.meta.url)));
 assert.ok(read("sitemap.xml").includes("<loc>https://emitrun.com/designers</loc>"));
-assert.ok(!read("sitemap.xml").includes("/print"));
+assert.ok(!read("sitemap.xml").replace(/\/printers(?:\.json)?<\/loc>/g, "<\/loc>").includes("/print"));
 assert.ok(existsSync(new URL("../assets/print-nearby-badge.svg", import.meta.url)));
 assert.match(read("assets/print-nearby-badge.svg"), /Print nearby · EmitRun/);
 const designers = read("designers.html");

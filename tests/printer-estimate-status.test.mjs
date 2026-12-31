@@ -39,7 +39,8 @@ test("printer list has specs and no brand logos", () => {
   }
   assert.deepEqual(cleanPrinterIds(["bambu-p2s", "bambu-p2s", "nope", 5]), ["bambu-p2s"]);
   const html = read("index.html");
-  assert.ok(html.includes('name="printers" value="bambu-p2s"'));
+  assert.ok(!html.includes('class="printer-tile"'));
+  assert.ok(read("printers.html").includes('id="bambu-p2s"'));
   assert.ok(!/logo\.(svg|png)/i.test(html.slice(html.indexOf("makerPrinters"), html.indexOf("makerModels"))));
 });
 

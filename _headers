@@ -14,6 +14,13 @@
   Content-Type: application/json; charset=utf-8
   Access-Control-Allow-Origin: *
 
+/printers.json
+  Content-Type: application/json; charset=utf-8
+  Access-Control-Allow-Origin: *
+
+/printers
+  Cache-Control: public, max-age=0, must-revalidate
+
 /data/parts.json
   Content-Type: application/json; charset=utf-8
   Access-Control-Allow-Origin: *
