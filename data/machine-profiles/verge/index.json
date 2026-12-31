@@ -1,0 +1,548 @@
+{
+  "verge_version": "0.5.5",
+  "verge_commit": "323ea79",
+  "count": 60,
+  "supported": 50,
+  "profiles": [
+    {
+      "id": "bambu-a1-mini",
+      "file": "bambu-a1-mini.json",
+      "name": "Bambu Lab A1 mini 0.4 nozzle",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": true,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "bambu-a1",
+      "file": "bambu-a1.json",
+      "name": "Bambu Lab A1",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": true,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "bambu-p1s",
+      "file": "bambu-p1s.json",
+      "name": "Bambu Lab P1S 0.4 nozzle",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": true,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "bambu-p2s",
+      "file": "bambu-p2s.json",
+      "name": "Bambu Lab P2S",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "bambu-x1c",
+      "file": "bambu-x1c.json",
+      "name": "Bambu Lab X1C",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": true,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "bambu-h2d",
+      "file": "bambu-h2d.json",
+      "name": "Bambu Lab H2D",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": true,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "prusa-mk4s",
+      "file": "prusa-mk4s.json",
+      "name": "Prusa MK4S",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": true,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "prusa-core-one",
+      "file": "prusa-core-one.json",
+      "name": "Prusa Core One",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": true,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "prusa-mini",
+      "file": "prusa-mini.json",
+      "name": "Prusa Mini+",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": true,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "creality-ender3-v3",
+      "file": "creality-ender3-v3.json",
+      "name": "Creality Ender-3 V3",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": true,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "creality-k1",
+      "file": "creality-k1.json",
+      "name": "Creality K1 / K1C",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": true,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "creality-k2-plus",
+      "file": "creality-k2-plus.json",
+      "name": "Creality K2 Plus",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": true,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "elegoo-neptune-4-pro",
+      "file": "elegoo-neptune-4-pro.json",
+      "name": "Elegoo Neptune 4 Pro",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": true,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "elegoo-centauri-carbon",
+      "file": "elegoo-centauri-carbon.json",
+      "name": "Elegoo Centauri Carbon",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": true,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "elegoo-mars-5-ultra",
+      "file": "elegoo-mars-5-ultra.json",
+      "name": "Elegoo Mars 5 Ultra (resin)",
+      "kind": "resin",
+      "verge_supported": false,
+      "build_dimensions_verified": true,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "anycubic-kobra-3",
+      "file": "anycubic-kobra-3.json",
+      "name": "Anycubic Kobra 3",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": true,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "anycubic-photon-mono-4",
+      "file": "anycubic-photon-mono-4.json",
+      "name": "Anycubic Photon Mono 4 (resin)",
+      "kind": "resin",
+      "verge_supported": false,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "resin-other",
+      "file": "resin-other.json",
+      "name": "Other resin printer",
+      "kind": "resin",
+      "verge_supported": false,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "bambu-p1p",
+      "file": "bambu-p1p.json",
+      "name": "Bambu Lab P1P",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "bambu-x1e",
+      "file": "bambu-x1e.json",
+      "name": "Bambu Lab X1E",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "bambu-h2s",
+      "file": "bambu-h2s.json",
+      "name": "Bambu Lab H2S",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "bambu-x1",
+      "file": "bambu-x1.json",
+      "name": "Bambu Lab X1",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "prusa-mk4",
+      "file": "prusa-mk4.json",
+      "name": "Prusa MK4 0.4 nozzle",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "prusa-mk3s",
+      "file": "prusa-mk3s.json",
+      "name": "Prusa MK3S+",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "prusa-xl",
+      "file": "prusa-xl.json",
+      "name": "Prusa XL",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "creality-ender3-v3-se",
+      "file": "creality-ender3-v3-se.json",
+      "name": "Creality Ender-3 V3 SE",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "creality-ender3-v3-ke",
+      "file": "creality-ender3-v3-ke.json",
+      "name": "Creality Ender-3 V3 KE",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "creality-ender3-s1",
+      "file": "creality-ender3-s1.json",
+      "name": "Creality Ender-3 S1",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "creality-ender3-v2",
+      "file": "creality-ender3-v2.json",
+      "name": "Creality Ender-3 V2",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "creality-k1-max",
+      "file": "creality-k1-max.json",
+      "name": "Creality K1 Max",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "creality-k1c",
+      "file": "creality-k1c.json",
+      "name": "Creality K1C",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "creality-hi",
+      "file": "creality-hi.json",
+      "name": "Creality Hi",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "creality-ender5-s1",
+      "file": "creality-ender5-s1.json",
+      "name": "Creality Ender-5 S1",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "creality-cr10-se",
+      "file": "creality-cr10-se.json",
+      "name": "Creality CR-10 SE",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "elegoo-neptune-4",
+      "file": "elegoo-neptune-4.json",
+      "name": "Elegoo Neptune 4",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "elegoo-neptune-4-max",
+      "file": "elegoo-neptune-4-max.json",
+      "name": "Elegoo Neptune 4 Max",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "elegoo-neptune-3-pro",
+      "file": "elegoo-neptune-3-pro.json",
+      "name": "Elegoo Neptune 3 Pro",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "elegoo-saturn-4-ultra",
+      "file": "elegoo-saturn-4-ultra.json",
+      "name": "Elegoo Saturn 4 Ultra",
+      "kind": "resin",
+      "verge_supported": false,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "elegoo-mars-4",
+      "file": "elegoo-mars-4.json",
+      "name": "Elegoo Mars 4",
+      "kind": "resin",
+      "verge_supported": false,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "anycubic-kobra-2",
+      "file": "anycubic-kobra-2.json",
+      "name": "Anycubic Kobra 2",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "anycubic-kobra-s1",
+      "file": "anycubic-kobra-s1.json",
+      "name": "Anycubic Kobra S1",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "anycubic-kobra-3-max",
+      "file": "anycubic-kobra-3-max.json",
+      "name": "Anycubic Kobra 3 Max",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "anycubic-photon-mono-m5s",
+      "file": "anycubic-photon-mono-m5s.json",
+      "name": "Anycubic Photon Mono M5s",
+      "kind": "resin",
+      "verge_supported": false,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "anycubic-photon-mono-2",
+      "file": "anycubic-photon-mono-2.json",
+      "name": "Anycubic Photon Mono 2",
+      "kind": "resin",
+      "verge_supported": false,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "sovol-sv06",
+      "file": "sovol-sv06.json",
+      "name": "Sovol SV06",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "sovol-sv06-plus",
+      "file": "sovol-sv06-plus.json",
+      "name": "Sovol SV06 Plus",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "sovol-sv07",
+      "file": "sovol-sv07.json",
+      "name": "Sovol SV07",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "sovol-sv08",
+      "file": "sovol-sv08.json",
+      "name": "Sovol SV08",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "qidi-q1-pro",
+      "file": "qidi-q1-pro.json",
+      "name": "QIDI Q1 Pro",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "qidi-plus-4",
+      "file": "qidi-plus-4.json",
+      "name": "QIDI Plus 4",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "qidi-x-plus-3",
+      "file": "qidi-x-plus-3.json",
+      "name": "QIDI X-Plus 3",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "qidi-x-max-3",
+      "file": "qidi-x-max-3.json",
+      "name": "QIDI X-Max 3",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "flashforge-adventurer-5m",
+      "file": "flashforge-adventurer-5m.json",
+      "name": "Flashforge Adventurer 5M",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "flashforge-adventurer-5m-pro",
+      "file": "flashforge-adventurer-5m-pro.json",
+      "name": "Flashforge Adventurer 5M Pro",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "flashforge-ad5x",
+      "file": "flashforge-ad5x.json",
+      "name": "Flashforge AD5X",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "formlabs-form-4",
+      "file": "formlabs-form-4.json",
+      "name": "Formlabs Form 4",
+      "kind": "resin",
+      "verge_supported": false,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "formlabs-form-3",
+      "file": "formlabs-form-3.json",
+      "name": "Formlabs Form 3",
+      "kind": "resin",
+      "verge_supported": false,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "formlabs-form-4l",
+      "file": "formlabs-form-4l.json",
+      "name": "Formlabs Form 4L",
+      "kind": "resin",
+      "verge_supported": false,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "ultimaker-s5",
+      "file": "ultimaker-s5.json",
+      "name": "UltiMaker S5",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    },
+    {
+      "id": "ultimaker-s3",
+      "file": "ultimaker-s3.json",
+      "name": "UltiMaker S3",
+      "kind": "fdm",
+      "verge_supported": true,
+      "build_dimensions_verified": false,
+      "ready_for_green_light": false
+    }
+  ]
+}

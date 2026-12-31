@@ -1,0 +1,118 @@
+{
+  "name": "Formlabs Form 4",
+  "firmware": "marlin",
+  "bed_size": [
+    200,
+    125
+  ],
+  "printable_height": 210,
+  "origin": [
+    100,
+    62.5
+  ],
+  "bed_slinger_y": false,
+  "nozzle_diameter": 0,
+  "filament_diameter": 0,
+  "max_velocity": 150,
+  "max_z_velocity": 10,
+  "max_accel": 1000,
+  "max_jerk": 50000,
+  "max_z_accel": 400,
+  "square_corner_velocity": 8,
+  "max_volumetric_flow": 10,
+  "max_retract_speed": 50,
+  "max_tilt_deg": 0,
+  "min_layer_time": 6,
+  "min_print_speed": 10,
+  "fan_spinup_time": 1.2,
+  "fans": {
+    "has_aux_fan": false,
+    "has_chamber_fan": false,
+    "aux_fan_index": 2,
+    "chamber_fan_index": 3
+  },
+  "material": {
+    "name": "PLA",
+    "t_glass_c": 60,
+    "t_slump_c": 165,
+    "tau_cool_s": 12,
+    "t_ambient_c": 40,
+    "default_nozzle_temp_c": 215,
+    "default_bed_temp_c": 60,
+    "max_fan_speed_pct": 100,
+    "layer0_fan_speed_pct": 0,
+    "thermal_conductivity_w_mk": 0.15,
+    "h_nat_w_m2k": 18,
+    "h_forced_w_m2k": 55
+  },
+  "printhead": {
+    "tip_radius": 0.5,
+    "cone_angle_deg": 42,
+    "shroud_clearance_z": 2.8,
+    "shroud_radius": 24,
+    "gantry_clearance_z": 18
+  },
+  "exclusion_zones": [],
+  "park_position": [
+    0,
+    0
+  ],
+  "purge_position": [
+    0,
+    0
+  ],
+  "extruder": {
+    "max_retract_distance": 2.5,
+    "min_nozzle_temp": 160,
+    "max_nozzle_temp": 300,
+    "max_bed_temp": 120,
+    "min_line_width_ratio": 0.6,
+    "max_line_width_ratio": 2.2,
+    "min_layer_height_ratio": 0.15,
+    "max_layer_height_ratio": 0.85,
+    "max_flow_slew_rate": 80,
+    "min_width_to_height_ratio": 1.05,
+    "pressure_advance": 0.02
+  },
+  "emitrun": {
+    "printer_id": "formlabs-form-4",
+    "kind": "resin",
+    "verge_supported": false,
+    "build_dimensions_verified": false,
+    "ready_for_green_light": false,
+    "source_preset": null,
+    "verified_fields": [],
+    "unverified_fields": [
+      "firmware",
+      "bed_size",
+      "printable_height",
+      "origin",
+      "bed_slinger_y",
+      "nozzle_diameter",
+      "filament_diameter",
+      "max_velocity",
+      "max_z_velocity",
+      "max_accel",
+      "max_jerk",
+      "max_z_accel",
+      "square_corner_velocity",
+      "max_volumetric_flow",
+      "max_retract_speed",
+      "max_tilt_deg",
+      "min_layer_time",
+      "min_print_speed",
+      "fan_spinup_time",
+      "fans",
+      "material",
+      "printhead",
+      "exclusion_zones",
+      "park_position",
+      "purge_position",
+      "extruder"
+    ],
+    "notes": [
+      "Resin printer: verge checks filament toolpaths and does not support resin printing. The required firmware field is an unusable placeholder.",
+      "Confirm the installed nozzle, firmware and clearance with the maker before showing a green light."
+    ]
+  }
+}
