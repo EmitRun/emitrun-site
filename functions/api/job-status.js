@@ -1,5 +1,5 @@
 // Live status for the buyer's own request. Needs the reference plus its signed token.
-// Returns only the status, the claiming maker's printer model and the estimate. Never contact details or the area.
+// Returns only the status, search stage, the claiming maker's printer model and the estimate. Never contact details or the area.
 import { checkStatusToken } from "../_shared/status-link.js";
 import { priceEstimate } from "../_shared/estimate.js";
 import { requestNeeds, printerById, printerLabel } from "../_shared/printers.js";
@@ -27,6 +27,14 @@ export async function onRequest(context) {
       const s = await env.DB.prepare("SELECT status FROM request_status WHERE reference = ?1").bind(id).first();
       if (s && REQUEST_STATUSES.includes(s.status)) status = s.status;
     } catch (e) {}
+    let searchStage = 1;
+    try {
+      const js = await env.DB.prepare("SELECT stage, cancelled_at FROM job_searches WHERE request_id = ?1").bind(id).first();
+      if (js) {
+        if (js.cancelled_at) status = "closed";
+        else searchStage = Number(js.stage) || 1;
+      }
+    } catch (e) {}
     let printer = null;
     try {
       const c = await env.DB.prepare("SELECT maker_id FROM job_claims WHERE request_id = ?1").bind(id).first();
@@ -41,7 +49,7 @@ export async function onRequest(context) {
     } catch (e) {}
     const needs = requestNeeds(payload);
     const est = priceEstimate({ slug: payload.chosen_part, size: needs.size, material: needs.material, quantity: payload.quantity });
-    return json({ ok: true, reference: id, status, printer, estimate: { text: est.text, label: est.label } });
+    return json({ ok: true, reference: id, status, search_stage: searchStage, printer, estimate: { text: est.text, label: est.label } });
   } catch (e) {
     return json({ ok: false, error: "Status is not available right now." }, 503);
   }

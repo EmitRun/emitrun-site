@@ -75,6 +75,13 @@
           showEstimate(b.estimate);
           if (b.status === "claimed" || b.status === "maker_matched") { claimed(b.printer); return; }
           if (b.status === "closed") { stop("This request is closed."); return; }
+          if (b.search_stage === 2) {
+            title.textContent = "Widening the search to your region\u2026";
+            sub.textContent = "Checking more online makers in your wider area. You can leave this page; we also email you.";
+          } else if (b.search_stage >= 3) {
+            title.textContent = "Widening the search across your country\u2026";
+            sub.textContent = "Alerting makers across your country by pop-up and email. We'll email you as soon as someone takes it.";
+          }
         })
         .catch(function () {})
         .then(function () { if (!done) timer = setTimeout(poll, POLL_MS); });

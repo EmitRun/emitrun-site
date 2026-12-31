@@ -2053,7 +2053,20 @@
       if (ref && ref.parentNode) ref.parentNode.parentNode.insertBefore(host, ref.parentNode.nextSibling);
     }
     host.innerHTML = "";
-    if (role !== "buyer" || !body) return;
+    if (!body) return;
+    if (role === "maker") {
+      if (body.maker_url) {
+        var mp = document.createElement("p");
+        var ma = document.createElement("a");
+        ma.className = "btn-primary";
+        ma.href = body.maker_url;
+        ma.textContent = "Open Maker page (turn on phone pop-ups & go online)";
+        mp.appendChild(ma);
+        host.appendChild(mp);
+      }
+      return;
+    }
+    if (role !== "buyer") return;
     if (body.estimate && body.estimate.text) {
       var p = document.createElement("p");
       p.className = "buyer-estimate";

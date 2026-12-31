@@ -4,7 +4,7 @@ import { R2_LIMITS, UPLOADS_PAUSED, reserveUpload, rollbackUpload } from "../_sh
 import { verifyUploadTurnstile } from "../_shared/turnstile.js";
 import { checkSafety, safetyResponse } from "../_shared/safety.js";
 import { notifyLater } from "../_shared/notify.js";
-import { dispatchJobsLater } from "../_shared/jobs.js";
+import { dispatchJobsLater, finalizeDraft, makerPageUrl, verifyDraftToken } from "../_shared/jobs.js";
 import { cleanPrinterIds, printerById, printerLabel, requestNeeds } from "../_shared/printers.js";
 import { priceEstimate } from "../_shared/estimate.js";
 import { statusToken } from "../_shared/status-link.js";
@@ -727,9 +727,17 @@ async function handleIntake(context, state) {
     }
   }
 
+  let draftId = null;
+  if (role === "buyer" && typeof data.draft_id === "string" && typeof data.draft_token === "string") {
+    if (await verifyDraftToken(env.JOB_LINK_SECRET, data.draft_token, data.draft_id)) {
+      const existing = await env.DB.prepare("SELECT id FROM submissions WHERE id = ?1 AND role = 'buyer' AND contact = ''").bind(data.draft_id).first().catch(() => null);
+      if (existing) draftId = data.draft_id;
+    }
+  }
+
   const createdAt = new Date().toISOString();
   for (let attempt = 0; attempt < 3; attempt++) {
-    const id = refId(role);
+    const id = draftId || refId(role);
     let fileKey = null;
     if (fileInfo) {
       fileInfo.stored = "not_stored";
@@ -778,7 +786,11 @@ async function handleIntake(context, state) {
       if (fileInfo.storage_ref) payload.file.storage_ref = fileInfo.storage_ref;
     }
     try {
-      await insertSubmission(env.DB, { id, role, payload, contact, region, createdAt, file: fileInfo });
+      if (draftId) {
+        await updateDraftSubmission(env.DB, { id, payload, contact, region, file: fileInfo });
+      } else {
+        await insertSubmission(env.DB, { id, role, payload, contact, region, createdAt, file: fileInfo });
+      }
       // Confirmed photo match ("Make this part"): remember the photo's fingerprint for that part, never the photo.
       if (learnCandidate && role === "buyer" && upload && upload.photo && !uploadUnverified) {
         const verified = turnstileChecked || await verifyUploadTurnstile(env, request, turnstileToken);
@@ -788,7 +800,15 @@ async function handleIntake(context, state) {
         }
       }
       notifyLater(context, { id, role, createdAt, payload, area: region, contact });
-      if (role === "buyer") dispatchJobsLater(context, { id, payload, area: region, contact, photo: upload && upload.photo ? { bytes: upload.photo.bytes, ext: upload.photo.ext } : null });
+      if (role === "buyer") {
+        const photoArg = upload && upload.photo ? { bytes: upload.photo.bytes, ext: upload.photo.ext } : null;
+        if (draftId) {
+          const fin = finalizeDraft(env, { id, payload, area: region, contact, photo: photoArg }).catch(() => {});
+          if (typeof context.waitUntil === "function") context.waitUntil(fin); else await fin;
+        } else {
+          dispatchJobsLater(context, { id, payload, area: region, contact, photo: photoArg });
+        }
+      }
       if (uploadPaused) {
         const extra = {};
         if (role === "buyer") {
@@ -808,6 +828,10 @@ async function handleIntake(context, state) {
         }, 503);
       }
       const res = { ok: true, id };
+      if (role === "maker") {
+        const mUrl = await makerPageUrl(env, id);
+        if (mUrl) res.maker_url = mUrl;
+      }
       if (role === "buyer") {
         const tok = await statusToken(env, id);
         if (tok) res.status_url = "/status?r=" + encodeURIComponent(id) + "&t=" + tok;
@@ -829,6 +853,25 @@ async function handleIntake(context, state) {
 // Inserts the submission. When a file is attached, also records its SHA-256 and storage key
 // in the file_* columns (migration 0002). If that migration has not been applied yet,
 // falls back to the original insert; the same details are kept in payload_json.file.
+async function updateDraftSubmission(db, row) {
+  if (row.file) {
+    try {
+      await db.prepare(
+        "UPDATE submissions SET payload_json = ?1, contact = ?2, region = ?3, file_sha256 = ?4, file_key = ?5, file_name = ?6, file_size_bytes = ?7, file_format = ?8, file_stored = ?9 WHERE id = ?10"
+      ).bind(
+        JSON.stringify(row.payload), row.contact, row.region,
+        row.file.sha256, row.file.storage_ref || null, row.file.name, row.file.size_bytes, row.file.format, row.file.stored, row.id
+      ).run();
+      return;
+    } catch (e) {
+      if (!/no such column|has no column/i.test(String(e && e.message))) throw e;
+    }
+  }
+  await db.prepare(
+    "UPDATE submissions SET payload_json = ?1, contact = ?2, region = ?3 WHERE id = ?4"
+  ).bind(JSON.stringify(row.payload), row.contact, row.region, row.id).run();
+}
+
 async function insertSubmission(db, row) {
   if (row.file) {
     try {

@@ -1,33 +1,38 @@
-# Maker job-alert emails
+# Maker job alerts, push pop-ups, online switch and widening search
 
-When a buyer request is saved (homepage photo flow, buyer request form, or agent/MCP `request_part`), nearby signed-up makers get a "New job near you" email. Code: `functions/_shared/jobs.js`. Tables: `migrations/0011_job_alerts.sql`.
+When a buyer request starts (homepage photo flow early-start or submit, buyer request form, or agent/MCP `request_part`), signed-up makers are alerted in widening steps. Code: `functions/_shared/jobs.js`, `functions/_shared/webpush.js`, `workers/search-widener/index.js`. Migrations: `0011_job_alerts.sql`, `0012_faster_search.sql`.
 
-## Matching rule
+## Maker page, online switch & phone pop-ups (Web Push)
 
-1. Both the buyer's and the maker's "city / postal area" must contain a postal code. If either has none, there is no match.
-2. The postal-code prefixes must be equal: the first 2 digits of a numeric postal code (for example `10` in `10115`), or the letter area of a UK-style postal code (for example `SW` in `SW1A 1AA`).
-3. If both areas include a 2-letter country code (for example `DE`, `US`), the countries must be the same.
-4. Only makers who signed up with the maker form, gave an email address, and did not use "Stop job emails". A maker with the same email as the buyer is skipped.
-5. At most 5 makers per request, oldest sign-up first.
+- Makers have no login. Every maker sign-up confirmation (on-screen and by email) and every job email includes a personal signed link: `https://emitrun.com/maker?t=...`.
+- `emitrun.com` is an installable web app (`manifest.webmanifest` + `sw.js`).
+  - **iPhone (iOS 16.4+):** open the Maker link in Safari, tap Share → Add to Home Screen, open EmitRun from the Home Screen, and tap **Turn on phone pop-ups**.
+  - **Android (Chrome):** open the Maker link and tap **Turn on phone pop-ups** (optionally Add to Home Screen / Install app).
+- **Online switch:** makers tap **I'm online (8 hours)** on their Maker page. Online status automatically expires after 8 hours so nobody is pinged asleep.
+- **Push targeting:** Web Push pop-ups (sound-capable notification: `New job near you: <part>, about $X–Y. Tap to accept.`) go **only to online makers**. Offline makers never get push notifications; they only receive fallback email at Step 3 if nobody online accepts first.
 
-Makers see only the part, urgency, reference and a rough area ("postal area 10 (DE)"), never the buyer's full area or contact.
+## Widening search steps & timings
 
-## Email
+A free Cloudflare Worker (`emitrun-search-widener`) runs every minute via Cron Trigger (`* * * * *`, 1,440/day out of 100,000/day free):
 
-Subject: `New job near you: <part>`. Contents: part, needed-by, rough area, reference, the buyer's photo as an attachment when the homepage photo flow stored one, the part page and matched Printables model when known, an "I'll take it" button, and a "Stop job emails" link.
+1. **Step 1 (0 min, immediate):** online makers in the same postal-code prefix (first 2 digits of numeric code, or UK letter area; same country if both specify one). Push if subscribed, otherwise email.
+2. **Step 2 (+2 min if unclaimed):** wider region (first 1 digit of numeric code, or first letter of UK area; same country if both specify one), online makers only (push if subscribed, else email). Live status screen updates to "Widening the search to your region…".
+3. **Step 3 (+5 more min, i.e. +7 min total if unclaimed):** whole country (same country; includes **offline makers by email** as well as any remaining online makers not yet pinged). Live status screen updates to "Widening the search across your country…".
 
-Open in Bambu Studio: there is no public link that opens a Printables model in Bambu Studio directly, and Printables downloads need a login. The email links to the Printables model page and says: pick the file and choose Printables' own "Open in Bambu Studio", or download the file and open it in Bambu Studio.
+- Max 5 makers per step; never pings the same maker twice for the same request (`job_offers` primary key `(request_id, maker_id)`).
+- Stops immediately as soon as any maker claims or the request is closed/cancelled.
+- Printer-fit matching (size + material) still filters out makers whose stored printers cannot make the part.
 
-## Claiming
+## Early-start search (homepage photo flow)
 
-- The "I'll take it" link is a signed link (HMAC-SHA256 with the `JOB_LINK_SECRET` Pages secret), valid for 14 days. Opening it shows the job and a confirm button; pressing the button claims it. Mail scanners that only open links cannot claim.
-- The first maker to claim wins (`job_claims.request_id` is the primary key). Other makers see "Already taken".
-- The request status becomes `claimed`, visible through `check_request_status` and `GET /api/agent/request/{reference}`.
-- Only the winning maker sees the buyer's contact, on the page and in one email. The buyer gets one email saying a nearby maker took the request. No payments.
+- `GET /api/geo` returns Cloudflare's approximate `postalCode` and `country` (editable, nothing stored) to prefill the buyer's postal code right above the match cards.
+- The moment the buyer taps **Make this part** or **None of these**, `POST /api/early-search` checks safety, creates a draft request (with no buyer contact), and immediately runs Step 1 while the buyer finishes urgency and email.
+- If a maker claims a draft before the buyer finishes submitting, the job is reserved for that maker **without showing or emailing any buyer contact**. Once the buyer submits (`POST /api/intake` with `draft_id` + `draft_token`), the winning maker is emailed the buyer's contact and the buyer is emailed that a maker took it.
+- Drafts not submitted within **10 minutes** are automatically cancelled; any maker opening the link sees "No longer needed".
+- Unsafe requests (`functions/_shared/safety.js`) are blocked at both `/api/early-search` and `/api/intake` and never go to makers.
 
-## Caps
+## Caps ($0)
 
-- All email shares the existing Resend caps (90 per UTC day, 2,900 per UTC month). Job emails and the buyer email count toward the confirmation budget, which stops at 70 per day, so the last 20 daily sends stay reserved for alerts.
-- Per maker: at most 5 job emails per UTC day.
-- Global: at most 20 job emails per UTC day.
-- Unsafe requests (safety check) never go to makers. If `JOB_LINK_SECRET`, the Resend key or migration 0011 is missing, no job email is sent.
+- **Push:** max 15 pushes per maker per UTC day; max 200 pushes per UTC day globally.
+- **Job email:** max 5 job emails per maker per UTC day; max 20 job emails per UTC day globally, inside the existing Resend free-tier caps (70 confirmation / 90 total per UTC day, 2,900 per UTC month).
+- **Makers per step:** max 5 makers per step.

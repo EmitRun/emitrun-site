@@ -3,6 +3,8 @@ export const MAIL_LIMITS = Object.freeze({ daily: 90, monthly: 2900, confirmatio
 
 const EMAIL = /^[A-Za-z0-9_%+-]+(?:\.[A-Za-z0-9_%+-]+)*@(?:[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)+[A-Za-z]{2,63}$/;
 
+import { makerPageUrl } from "./jobs.js";
+
 export function isEmail(v) {
   if (typeof v !== "string") return false;
   const email = v.trim();
@@ -91,17 +93,20 @@ async function notify(env, { id, role, createdAt, payload, area, contact }) {
   });
 
   if (!isEmail(contact)) return;
+  const mUrl = role === "maker" ? await makerPageUrl(env, id) : null;
   const paragraphs = [
     "We received your EmitRun request. Your reference is " + id + ".",
     "A person will review your request, and we reply from hello@emitrun.com.",
     "EmitRun is an invite-only, unpaid early-access pilot. Nothing has been ordered and you have not been charged.",
     "If you did not submit this request, you can ignore this email."
   ];
+  if (mUrl) paragraphs.splice(1, 0, "Open your personal Maker page to turn on instant phone pop-ups and switch online when your printer is free: " + mUrl);
   await sendMail(env, true, {
     to: [contact.trim()],
     subject: "We got your EmitRun request " + id,
     text: paragraphs.join("\n\n") + "\n\nPilot terms: https://emitrun.com/terms\n\nEmitRun",
     html: paragraphs.map((t) => "<p>" + escapeHtml(t) + "</p>").join("") +
+      (mUrl ? '<p><a href="' + escapeHtml(mUrl) + '">Open your Maker page</a></p>' : "") +
       '<p><a href="https://emitrun.com/terms">https://emitrun.com/terms</a></p><p>EmitRun</p>'
   });
 }

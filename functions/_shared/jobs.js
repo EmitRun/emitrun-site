@@ -1,11 +1,25 @@
-// Maker job-alert emails ("New job near you"), one-time claims and job-email opt-out.
-// Best effort: never affects a saved request. No payments. Buyer contact is shared only after a claim.
+// Maker job-alert push & emails ("New job near you"), online presence, widening search,
+// early-start drafts, one-time claims and job-email opt-out.
+// Best effort: never affects a saved request. No payments. Buyer contact is shared only after BOTH submit and claim.
 import { isEmail, sendMail } from "./notify.js";
 import { checkSafety } from "./safety.js";
 import { PARTS, partUrl } from "./parts-catalog.js";
 import { makerCanMake, requestNeeds } from "./printers.js";
+import { priceEstimate } from "./estimate.js";
+import { sendWebPush } from "./webpush.js";
 
-export const JOB_LIMITS = Object.freeze({ makersPerRequest: 5, perMakerDaily: 5, globalDaily: 20, claimDays: 14 });
+export const JOB_LIMITS = Object.freeze({
+  makersPerRequest: 5,
+  perMakerDaily: 5,
+  globalDaily: 20,
+  pushPerMakerDaily: 15,
+  pushGlobalDaily: 200,
+  claimDays: 14,
+  onlineHours: 8,
+  step2Minutes: 2,
+  step3Minutes: 5,
+  draftMinutes: 10
+});
 const SITE = "https://emitrun.com";
 
 // ISO 3166-1 alpha-2 codes, used only to tell countries apart when both sides write one.
@@ -14,12 +28,10 @@ const ISO2 = new Set(("AD AE AF AG AL AM AO AR AT AU AZ BA BB BD BE BF BG BH BI 
 const line = (v) => String(Array.isArray(v) ? v.join(", ") : v == null ? "" : v).replace(/[\r\n\t]+/g, " ").trim();
 export const escapeHtml = (v) => String(v).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
-// Matching rule (documented in docs/JOB-ALERTS.md):
-// 1. Both areas must contain a postal code. No postal code on either side = no match.
-// 2. If both areas name a country (a 2-letter code such as "DE" or "US"), the countries must be the same.
-// 3. The postal-code prefixes must be the same: the first 2 digits of a numeric code,
-//    or the letter area of a UK-style code (for example "SW" in "SW1A 1AA").
-// 4. Only makers who signed up with the maker form and gave an email address, and who did not stop job emails.
+// Area parsing & widening matching rules (documented in docs/JOB-ALERTS.md):
+// Step 1: same postal prefix (first 2 digits of numeric code, or UK letter area) + same country if both specify one.
+// Step 2: wider area (first 1 digit of numeric code, or first letter of UK area) + same country if both specify one.
+// Step 3: whole country (both must have a postal code; if buyer has a country, maker must have the same country).
 export function parseArea(region) {
   const text = String(region || "").toUpperCase().normalize("NFKC");
   let country = null;
@@ -27,19 +39,27 @@ export function parseArea(region) {
     if (ISO2.has(m[1])) { country = m[1] === "UK" ? "GB" : m[1]; break; }
   }
   const uk = /(?:^|[^A-Z0-9])([A-Z]{1,2})\d[A-Z\d]?\s*\d[A-Z]{2}(?![A-Z0-9])/.exec(text);
-  if (uk) return { country: country || "GB", prefix: "UK:" + uk[1] };
+  if (uk) return { country: country || "GB", prefix: "UK:" + uk[1], wide: "UK:" + uk[1][0] };
   const num = /(?:^|[^A-Z0-9])(\d{4,6})(?:-\d{4})?(?![0-9])/.exec(text);
-  if (num) return { country, prefix: num[1].slice(0, 2) };
+  if (num) return { country, prefix: num[1].slice(0, 2), wide: num[1].slice(0, 1) };
   const ukShort = /(?:^|[^A-Z0-9])([A-Z]{1,2})\d[A-Z\d]?(?![A-Z0-9])/.exec(text);
-  if (ukShort && country === "GB") return { country, prefix: "UK:" + ukShort[1] };
-  return { country, prefix: null };
+  if (ukShort && country === "GB") return { country, prefix: "UK:" + ukShort[1], wide: "UK:" + ukShort[1][0] };
+  return { country, prefix: null, wide: null };
 }
 
 export function areasMatch(buyerRegion, makerRegion) {
+  return areasMatchAtStep(buyerRegion, makerRegion, 1);
+}
+
+export function areasMatchAtStep(buyerRegion, makerRegion, step = 1) {
   const a = parseArea(buyerRegion);
   const b = parseArea(makerRegion);
-  if (!a.prefix || !b.prefix || a.prefix !== b.prefix) return false;
+  if (!a.prefix || !b.prefix) return false;
   if (a.country && b.country && a.country !== b.country) return false;
+  if (step === 1) return a.prefix === b.prefix;
+  if (step === 2) return a.wide === b.wide;
+  // Step 3: whole country. If buyer named a country, require maker to match that country.
+  if (a.country && !b.country) return false;
   return true;
 }
 
@@ -92,6 +112,45 @@ export async function verifyToken(secret, token, purpose, now = Date.now()) {
   return { requestId, makerId };
 }
 
+export async function signMakerToken(secret, makerId) {
+  if (!secret || !/^ER-MKR-[A-Z0-9]{8}$/.test(makerId || "")) return null;
+  const body = "maker|" + makerId;
+  return b64u(enc.encode(body)) + "." + b64u(await hmac(secret, body));
+}
+
+export async function verifyMakerToken(secret, token) {
+  if (!secret || typeof token !== "string" || token.length > 240) return null;
+  const [p, sig] = token.split(".");
+  if (!p || !sig) return null;
+  let body;
+  try { body = new TextDecoder().decode(unb64u(p)); } catch (e) { return null; }
+  let given;
+  try { given = unb64u(sig); } catch (e) { return null; }
+  if (!safeEqual(given, await hmac(secret, body))) return null;
+  const [pp, makerId] = body.split("|");
+  if (pp !== "maker" || !/^ER-MKR-[A-Z0-9]{8}$/.test(makerId || "")) return null;
+  return { makerId };
+}
+
+export async function signDraftToken(secret, requestId) {
+  if (!secret || !/^ER-BUY-[A-Z0-9]{8}$/.test(requestId || "")) return null;
+  const body = "draft|" + requestId;
+  return b64u(enc.encode(body)) + "." + b64u(await hmac(secret, body));
+}
+
+export async function verifyDraftToken(secret, token, requestId) {
+  if (!secret || typeof token !== "string" || !/^ER-BUY-[A-Z0-9]{8}$/.test(requestId || "")) return false;
+  const want = await signDraftToken(secret, requestId);
+  if (!want || want.length !== token.length) return false;
+  return safeEqual(enc.encode(want), enc.encode(token));
+}
+
+export async function makerPageUrl(env, makerId) {
+  if (!env || !env.JOB_LINK_SECRET) return null;
+  const tok = await signMakerToken(env.JOB_LINK_SECRET, makerId);
+  return tok ? SITE + "/maker?t=" + encodeURIComponent(tok) : null;
+}
+
 // ---- request details for makers ----
 function findPrintables(text) {
   const m = /https:\/\/(?:www\.)?printables\.com\/model\/\d+[a-z0-9-]*/i.exec(String(text || ""));
@@ -128,21 +187,26 @@ function b64(bytes) {
   return btoa(s);
 }
 
-export function jobEmail({ id, payload, area, claimUrl, stopUrl, photo }) {
+export function jobEmail({ id, payload, area, claimUrl, stopUrl, makerUrl, photo }) {
   const p = payload || {};
   const part = line(p.project || p.part_description || "Requested part").slice(0, 160);
   const links = modelLinks(p);
   const rough = roughArea(area);
+  const needs = requestNeeds(p);
+  const est = priceEstimate({ slug: p.chosen_part, size: needs.size, material: needs.material, quantity: p.quantity });
   const text = [
     "New job near you on EmitRun",
     "",
     "Part: " + part,
+    "Estimate: " + est.text + " (non-binding; no payments on EmitRun)",
     "Needed: " + urgency(p),
     "Rough area: " + rough,
     "Reference: " + id
   ];
   const html = ["<h2>New job near you on EmitRun</h2>",
-    "<p><strong>Part:</strong> " + escapeHtml(part) + "<br><strong>Needed:</strong> " + escapeHtml(urgency(p)) +
+    "<p><strong>Part:</strong> " + escapeHtml(part) +
+    "<br><strong>Estimate:</strong> " + escapeHtml(est.text) + " (non-binding)" +
+    "<br><strong>Needed:</strong> " + escapeHtml(urgency(p)) +
     "<br><strong>Rough area:</strong> " + escapeHtml(rough) + "<br><strong>Reference:</strong> " + escapeHtml(id) + "</p>"];
   if (photo) {
     text.push("The buyer's photo is attached.");
@@ -163,18 +227,45 @@ export function jobEmail({ id, payload, area, claimUrl, stopUrl, photo }) {
   }
   text.push("", "Want to make it? First maker to accept gets the job:", claimUrl, "",
     "This is an unpaid early-access request, not an order. Nothing is charged.",
-    "You get the buyer's contact email only after you accept.", "",
-    "Stop job emails: " + stopUrl, "", "EmitRun");
+    "You get the buyer's contact email only after you accept and the buyer finishes the request.");
+  if (makerUrl) text.push("", "Turn on instant phone pop-ups or switch online/offline: " + makerUrl);
+  text.push("", "Stop job emails: " + stopUrl, "", "EmitRun");
   html.push('<p><a href="' + escapeHtml(claimUrl) + '" style="display:inline-block;padding:12px 18px;background:#238636;color:#fff;text-decoration:none;border-radius:6px">I\'ll take it</a></p>',
-    "<p>The first maker to accept gets the job. This is an unpaid early-access request, not an order. Nothing is charged. You get the buyer's contact email only after you accept.</p>",
-    '<p style="font-size:12px"><a href="' + escapeHtml(stopUrl) + '">Stop job emails</a></p><p>EmitRun</p>');
+    "<p>The first maker to accept gets the job. This is an unpaid early-access request, not an order. Nothing is charged. You get the buyer's contact email only after you accept and the buyer finishes the request.</p>");
+  if (makerUrl) html.push('<p><a href="' + escapeHtml(makerUrl) + '">Open your Maker page (turn on phone pop-ups &amp; online switch)</a></p>');
+  html.push('<p style="font-size:12px"><a href="' + escapeHtml(stopUrl) + '">Stop job emails</a></p><p>EmitRun</p>');
   const msg = { subject: "New job near you: " + part.slice(0, 80), text: text.join("\n"), html: html.join(""),
     headers: { "List-Unsubscribe": "<" + stopUrl + ">", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } };
   if (photo) msg.attachments = [{ filename: "part-photo." + (photo.ext || "jpg"), content: b64(photo.bytes) }];
   return msg;
 }
 
-// ---- dispatch ----
+// ---- presence & push helpers ----
+export async function setMakerOnline(db, makerId, online, now = Date.now()) {
+  if (!online) {
+    await db.prepare("DELETE FROM maker_presence WHERE maker_id = ?1").bind(makerId).run();
+    return null;
+  }
+  const until = new Date(now + JOB_LIMITS.onlineHours * 3600000).toISOString();
+  const updated = new Date(now).toISOString();
+  await db.prepare(
+    "INSERT INTO maker_presence (maker_id, online_until, updated_at) VALUES (?1, ?2, ?3) " +
+    "ON CONFLICT(maker_id) DO UPDATE SET online_until = ?2, updated_at = ?3"
+  ).bind(makerId, until, updated).run();
+  return until;
+}
+
+export async function getMakerPresence(db, makerId, now = Date.now()) {
+  try {
+    const row = await db.prepare("SELECT online_until FROM maker_presence WHERE maker_id = ?1").bind(makerId).first();
+    if (!row || !row.online_until) return { online: false, onlineUntil: null };
+    const active = Date.parse(row.online_until) > now;
+    return { online: active, onlineUntil: active ? row.online_until : null };
+  } catch (e) {
+    return { online: false, onlineUntil: null };
+  }
+}
+
 async function reserveJobSlot(db, day) {
   try {
     const row = await db.prepare(
@@ -185,41 +276,147 @@ async function reserveJobSlot(db, day) {
   } catch (e) { return false; }
 }
 
-export async function dispatchJobs(env, { id, payload, area, contact, photo }) {
+async function reservePushSlot(db, makerId, day) {
+  try {
+    const g = await db.prepare(
+      "INSERT INTO push_global_daily (day, attempts) SELECT ?1, 1 WHERE ?2 > 0 " +
+      "ON CONFLICT(day) DO UPDATE SET attempts = attempts + 1 WHERE attempts < ?2 RETURNING attempts"
+    ).bind(day, JOB_LIMITS.pushGlobalDaily).first();
+    if (!g) return false;
+    const m = await db.prepare(
+      "INSERT INTO push_maker_daily (day, maker_id, attempts) SELECT ?1, ?2, 1 WHERE ?3 > 0 " +
+      "ON CONFLICT(day, maker_id) DO UPDATE SET attempts = attempts + 1 WHERE attempts < ?3 RETURNING attempts"
+    ).bind(day, makerId, JOB_LIMITS.pushPerMakerDaily).first();
+    return Boolean(m);
+  } catch (e) { return false; }
+}
+
+async function sendMakerPush(env, makerId, { id, payload, claimUrl, day }) {
+  if (!env.VAPID_PRIVATE_KEY || !env.VAPID_PUBLIC_KEY) return false;
+  let subs = [];
+  try {
+    subs = (await env.DB.prepare("SELECT id, endpoint, p256dh, auth FROM maker_push_subs WHERE maker_id = ?1").bind(makerId).all()).results || [];
+  } catch (e) { return false; }
+  if (!subs.length) return false;
+  if (!(await reservePushSlot(env.DB, makerId, day))) return false;
+  const p = payload || {};
+  const part = line(p.project || p.part_description || "Requested part").slice(0, 70);
+  const needs = requestNeeds(p);
+  const est = priceEstimate({ slug: p.chosen_part, size: needs.size, material: needs.material, quantity: p.quantity });
+  const pushData = {
+    title: "New job near you: " + part,
+    body: est.text + ". Tap to accept.",
+    url: claimUrl,
+    tag: "job-" + id
+  };
+  let delivered = false;
+  for (const s of subs) {
+    try {
+      const res = await sendWebPush(s, pushData, env.VAPID_PRIVATE_KEY, env.VAPID_PUBLIC_KEY);
+      if (res.ok) delivered = true;
+      else if (res.gone) {
+        await env.DB.prepare("DELETE FROM maker_push_subs WHERE id = ?1").bind(s.id).run().catch(() => {});
+      }
+    } catch (e) {}
+  }
+  return delivered;
+}
+
+async function hasFasterTables(db) {
+  try {
+    const r = await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'job_searches'").bind().first();
+    return Boolean(r);
+  } catch (e) { return false; }
+}
+
+// ---- widening step dispatch ----
+export async function dispatchStep(env, { id, payload, area, contact, photo, stage = 1, now = Date.now() }) {
   const sent = [];
   try {
-    if (!env || !env.DB || !env.RESEND_API_KEY || !env.JOB_LINK_SECRET) return sent;
+    if (!env || !env.DB || !env.JOB_LINK_SECRET) return sent;
     if (!/^ER-(BUY|AGT)-[A-Z0-9]{8}$/.test(id || "")) return sent;
     if (requestUnsafe(payload)) return sent;
     if (!parseArea(area).prefix) return sent;
     const db = env.DB;
+
+    // Never ping if already claimed or closed/cancelled.
+    const claimed = await db.prepare("SELECT 1 FROM job_claims WHERE request_id = ?1").bind(id).first();
+    if (claimed) return sent;
+    try {
+      const st = await db.prepare("SELECT status FROM request_status WHERE reference = ?1").bind(id).first();
+      if (st && st.status === "closed") return sent;
+    } catch (e) {}
+
+    const faster = await hasFasterTables(db);
+    const nowIso = new Date(now).toISOString();
+    const day = nowIso.slice(0, 10);
+
+    // Load online makers (if 0012 tables exist).
+    const onlineSet = new Set();
+    if (faster) {
+      const rows = (await db.prepare("SELECT maker_id FROM maker_presence WHERE online_until > ?1").bind(nowIso).all()).results || [];
+      for (const r of rows) onlineSet.add(r.maker_id);
+    }
+
+    // Load makers not opted out and NOT already offered this request (prevents double-pinging).
     const makers = (await db.prepare(
       "SELECT s.id, s.contact, s.region, s.payload_json FROM submissions s WHERE s.role = 'maker' " +
-      "AND NOT EXISTS (SELECT 1 FROM job_optout o WHERE o.maker_id = s.id) ORDER BY s.created_at ASC LIMIT 500"
-    ).bind().all()).results || [];
-    const day = new Date().toISOString().slice(0, 10);
+      "AND NOT EXISTS (SELECT 1 FROM job_optout o WHERE o.maker_id = s.id) " +
+      "AND NOT EXISTS (SELECT 1 FROM job_offers f WHERE f.request_id = ?1 AND f.maker_id = s.id) " +
+      "ORDER BY s.created_at ASC LIMIT 500"
+    ).bind(id).all()).results || [];
+
+    // Online makers are always pinged first.
+    makers.sort((a, b) => (onlineSet.has(b.id) ? 1 : 0) - (onlineSet.has(a.id) ? 1 : 0));
+
     const buyerEmail = isEmail(contact) ? contact.trim().toLowerCase() : "";
     const seen = new Set();
     const needs = requestNeeds(payload);
+
     for (const m of makers) {
       if (sent.length >= JOB_LIMITS.makersPerRequest) break;
-      if (!isEmail(m.contact) || !areasMatch(area, m.region)) continue;
+      const isOnline = onlineSet.has(m.id);
+      // With 0012 tables: steps 1 & 2 ping online makers only; step 3 includes offline makers by email.
+      if (faster && stage < 3 && !isOnline) continue;
+      if (!areasMatchAtStep(area, m.region, stage)) continue;
       let mp = {};
       try { mp = JSON.parse(m.payload_json || "{}"); } catch (e) {}
       if (!makerCanMake(mp, needs)) continue;
-      const email = m.contact.trim().toLowerCase();
-      if (email === buyerEmail || seen.has(email)) continue;
-      seen.add(email);
+      const hasMail = isEmail(m.contact);
+      const email = hasMail ? m.contact.trim().toLowerCase() : "";
+      if (email && (email === buyerEmail || seen.has(email))) continue;
+
+      const claimUrl = SITE + "/jobs/claim?t=" + encodeURIComponent(await signToken(env.JOB_LINK_SECRET, "claim", id, m.id, now));
+      const stopUrl = SITE + "/jobs/stop?t=" + encodeURIComponent(await signToken(env.JOB_LINK_SECRET, "stop", id, m.id, now));
+      const makerUrl = await makerPageUrl(env, m.id);
+
+      // Push goes ONLY to online makers.
+      let pushed = false;
+      if (faster && isOnline) {
+        pushed = await sendMakerPush(env, m.id, { id, payload, claimUrl, day });
+      }
+
+      if (pushed) {
+        try {
+          await db.prepare("INSERT INTO job_offers (request_id, maker_id, day, sent_at) VALUES (?1, ?2, ?3, ?4)")
+            .bind(id, m.id, day, nowIso).run();
+        } catch (e) { continue; }
+        if (email) seen.add(email);
+        sent.push(m.id);
+        continue;
+      }
+
+      // Email fallback (requires RESEND_API_KEY and a valid maker email).
+      if (!env.RESEND_API_KEY || !hasMail) continue;
       const n = await db.prepare("SELECT COUNT(*) AS n FROM job_offers WHERE maker_id = ?1 AND day = ?2").bind(m.id, day).first();
       if (n && Number(n.n) >= JOB_LIMITS.perMakerDaily) continue;
       if (!(await reserveJobSlot(db, day))) break;
       try {
         await db.prepare("INSERT INTO job_offers (request_id, maker_id, day, sent_at) VALUES (?1, ?2, ?3, ?4)")
-          .bind(id, m.id, day, new Date().toISOString()).run();
+          .bind(id, m.id, day, nowIso).run();
       } catch (e) { continue; }
-      const claimUrl = SITE + "/jobs/claim?t=" + encodeURIComponent(await signToken(env.JOB_LINK_SECRET, "claim", id, m.id));
-      const stopUrl = SITE + "/jobs/stop?t=" + encodeURIComponent(await signToken(env.JOB_LINK_SECRET, "stop", id, m.id));
-      const msg = jobEmail({ id, payload, area, claimUrl, stopUrl, photo });
+      seen.add(email);
+      const msg = jobEmail({ id, payload, area, claimUrl, stopUrl, makerUrl, photo });
       await sendMail(env, true, { to: [m.contact.trim()], reply_to: "hello@emitrun.com", ...msg });
       sent.push(m.id);
     }
@@ -229,16 +426,96 @@ export async function dispatchJobs(env, { id, payload, area, contact, photo }) {
   return sent;
 }
 
+export async function dispatchJobs(env, { id, payload, area, contact, photo, draft = false, now = Date.now() }) {
+  try {
+    if (!env || !env.DB || !env.JOB_LINK_SECRET) return [];
+    if (!/^ER-(BUY|AGT)-[A-Z0-9]{8}$/.test(id || "")) return [];
+    if (requestUnsafe(payload)) return [];
+    if (!parseArea(area).prefix) return [];
+    const faster = await hasFasterTables(env.DB);
+    if (faster) {
+      const nowIso = new Date(now).toISOString();
+      const nextAt = new Date(now + JOB_LIMITS.step2Minutes * 60000).toISOString();
+      await env.DB.prepare(
+        "INSERT OR IGNORE INTO job_searches (request_id, area, payload_json, stage, started_at, next_step_at, finalized_at) " +
+        "VALUES (?1, ?2, ?3, 1, ?4, ?5, ?6)"
+      ).bind(id, area, JSON.stringify(payload || {}), nowIso, nextAt, draft ? null : nowIso).run();
+    }
+    return await dispatchStep(env, { id, payload, area, contact, photo, stage: 1, now });
+  } catch (e) {
+    return [];
+  }
+}
+
 export function dispatchJobsLater(context, entry) {
   try {
     const env = context && context.env;
-    if (!env || !env.RESEND_API_KEY || !env.JOB_LINK_SECRET) return;
+    if (!env || !env.JOB_LINK_SECRET) return;
+    if (!env.RESEND_API_KEY && !env.VAPID_PRIVATE_KEY) return;
     const task = dispatchJobs(env, entry).catch(() => {});
     if (typeof context.waitUntil === "function") context.waitUntil(task);
   } catch (e) {}
 }
 
-// ---- claim ----
+// Cron worker entry point: cancels abandoned drafts (>10 min) and widens unclaimed searches (step 1 -> 2 -> 3).
+export async function advanceSearches(env, now = Date.now()) {
+  const out = { cancelled: 0, stepped: 0 };
+  if (!env || !env.DB) return out;
+  const db = env.DB;
+  if (!(await hasFasterTables(db))) return out;
+  const nowIso = new Date(now).toISOString();
+  const cutoffIso = new Date(now - JOB_LIMITS.draftMinutes * 60000).toISOString();
+
+  // 1. Auto-cancel abandoned drafts (started > 10 min ago without submit).
+  const stale = (await db.prepare(
+    "SELECT request_id FROM job_searches WHERE finalized_at IS NULL AND cancelled_at IS NULL AND started_at <= ?1 LIMIT 50"
+  ).bind(cutoffIso).all()).results || [];
+  for (const row of stale) {
+    const r = await db.prepare(
+      "UPDATE job_searches SET cancelled_at = ?2, stage = 4, next_step_at = NULL WHERE request_id = ?1 AND finalized_at IS NULL AND cancelled_at IS NULL"
+    ).bind(row.request_id, nowIso).run();
+    if (Number(r.meta && r.meta.changes) === 1) {
+      out.cancelled++;
+      await db.prepare(
+        "INSERT INTO request_status (reference, status, updated_at) VALUES (?1, 'closed', ?2) " +
+        "ON CONFLICT(reference) DO UPDATE SET status = 'closed', updated_at = ?2"
+      ).bind(row.request_id, nowIso).run().catch(() => {});
+    }
+  }
+
+  // 2. Widen due searches (stage 1 -> 2 after 2 min; stage 2 -> 3 after 5 more min).
+  const due = (await db.prepare(
+    "SELECT s.request_id, s.area, s.payload_json, s.stage, sub.contact " +
+    "FROM job_searches s LEFT JOIN submissions sub ON sub.id = s.request_id " +
+    "WHERE s.cancelled_at IS NULL AND s.stage IN (1, 2) AND s.next_step_at IS NOT NULL AND s.next_step_at <= ?1 " +
+    "ORDER BY s.next_step_at ASC LIMIT 20"
+  ).bind(nowIso).all()).results || [];
+
+  for (const row of due) {
+    const claimed = await db.prepare("SELECT 1 FROM job_claims WHERE request_id = ?1").bind(row.request_id).first();
+    const st = await db.prepare("SELECT status FROM request_status WHERE reference = ?1").bind(row.request_id).first().catch(() => null);
+    if (claimed || (st && st.status === "closed")) {
+      await db.prepare("UPDATE job_searches SET stage = 4, next_step_at = NULL WHERE request_id = ?1").bind(row.request_id).run();
+      continue;
+    }
+    const nextStage = Number(row.stage) + 1; // 2 or 3
+    const nextAt = nextStage === 2 ? new Date(now + JOB_LIMITS.step3Minutes * 60000).toISOString() : null;
+    const upd = await db.prepare(
+      "UPDATE job_searches SET stage = ?2, next_step_at = ?3 WHERE request_id = ?1 AND stage = ?4 AND cancelled_at IS NULL"
+    ).bind(row.request_id, nextStage, nextAt, row.stage).run();
+    if (Number(upd.meta && upd.meta.changes) !== 1) continue;
+    let payload = {};
+    try { payload = JSON.parse(row.payload_json || "{}"); } catch (e) {}
+    await dispatchStep(env, { id: row.request_id, payload, area: row.area, contact: row.contact || "", photo: null, stage: nextStage, now });
+    if (nextStage === 3) {
+      await db.prepare("UPDATE job_searches SET stage = 4, next_step_at = NULL WHERE request_id = ?1").bind(row.request_id).run();
+    }
+    out.stepped++;
+  }
+  return out;
+}
+
+// ---- claim & draft finalization ----
 async function loadRequest(db, id) {
   const row = await db.prepare("SELECT id, payload_json, contact, region FROM submissions WHERE id = ?1 AND role IN ('buyer', 'agent')").bind(id).first();
   if (!row) return null;
@@ -247,48 +524,28 @@ async function loadRequest(db, id) {
   return { ...row, payload };
 }
 
-export async function claimState(env, requestId, makerId) {
-  const db = env.DB;
-  const req = await loadRequest(db, requestId);
-  if (!req) return { state: "missing" };
-  const maker = await db.prepare("SELECT id, contact FROM submissions WHERE id = ?1 AND role = 'maker'").bind(makerId).first();
-  if (!maker) return { state: "missing" };
-  const claim = await db.prepare("SELECT maker_id FROM job_claims WHERE request_id = ?1").bind(requestId).first();
-  if (claim) return { state: claim.maker_id === makerId ? "mine" : "taken", req, maker };
-  let st = null;
-  try { st = await db.prepare("SELECT status FROM request_status WHERE reference = ?1").bind(requestId).first(); } catch (e) {}
-  if (st && st.status === "closed") return { state: "closed", req, maker };
-  return { state: "open", req, maker };
+async function loadSearchRow(db, id) {
+  try {
+    return await db.prepare("SELECT request_id, area, stage, started_at, finalized_at, cancelled_at FROM job_searches WHERE request_id = ?1").bind(id).first();
+  } catch (e) { return null; }
 }
 
-// Returns "won", "mine", "taken", "closed" or "missing".
-export async function claimJob(env, requestId, makerId) {
-  const db = env.DB;
-  const before = await claimState(env, requestId, makerId);
-  if (before.state !== "open") return before;
-  const now = new Date().toISOString();
-  let won = false;
-  try {
-    const r = await db.prepare("INSERT OR IGNORE INTO job_claims (request_id, maker_id, claimed_at) VALUES (?1, ?2, ?3)").bind(requestId, makerId, now).run();
-    won = Number(r.meta && r.meta.changes) === 1;
-  } catch (e) { return { state: "missing" }; }
-  const after = await claimState(env, requestId, makerId);
-  if (!won) return after;
-  try {
-    await db.prepare(
-      "INSERT INTO request_status (reference, status, updated_at) VALUES (?1, 'claimed', ?2) " +
-      "ON CONFLICT(reference) DO UPDATE SET status = 'claimed', updated_at = ?2 WHERE request_status.status <> 'closed'"
-    ).bind(requestId, now).run();
-  } catch (e) {}
-  // Tell the maker the buyer's contact, and the buyer that a nearby maker took it. Best effort.
-  const buyerContact = line(after.req.contact);
-  const part = line(after.req.payload.project || after.req.payload.part_description || "Requested part").slice(0, 160);
-  if (isEmail(after.maker.contact)) {
+function isDraftExpired(searchRow, now) {
+  if (!searchRow || searchRow.finalized_at) return false;
+  if (searchRow.cancelled_at) return true;
+  const t = Date.parse(searchRow.started_at || "");
+  return Number.isFinite(t) && now - t >= JOB_LIMITS.draftMinutes * 60000;
+}
+
+async function sendClaimEmails(env, requestId, req, maker) {
+  const buyerContact = line(req.contact);
+  const part = line((req.payload && (req.payload.project || req.payload.part_description)) || "Requested part").slice(0, 160);
+  if (maker && isEmail(maker.contact)) {
     await sendMail(env, false, {
-      to: [after.maker.contact.trim()],
+      to: [maker.contact.trim()],
       subject: "You took job " + requestId,
       text: ["You accepted this EmitRun job. Thank you!", "", "Reference: " + requestId, "Part: " + part,
-        "Buyer area: " + line(after.req.region),
+        "Buyer area: " + line(req.region),
         "Buyer contact: " + (buyerContact || "none provided; email hello@emitrun.com with the reference"),
         "", "Please contact the buyer to arrange pickup or delivery. This is an unpaid early-access request: agree any price directly with the buyer. EmitRun charges nothing.", "", "EmitRun"].join("\n")
     });
@@ -303,7 +560,87 @@ export async function claimJob(env, requestId, makerId) {
         "Questions: reply to this email or write to hello@emitrun.com with your reference.", "", "EmitRun"].join("\n\n")
     });
   }
+}
+
+export async function claimState(env, requestId, makerId, now = Date.now()) {
+  const db = env.DB;
+  const req = await loadRequest(db, requestId);
+  if (!req) return { state: "missing" };
+  const maker = await db.prepare("SELECT id, contact FROM submissions WHERE id = ?1 AND role = 'maker'").bind(makerId).first();
+  if (!maker) return { state: "missing" };
+  const search = await loadSearchRow(db, requestId);
+  if (search && (search.cancelled_at || isDraftExpired(search, now))) {
+    if (!search.cancelled_at) {
+      const nowIso = new Date(now).toISOString();
+      await db.prepare("UPDATE job_searches SET cancelled_at = ?2, stage = 4, next_step_at = NULL WHERE request_id = ?1 AND finalized_at IS NULL").bind(requestId, nowIso).run().catch(() => {});
+      await db.prepare("INSERT INTO request_status (reference, status, updated_at) VALUES (?1, 'closed', ?2) ON CONFLICT(reference) DO UPDATE SET status = 'closed', updated_at = ?2").bind(requestId, nowIso).run().catch(() => {});
+    }
+    return { state: "cancelled", req: { ...req, contact: "" }, maker };
+  }
+  const isDraft = Boolean((search && !search.finalized_at) || (req.payload && req.payload.draft === true));
+  const safeReq = isDraft ? { ...req, contact: "" } : req;
+  const claim = await db.prepare("SELECT maker_id FROM job_claims WHERE request_id = ?1").bind(requestId).first();
+  if (claim) {
+    if (claim.maker_id === makerId) return { state: isDraft ? "reserved" : "mine", req: safeReq, maker };
+    return { state: "taken", req: safeReq, maker };
+  }
+  let st = null;
+  try { st = await db.prepare("SELECT status FROM request_status WHERE reference = ?1").bind(requestId).first(); } catch (e) {}
+  if (st && st.status === "closed") return { state: "closed", req: safeReq, maker };
+  return { state: "open", req: safeReq, maker, isDraft };
+}
+
+// Returns "won", "reserved", "mine", "taken", "cancelled", "closed" or "missing".
+// Buyer contact is NEVER exposed unless the buyer has submitted (finalized) AND this maker claimed.
+export async function claimJob(env, requestId, makerId, now = Date.now()) {
+  const db = env.DB;
+  const before = await claimState(env, requestId, makerId, now);
+  if (before.state !== "open") return before;
+  const nowIso = new Date(now).toISOString();
+  let won = false;
+  try {
+    const r = await db.prepare("INSERT OR IGNORE INTO job_claims (request_id, maker_id, claimed_at) VALUES (?1, ?2, ?3)").bind(requestId, makerId, nowIso).run();
+    won = Number(r.meta && r.meta.changes) === 1;
+  } catch (e) { return { state: "missing" }; }
+  const after = await claimState(env, requestId, makerId, now);
+  if (!won) return after;
+  try {
+    await db.prepare(
+      "INSERT INTO request_status (reference, status, updated_at) VALUES (?1, 'claimed', ?2) " +
+      "ON CONFLICT(reference) DO UPDATE SET status = 'claimed', updated_at = ?2 WHERE request_status.status <> 'closed'"
+    ).bind(requestId, nowIso).run();
+  } catch (e) {}
+  // Stop widening search immediately on claim.
+  await db.prepare("UPDATE job_searches SET stage = 4, next_step_at = NULL WHERE request_id = ?1").bind(requestId).run().catch(() => {});
+
+  // If the buyer hasn't finished submitting yet, reserve the job WITHOUT exposing buyer contact.
+  if (after.state === "reserved") return after;
+
+  await sendClaimEmails(env, requestId, after.req, after.maker);
   return { state: "won", req: after.req, maker: after.maker };
+}
+
+// Called when a buyer submits the final step for an early-start draft.
+export async function finalizeDraft(env, { id, payload, area, contact, photo, now = Date.now() }) {
+  if (!env || !env.DB) return;
+  const db = env.DB;
+  const nowIso = new Date(now).toISOString();
+  const prev = await loadSearchRow(db, id);
+  await db.prepare(
+    "UPDATE job_searches SET finalized_at = ?2, area = ?3, payload_json = ?4 WHERE request_id = ?1 AND cancelled_at IS NULL"
+  ).bind(id, nowIso, area, JSON.stringify(payload || {})).run().catch(() => {});
+
+  const claim = await db.prepare("SELECT maker_id FROM job_claims WHERE request_id = ?1").bind(id).first().catch(() => null);
+  if (claim) {
+    // A maker already reserved this draft — now that buyer has submitted, share contact with the winning maker & email buyer.
+    const maker = await db.prepare("SELECT id, contact FROM submissions WHERE id = ?1 AND role = 'maker'").bind(claim.maker_id).first().catch(() => null);
+    await sendClaimEmails(env, id, { id, payload, region: area, contact }, maker);
+    return;
+  }
+  // If buyer changed their postal area before submitting, ping stage 1 for the new area.
+  if (prev && parseArea(prev.area).prefix !== parseArea(area).prefix && parseArea(area).prefix) {
+    await dispatchStep(env, { id, payload, area, contact, photo, stage: 1, now });
+  }
 }
 
 export async function stopJobEmails(env, makerId) {
@@ -313,12 +650,16 @@ export async function stopJobEmails(env, makerId) {
   } catch (e) { return false; }
 }
 
-// ---- small pages (dark default + light mode via /theme.js) ----
+// ---- small pages (dark default + light mode via /theme.js, PWA-enabled) ----
 export function page(title, bodyHtml, status = 200) {
   const html = '<!doctype html><html lang="en"><head><meta charset="utf-8" />' +
     '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />' +
     "<title>" + escapeHtml(title) + " — EmitRun</title><meta name=\"robots\" content=\"noindex\" />" +
     '<meta name="color-scheme" content="dark light" /><meta name="theme-color" content="#06060E" />' +
+    '<meta name="apple-mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />' +
+    '<meta name="apple-mobile-web-app-title" content="EmitRun" />' +
+    '<link rel="manifest" href="/manifest.webmanifest" />' +
+    '<link rel="apple-touch-icon" href="/apple-touch-icon.png" />' +
     '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" /><link rel="stylesheet" href="/styles.css" />' +
     '<script src="/theme.js"></script></head><body><header class="header"><a class="brand" href="/" aria-label="EmitRun home">' +
     '<img src="/logo-mark.png" alt="" width="32" height="32" class="brand-mark" /><span>EmitRun</span></a><div class="header-actions">' +

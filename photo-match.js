@@ -8,7 +8,15 @@
   var email = document.getElementById("photoMatchEmail");
   var tsBox = document.getElementById("photoMatchTurnstile");
   var siteKey = null;
-  var photoBlob = null, photoUrl = null, lastData = null;
+  var photoBlob = null, photoUrl = null, lastData = null, geoArea = "", geoLoaded = false;
+  function loadGeo() {
+    if (geoLoaded) return Promise.resolve(geoArea);
+    geoLoaded = true;
+    return fetch("/api/geo", { headers: { Accept: "application/json" }, cache: "no-store" })
+      .then(function (r) { return r.json().catch(function () { return {}; }); })
+      .then(function (d) { if (d && d.area) geoArea = d.area; return geoArea; })
+      .catch(function () { return ""; });
+  }
 
   function say(text) { status.textContent = text; }
   function el(tag, cls, text) {
@@ -175,6 +183,18 @@
       results.appendChild(el("p", "pm-guess", "Closest we have"));
     }
 
+    var geoBox = el("div", "pm-geo");
+    var geoLab = el("label", null, "Your postal / ZIP code (optional — starts searching makers as soon as you pick)");
+    geoLab.htmlFor = "pmGeoPostal";
+    var geoInp = el("input");
+    geoInp.id = "pmGeoPostal"; geoInp.type = "text"; geoInp.maxLength = 30;
+    geoInp.autocomplete = "postal-code"; geoInp.placeholder = "e.g. 10115 DE or 78701 US";
+    if (geoArea) geoInp.value = geoArea;
+    geoInp.addEventListener("input", function () { geoArea = geoInp.value.trim(); });
+    geoBox.appendChild(geoLab); geoBox.appendChild(geoInp);
+    results.appendChild(geoBox);
+    loadGeo().then(function (a) { if (a && !geoInp.value) { geoInp.value = a; geoArea = a; } });
+
     var cards = el("div", "pm-cards");
     list.forEach(function (m, i) {
       var card = el("div", "pm-card");
@@ -271,7 +291,33 @@
       form.appendChild(w);
       return inp;
     }
-    var postal = field("pmPostal", "Postal / ZIP code", "text", { maxlength: "20", required: "required", autocomplete: "postal-code" });
+    var postal = field("pmPostal", "Postal / ZIP code", "text", { maxlength: "30", required: "required", autocomplete: "postal-code" });
+    if (geoArea) postal.value = geoArea;
+    var earlyNote = el("p", "pm-early-pill");
+    earlyNote.hidden = true;
+    form.insertBefore(earlyNote, form.firstChild);
+    var draftState = { id: null, token: null };
+    if (postal.value.trim()) {
+      var desc0 = (lastData && lastData.description) || "Photo request";
+      fetch("/api/early-search", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          project: (match ? match.title : desc0).slice(0, 160),
+          chosen_part: match && match.slug ? match.slug : undefined,
+          region: postal.value.trim().slice(0, 120),
+          model_url: match && match.model && match.model.url ? match.model.url : undefined,
+          file_details: "Early photo request: " + desc0
+        })
+      }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (d) {
+        if (d && d.ok && d.draft_id && d.draft_token) {
+          draftState.id = d.draft_id;
+          draftState.token = d.draft_token;
+          earlyNote.textContent = "Searching nearby online makers while you finish\u2026";
+          earlyNote.hidden = false;
+        }
+      }).catch(function () {});
+    }
     var mail = field("pmEmail", "Email", "email", { maxlength: "254", required: "required", autocomplete: "email" });
     if (email && email.value.trim()) mail.value = email.value.trim();
     var noteW = el("div", "pm-field");
@@ -337,6 +383,10 @@
       if (match && match.slug && lastData && typeof lastData.learn_vec === "string") {
         payload.data.chosen_part = match.slug;
         payload.data.learn_vec = lastData.learn_vec;
+      }
+      if (draftState.id && draftState.token) {
+        payload.data.draft_id = draftState.id;
+        payload.data.draft_token = draftState.token;
       }
       submit.disabled = true;
       msg.textContent = "Sending your request\u2026";
