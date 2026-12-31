@@ -81,13 +81,14 @@ ${matches.map((p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a>: ${
   <h1>Part search</h1>
   <form class="field parts-search" action="/parts/search" method="get" role="search" aria-label="Search parts">
     <label for="parts-q"><strong>Search for your part</strong></label>
+    <div class="mic-field">
     <input type="search" id="parts-q" name="q" maxlength="80" value="${esc(shown)}" placeholder="For example: Bosch dishwasher rack wheel" autocomplete="off" />
+      <button type="button" class="mic-in-field" data-mic="parts-q" aria-label="Say what is broken">&#127908;</button>
+    </div>
     <button type="submit" class="btn-primary">Search</button>
   </form>
-  <div class="hero-input-panel search-voice">
-    <button type="button" class="photo-match-btn hero-secondary" data-voice-start>&#127908; Describe it out loud</button>
-    <div id="voiceDescribe" data-voice hidden></div>
-  </div>
+  <p class="hero-input-note" data-mic-status role="status" aria-live="polite"></p>
+  <div id="voiceDescribe" data-voice hidden></div>
   ${body}
   <p>${esc(PILOT_NOTE)}</p>
 </main>
@@ -110,7 +111,7 @@ ${matches.map((p) => `    <li><a href="/parts/${p.slug}">${esc(p.title)}</a>: ${
   </div>
 </footer>
 
-<script src="/voice-describe.js?v=20261231-inputs" defer></script>
+<script src="/voice-describe.js?v=20261231-snap" defer></script>
 </body>
 </html>
 `;

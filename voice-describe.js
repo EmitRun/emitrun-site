@@ -321,5 +321,116 @@
     if (input) input.addEventListener("change", function () { if (input.files && input.files.length && !box.hidden) close(); }, true);
   });
   window.addEventListener("pagehide", close);
+
+  var micButtons = document.querySelectorAll("[data-mic]");
+  Array.prototype.forEach.call(micButtons, function (mic) {
+    var field = document.getElementById(mic.getAttribute("data-mic"));
+    var note = document.querySelector("[data-mic-status]");
+    var micRecorder = null, micStream = null, micChunks = [], micTimer = null, micGen = 0;
+    function sayMic(text) { if (note) note.textContent = text || ""; }
+    function stopMicStream() {
+      if (micStream) micStream.getTracks().forEach(function (t) { t.stop(); });
+      micStream = null;
+    }
+    function finishTranscript(text) {
+      text = String(text || "").replace(/\s+/g, " ").trim();
+      if (!text) { sayMic("We couldn't hear a description. Please try again or type what's broken."); return; }
+      if (field) field.value = text.slice(0, field.maxLength > 0 ? field.maxLength : 200);
+      if (field && field.name === "q" && field.form) {
+        sayMic("");
+        field.form.submit();
+        return;
+      }
+      sayMic("Looking for matching parts…");
+      var fd = new FormData();
+      fd.append("text", text.slice(0, 600));
+      fetch(url, { method: "POST", body: fd }).then(function (r) { return r.json(); }).then(function (d) {
+        sayMic("");
+        if (d && d.unsafe) { unsafeResult(d.unsafe); box.hidden = false; return; }
+        if (d && d.ok && window.EmitRunPhoto) { window.EmitRunPhoto.voice(d); return; }
+        if (d && d.ok) { box.hidden = false; showResult(d, true); return; }
+        sayMic((d && d.error) || "Search is not available right now.");
+      }).catch(function () { sayMic("Search is not available right now."); });
+    }
+    function sendAudio(blob) {
+      sayMic("Turning your recording into text…");
+      Promise.all([toWav(blob), turnstile()]).then(function (pair) {
+        var fd = new FormData();
+        fd.append("audio", pair[0], "voice.wav");
+        fd.append("cf-turnstile-response", pair[1]);
+        return fetch(url, { method: "POST", body: fd });
+      }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (data) {
+        if (data && data.unsafe) {
+          sayMic("");
+          unsafeResult(data.unsafe);
+          box.hidden = false;
+          return;
+        }
+        if (!data || !data.ok) {
+          sayMic((data && data.error) || "Voice description is not available right now. Please type what's broken instead.");
+          return;
+        }
+        finishTranscript(data.transcript || data.description || "");
+      }).catch(function () {
+        sayMic("We couldn't process this recording. Please try again or type what's broken.");
+      });
+    }
+    mic.addEventListener("click", function () {
+      if (micRecorder && micRecorder.state === "recording") {
+        micRecorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) {
+        sayMic(fallback);
+        return;
+      }
+      var mine = ++micGen;
+      mic.setAttribute("aria-pressed", "true");
+      sayMic("Waiting for microphone access…");
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        if (mine !== micGen) { stream.getTracks().forEach(function (t) { t.stop(); }); return; }
+        micStream = stream;
+        micChunks = [];
+        try { micRecorder = new MediaRecorder(stream); } catch (e) { stopMicStream(); mic.setAttribute("aria-pressed", "false"); sayMic(fallback); return; }
+        var rec = micRecorder;
+        rec.addEventListener("dataavailable", function (e) { if (e.data && e.data.size) micChunks.push(e.data); });
+        rec.addEventListener("stop", function () {
+          mic.setAttribute("aria-pressed", "false");
+          clearTimeout(micTimer);
+          stopMicStream();
+          var blob = new Blob(micChunks, { type: rec.mimeType || "audio/webm" });
+          micChunks = [];
+          micRecorder = null;
+          if (!blob.size) { sayMic("We didn't capture any audio. Please try again."); return; }
+          sendAudio(blob);
+        });
+        rec.start();
+        sayMic("Listening… tap the microphone again when you're done.");
+        micTimer = setTimeout(function () { if (rec.state !== "inactive") rec.stop(); }, 29500);
+      }).catch(function () {
+        mic.setAttribute("aria-pressed", "false");
+        sayMic(fallback);
+      });
+    });
+  });
+
+  var describeForm = document.getElementById("heroDescribeBox");
+  if (describeForm) describeForm.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var field = document.getElementById("heroDescribeInput");
+    var text = field && field.value.trim();
+    var note = document.querySelector("[data-mic-status]");
+    if (!text) { if (note) note.textContent = "Please describe the broken part."; return; }
+    if (note) note.textContent = "Looking for matching parts…";
+    var fd = new FormData();
+    fd.append("text", text.slice(0, 600));
+    fetch(url, { method: "POST", body: fd }).then(function (r) { return r.json(); }).then(function (d) {
+      if (note) note.textContent = "";
+      if (d && d.unsafe) { unsafeResult(d.unsafe); box.hidden = false; return; }
+      if (d && d.ok && window.EmitRunPhoto) { window.EmitRunPhoto.voice(d); return; }
+      if (note) note.textContent = (d && d.error) || "Search is not available right now.";
+    }).catch(function () { if (note) note.textContent = "Search is not available right now."; });
+  });
+
   window.EmitRunVoice = { close: close };
 })();
