@@ -371,7 +371,8 @@
       b.className = "demo-part";
       b.dataset.part = String(i);
       b.setAttribute("aria-pressed", "false");
-      b.innerHTML = '<span class="demo-swatch" style="background:' + p.color + '"></span>' + esc(p.name);
+      b.innerHTML = '<span class="demo-swatch" style="background:' + p.color + '"></span><span class="demo-part-full">' + esc(p.name) + '</span><span class="demo-part-short">' + esc(p.short || p.name) + '</span>';
+      b.setAttribute("aria-label", p.name);
       b.addEventListener("click", function () { if (selected === i) closeSheet(); else openPart(i); });
       partsBar.appendChild(b);
     });
@@ -468,6 +469,19 @@
   if (window.IntersectionObserver) {
     new IntersectionObserver(function (entries) { if (entries[0].isIntersecting) schedule(); }).observe(canvas);
   }
+
+  var makerLink = root.querySelector(".demo-maker-links a");
+  var makerHighlight = 0;
+  if (makerLink) makerLink.addEventListener("click", function (e) {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var target = document.getElementById("makerSnapBtn");
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+    target.classList.add("demo-maker-highlight");
+    clearTimeout(makerHighlight);
+    makerHighlight = setTimeout(function () { target.classList.remove("demo-maker-highlight"); }, 2400);
+  });
 
   updateKitText();
 

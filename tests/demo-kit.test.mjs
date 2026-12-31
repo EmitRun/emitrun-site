@@ -10,8 +10,12 @@ test("homepage demo uses the real Philips Fixables kit and plain words", () => {
   assert.match(stage, /<p class="eyebrow">Demo<\/p>/);
   assert.match(stage, /Philips Fixables kit · 5 parts/);
   for (const s of ["The object", "It splits into parts", "Each part goes to a printer nearby", "It comes back together"]) assert.ok(stage.includes(s), s);
-  assert.match(stage, /Join as a maker →/);
-  assert.match(stage, /href="#makerSnap">Snap your printer/);
+  assert.match(stage, /href="#makerSnap">Got a 3D printer\? Snap it →<\/a>/);
+  assert.equal([...stage.matchAll(/Got a 3D printer\? Snap it →/g)].length, 1);
+  assert.doesNotMatch(stage, /data-intake-tab="maker"|>Snap your printer</);
+  assert.match(read("demo-kit.js"), /getElementById\("makerSnapBtn"\)/);
+  assert.match(read("demo-kit.js"), /scrollIntoView\(\{ behavior: reduced \? "auto" : "smooth"/);
+  assert.match(read("demo-kit.css"), /clamp\(260px,calc\(100vh - 370px\),520px\)/);
   assert.doesNotMatch(stage, /Sensor Enclosure|Desk Lamp|Explode|Quorum|Swarm status/);
   assert.match(home, /id="heroSnap"[^>]*>&#128247; Snap a photo<\/label>/);
   assert.match(home, /<h1 id="heroTitle">Broken\? Snap it\. Get the part made nearby\.<\/h1>/);
