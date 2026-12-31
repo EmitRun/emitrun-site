@@ -81,6 +81,7 @@
 <link rel="stylesheet" href="/site-announcement.css?v=2" />
 <link rel="stylesheet" href="/job-status.css?v=3" />
 <link rel="stylesheet" href="/demo-kit.css?v=3" />
+<link rel="stylesheet" href="/hero-switch.css?v=1" />
 </head>
 <body>
 <a class="skip" href="#quote">Skip to quote</a>
@@ -106,6 +107,13 @@
 
 <main>
   <section class="hero photo-match" id="photoMatch" aria-labelledby="heroTitle">
+    <div class="hero-side" role="tablist" aria-label="Need a part or have a printer">
+      <button type="button" class="hero-side-tab" role="tab" id="sidePart" aria-controls="heroPartPanel" aria-selected="true">Need a part</button>
+      <button type="button" class="hero-side-tab" role="tab" id="sideMaker" aria-controls="makerSnap" aria-selected="false" tabindex="-1">Have a printer</button>
+    </div>
+    <div class="hero-layout">
+    <div class="hero-main">
+    <div class="hero-panel" id="heroPartPanel" role="tabpanel" aria-labelledby="sidePart">
     <p class="hero-kicker">US pilot · jobs are paid to the maker directly · EmitRun only matches</p>
     <h1 id="heroTitle">Broken? Snap it. Get the part made nearby.</h1>
     <div class="hero-snap">
@@ -117,8 +125,9 @@
     </div>
     <p class="hero-photo-notice" id="heroPhotoNotice">AI checks your photo. It's only saved if you send a request, then deleted after 30 days. Location data is removed. Please keep faces and personal details out of the photo. <a href="/privacy">Privacy</a></p>
     <p class="hero-alt-links">
-      <button type="button" class="hero-text-link" id="heroDescribeToggle" aria-expanded="false" aria-controls="heroDescribeBox">No photo? Describe it instead</button>
+      <button type="button" class="hero-text-link" id="heroDescribeToggle" aria-expanded="false" aria-controls="heroDescribeBox">No photo? Describe it</button>
       <button type="button" class="hero-text-link hero-phone-link" id="heroPhone" hidden aria-expanded="false" aria-controls="heroPhonePanel">Open on your phone</button>
+      <button type="button" class="hero-text-link" id="heroDropFile">Drop a 3D file</button>
     </p>
     <form class="hero-describe-box" id="heroDescribeBox" hidden>
       <label class="sr-only" for="heroDescribeInput">Describe the broken part</label>
@@ -137,18 +146,58 @@
 
     <div id="voiceDescribe" data-voice hidden></div>
     <noscript><p class="hero-describe"><a href="#intake" data-intake-tab="buyer">No JavaScript? Use the request form instead</a></p></noscript>
+    <p class="photo-match-status" id="photoMatchStatus" role="status" aria-live="polite"></p>
+    <div class="photo-match-results" id="photoMatchResults" aria-live="polite"></div>
+    <p class="pay-note">You pay the maker directly at pickup or delivery. EmitRun does not take payment.</p>
+    </div>
+    <div class="hero-panel maker-snap" id="makerSnap" role="tabpanel" aria-labelledby="sideMaker" hidden>
+    <p class="hero-kicker">For makers · US pilot</p>
+    <h2 class="maker-snap-title" id="makerSnapTitle">Got a 3D printer? Snap it. Earn from jobs nearby.</h2>
+    <div class="hero-snap">
+      <div class="hero-photo-buttons">
+        <label class="photo-match-btn hero-snap-btn" id="makerSnapBtn" for="makerSnapInput">&#128247; Snap your printer</label>
+      </div>
+      <input type="file" id="makerSnapInput" accept="image/*" hidden />
+    </div>
+    <p class="hero-photo-notice">AI checks your printer photo. It is not saved. Location data is removed. <a href="/privacy">Privacy</a></p>
+    <p class="hero-alt-links">
+      <a class="hero-text-link" id="makerPickList" href="/printers">Pick it from a list instead</a>
+      <a class="hero-text-link" href="#intake" data-intake-tab="maker">Join as a maker</a>
+    </p>
+    <div id="makerSnapTurnstile"></div>
+    <p class="photo-match-status" id="makerSnapStatus" role="status" aria-live="polite"></p>
+    <div class="photo-match-results" id="makerSnapResults" aria-live="polite"></div>
+    </div>
+    </div>
+    <aside class="hero-visual" id="heroVisual" aria-label="Preview">
+      <div class="hero-visual-demo" id="heroVisualDemo">
+        <canvas id="heroVisualCanvas" width="520" height="400" aria-label="Demo: a screw organizer drawer printed layer by layer"></canvas>
+        <ol class="hero-visual-steps" id="heroVisualSteps">
+          <li data-vstep="0">Photo</li>
+          <li data-vstep="1">Part found</li>
+          <li data-vstep="2">Maker nearby</li>
+          <li data-vstep="3">Printing 75%</li>
+          <li data-vstep="4">Ready for pickup</li>
+        </ol>
+        <p class="hero-visual-caption" id="heroVisualCaption">Photo of the broken part</p>
+        <p class="hero-visual-credit">Screw organizer drawer by Ivan Marchand · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a> · <a href="/demo-models/CREDITS.txt">credits</a></p>
+      </div>
+      <div class="hero-visual-result" id="heroVisualResult" hidden></div>
+      <div class="hero-visual-maker" id="heroVisualMaker" hidden>
+        <div class="hero-scan" aria-hidden="true"><span></span><span></span><span></span><span></span><i></i></div>
+        <p class="hero-visual-caption">Snap your printer. We match it to jobs nearby.</p>
+      </div>
+    </aside>
+    </div>
+  </section>
+
+  <div class="hero-below" id="heroBelow">
     <div class="photo-match-actions hero-photo-extra">
       <input type="email" id="photoMatchEmail" class="photo-match-email" maxlength="254" placeholder="Email me the matches (optional)" aria-label="Email me the matches (optional)" autocomplete="email" />
       <div id="photoMatchTurnstile"></div>
     </div>
-    <p class="photo-match-status" id="photoMatchStatus" role="status" aria-live="polite"></p>
-    <div class="photo-match-results" id="photoMatchResults" aria-live="polite"></div>
     <p class="hero-lead">Broken knob, clip, bracket, gear, or housing. Pickup or delivery. Opening city by city wherever makers join.</p>
-    <div class="hero-cta hero-maker-row">
-      <a class="btn-ghost hero-maker-btn" href="#intake" data-intake-tab="maker">Join as a maker</a>
-    </div>
-    <p class="pay-note">You pay the maker directly at pickup or delivery. EmitRun does not take payment.</p>
-  </section>
+  </div>
 
   <section class="section" id="bits-to-atoms">
     <div class="section-head">
@@ -322,24 +371,6 @@
     </div>
   </section>
 
-  <section class="hero photo-match maker-snap" id="makerSnap" aria-labelledby="makerSnapTitle">
-    <p class="hero-kicker">For makers · US pilot</p>
-    <h2 class="maker-snap-title" id="makerSnapTitle">Got a 3D printer? Snap it. Earn from jobs nearby.</h2>
-    <div class="hero-snap">
-      <div class="hero-photo-buttons">
-        <label class="photo-match-btn hero-snap-btn" id="makerSnapBtn" for="makerSnapInput">&#128247; Snap your printer</label>
-      </div>
-      <input type="file" id="makerSnapInput" accept="image/*" hidden />
-    </div>
-    <p class="hero-photo-notice">AI checks your printer photo. It is not saved. Location data is removed. <a href="/privacy">Privacy</a></p>
-    <p class="hero-alt-links">
-      <a class="hero-text-link" id="makerPickList" href="/printers">Pick it from a list instead</a>
-      <a class="hero-text-link" href="#intake" data-intake-tab="maker">Join as a maker</a>
-    </p>
-    <div id="makerSnapTurnstile"></div>
-    <p class="photo-match-status" id="makerSnapStatus" role="status" aria-live="polite"></p>
-    <div class="photo-match-results" id="makerSnapResults" aria-live="polite"></div>
-  </section>
 
   <section class="section intake" id="intake">
     <span id="join" class="anchor-alias" aria-hidden="true"></span>
@@ -707,5 +738,6 @@
 <script src="/voice-describe.js?v=20261231-clean" defer></script>
 <script src="/printer-snap.js?v=20261231-printers" defer></script>
 <script src="/android-photo.js?v=20261231-android" defer></script>
+<script src="/hero-switch.js?v=1" defer></script>
 </body>
 </html>

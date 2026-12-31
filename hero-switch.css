@@ -1,0 +1,46 @@
+/* Homepage hero: Need a part | Have a printer switch, and the live visual on the right. */
+.hero-side{display:inline-flex;gap:4px;padding:4px;border-radius:999px;border:1px solid var(--line);background:var(--card);align-self:flex-start}
+.hero-side-tab{min-height:40px;padding:6px 16px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.hero-side-tab[aria-selected="true"]{background:#F6821F;color:#06060E}
+.hero-side-tab:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.hero-layout{display:grid;gap:18px}
+.hero-main{min-width:0}
+.hero-panel[hidden],.hero-visual-demo[hidden],.hero-visual-result[hidden],.hero-visual-maker[hidden]{display:none!important}
+.hero-panel{animation:heroFade .28s ease}
+@keyframes heroFade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.hero-panel{animation:none}}
+.hero-below{max-width:1120px;margin:0 auto;padding:8px 16px 0}
+.hero-below .hero-lead{font-size:14px}
+#photoMatch .pay-note{margin-top:10px;font-size:12.5px}
+#photoMatch .hero-photo-notice{font-size:12.5px}
+.hero-visual{display:none;min-width:0;border:1px solid var(--line);border-radius:20px;background:var(--card);padding:12px;position:relative}
+.hero-visual canvas{display:block;width:100%;height:100%;min-height:220px}
+.hero-visual-demo{display:flex;flex-direction:column;height:100%}
+.hero-visual-steps{display:flex;flex-wrap:wrap;gap:6px;list-style:none;margin:8px 0 0;padding:0}
+.hero-visual-steps li{font-size:12px;font-weight:700;padding:4px 8px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.hero-visual-steps li.is-on{border-color:#F6821F;color:var(--ink);background:rgba(246,130,31,.14)}
+.hero-visual-caption{margin:8px 0 0;font-weight:700;font-size:15px}
+.hero-visual-credit{margin:4px 0 0;font-size:11.5px;color:var(--muted)}
+.hero-visual-credit a{color:inherit}
+.hero-visual-result{height:100%}
+.hero-visual-maker{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:12px}
+.hero-scan{position:relative;width:min(280px,80%);aspect-ratio:4/3;border-radius:16px;background:rgba(246,130,31,.06)}
+.hero-scan span{position:absolute;width:34px;height:34px;border:4px solid #F6821F}
+.hero-scan span:nth-child(1){left:0;top:0;border-right:0;border-bottom:0;border-radius:12px 0 0 0}
+.hero-scan span:nth-child(2){right:0;top:0;border-left:0;border-bottom:0;border-radius:0 12px 0 0}
+.hero-scan span:nth-child(3){left:0;bottom:0;border-right:0;border-top:0;border-radius:0 0 0 12px}
+.hero-scan span:nth-child(4){right:0;bottom:0;border-left:0;border-top:0;border-radius:0 0 12px 0}
+.hero-scan i{position:absolute;left:8%;right:8%;top:12%;height:3px;background:#F6821F;box-shadow:0 0 12px #F6821F;animation:heroScan 2.6s ease-in-out infinite}
+@keyframes heroScan{0%,100%{top:12%}50%{top:84%}}
+@media (prefers-reduced-motion:reduce){.hero-scan i{animation:none;top:48%}}
+#makerSnapBtn.demo-maker-highlight{outline:3px solid #fff;outline-offset:4px;box-shadow:0 0 0 11px rgba(246,130,31,.75),0 0 28px 14px rgba(246,130,31,.55)}
+
+@media (min-width:960px){
+  #photoMatch.hero{max-width:1180px;padding-top:18px;padding-bottom:12px;display:flex;flex-direction:column;gap:10px;min-height:calc(100vh - 148px);box-sizing:border-box}
+  #photoMatch .hero-layout{flex:1}
+  #photoMatch .hero-layout{grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);align-items:stretch;gap:28px}
+  #photoMatch .hero-visual{display:block}
+  #photoMatch .hero-kicker{margin-bottom:8px}
+  #photoMatch .hero-snap{margin-top:14px}
+  #photoMatch .hero-panel .hero-snap{margin-top:14px}
+}
