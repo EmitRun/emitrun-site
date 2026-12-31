@@ -135,7 +135,7 @@
   function listLink(label) {
     var a = el("a", "btn-ghost", label || "Pick it from a list");
     a.href = "/printers";
-    return a;
+    return bindPicker(a);
   }
 
   function addPrinter(printer) {
@@ -180,6 +180,164 @@
     if (region) region.focus({ preventScroll: true });
   }
 
+  var shownPrinter = null, shownManual = false;
+  var catalogPromise = null;
+  function catalog() {
+    if (!catalogPromise) catalogPromise = fetch("/data/parts.json").then(function (r) {
+      if (!r.ok) throw new Error("catalog");
+      return r.json();
+    }).catch(function () { catalogPromise = null; return null; });
+    return catalogPromise;
+  }
+  function partSize(p) {
+    var d = p.dimensions_mm || p.size_mm || p.dimensions || p.dims;
+    if (d && !Array.isArray(d)) d = [d.x || d.width, d.y || d.depth || d.length, d.z || d.height];
+    if (!Array.isArray(d) || d.length !== 3) return null;
+    d = d.map(Number);
+    return d.every(function (v) { return v > 0 && isFinite(v); }) ? d : null;
+  }
+  function catalogPercentage(data, printer) {
+    var parts = data && data.parts, b = printer.build;
+    if (!Array.isArray(parts) || !parts.length || !Array.isArray(b) || b.length !== 3) return null;
+    var sizes = parts.map(partSize);
+    if (sizes.some(function (d) { return !d; })) return null;
+    var count = sizes.filter(function (d) {
+      return d[2] <= b[2] && ((d[0] <= b[0] && d[1] <= b[1]) || (d[1] <= b[0] && d[0] <= b[1]));
+    }).length;
+    return Math.round(100 * count / parts.length);
+  }
+
+  function showVolume(printer, manual) {
+    shownPrinter = printer;
+    shownManual = manual;
+    results.innerHTML = "";
+    say(manual ? "Printer selected." : "Found your printer. Please confirm it.");
+    var card = el("div", "pm-card printer-reveal printer-volume-result");
+    var scene = el("div", "pv-scene");
+    var canvas = el("canvas", "pv-canvas");
+    var hasBuild = Array.isArray(printer.build) && printer.build.length === 3 && printer.build.every(function (v) { return Number(v) > 0; });
+    canvas.tabIndex = 0;
+    canvas.setAttribute("role", "img");
+    canvas.setAttribute("aria-label", hasBuild ? "3D build volume of " + printer.label + ": " + printer.build.join(" × ") + " mm. Drag or use the left and right arrow keys to rotate." : "Build volume not listed");
+    scene.appendChild(canvas);
+    if (!hasBuild) scene.appendChild(el("p", "pv-empty", "Build volume depends on the printer."));
+    if (preview) scene.appendChild(photo("pv-photo"));
+    if (hasBuild) {
+      var credit = el("p", "pv-credit");
+      var source = el("a", "", "Screw organizer drawer by Ivan Marchand");
+      source.href = "https://github.com/ivan-marchand/parametric-screw-organizer";
+      source.target = "_blank"; source.rel = "noopener";
+      var licence = el("a", "", "CC BY 4.0");
+      licence.href = "https://creativecommons.org/licenses/by/4.0/";
+      licence.target = "_blank"; licence.rel = "noopener";
+      credit.appendChild(source);
+      credit.appendChild(document.createTextNode(" · "));
+      credit.appendChild(licence);
+      scene.appendChild(credit);
+    }
+    card.appendChild(scene);
+
+    var details = el("div", "pv-details");
+    var head = el("div", "pv-head");
+    head.appendChild(el("p", "pv-title", printer.label));
+    head.appendChild(el("span", "pv-label", manual ? "Your pick" : "Looks like"));
+    details.appendChild(head);
+    var chips = el("div", "pv-chips");
+    var values = [hasBuild ? printer.build.join(" × ") + " mm" : "Build volume varies", printer.kind === "resin" ? "Resin" : "FDM"].concat(printer.materials || []);
+    values.filter(function (v, i) { return v && values.indexOf(v) === i; }).forEach(function (v) { chips.appendChild(el("span", "pv-chip", v)); });
+    details.appendChild(chips);
+    if (printer.verified === false) details.appendChild(el("p", "pv-note", "These specs are not yet confirmed. Please check them."));
+    var fit = el("p", "pv-note");
+    fit.hidden = true;
+    details.appendChild(fit);
+    var compare = el("p", "pv-note", "The 183 × 119 × 31 mm drawer is too large for this printer.");
+    compare.hidden = true;
+    details.appendChild(compare);
+    var ok = el("div", "printer-actions pv-actions");
+    ok.appendChild(button("Join as a maker", "btn-primary", function () { openMaker(printer); }));
+    ok.appendChild(listLink("Not this one? Pick it"));
+    details.appendChild(ok);
+    card.appendChild(details);
+    results.appendChild(card);
+    if (hasBuild && window.EmitRunPrinterVolume) window.EmitRunPrinterVolume.create(canvas, printer);
+    if (hasBuild) {
+      var b = printer.build.map(Number);
+      var drawerFits = 31.2 <= b[2] && ((182.8 <= b[0] && 119 <= b[1]) || (119 <= b[0] && 182.8 <= b[1]));
+      if (!drawerFits) { compare.hidden = false; scene.querySelector(".pv-credit").hidden = true; }
+    }
+    if (hasBuild) catalog().then(function (data) {
+      var pct = catalogPercentage(data, printer);
+      if (pct !== null) {
+        fit.textContent = "Fits about " + pct + "% of parts in our catalog";
+        fit.hidden = false;
+      }
+    });
+  }
+
+  function picker() {
+    cleanup();
+    current++;
+    var previous = results.querySelector(".printer-volume-result") ? shownPrinter : null;
+    var previousManual = shownManual;
+    results.innerHTML = "";
+    say("");
+    var card = el("div", "pm-card printer-reveal pv-picker");
+    var label = el("label", "pv-title", "Pick your printer");
+    label.htmlFor = "pvPrinterSelect";
+    card.appendChild(label);
+    var select = el("select", "pv-select");
+    select.id = "pvPrinterSelect";
+    var first = el("option", "", "Loading printers…");
+    first.value = "";
+    select.appendChild(first);
+    select.disabled = true;
+    card.appendChild(select);
+    var all = el("a", "hero-text-link", "See the full printer list");
+    all.href = "/printers";
+    var actions = el("div", "printer-actions");
+    actions.appendChild(button(previous ? "Back" : "Cancel", "btn-ghost", function () {
+      if (previous) showVolume(previous, previousManual);
+      else { results.innerHTML = ""; say(""); }
+    }));
+    card.appendChild(actions);
+    card.appendChild(all);
+    results.appendChild(card);
+    var number = current;
+    var printers = [];
+    fetch("/printers.json").then(function (r) {
+      if (!r.ok) throw new Error("catalog");
+      return r.json();
+    }).then(function (data) {
+      if (number !== current || !card.isConnected) return;
+      printers = data.printers || [];
+      first.textContent = "Choose a printer";
+      printers.forEach(function (p) {
+        var option = el("option", "", p.label);
+        option.value = p.id;
+        select.appendChild(option);
+      });
+      select.disabled = false;
+      select.focus({ preventScroll: true });
+    }).catch(function () {
+      if (number !== current || !card.isConnected) return;
+      first.textContent = "Printer list unavailable";
+      say("Open the full printer list to choose your printer.");
+    });
+    select.addEventListener("change", function () {
+      var p = printers.filter(function (x) { return x.id === select.value; })[0];
+      if (p) showVolume(p, true);
+    });
+  }
+  function bindPicker(link) {
+    if (!link) return link;
+    link.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      picker();
+    });
+    return link;
+  }
+
   function show(data, retry) {
     results.innerHTML = "";
     if (!data || !data.ok) {
@@ -196,18 +354,8 @@
       actions.appendChild(listLink());
       card.appendChild(actions);
     } else if (data.status === "match" && data.match) {
-      say("Found your printer. Please confirm it.");
-      var head = el("div", "pm-result-head");
-      if (preview) head.appendChild(photo("pm-thumb pm-thumb-sm"));
-      head.appendChild(el("p", "pm-final-title", "Looks like " + data.match.label));
-      card.appendChild(head);
-      card.appendChild(specs(data.match));
-      if (data.match.verified === false) card.appendChild(el("p", "pm-hint", "These specs are not yet confirmed. Please check them."));
-      card.appendChild(el("p", "pm-card-model", "Confirm this printer, then add your postal code and email."));
-      var ok = el("div", "printer-actions");
-      ok.appendChild(button("Confirm this printer", "btn-primary", function () { openMaker(data.match); }));
-      ok.appendChild(listLink("Pick it myself"));
-      card.appendChild(ok);
+      showVolume(data.match, false);
+      return;
     } else {
       say("We weren't sure. Pick the closest model.");
       card.appendChild(el("p", "pm-final-title", "Which printer is it?"));
@@ -220,6 +368,7 @@
         radio.name = "printerChoice";
         radio.checked = i === 0;
         radio.addEventListener("change", function () { chosen = p; });
+        radio.addEventListener("click", function () { showVolume(p, true); });
         label.appendChild(radio);
         var body = el("div");
         body.appendChild(el("strong", "", p.label));
@@ -376,6 +525,8 @@
       fail(message, retry);
     });
   }
+
+  bindPicker(document.getElementById("makerPickList"));
 
   input.addEventListener("change", function () {
     var file = input.files && input.files[0];
