@@ -1,39 +1,52 @@
 # Price estimate (non-binding)
 
-Shown on photo match cards, the final photo-request step, the buyer confirmation and the live status screen. Label: "Estimate. You pay nothing now; the early-access pilot takes no payments."
+All estimates are shown in US dollars. Shown on photo match cards, the final photo-request step, the buyer confirmation and the live status screen. Label: "Estimate. You pay nothing now; the early-access pilot takes no payments."
 
-Code: `functions/_shared/estimate.js` (server) and `estimate.js` (browser, same formula).
+Code: `functions/_shared/estimate.js` (server) and `estimate.js` (browser, same formula for a single part).
 
 ## Formula
 
 ```
-grams  = if the request gives a size L × W × H in mm: max(2, round(L × W × H / 1000 × 0.25 × 1.24))
-         else if the part category is known: category grams (below)
-         else 20 g
-hours  = 0.25 h setup + grams / 15 g per hour
-cost   = grams × material cost per gram + hours × €25/h + €2 fixed fee
-low    = max(€5, floor(cost × 0.85))
-high   = max(low + 2, ceil(cost × 1.25))
+grams per part = if the request gives a size L × W × H in mm: max(2, round(L × W × H / 1000 × 0.25 × 1.24))
+                 else if the part category is known: category grams (below)
+                 else 20 g
+total grams    = grams per part × quantity
+hands-on hours = (15 min + 5 min × (quantity − 1)) / 60
+machine hours  = total grams / 30 g per hour
+cost           = total grams × material cost per gram + hands-on hours × $27/h + machine hours × $3/h + $2 fixed fee
+low            = max($5, floor(cost × 0.85))
+high           = max(low, ceil(cost × 1.25))
 ```
+
+## Reasoning
+
+The previous estimate charged the maker's full hourly rate for every hour the printer ran, which made small household parts look far too expensive. Modern printers run unattended after setup. The maker now earns $27/h for every minute of actual hands-on work (setup, removal and packing), while unattended printing is costed separately at $3/h for electricity, wear and maintenance. The mid-point therefore includes at least $27 per hands-on hour. The lower end of the displayed range is 15% below that mid-point and is only the spread of a non-binding estimate, not a different wage.
 
 ## Assumptions
 
 | Item | Value |
 | --- | --- |
-| Maker hourly rate | €25/h (the owner's floor; never lower) |
-| Fixed fee | €2 (handling, packing) |
-| Print speed | about 15 g per hour, plus 0.25 h setup |
-| Material cost | €0.03/g (about €30 per kg filament); TPU €0.04/g; resin €0.06/g |
+| Maker hands-on rate | $27/h |
+| Hands-on time | 15 min for setup, removal and packing, plus 5 min for each extra part |
+| Machine rate | $3/h of unattended printing |
+| Print rate | 30 g per hour (planning average for PLA/PETG, also used for other materials) |
+| Fixed fee | $2 |
+| Material cost | $0.03/g; TPU $0.04/g; resin $0.06/g |
 | Size to grams | bounding box × 25% effective fill × 1.24 g/cm³ |
-| Range | −15% to +25% around the cost, rounded to whole euros |
-| Category grams | appliance knob 15, dishwasher rack wheel 8, drawer/shelf clip 6, battery cover 12, cable/hose clip 5, small gear or bracket 25, other 20 |
+| Range | 85% to 125% of the cost, rounded outward to whole dollars; low end at least $5 |
+| Category grams | appliance knob 15, dishwasher rack wheel 8, drawer/shelf clip 6, battery cover 12, cable/hose clip 5, cable protector or charger cord saver 5, small gear or bracket 25, other 20 |
 
-Material is only known when the request text names one (for example "PETG"). Otherwise the default €0.03/g is used.
+Print-rate check: Bambu Lab profiles allow up to about 12–25 mm³/s for PLA, roughly 54–112 g/h at 1.24 g/cm³, but actual parts average less because of acceleration, outer walls and heating. 30 g/h remains a reasonable planning value. No single authoritative average was found.
+
+Material is only known when the request text names one (for example "PETG"). Otherwise the default $0.03/g is used.
 
 ## Examples
 
-- Drawer/shelf clip (6 g): material €0.18 + time 0.65 h × €25 = €16.25 + €2 = €18.43 → **about €15–24**.
-- Small gear or bracket (25 g): material €0.75 + time 1.92 h × €25 = €47.92 + €2 = €50.67 → **about €43–64**.
-- Part given as 40 × 25 × 10 mm: 10 cm³ × 0.25 × 1.24 = 3.1 → 3 g: €0.09 + 0.45 h × €25 = €11.25 + €2 = €13.34 → **about €11–17**.
+- Drawer/shelf clip: 6 g. Material $0.18 + hands-on $6.75 + machine $0.60 + fee $2.00 = $9.53 → **about $8–12**.
+- USB or Lightning cable protector: 5 g. Material $0.15 + hands-on $6.75 + machine $0.50 + fee $2.00 = $9.40 → **about $7–12**.
+- Small gear or bracket: 25 g. Material $0.75 + hands-on $6.75 + machine $2.50 + fee $2.00 = $12.00 → **about $10–15**.
+- Two drawer/shelf clips: 12 g. Material $0.36 + hands-on $9.00 + machine $1.20 + fee $2.00 = $12.56 → **about $10–16**.
+
+Even a very small single part costs $8.75 before material and machine time (15 min at $27/h plus the $2 fee), because every requested job includes hands-on setup and packing.
 
 The estimate is not a quote. No payment is taken anywhere.

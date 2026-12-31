@@ -6,7 +6,7 @@ import { onRequest as intake } from "../functions/api/intake.js";
 import { onRequest as jobStatus } from "../functions/api/job-status.js";
 import { onRequestGet as statusPage } from "../functions/status.js";
 import { PRINTERS, makerCanMake, parseSize, requestNeeds, cleanPrinterIds } from "../functions/_shared/printers.js";
-import { priceEstimate } from "../functions/_shared/estimate.js";
+import { priceEstimate, ESTIMATE } from "../functions/_shared/estimate.js";
 import { statusToken } from "../functions/_shared/status-link.js";
 
 const read = (name) => readFileSync(new URL("../" + name, import.meta.url), "utf8");
@@ -90,21 +90,30 @@ test("maker form stores picked printers and builds the models text", async () =>
 });
 
 test("estimate formula", async () => {
-  assert.equal(priceEstimate({ slug: "drawer-shelf-clip" }).text, "about €15–24");
-  assert.equal(priceEstimate({ slug: "small-gear-bracket" }).text, "about €43–64");
-  assert.equal(priceEstimate({ size: [10, 25, 40] }).text, "about €11–17");
+  assert.equal(priceEstimate({ slug: "drawer-shelf-clip" }).text, "about $8–12");
+  assert.equal(priceEstimate({ slug: "small-gear-bracket" }).text, "about $10–15");
+  assert.equal(priceEstimate({ slug: "usb-lightning-cable-protector" }).text, "about $7–12");
+  assert.equal(priceEstimate({ size: [10, 25, 40] }).text, "about $7–12");
+  // Two 6 g clips: material 0.36 + hands-on 20 min (9.00) + machine 0.4 h (1.20) + 2 = $12.56.
+  assert.equal(priceEstimate({ slug: "drawer-shelf-clip", quantity: 2 }).text, "about $10–16");
+  // Single 25 g part: TPU +0.25 = 12.25; resin +0.75 = 12.75.
+  assert.equal(priceEstimate({ slug: "small-gear-bracket", material: "TPU" }).text, "about $10–16");
+  assert.equal(priceEstimate({ slug: "small-gear-bracket", material: "Resin" }).text, "about $10–16");
+  assert.equal(ESTIMATE.ratePerHour, 27);
   assert.equal(priceEstimate({}).label, "Estimate. You pay nothing now; the early-access pilot takes no payments.");
   for (const slug of [undefined, "appliance-knob", "cable-hose-clip"]) {
     const e = priceEstimate({ slug });
     assert.ok(e.low >= 5 && e.high > e.low);
-    assert.ok(e.low <= e.grams * 0.03 + (0.25 + e.grams / 15) * 25 + 2, "range starts at or below cost at €25/h");
+    assert.ok(e.low <= e.grams * 0.03 + 0.25 * 27 + (e.grams / 30) * 3 + 2);
+    assert.ok(!e.text.includes("€"));
   }
   // Browser copy uses the same numbers.
   const browser = read("estimate.js");
-  for (const s of ["0.25 + g / 15", "* 25 + 2", "mid * 0.85", "mid * 1.25", '"drawer-shelf-clip": 6', '"small-gear-bracket": 25']) assert.ok(browser.includes(s), s);
+  for (const s of ["0.25 * 27", "(g / 30) * 3", "g * 0.03", "+ 2;", "mid * 0.85", "mid * 1.25", '"drawer-shelf-clip": 6', '"small-gear-bracket": 25', '"usb-lightning-cable-protector": 5']) assert.ok(browser.includes(s), s);
+  assert.ok(!/€|\\u20ac/i.test(browser));
   const env = fresh();
   const r = await post(env, { role: "buyer", contact: "buyer@example.com", pilot_terms_accepted: true, data: { project: "Broken clip", needed_within: "24h", region: "10119" } });
-  assert.match(r.json.estimate.text, /^about €\d+–\d+$/);
+  assert.match(r.json.estimate.text, /^about \$\d+–\d+$/);
   assert.ok(r.json.status_url.startsWith("/status?r=" + r.json.id + "&t="));
 });
 

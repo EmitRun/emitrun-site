@@ -40,7 +40,7 @@ export async function onRequest(context) {
       }
     } catch (e) {}
     const needs = requestNeeds(payload);
-    const est = priceEstimate({ slug: payload.chosen_part, size: needs.size, material: needs.material });
+    const est = priceEstimate({ slug: payload.chosen_part, size: needs.size, material: needs.material, quantity: payload.quantity });
     return json({ ok: true, reference: id, status, printer, estimate: { text: est.text, label: est.label } });
   } catch (e) {
     return json({ ok: false, error: "Status is not available right now." }, 503);

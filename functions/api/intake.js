@@ -795,7 +795,7 @@ async function handleIntake(context, state) {
           const tok = await statusToken(env, id);
           if (tok) extra.status_url = "/status?r=" + encodeURIComponent(id) + "&t=" + tok;
           const needs = requestNeeds(payload);
-          extra.estimate = priceEstimate({ slug: payload.chosen_part, size: needs.size, material: needs.material });
+          extra.estimate = priceEstimate({ slug: payload.chosen_part, size: needs.size, material: needs.material, quantity: payload.quantity });
         }
         return json({
           ok: false,
@@ -812,7 +812,7 @@ async function handleIntake(context, state) {
         const tok = await statusToken(env, id);
         if (tok) res.status_url = "/status?r=" + encodeURIComponent(id) + "&t=" + tok;
         const needs = requestNeeds(payload);
-        res.estimate = priceEstimate({ slug: payload.chosen_part, size: needs.size, material: needs.material });
+        res.estimate = priceEstimate({ slug: payload.chosen_part, size: needs.size, material: needs.material, quantity: payload.quantity });
       }
       if (fileInfo) res.file = { stored: fileInfo.stored === "r2", sha256: fileInfo.sha256 };
       return json(res, 201);

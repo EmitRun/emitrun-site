@@ -1,6 +1,6 @@
 # EmitRun
 
-> EmitRun is a global, invite-only Stage-0 unpaid marketplace pilot: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it printed by a maker near you. Opening city by city wherever makers join. Not live yet. Default display currency is USD; EUR and GBP are optional display conversions.
+> EmitRun is a global, invite-only Stage-0 unpaid marketplace pilot: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it printed by a maker near you. Opening city by city wherever makers join. Not live yet. Display currency is USD.
 
 EmitRun (emitrun.com) is a local, on-demand manufacturing network. It is not emit.run, the cloud job queue for software developers.
 
@@ -172,7 +172,7 @@ Then: a person at EmitRun reviews the request, a suitable verified local maker i
 - [EmitRun Signal Radar](https://emitrun.com/radar): public digest of AI-to-hardware, local CNC and open printer-control signals.
 
 ## Status
-- The website parses STL files client-side and produces instant estimates in USD by default. The full price is shown upfront. Estimates are not binding quotes; nothing is ordered, printed or paid on the site.
+- The website parses STL files client-side and produces instant estimates in USD. The full price is shown upfront. Estimates are not binding quotes; nothing is ordered, printed or paid on the site.
 - Invite-only Stage-0 early-access unpaid pilot: registering a machine or requesting a quote is an expression of interest only; EmitRun does not currently route jobs, print parts, or process payments.
 - After a successful intake submit, the site can show a maker invite link (`https://emitrun.com/#intake?tab=maker`). No tracking scripts.
 - At launch, buyers are planned to pay with card (via Stripe), Apple Pay, Google Pay, or PayPal. Checkout is not live.

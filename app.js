@@ -21,7 +21,7 @@
   }
   function num(n, d) { return Number(n).toLocaleString("en-US", { maximumFractionDigits: d == null ? 1 : d }); }
 
-  /* Display currency: estimates are stored in USD. Switcher converts for display only. */
+  /* Display currency: all estimates are shown in USD. */
   var CURRENCY_KEY = "emitrun-currency";
   var FX_FROM_USD = { USD: 1, EUR: 0.92, GBP: 0.79 };
   var CURRENCY_LOCALE = { USD: "en-US", EUR: "en-IE", GBP: "en-GB" };
@@ -29,10 +29,6 @@
   var lastRendered = null;
 
   function readSavedCurrency() {
-    try {
-      var saved = localStorage.getItem(CURRENCY_KEY);
-      if (saved === "EUR" || saved === "GBP" || saved === "USD") return saved;
-    } catch (e) {}
     return "USD";
   }
   function convertFromUsd(amountUsd) {
@@ -69,7 +65,7 @@
     if (rate) rate.placeholder = formatMoney(45) + "/hr";
   }
   function setCurrency(code, persist) {
-    currentCurrency = code === "EUR" || code === "GBP" ? code : "USD";
+    currentCurrency = "USD";
     if (persist) {
       try { localStorage.setItem(CURRENCY_KEY, currentCurrency); } catch (e) {}
     }
