@@ -179,9 +179,7 @@
     var pos = positions(now);
     current = pos;
     var narrow = w < 520;
-    var spread = narrow ? (step === 2 ? 4.0 : 3.3) : (step === 2 ? 5.2 : 4.4);
-    var scale = Math.min(w / spread, h / 3.1);
-    var cx = w / 2, cy = h * (step === 2 ? 0.42 : 0.5);
+    var scale = 1, cx = 0, cy = 0;
     var cyaw = Math.cos(yaw), syaw = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     function proj(p, off) {
       var x = p[0] + off[0], y = p[1] + off[1], z = p[2] + off[2];
@@ -190,6 +188,43 @@
       var persp = 8 / (8 - rz2);
       return [cx + rx * scale * persp, cy - ry * scale * persp, rz2, rx, ry];
     }
+    /* Fit the current parts, printer outlines and label anchors to this canvas. */
+    var minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    function include(point, off) {
+      var q = proj(point, off);
+      minX = Math.min(minX, q[0]); maxX = Math.max(maxX, q[0]);
+      minY = Math.min(minY, q[1]); maxY = Math.max(maxY, q[1]);
+    }
+    PARTS.forEach(function (part, idx) {
+      if (!part.bounds) {
+        var lo = [Infinity, Infinity, Infinity], hi = [-Infinity, -Infinity, -Infinity];
+        part.tris.forEach(function (tri) {
+          tri.forEach(function (v) {
+            for (var axis = 0; axis < 3; axis++) {
+              lo[axis] = Math.min(lo[axis], v[axis]);
+              hi[axis] = Math.max(hi[axis], v[axis]);
+            }
+          });
+        });
+        part.bounds = [];
+        for (var corner = 0; corner < 8; corner++) {
+          part.bounds.push([corner & 1 ? hi[0] : lo[0], corner & 2 ? hi[1] : lo[1], corner & 4 ? hi[2] : lo[2]]);
+        }
+      }
+      part.bounds.forEach(function (v) { include(v, pos[idx]); });
+      if (step !== 0 || narrow) include([0, 0.45, 0], pos[idx]);
+      if (step === 2) {
+        var o = targetFor(2)[idx], base = [o[0], o[1] - 0.75, o[2]];
+        [[-0.38,0,-0.3],[0.38,0,-0.3],[0.38,0,0.3],[-0.38,0,0.3],[-0.38,0.9,-0.3],[0.38,0.9,-0.3]].forEach(function (v) { include(v, base); });
+      }
+    });
+    var margin = narrow ? 16 : 24;
+    var topSpace = 40, bottomSpace = step === 3 ? 36 : margin;
+    var availW = Math.max(1, w - 2 * margin), availH = Math.max(1, h - topSpace - bottomSpace);
+    scale = Math.min(availW / Math.max(0.001, maxX - minX), availH / Math.max(0.001, maxY - minY));
+    cx = w / 2 - (minX + maxX) / 2 * scale;
+    cy = topSpace + availH / 2 - (minY + maxY) / 2 * scale;
+
     var list = [];
     var L = [0.42, 0.75, 0.51];
     for (var i = 0; i < PARTS.length; i++) {

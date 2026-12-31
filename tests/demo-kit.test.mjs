@@ -50,3 +50,9 @@ test("Philips demo kit is home-print-only and the screw organizer kit uses real 
     assert.ok(size > 80 && size < 1024 * 1024, f + " " + size);
   }
 });
+
+test("demo viewer fits each kit and step to the canvas", () => {
+  const js = read("demo-kit.js");
+  assert.match(js, /Fit the current parts, printer outlines and label anchors to this canvas/);
+  assert.doesNotMatch(js, /var spread = narrow/);
+});
