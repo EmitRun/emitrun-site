@@ -330,7 +330,7 @@ async function hasFasterTables(db) {
 }
 
 // ---- widening step dispatch ----
-export async function dispatchStep(env, { id, payload, area, contact, photo, stage = 1, now = Date.now() }) {
+export async function dispatchStep(env, { id, payload, area, contact, photo, stage = 1, now = Date.now(), onlyMakers = null }) {
   const sent = [];
   try {
     if (!env || !env.DB || !env.JOB_LINK_SECRET) return sent;
@@ -367,18 +367,42 @@ export async function dispatchStep(env, { id, payload, area, contact, photo, sta
     ).bind(id).all()).results || [];
 
     // Online makers are always pinged first.
+    if (onlyMakers) {
+      const allowed = new Set(onlyMakers);
+      for (let i = makers.length - 1; i >= 0; i--) if (!allowed.has(makers[i].id)) makers.splice(i, 1);
+    }
     makers.sort((a, b) => (onlineSet.has(b.id) ? 1 : 0) - (onlineSet.has(a.id) ? 1 : 0));
 
     const buyerEmail = isEmail(contact) ? contact.trim().toLowerCase() : "";
     const seen = new Set();
     const needs = requestNeeds(payload);
 
+    // No eligible online makers at this step: immediately contact the nearest remaining makers.
+    let fallbackTier = 0;
+    if (faster && stage < 3) {
+      const eligible = (m) => {
+        let mp = {};
+        try { mp = JSON.parse(m.payload_json || "{}"); } catch (e) {}
+        if (!makerCanMake(mp, needs)) return false;
+        const email = isEmail(m.contact) ? m.contact.trim().toLowerCase() : "";
+        return !email || email !== buyerEmail;
+      };
+      if (!makers.some((m) => onlineSet.has(m.id) && areasMatchAtStep(area, m.region, stage) && eligible(m))) {
+        for (const tier of [1, 2, 3]) {
+          if (makers.some((m) => areasMatchAtStep(area, m.region, tier) && eligible(m) &&
+              ((onlineSet.has(m.id) && env.VAPID_PRIVATE_KEY) || (env.RESEND_API_KEY && isEmail(m.contact))))) {
+            fallbackTier = tier;
+            break;
+          }
+        }
+      }
+    }
+
     for (const m of makers) {
       if (sent.length >= JOB_LIMITS.makersPerRequest) break;
       const isOnline = onlineSet.has(m.id);
-      // With 0012 tables: steps 1 & 2 ping online makers only; step 3 includes offline makers by email.
-      if (faster && stage < 3 && !isOnline) continue;
-      if (!areasMatchAtStep(area, m.region, stage)) continue;
+      if (faster && stage < 3 && !isOnline && !fallbackTier) continue;
+      if (!areasMatchAtStep(area, m.region, fallbackTier || stage)) continue;
       let mp = {};
       try { mp = JSON.parse(m.payload_json || "{}"); } catch (e) {}
       if (!makerCanMake(mp, needs)) continue;
@@ -458,7 +482,7 @@ export function dispatchJobsLater(context, entry) {
 }
 
 // Cron worker entry point: cancels abandoned drafts (>10 min) and widens unclaimed searches (step 1 -> 2 -> 3).
-export async function advanceSearches(env, now = Date.now()) {
+export async function advanceSearches(env, now = Date.now(), onlyId = null) {
   const out = { cancelled: 0, stepped: 0 };
   if (!env || !env.DB) return out;
   const db = env.DB;
@@ -468,8 +492,9 @@ export async function advanceSearches(env, now = Date.now()) {
 
   // 1. Auto-cancel abandoned drafts (started > 10 min ago without submit).
   const stale = (await db.prepare(
-    "SELECT request_id FROM job_searches WHERE finalized_at IS NULL AND cancelled_at IS NULL AND started_at <= ?1 LIMIT 50"
-  ).bind(cutoffIso).all()).results || [];
+    "SELECT request_id FROM job_searches WHERE finalized_at IS NULL AND cancelled_at IS NULL AND started_at <= ?1" +
+    (onlyId ? " AND request_id = ?2" : "") + " LIMIT 50"
+  ).bind(...(onlyId ? [cutoffIso, onlyId] : [cutoffIso])).all()).results || [];
   for (const row of stale) {
     const r = await db.prepare(
       "UPDATE job_searches SET cancelled_at = ?2, stage = 4, next_step_at = NULL WHERE request_id = ?1 AND finalized_at IS NULL AND cancelled_at IS NULL"
@@ -488,8 +513,9 @@ export async function advanceSearches(env, now = Date.now()) {
     "SELECT s.request_id, s.area, s.payload_json, s.stage, sub.contact " +
     "FROM job_searches s LEFT JOIN submissions sub ON sub.id = s.request_id " +
     "WHERE s.cancelled_at IS NULL AND s.stage IN (1, 2) AND s.next_step_at IS NOT NULL AND s.next_step_at <= ?1 " +
-    "ORDER BY s.next_step_at ASC LIMIT 20"
-  ).bind(nowIso).all()).results || [];
+    (onlyId ? " AND s.request_id = ?2" : "") +
+    " ORDER BY s.next_step_at ASC LIMIT 20"
+  ).bind(...(onlyId ? [nowIso, onlyId] : [nowIso])).all()).results || [];
 
   for (const row of due) {
     const claimed = await db.prepare("SELECT 1 FROM job_claims WHERE request_id = ?1").bind(row.request_id).first();
@@ -513,6 +539,28 @@ export async function advanceSearches(env, now = Date.now()) {
     out.stepped++;
   }
   return out;
+}
+
+// One-time authenticated retry for a submitted request that reached no makers.
+// Restricted to an explicit maker list; finishes the search so nobody else is contacted.
+export async function retryUnsentSearch(env, id, makerIds, now = Date.now()) {
+  const db = env.DB;
+  const row = await db.prepare(
+    "SELECT s.request_id, s.area, s.payload_json, s.finalized_at, s.cancelled_at, sub.contact " +
+    "FROM job_searches s JOIN submissions sub ON sub.id = s.request_id WHERE s.request_id = ?1"
+  ).bind(id).first();
+  if (!row || !row.finalized_at || row.cancelled_at) return { ok: false, sent: [] };
+  const upd = await db.prepare(
+    "UPDATE job_searches SET stage = 4, next_step_at = NULL WHERE request_id = ?1 AND stage IN (1, 2, 3) " +
+    "AND finalized_at IS NOT NULL AND cancelled_at IS NULL " +
+    "AND NOT EXISTS (SELECT 1 FROM job_offers WHERE request_id = ?1) " +
+    "AND NOT EXISTS (SELECT 1 FROM job_claims WHERE request_id = ?1)"
+  ).bind(id).run();
+  if (Number(upd.meta && upd.meta.changes) !== 1) return { ok: false, sent: [] };
+  let payload = {};
+  try { payload = JSON.parse(row.payload_json || "{}"); } catch (e) {}
+  const sent = await dispatchStep(env, { id, payload, area: row.area, contact: row.contact || "", photo: null, stage: 1, now, onlyMakers: makerIds });
+  return { ok: true, sent };
 }
 
 // ---- claim & draft finalization ----

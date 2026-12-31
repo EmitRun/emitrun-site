@@ -2,13 +2,15 @@
 // Triggers EmitRun's /api/cron-advance every minute to widen unclaimed searches and cancel abandoned drafts.
 export default {
   async scheduled(event, env, ctx) {
-    if (!env.CRON_SECRET) return;
-    ctx.waitUntil(
-      fetch("https://emitrun.com/api/cron-advance", {
+    if (!env.CRON_SECRET) throw new Error("CRON_SECRET is missing");
+    ctx.waitUntil((async () => {
+      const res = await fetch("https://emitrun.com/api/cron-advance", {
         method: "POST",
         headers: { "X-Cron-Secret": env.CRON_SECRET }
-      }).catch(() => {})
-    );
+      });
+      if (!res.ok) throw new Error("Search advance failed with HTTP " + res.status);
+      await res.text();
+    })());
   },
   async fetch() {
     return new Response("ok", { status: 200 });

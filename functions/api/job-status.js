@@ -1,6 +1,7 @@
 // Live status for the buyer's own request. Needs the reference plus its signed token.
 // Returns only the status, search stage, the claiming maker's printer model and the estimate. Never contact details or the area.
 import { checkStatusToken } from "../_shared/status-link.js";
+import { advanceSearches, JOB_LIMITS } from "../_shared/jobs.js";
 import { priceEstimate } from "../_shared/estimate.js";
 import { requestNeeds, printerById, printerLabel } from "../_shared/printers.js";
 import { REQUEST_STATUSES } from "../_shared/agent.js";
@@ -26,6 +27,18 @@ export async function onRequest(context) {
     try {
       const s = await env.DB.prepare("SELECT status FROM request_status WHERE reference = ?1").bind(id).first();
       if (s && REQUEST_STATUSES.includes(s.status)) status = s.status;
+    } catch (e) {}
+    // Secondary trigger if cron is delayed; the independent cron also runs when this page is closed.
+    try {
+      const due = await env.DB.prepare(
+        "SELECT request_id FROM job_searches WHERE request_id = ?1 AND cancelled_at IS NULL AND " +
+        "((stage IN (1, 2) AND next_step_at IS NOT NULL AND next_step_at <= ?2) OR (finalized_at IS NULL AND started_at <= ?3))"
+      ).bind(id, new Date().toISOString(), new Date(Date.now() - JOB_LIMITS.draftMinutes * 60000).toISOString()).first();
+      if (due) {
+        await advanceSearches(env, Date.now(), id);
+        const updated = await env.DB.prepare("SELECT status FROM request_status WHERE reference = ?1").bind(id).first();
+        if (updated && REQUEST_STATUSES.includes(updated.status)) status = updated.status;
+      }
     } catch (e) {}
     let searchStage = 1;
     try {
