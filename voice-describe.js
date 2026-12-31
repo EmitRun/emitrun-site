@@ -380,6 +380,18 @@
         sayMic("We couldn't process this recording. Please try again or type what's broken.");
       });
     }
+    if (field && field.id === "heroDescribeInput") document.addEventListener("emitrun:describe-close", function () {
+      micGen++;
+      clearTimeout(micTimer);
+      if (micRecorder) {
+        micRecorder.cancelledByClose = true;
+        if (micRecorder.state !== "inactive") { try { micRecorder.stop(); } catch (e) {} }
+        micRecorder = null;
+      }
+      stopMicStream();
+      mic.setAttribute("aria-pressed", "false");
+      sayMic("");
+    });
     mic.addEventListener("click", function () {
       if (micRecorder && micRecorder.state === "recording") {
         micRecorder.stop();
@@ -406,6 +418,7 @@
           var blob = new Blob(micChunks, { type: rec.mimeType || "audio/webm" });
           micChunks = [];
           micRecorder = null;
+          if (rec.cancelledByClose) return;
           if (!blob.size) { sayMic("We didn't capture any audio. Please try again."); return; }
           sendAudio(blob);
         });

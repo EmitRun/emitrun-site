@@ -28,7 +28,7 @@
 <meta name="twitter:title" content="EmitRun — Local Manufacturing, Dispatched by Your AI Agent" />
 <meta name="twitter:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Invite-only pilot, opening city by city." />
 <meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
-<link rel="stylesheet" href="/styles.css?v=20261231-snap" />
+<link rel="stylesheet" href="/styles.css?v=20261231-clean" />
 <script src="/theme.js?v=20261230-23"></script>
 <script type="application/ld+json">
 {
@@ -113,29 +113,28 @@
         <label class="photo-match-btn hero-snap-btn" id="heroSnap" for="photoMatchInput">&#128247; Snap a photo</label>
       </div>
       <input type="file" id="photoMatchInput" accept="image/*" hidden />
-      <p class="hero-alt-links">
-        <button type="button" class="hero-text-link" id="heroDescribeToggle" aria-expanded="false" aria-controls="heroDescribeBox">No photo? Describe it instead</button>
-        <button type="button" class="hero-text-link hero-phone-link" id="heroPhone" hidden aria-expanded="false" aria-controls="heroPhonePanel">Open on your phone</button>
-      </p>
-      <form class="hero-describe-box" id="heroDescribeBox" hidden>
-        <label class="sr-only" for="heroDescribeInput">Describe the broken part</label>
-        <div class="mic-field">
-          <input type="search" id="heroDescribeInput" maxlength="200" placeholder="Describe the broken part" autocomplete="off" />
-          <button type="button" class="mic-in-field" data-mic="heroDescribeInput" aria-label="Say what is broken">&#127908;</button>
-        </div>
-        <p class="hero-input-note" data-mic-status role="status" aria-live="polite"></p>
-      </form>
-
-      <div class="hero-input-panel" id="heroPhonePanel" hidden>
-        <p><strong>Continue on your phone</strong></p>
-        <img id="heroPhoneQr" width="180" height="180" alt="QR code to open EmitRun photo search on your phone" />
-        <p><a href="https://emitrun.com/?snap=1">emitrun.com/?snap=1</a></p>
-        <p class="hero-input-note">Scan with your phone's camera to take or upload a photo there.</p>
-      </div>
-
-      <div id="voiceDescribe" data-voice hidden></div>
     </div>
     <p class="hero-photo-notice" id="heroPhotoNotice">AI checks your photo. It's only saved if you send a request, then deleted after 30 days. Location data is removed. Please keep faces and personal details out of the photo. <a href="/privacy">Privacy</a></p>
+    <p class="hero-alt-links">
+      <button type="button" class="hero-text-link" id="heroDescribeToggle" aria-expanded="false" aria-controls="heroDescribeBox">No photo? Describe it instead</button>
+      <button type="button" class="hero-text-link hero-phone-link" id="heroPhone" hidden aria-expanded="false" aria-controls="heroPhonePanel">Open on your phone</button>
+    </p>
+    <form class="hero-describe-box" id="heroDescribeBox" hidden>
+      <label class="sr-only" for="heroDescribeInput">Describe the broken part</label>
+      <div class="mic-field">
+        <input type="search" id="heroDescribeInput" maxlength="200" placeholder="Describe the broken part" autocomplete="off" />
+        <button type="button" class="mic-in-field" data-mic="heroDescribeInput" aria-label="Say what is broken">&#127908;</button>
+      </div>
+      <p class="hero-input-note" data-mic-status role="status" aria-live="polite"></p>
+    </form>
+
+    <div class="hero-input-panel" id="heroPhonePanel" hidden>
+      <div class="hero-phone-head"><p><strong>Open on your phone</strong></p><button type="button" class="hero-panel-close" id="heroPhoneClose" aria-label="Close" title="Close">&times;</button></div>
+      <img id="heroPhoneQr" width="180" height="180" alt="QR code to open EmitRun photo search on your phone" />
+        <p class="hero-input-note">Scan with your phone's camera to take or upload a photo there.</p>
+    </div>
+
+    <div id="voiceDescribe" data-voice hidden></div>
     <noscript><p class="hero-describe"><a href="#intake" data-intake-tab="buyer">No JavaScript? Use the request form instead</a></p></noscript>
     <div class="photo-match-actions hero-photo-extra">
       <input type="email" id="photoMatchEmail" class="photo-match-email" maxlength="254" placeholder="Email me the matches (optional)" aria-label="Email me the matches (optional)" autocomplete="email" />
@@ -148,12 +147,6 @@
       <a class="btn-ghost hero-maker-btn" href="#intake" data-intake-tab="maker">Join as a maker</a>
     </div>
     <p class="pay-note">At launch: pay with card (via Stripe), Apple Pay, Google Pay, or PayPal. This pilot does not take payment.</p>
-    <ul class="pay-row" aria-label="Planned payment methods at launch">
-      <li>Card · Stripe</li>
-      <li>Apple Pay</li>
-      <li>Google Pay</li>
-      <li>PayPal</li>
-    </ul>
   </section>
 
   <section class="section" id="bits-to-atoms">
@@ -769,7 +762,7 @@
 <script src="/estimate.js?v=2" defer></script>
 <script src="/job-status.js?v=2" defer></script>
 <script src="/photo-match.js?v=20261231-match" defer></script>
-<script src="/hero-inputs.js?v=20261231-snap" defer></script>
-<script src="/voice-describe.js?v=20261231-snap" defer></script>
+<script src="/hero-inputs.js?v=20261231-clean" defer></script>
+<script src="/voice-describe.js?v=20261231-clean" defer></script>
 </body>
 </html>

@@ -24,21 +24,46 @@
   if (desktop && phone) phone.hidden = false;
   var describeToggle = $("heroDescribeToggle");
   var describeBox = $("heroDescribeBox");
-  if (describeToggle && describeBox) describeToggle.addEventListener("click", function () {
-    var open = describeBox.hidden;
-    describeBox.hidden = !open;
-    describeToggle.setAttribute("aria-expanded", open ? "true" : "false");
-    if (open) { var field = $("heroDescribeInput"); if (field) field.focus(); }
-  });
+  var phoneClose = $("heroPhoneClose");
 
-  if (phone) phone.addEventListener("click", function () {
-    var open = phonePanel.hidden;
+  function setPhone(open, returnFocus) {
+    if (!phonePanel || !phone) return;
     if (open) {
       var qr = $("heroPhoneQr");
       if (!qr.getAttribute("src")) qr.src = "/phone-snap-qr.svg";
     }
     phonePanel.hidden = !open;
     phone.setAttribute("aria-expanded", open ? "true" : "false");
+    if (!open && returnFocus) phone.focus();
+  }
+  function setDescribe(open, returnFocus) {
+    if (!describeBox || !describeToggle) return;
+    describeBox.hidden = !open;
+    describeToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    if (open) {
+      var field = $("heroDescribeInput");
+      if (field) field.focus();
+    } else {
+      document.dispatchEvent(new Event("emitrun:describe-close"));
+      if (window.EmitRunVoice) window.EmitRunVoice.close();
+      if (returnFocus) describeToggle.focus();
+    }
+  }
+  if (describeToggle && describeBox) describeToggle.addEventListener("click", function () {
+    var open = describeBox.hidden;
+    if (open) setPhone(false, false);
+    setDescribe(open, !open);
+  });
+  if (phone) phone.addEventListener("click", function () {
+    var open = phonePanel.hidden;
+    if (open && describeBox && !describeBox.hidden) setDescribe(false, false);
+    setPhone(open, false);
+  });
+  if (phoneClose) phoneClose.addEventListener("click", function () { setPhone(false, true); });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" && e.key !== "Esc") return;
+    if (phonePanel && !phonePanel.hidden) setPhone(false, true);
+    if (describeBox && !describeBox.hidden) setDescribe(false, true);
   });
 
   function hasFiles(e) {
