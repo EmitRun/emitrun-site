@@ -6,7 +6,7 @@
 const FDM_OPEN = ["PLA", "PETG", "TPU"];
 const FDM_ENCLOSED = ["PLA", "PETG", "TPU", "ASA", "ABS"];
 
-export const PRINTERS = Object.freeze([
+const BASE_PRINTERS = Object.freeze([
   { id: "bambu-a1-mini", brand: "Bambu Lab", model: "A1 mini", kind: "fdm", build: [180, 180, 180], materials: FDM_OPEN, verified: true },
   { id: "bambu-a1", brand: "Bambu Lab", model: "A1", kind: "fdm", build: [256, 256, 256], materials: FDM_OPEN, verified: true },
   { id: "bambu-p1s", brand: "Bambu Lab", model: "P1S", kind: "fdm", build: [256, 256, 256], materials: FDM_ENCLOSED, verified: true },
@@ -26,6 +26,963 @@ export const PRINTERS = Object.freeze([
   { id: "anycubic-photon-mono-4", brand: "Anycubic", model: "Photon Mono 4 (resin)", kind: "resin", build: [153, 87, 165], materials: ["Resin"], verified: false },
   { id: "resin-other", brand: "Other", model: "resin printer", kind: "resin", build: null, materials: ["Resin"], verified: true }
 ].map(Object.freeze));
+// Additional popular printers. Specs are marked unverified until checked against the manufacturer's spec page.
+const MORE_PRINTERS = [
+  {
+    "id": "bambu-p1p",
+    "brand": "Bambu Lab",
+    "model": "P1P",
+    "kind": "fdm",
+    "build": [
+      256,
+      256,
+      256
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "p1p"
+    ],
+    "verified": false
+  },
+  {
+    "id": "bambu-x1e",
+    "brand": "Bambu Lab",
+    "model": "X1E",
+    "kind": "fdm",
+    "build": [
+      256,
+      256,
+      256
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU",
+      "ASA",
+      "ABS"
+    ],
+    "enclosed": true,
+    "multicolor": "AMS",
+    "aliases": [
+      "x1e"
+    ],
+    "verified": false
+  },
+  {
+    "id": "bambu-h2s",
+    "brand": "Bambu Lab",
+    "model": "H2S",
+    "kind": "fdm",
+    "build": [
+      340,
+      320,
+      340
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU",
+      "ASA",
+      "ABS"
+    ],
+    "enclosed": true,
+    "multicolor": "AMS",
+    "aliases": [
+      "h2s"
+    ],
+    "verified": false
+  },
+  {
+    "id": "bambu-x1",
+    "brand": "Bambu Lab",
+    "model": "X1",
+    "kind": "fdm",
+    "build": [
+      256,
+      256,
+      256
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU",
+      "ASA",
+      "ABS"
+    ],
+    "enclosed": true,
+    "multicolor": "AMS",
+    "aliases": [
+      "x1 carbon"
+    ],
+    "verified": false
+  },
+  {
+    "id": "prusa-mk4",
+    "brand": "Prusa",
+    "model": "MK4",
+    "kind": "fdm",
+    "build": [
+      250,
+      210,
+      220
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": "MMU",
+    "aliases": [
+      "mk4"
+    ],
+    "verified": false
+  },
+  {
+    "id": "prusa-mk3s",
+    "brand": "Prusa",
+    "model": "MK3S+",
+    "kind": "fdm",
+    "build": [
+      250,
+      210,
+      210
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": "MMU",
+    "aliases": [
+      "mk3s",
+      "mk3"
+    ],
+    "verified": false
+  },
+  {
+    "id": "prusa-xl",
+    "brand": "Prusa",
+    "model": "XL",
+    "kind": "fdm",
+    "build": [
+      360,
+      360,
+      360
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU",
+      "ASA",
+      "ABS"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "xl"
+    ],
+    "verified": false
+  },
+  {
+    "id": "creality-ender3-v3-se",
+    "brand": "Creality",
+    "model": "Ender-3 V3 SE",
+    "kind": "fdm",
+    "build": [
+      220,
+      220,
+      250
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "ender 3 v3 se",
+      "v3 se"
+    ],
+    "verified": false
+  },
+  {
+    "id": "creality-ender3-v3-ke",
+    "brand": "Creality",
+    "model": "Ender-3 V3 KE",
+    "kind": "fdm",
+    "build": [
+      220,
+      220,
+      240
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "ender 3 v3 ke",
+      "v3 ke"
+    ],
+    "verified": false
+  },
+  {
+    "id": "creality-ender3-s1",
+    "brand": "Creality",
+    "model": "Ender-3 S1",
+    "kind": "fdm",
+    "build": [
+      220,
+      220,
+      270
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "ender 3 s1",
+      "s1"
+    ],
+    "verified": false
+  },
+  {
+    "id": "creality-ender3-v2",
+    "brand": "Creality",
+    "model": "Ender-3 V2",
+    "kind": "fdm",
+    "build": [
+      220,
+      220,
+      250
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "ender 3 v2",
+      "v2"
+    ],
+    "verified": false
+  },
+  {
+    "id": "creality-k1-max",
+    "brand": "Creality",
+    "model": "K1 Max",
+    "kind": "fdm",
+    "build": [
+      300,
+      300,
+      300
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU",
+      "ASA",
+      "ABS"
+    ],
+    "enclosed": true,
+    "multicolor": null,
+    "aliases": [
+      "k1 max"
+    ],
+    "verified": false
+  },
+  {
+    "id": "creality-k1c",
+    "brand": "Creality",
+    "model": "K1C",
+    "kind": "fdm",
+    "build": [
+      220,
+      220,
+      250
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU",
+      "ASA",
+      "ABS"
+    ],
+    "enclosed": true,
+    "multicolor": null,
+    "aliases": [
+      "k1c"
+    ],
+    "verified": false
+  },
+  {
+    "id": "creality-hi",
+    "brand": "Creality",
+    "model": "Hi",
+    "kind": "fdm",
+    "build": [
+      260,
+      260,
+      300
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": "CFS",
+    "aliases": [
+      "creality hi"
+    ],
+    "verified": false
+  },
+  {
+    "id": "creality-ender5-s1",
+    "brand": "Creality",
+    "model": "Ender-5 S1",
+    "kind": "fdm",
+    "build": [
+      220,
+      220,
+      280
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "ender 5 s1"
+    ],
+    "verified": false
+  },
+  {
+    "id": "creality-cr10-se",
+    "brand": "Creality",
+    "model": "CR-10 SE",
+    "kind": "fdm",
+    "build": [
+      220,
+      220,
+      265
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "cr-10 se",
+      "cr10 se"
+    ],
+    "verified": false
+  },
+  {
+    "id": "elegoo-neptune-4",
+    "brand": "Elegoo",
+    "model": "Neptune 4",
+    "kind": "fdm",
+    "build": [
+      225,
+      225,
+      265
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "neptune 4"
+    ],
+    "verified": false
+  },
+  {
+    "id": "elegoo-neptune-4-max",
+    "brand": "Elegoo",
+    "model": "Neptune 4 Max",
+    "kind": "fdm",
+    "build": [
+      420,
+      420,
+      480
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "neptune 4 max"
+    ],
+    "verified": false
+  },
+  {
+    "id": "elegoo-neptune-3-pro",
+    "brand": "Elegoo",
+    "model": "Neptune 3 Pro",
+    "kind": "fdm",
+    "build": [
+      225,
+      225,
+      280
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "neptune 3 pro"
+    ],
+    "verified": false
+  },
+  {
+    "id": "elegoo-saturn-4-ultra",
+    "brand": "Elegoo",
+    "model": "Saturn 4 Ultra",
+    "kind": "resin",
+    "build": [
+      218,
+      122,
+      220
+    ],
+    "materials": [
+      "Resin"
+    ],
+    "enclosed": true,
+    "multicolor": null,
+    "aliases": [
+      "saturn 4 ultra",
+      "saturn 4"
+    ],
+    "verified": false
+  },
+  {
+    "id": "elegoo-mars-4",
+    "brand": "Elegoo",
+    "model": "Mars 4",
+    "kind": "resin",
+    "build": [
+      153,
+      77,
+      175
+    ],
+    "materials": [
+      "Resin"
+    ],
+    "enclosed": true,
+    "multicolor": null,
+    "aliases": [
+      "mars 4"
+    ],
+    "verified": false
+  },
+  {
+    "id": "anycubic-kobra-2",
+    "brand": "Anycubic",
+    "model": "Kobra 2",
+    "kind": "fdm",
+    "build": [
+      220,
+      220,
+      250
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "kobra 2"
+    ],
+    "verified": false
+  },
+  {
+    "id": "anycubic-kobra-s1",
+    "brand": "Anycubic",
+    "model": "Kobra S1",
+    "kind": "fdm",
+    "build": [
+      250,
+      250,
+      250
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU",
+      "ASA",
+      "ABS"
+    ],
+    "enclosed": true,
+    "multicolor": "ACE",
+    "aliases": [
+      "kobra s1"
+    ],
+    "verified": false
+  },
+  {
+    "id": "anycubic-kobra-3-max",
+    "brand": "Anycubic",
+    "model": "Kobra 3 Max",
+    "kind": "fdm",
+    "build": [
+      420,
+      420,
+      500
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "kobra 3 max"
+    ],
+    "verified": false
+  },
+  {
+    "id": "anycubic-photon-mono-m5s",
+    "brand": "Anycubic",
+    "model": "Photon Mono M5s",
+    "kind": "resin",
+    "build": [
+      218,
+      123,
+      200
+    ],
+    "materials": [
+      "Resin"
+    ],
+    "enclosed": true,
+    "multicolor": null,
+    "aliases": [
+      "m5s",
+      "photon m5s"
+    ],
+    "verified": false
+  },
+  {
+    "id": "anycubic-photon-mono-2",
+    "brand": "Anycubic",
+    "model": "Photon Mono 2",
+    "kind": "resin",
+    "build": [
+      143,
+      89,
+      165
+    ],
+    "materials": [
+      "Resin"
+    ],
+    "enclosed": true,
+    "multicolor": null,
+    "aliases": [
+      "photon mono 2"
+    ],
+    "verified": false
+  },
+  {
+    "id": "sovol-sv06",
+    "brand": "Sovol",
+    "model": "SV06",
+    "kind": "fdm",
+    "build": [
+      220,
+      220,
+      250
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "sv06"
+    ],
+    "verified": false
+  },
+  {
+    "id": "sovol-sv06-plus",
+    "brand": "Sovol",
+    "model": "SV06 Plus",
+    "kind": "fdm",
+    "build": [
+      300,
+      300,
+      340
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "sv06 plus"
+    ],
+    "verified": false
+  },
+  {
+    "id": "sovol-sv07",
+    "brand": "Sovol",
+    "model": "SV07",
+    "kind": "fdm",
+    "build": [
+      220,
+      220,
+      250
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "sv07"
+    ],
+    "verified": false
+  },
+  {
+    "id": "sovol-sv08",
+    "brand": "Sovol",
+    "model": "SV08",
+    "kind": "fdm",
+    "build": [
+      350,
+      350,
+      345
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU",
+      "ASA",
+      "ABS"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "sv08"
+    ],
+    "verified": false
+  },
+  {
+    "id": "qidi-q1-pro",
+    "brand": "QIDI",
+    "model": "Q1 Pro",
+    "kind": "fdm",
+    "build": [
+      245,
+      245,
+      240
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU",
+      "ASA",
+      "ABS"
+    ],
+    "enclosed": true,
+    "multicolor": null,
+    "aliases": [
+      "q1 pro"
+    ],
+    "verified": false
+  },
+  {
+    "id": "qidi-plus-4",
+    "brand": "QIDI",
+    "model": "Plus 4",
+    "kind": "fdm",
+    "build": [
+      305,
+      305,
+      280
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU",
+      "ASA",
+      "ABS"
+    ],
+    "enclosed": true,
+    "multicolor": null,
+    "aliases": [
+      "plus 4"
+    ],
+    "verified": false
+  },
+  {
+    "id": "qidi-x-plus-3",
+    "brand": "QIDI",
+    "model": "X-Plus 3",
+    "kind": "fdm",
+    "build": [
+      280,
+      280,
+      270
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU",
+      "ASA",
+      "ABS"
+    ],
+    "enclosed": true,
+    "multicolor": null,
+    "aliases": [
+      "x-plus 3",
+      "x plus 3"
+    ],
+    "verified": false
+  },
+  {
+    "id": "qidi-x-max-3",
+    "brand": "QIDI",
+    "model": "X-Max 3",
+    "kind": "fdm",
+    "build": [
+      325,
+      325,
+      315
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU",
+      "ASA",
+      "ABS"
+    ],
+    "enclosed": true,
+    "multicolor": null,
+    "aliases": [
+      "x-max 3",
+      "x max 3"
+    ],
+    "verified": false
+  },
+  {
+    "id": "flashforge-adventurer-5m",
+    "brand": "Flashforge",
+    "model": "Adventurer 5M",
+    "kind": "fdm",
+    "build": [
+      220,
+      220,
+      220
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "adventurer 5m",
+      "ad5m"
+    ],
+    "verified": false
+  },
+  {
+    "id": "flashforge-adventurer-5m-pro",
+    "brand": "Flashforge",
+    "model": "Adventurer 5M Pro",
+    "kind": "fdm",
+    "build": [
+      220,
+      220,
+      220
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU",
+      "ASA",
+      "ABS"
+    ],
+    "enclosed": true,
+    "multicolor": null,
+    "aliases": [
+      "adventurer 5m pro",
+      "5m pro"
+    ],
+    "verified": false
+  },
+  {
+    "id": "flashforge-ad5x",
+    "brand": "Flashforge",
+    "model": "AD5X",
+    "kind": "fdm",
+    "build": [
+      220,
+      220,
+      220
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": true,
+    "multicolor": null,
+    "aliases": [
+      "ad5x"
+    ],
+    "verified": false
+  },
+  {
+    "id": "formlabs-form-4",
+    "brand": "Formlabs",
+    "model": "Form 4",
+    "kind": "resin",
+    "build": [
+      200,
+      125,
+      210
+    ],
+    "materials": [
+      "Resin"
+    ],
+    "enclosed": true,
+    "multicolor": null,
+    "aliases": [
+      "form 4"
+    ],
+    "verified": false
+  },
+  {
+    "id": "formlabs-form-3",
+    "brand": "Formlabs",
+    "model": "Form 3",
+    "kind": "resin",
+    "build": [
+      145,
+      145,
+      185
+    ],
+    "materials": [
+      "Resin"
+    ],
+    "enclosed": true,
+    "multicolor": null,
+    "aliases": [
+      "form 3"
+    ],
+    "verified": false
+  },
+  {
+    "id": "formlabs-form-4l",
+    "brand": "Formlabs",
+    "model": "Form 4L",
+    "kind": "resin",
+    "build": [
+      353,
+      196,
+      350
+    ],
+    "materials": [
+      "Resin"
+    ],
+    "enclosed": true,
+    "multicolor": null,
+    "aliases": [
+      "form 4l"
+    ],
+    "verified": false
+  },
+  {
+    "id": "ultimaker-s5",
+    "brand": "UltiMaker",
+    "model": "S5",
+    "kind": "fdm",
+    "build": [
+      330,
+      240,
+      300
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU",
+      "ASA",
+      "ABS"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "ultimaker s5",
+      "s5"
+    ],
+    "verified": false
+  },
+  {
+    "id": "ultimaker-s3",
+    "brand": "UltiMaker",
+    "model": "S3",
+    "kind": "fdm",
+    "build": [
+      230,
+      190,
+      200
+    ],
+    "materials": [
+      "PLA",
+      "PETG",
+      "TPU"
+    ],
+    "enclosed": false,
+    "multicolor": null,
+    "aliases": [
+      "ultimaker s3"
+    ],
+    "verified": false
+  }
+];
+
+
+export const PRINTERS = Object.freeze(BASE_PRINTERS.concat(MORE_PRINTERS.map((p) => Object.freeze(p))));
 
 export const PRINTER_IDS = new Set(PRINTERS.map((p) => p.id));
 export const printerById = (id) => PRINTERS.find((p) => p.id === id) || null;
@@ -87,4 +1044,60 @@ export function requestNeeds(payload) {
     size: parseSize(p.measurements_mm) || parseSize(p.file_details) || parseSize(p.project),
     material: parseMaterial(p.material, p.file_details, p.project, p.part_description, p.photo_description)
   };
+}
+
+const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9+]+/g, " ").replace(/\s+/g, " ").trim();
+
+export function printerCard(p) {
+  return {
+    id: p.id,
+    brand: p.brand,
+    model: p.model,
+    label: printerLabel(p),
+    kind: p.kind,
+    build: p.build,
+    materials: p.materials,
+    enclosed: p.enclosed === true || /\b(p1s|p2s|x1c|h2d|core one|k1|centauri)/i.test(p.model),
+    multicolor: p.multicolor || null,
+    verified: p.verified !== false
+  };
+}
+
+// Match a vision description against the machine database.
+// Returns { status: "match" | "unsure" | "not_printer", match?, choices, seen }.
+export function identifyPrinter(text) {
+  const raw = String(text || "");
+  const t = norm(raw);
+  if (!t || /\b(not a printer|no printer|not printer)\b/.test(t) || /^not\b/.test(t)) {
+    return { status: "not_printer", choices: [], seen: raw.slice(0, 160) };
+  }
+  const scored = [];
+  for (const p of PRINTERS) {
+    if (p.id === "resin-other") continue;
+    const names = [p.model, printerLabel(p), ...(p.aliases || [])].map(norm).filter(Boolean);
+    let score = 0;
+    for (const n of names) {
+      if (!n) continue;
+      if (t === n || t.includes(n)) score = Math.max(score, n.length + (t.includes(norm(p.brand)) ? 4 : 0));
+    }
+    if (score) scored.push({ p, score });
+  }
+  scored.sort((a, b) => b.score - a.score || b.p.model.length - a.p.model.length);
+  const confident = /\bconfidence\s*[:=]?\s*(high|0\.[89]|1)\b/.test(t) || /\bhigh confidence\b/.test(t);
+  const low = /\b(low|unsure|uncertain|maybe)\b/.test(t);
+  if (!scored.length) {
+    const brandHits = PRINTERS.filter((p) => p.id !== "resin-other" && (" " + t + " ").includes(" " + norm(p.brand).replace(/ lab$/, "") + " "));
+    if (brandHits.length) {
+      return { status: "unsure", choices: brandHits.slice(0, 3).map(printerCard), seen: raw.slice(0, 160) };
+    }
+    const printerish = /\b(printer|3d|fdm|resin)\b/.test(t);
+    return { status: printerish ? "unsure" : "not_printer", choices: PRINTERS.filter((p) => p.id !== "resin-other").slice(0, 3).map(printerCard), seen: raw.slice(0, 160) };
+  }
+  const best = scored[0];
+  const second = scored[1];
+  const close = second && best.score - second.score < 3;
+  if (!low && !close && (confident || best.score >= 6)) {
+    return { status: "match", match: printerCard(best.p), choices: scored.slice(0, 3).map((x) => printerCard(x.p)), seen: raw.slice(0, 160) };
+  }
+  return { status: "unsure", choices: scored.slice(0, 3).map((x) => printerCard(x.p)), seen: raw.slice(0, 160) };
 }

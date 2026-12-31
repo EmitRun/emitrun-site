@@ -1473,3 +1473,8 @@ html:not([data-theme="light"]) .legal a:is(.btn-primary,.btn-primary:hover,.btn-
  #photoMatch .hero-photo-extra .photo-match-email{width:100%}
 }
 @media (max-width:720px), (hover: none) and (pointer: coarse){#photoMatch .hero-phone-link{display:none!important}}
+
+/* Maker printer snap: same layout language as the hero */
+.maker-snap{padding-top:48px}
+.maker-snap .maker-snap-title{margin:0;font-size:clamp(30px,5.6vw,54px);line-height:1.06;letter-spacing:-.035em;color:var(--dark);max-width:18ch}
+@media (max-width:767px){.maker-snap .maker-snap-title{font-size:clamp(30px,8vw,36px);line-height:1.1;text-wrap:balance}}
