@@ -1071,6 +1071,7 @@ export function identifyPrinter(text) {
   if (!t || /\b(not a printer|no printer|not printer)\b/.test(t) || /^not\b/.test(t)) {
     return { status: "not_printer", choices: [], seen: raw.slice(0, 160) };
   }
+  const modelText = " " + t.replace(/\b(?:high confidence|confidence(?: (?:high|low|medium))?|low)\b/g, " ").replace(/\s+/g, " ").trim() + " ";
   const scored = [];
   for (const p of PRINTERS) {
     if (p.id === "resin-other") continue;
@@ -1078,7 +1079,7 @@ export function identifyPrinter(text) {
     let score = 0;
     for (const n of names) {
       if (!n) continue;
-      if (t === n || t.includes(n)) score = Math.max(score, n.length + (t.includes(norm(p.brand)) ? 4 : 0));
+      if (modelText.includes(" " + n + " ")) score = Math.max(score, n.length + (modelText.includes(" " + norm(p.brand) + " ") ? 4 : 0));
     }
     if (score) scored.push({ p, score });
   }
@@ -1090,7 +1091,7 @@ export function identifyPrinter(text) {
     if (brandHits.length) {
       return { status: "unsure", choices: brandHits.slice(0, 3).map(printerCard), seen: raw.slice(0, 160) };
     }
-    const printerish = /\b(printer|3d|fdm|resin)\b/.test(t);
+    const printerish = /\b(printer|3d|fdm|resin)\b/.test(t) || /\bconfidence (high|low|medium)\b/.test(t);
     return { status: printerish ? "unsure" : "not_printer", choices: PRINTERS.filter((p) => p.id !== "resin-other").slice(0, 3).map(printerCard), seen: raw.slice(0, 160) };
   }
   const best = scored[0];

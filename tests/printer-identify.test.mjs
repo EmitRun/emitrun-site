@@ -67,3 +67,13 @@ test("identify endpoint caps visitors, shares daily AI cap, and does not store t
   assert.equal(limited.status, 429);
   assert.equal(aiCalls, 10);
 });
+
+test("printer lookup matches whole model names and ignores confidence words", () => {
+  for (const p of PRINTERS.filter((p) => p.id !== "resin-other")) {
+    const found = identifyPrinter(p.brand + " " + p.model + ", confidence high");
+    assert.equal(found.status, "match", p.id);
+    assert.equal(found.match.id, p.id);
+  }
+  assert.equal(identifyPrinter("The image shows a Raise3D Pro2 Plus, confidence high.").status, "unsure");
+  assert.equal(identifyPrinter("a coffee mug").status, "not_printer");
+});

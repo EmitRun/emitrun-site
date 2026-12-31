@@ -6,7 +6,7 @@ import { PHOTO_LIMITS, VISION_MODEL } from "./photo-match.js";
 
 export const PRINTER_PHOTO_LIMITS = Object.freeze({ visitorDaily: 10, maxBytes: PHOTO_LIMITS.maxBytes });
 
-const PROMPT = "Look at this photo. If it shows a 3D printer, reply with the brand and model, then a comma and confidence high or low. Example: Bambu Lab P1S, confidence high. If it is not a 3D printer, reply exactly: not a printer.";
+const PROMPT = "Look at this photo. If it shows a 3D printer, reply with the brand and model, then a comma and confidence high or low. Example: Bambu Lab P1S, confidence high. Read any visible brand or model labels; common brands are Bambu Lab, Prusa, Creality, Elegoo, Anycubic, Sovol, Qidi, Flashforge, Formlabs and Ultimaker. If you cannot identify the exact model, give the brand with confidence low. If it is not a 3D printer, reply exactly: not a printer.";
 const FALLBACK = { ok: false, fallback: true, message: "Printer photo check is not available right now. Pick your printer from the list instead." };
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
