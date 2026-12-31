@@ -21,9 +21,9 @@ test("stored oven heating coil is unsafe, oven knob is not", () => {
 });
 
 test("catalog grew to 250 and every part has a picture-index text vector", () => {
-  assert.equal(PARTS.length, 250);
+  assert.equal(PARTS.length, 259);
   const idx = new Set(PICTURE_INDEX.parts.map((p) => p.slug));
-  assert.equal(idx.size, 250);
+  assert.equal(idx.size, 259);
   for (const p of PARTS) assert.ok(idx.has(p.slug), p.slug);
   assert.ok(searchParts("vacuum roller brush handle pink")[0].part.slug === "vacuum-roller-brush-end-cap");
   assert.ok(searchParts("water bottle lid missing")[0].part.slug === "water-bottle-lid");

@@ -5815,6 +5815,247 @@
         "remote battery cover",
         "remote control"
       ]
+    },
+    {
+      "slug": "official-philips-oneblade-comb-1-3mm",
+      "name": "Philips OneBlade beard comb 1-3 mm",
+      "summary": "The official Philips Fixables 1-3 mm beard comb for OneBlade, published by Philips for home printing.",
+      "page_url": "https://emitrun.com/parts/official-philips-oneblade-comb-1-3mm",
+      "what_to_send": "A photo of the missing comb and the OneBlade model if it is printed on the device.",
+      "model_search_url": "https://www.printables.com/search/models?q=philips%20oneblade%20beard%20comb%201-3%20mm",
+      "models": [
+        {
+          "title": "Official from Philips",
+          "designer": "Philips",
+          "license": "Philips Fixables: Philips says the files are free and open source, so anyone can download and print them. Link only; EmitRun does not host the file.",
+          "source": "Philips",
+          "url": "https://www.printables.com/model/1289421-philips-fixables-oneblade-1-3mm-comb",
+          "commercial_ok": false
+        }
+      ],
+      "official": true,
+      "official_label": "Official from Philips",
+      "official_url": "https://www.printables.com/model/1289421-philips-fixables-oneblade-1-3mm-comb",
+      "license_note": "Philips Fixables: Philips says the files are free and open source, so anyone can download and print them. Link only; EmitRun does not host the file.",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "philips",
+        "oneblade",
+        "beard comb",
+        "comb",
+        "fixables",
+        "official philips"
+      ]
+    },
+    {
+      "slug": "official-philips-oneblade-comb-5mm",
+      "name": "Philips OneBlade beard comb 5 mm",
+      "summary": "The official Philips Fixables 5 mm beard comb for OneBlade, published by Philips for home printing.",
+      "page_url": "https://emitrun.com/parts/official-philips-oneblade-comb-5mm",
+      "what_to_send": "A photo of the missing comb and the OneBlade model if it is printed on the device.",
+      "model_search_url": "https://www.printables.com/search/models?q=philips%20oneblade%20beard%20comb%205%20mm",
+      "models": [
+        {
+          "title": "Official from Philips",
+          "designer": "Philips",
+          "license": "Philips Fixables: Philips says the files are free and open source, so anyone can download and print them. Link only; EmitRun does not host the file.",
+          "source": "Philips",
+          "url": "https://www.printables.com/model/1486689-philips-fixables-oneblade-5mm-comb",
+          "commercial_ok": false
+        }
+      ],
+      "official": true,
+      "official_label": "Official from Philips",
+      "official_url": "https://www.printables.com/model/1486689-philips-fixables-oneblade-5mm-comb",
+      "license_note": "Philips Fixables: Philips says the files are free and open source, so anyone can download and print them. Link only; EmitRun does not host the file.",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "philips",
+        "oneblade",
+        "beard comb",
+        "5mm",
+        "fixables",
+        "official philips"
+      ]
+    },
+    {
+      "slug": "official-philips-hair-clipper-comb-7-24mm",
+      "name": "Philips hair clipper comb 7-24 mm",
+      "summary": "The official Philips Fixables comb for series 7000 and 9000 hair clippers, 7-24 mm.",
+      "page_url": "https://emitrun.com/parts/official-philips-hair-clipper-comb-7-24mm",
+      "what_to_send": "A photo of the missing comb and the clipper series if it is printed on the device.",
+      "model_search_url": "https://www.printables.com/search/models?q=philips%20hair%20clipper%20comb%207-24%20mm",
+      "models": [
+        {
+          "title": "Official from Philips",
+          "designer": "Philips",
+          "license": "Philips Fixables: Philips says the files are free and open source, so anyone can download and print them. Link only; EmitRun does not host the file.",
+          "source": "Philips",
+          "url": "https://www.printables.com/model/1344860-philips-fixables-hair-clipper-comb-7-24-mm",
+          "commercial_ok": false
+        }
+      ],
+      "official": true,
+      "official_label": "Official from Philips",
+      "official_url": "https://www.printables.com/model/1344860-philips-fixables-hair-clipper-comb-7-24-mm",
+      "license_note": "Philips Fixables: Philips says the files are free and open source, so anyone can download and print them. Link only; EmitRun does not host the file.",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "philips",
+        "hair clipper",
+        "comb",
+        "7000",
+        "9000",
+        "fixables",
+        "official philips"
+      ]
+    },
+    {
+      "slug": "official-philips-hair-clipper-comb-3-15mm",
+      "name": "Philips hair clipper comb 3-15 mm",
+      "summary": "The official Philips Fixables comb for series 5000 and 7000 hair clippers, 3-15 mm.",
+      "page_url": "https://emitrun.com/parts/official-philips-hair-clipper-comb-3-15mm",
+      "what_to_send": "A photo of the missing comb and the clipper series if it is printed on the device.",
+      "model_search_url": "https://www.printables.com/search/models?q=philips%20hair%20clipper%20comb%203-15%20mm",
+      "models": [
+        {
+          "title": "Official from Philips",
+          "designer": "Philips",
+          "license": "Philips Fixables: Philips says the files are free and open source, so anyone can download and print them. Link only; EmitRun does not host the file.",
+          "source": "Philips",
+          "url": "https://www.printables.com/model/1486719-philips-fixables-hair-clipper-comb-3-15-mm",
+          "commercial_ok": false
+        }
+      ],
+      "official": true,
+      "official_label": "Official from Philips",
+      "official_url": "https://www.printables.com/model/1486719-philips-fixables-hair-clipper-comb-3-15-mm",
+      "license_note": "Philips Fixables: Philips says the files are free and open source, so anyone can download and print them. Link only; EmitRun does not host the file.",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "philips",
+        "hair clipper",
+        "comb",
+        "5000",
+        "7000",
+        "fixables",
+        "official philips"
+      ]
+    },
+    {
+      "slug": "official-philips-shaver-protecting-cap",
+      "name": "Philips shaver protecting cap",
+      "summary": "The official Philips Fixables protective cap for a Philips shaver.",
+      "page_url": "https://emitrun.com/parts/official-philips-shaver-protecting-cap",
+      "what_to_send": "A photo of the missing cap and the shaver model if it is printed on the device.",
+      "model_search_url": "https://www.printables.com/search/models?q=philips%20shaver%20protecting%20cap",
+      "models": [
+        {
+          "title": "Official from Philips",
+          "designer": "Philips",
+          "license": "Philips Fixables: Philips says the files are free and open source, so anyone can download and print them. Link only; EmitRun does not host the file.",
+          "source": "Philips",
+          "url": "https://www.printables.com/model/1487311-philips-fixables-shaver-protecting-cap",
+          "commercial_ok": false
+        }
+      ],
+      "official": true,
+      "official_label": "Official from Philips",
+      "official_url": "https://www.printables.com/model/1487311-philips-fixables-shaver-protecting-cap",
+      "license_note": "Philips Fixables: Philips says the files are free and open source, so anyone can download and print them. Link only; EmitRun does not host the file.",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "philips",
+        "shaver",
+        "protecting cap",
+        "protective cap",
+        "fixables",
+        "official philips"
+      ]
+    },
+    {
+      "slug": "official-miele-3d4u-micro-handle",
+      "name": "Miele 3D4U micro handle",
+      "summary": "The official Miele 3D4U micro handle, a small vacuum handle accessory for tight spaces.",
+      "page_url": "https://emitrun.com/parts/official-miele-3d4u-micro-handle",
+      "what_to_send": "A photo of the vacuum handle and the Miele model.",
+      "model_search_url": "https://www.printables.com/search/models?q=miele%203d4u%20micro%20handle",
+      "models": [],
+      "official": true,
+      "official_label": "Official from Miele",
+      "official_url": "https://www.miele.com/en/com/3d4u-3d-printing-instructions-6343.htm",
+      "license_note": "Miele 3D4U offers these accessories as free downloads for printing at home. No separate commercial licence was published on the page, so this is a link to Miele only.",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "miele",
+        "3d4u",
+        "micro handle",
+        "vacuum",
+        "official miele"
+      ]
+    },
+    {
+      "slug": "official-miele-3d4u-mono-bracket",
+      "name": "Miele 3D4U mono bracket",
+      "summary": "The official Miele 3D4U mono bracket for holding a vacuum accessory on Compact C2 and some Complete C3 models.",
+      "page_url": "https://emitrun.com/parts/official-miele-3d4u-mono-bracket",
+      "what_to_send": "A photo of the vacuum and the Miele model.",
+      "model_search_url": "https://www.printables.com/search/models?q=miele%203d4u%20mono%20bracket",
+      "models": [],
+      "official": true,
+      "official_label": "Official from Miele",
+      "official_url": "https://www.miele.com/en/com/3d4u-3d-printing-instructions-6343.htm",
+      "license_note": "Miele 3D4U offers these accessories as free downloads for printing at home. No separate commercial licence was published on the page, so this is a link to Miele only.",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "miele",
+        "3d4u",
+        "mono bracket",
+        "vacuum",
+        "official miele"
+      ]
+    },
+    {
+      "slug": "official-miele-3d4u-coffee-clip",
+      "name": "Miele 3D4U coffee clip",
+      "summary": "The official Miele 3D4U coffee clip for resealing coffee or cereal bags.",
+      "page_url": "https://emitrun.com/parts/official-miele-3d4u-coffee-clip",
+      "what_to_send": "Say which bag size you need, about 250 g or about 1000 g.",
+      "model_search_url": "https://www.printables.com/search/models?q=miele%203d4u%20coffee%20clip",
+      "models": [],
+      "official": true,
+      "official_label": "Official from Miele",
+      "official_url": "https://www.miele.com/en/com/3d4u-3d-printing-instructions-6343.htm",
+      "license_note": "Miele 3D4U offers these accessories as free downloads for printing at home. No separate commercial licence was published on the page, so this is a link to Miele only.",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "miele",
+        "3d4u",
+        "coffee clip",
+        "bag clip",
+        "official miele"
+      ]
+    },
+    {
+      "slug": "official-miele-3d4u-twin-adapter",
+      "name": "Miele 3D4U twin adapter",
+      "summary": "The official Miele 3D4U twin adapter so two suction hoses can be used on a Complete C3 or Compact C2.",
+      "page_url": "https://emitrun.com/parts/official-miele-3d4u-twin-adapter",
+      "what_to_send": "A photo of the vacuum and the Miele model.",
+      "model_search_url": "https://www.printables.com/search/models?q=miele%203d4u%20twin%20adapter",
+      "models": [],
+      "official": true,
+      "official_label": "Official from Miele",
+      "official_url": "https://www.miele.com/en/com/3d4u-3d-printing-instructions-6343.htm",
+      "license_note": "Miele 3D4U offers these accessories as free downloads for printing at home. No separate commercial licence was published on the page, so this is a link to Miele only.",
+      "request_url": "https://emitrun.com/#intake?tab=buyer",
+      "keywords": [
+        "miele",
+        "3d4u",
+        "twin adapter",
+        "vacuum",
+        "official miele"
+      ]
     }
   ]
 }

@@ -4,6 +4,7 @@ export const PILOT_NOTE =
   "EmitRun is an invite-only, unpaid early-access pilot. A request is an expression of interest only: no order is placed, nothing is printed or charged, and every request gets a human feasibility review.";
 
 import { EXTRA_PARTS } from "./parts-catalog-extra.js";
+import { OFFICIAL_PARTS } from "./parts-catalog-official.js";
 
 const BASE_PARTS = [
   {
@@ -1865,7 +1866,7 @@ const BASE_PARTS = [
   }
 ];
 
-export const PARTS = BASE_PARTS.concat(EXTRA_PARTS);
+export const PARTS = BASE_PARTS.concat(EXTRA_PARTS, OFFICIAL_PARTS);
 
 // Curated links only: model files and images remain on their original sites.
 const PUBLIC_MODELS = {
@@ -2295,6 +2296,11 @@ export function withLicenseFlags(models) {
 }
 
 for (const part of PARTS) part.models = withLicenseFlags(PUBLIC_MODELS[part.slug] || []);
+for (const part of PARTS) {
+  if (part.official && part.official_url && part.official_url.includes("printables.com/model/") && !part.models.some((m) => m.url === part.official_url)) {
+    part.models = withLicenseFlags([{ title: part.official_label, designer: part.brand, license: part.license_note, source: part.brand, url: part.official_url }, ...part.models]);
+  }
+}
 
 // Finds a catalog model by its public URL (ignores www and a trailing slash).
 export function findModel(url) {
@@ -2321,6 +2327,7 @@ export function publicPart(part) {
     what_to_send: part.send,
     model_search_url: modelSearchUrl(part),
     models: part.models || [],
+    ...(part.official ? { official: true, official_label: part.official_label, official_url: part.official_url, license_note: part.license_note } : {}),
     request_url: "https://emitrun.com/#intake?tab=buyer"
   };
 }

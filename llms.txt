@@ -277,6 +277,16 @@ EmitRun (emitrun.com) is a local, on-demand manufacturing network. It is not emi
 - [Missing Remote Battery Door](https://emitrun.com/parts/remote-battery-door)
 - [Parts catalog JSON](https://emitrun.com/data/parts.json)
 
+- [Official Philips OneBlade Beard Comb 1-3 mm](https://emitrun.com/parts/official-philips-oneblade-comb-1-3mm)
+- [Official Philips OneBlade Beard Comb 5 mm](https://emitrun.com/parts/official-philips-oneblade-comb-5mm)
+- [Official Philips Hair Clipper Comb 7-24 mm](https://emitrun.com/parts/official-philips-hair-clipper-comb-7-24mm)
+- [Official Philips Hair Clipper Comb 3-15 mm](https://emitrun.com/parts/official-philips-hair-clipper-comb-3-15mm)
+- [Official Philips Shaver Protecting Cap](https://emitrun.com/parts/official-philips-shaver-protecting-cap)
+- [Official Miele 3D4U Micro Handle](https://emitrun.com/parts/official-miele-3d4u-micro-handle)
+- [Official Miele 3D4U Mono Bracket](https://emitrun.com/parts/official-miele-3d4u-mono-bracket)
+- [Official Miele 3D4U Coffee Clip](https://emitrun.com/parts/official-miele-3d4u-coffee-clip)
+- [Official Miele 3D4U Twin Adapter](https://emitrun.com/parts/official-miele-3d4u-twin-adapter)
+
 ## Agent endpoints (keyless, free)
 - [OpenAPI description](https://emitrun.com/openapi.json)
 - Search parts: `GET https://emitrun.com/api/agent/parts?q=dryer+knob` returns JSON matches with page URLs, what to send and a model search link.

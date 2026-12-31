@@ -164,7 +164,7 @@ for (const p of PARTS) {
 
   <h2>Look for a free 3D model first</h2>
   <p>Someone may already have shared a free model for this part. Search results are on an external site and are not checked by EmitRun.</p>
-  ${publicModelsHtml(p)}<p><a href="${esc(modelSearchUrl(p))}" target="_blank" rel="noopener">Search free models for &ldquo;${esc(p.name.toLowerCase())}&rdquo; on Printables</a></p>
+  ${p.official ? `<p class="official-part"><strong>` + esc(p.official_label) + `</strong>. <a href="` + esc(p.official_url) + `" target="_blank" rel="noopener">Open the official ` + esc(p.brand) + ` page</a>. ` + esc(p.license_note) + `</p>` : ""}${publicModelsHtml(p)}<p><a href="${esc(modelSearchUrl(p))}" target="_blank" rel="noopener">Search free models for &ldquo;${esc(p.name.toLowerCase())}&rdquo; on Printables</a></p>
   <p><a href="https://www.thingiverse.com/search?q=${encodeURIComponent(p.name.toLowerCase())}" target="_blank" rel="noopener">Search free models for &ldquo;${esc(p.name.toLowerCase())}&rdquo; on Thingiverse</a></p>${(p.brand || p.parent) ? `\n\n  <p class="fine">${p.brand ? `EmitRun is not affiliated with ${esc(p.brand)}; brand names only describe compatibility.` : "This is a general part page for any brand."} This page lists no manufacturer part numbers.</p>` : ""}
 
   <h2>Good to know</h2>

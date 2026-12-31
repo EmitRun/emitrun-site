@@ -19,7 +19,7 @@ const rows = (db) => db.sql.prepare("SELECT day, query, source, count FROM part_
 
 // 1. Catalog and brand pages consistency
 const brandPages = PARTS.filter((p) => p.brand || p.parent);
-assert.equal(brandPages.length, 12);
+assert.equal(brandPages.length, 21);
 assert.deepEqual(JSON.parse(read("data/parts.json")), catalogJson());
 const sitemap = read("sitemap.xml");
 assert.equal(readdirSync(new URL("parts/", root)).length, PARTS.length + 1);

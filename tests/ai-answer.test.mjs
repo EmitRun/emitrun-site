@@ -24,7 +24,7 @@ const post = (path, body, headers = {}) => new Request("https://emitrun.com" + p
 });
 
 // 1. Catalog and pages consistency
-assert.equal(PARTS.length, 250);
+assert.equal(PARTS.length, 259);
 assert.deepEqual(JSON.parse(read("data/parts.json")), catalogJson(), "data/parts.json matches catalog");
 const sitemap = read("sitemap.xml");
 const pages = ["parts/index.html", ...PARTS.map((p) => `parts/${p.slug}.html`)];
