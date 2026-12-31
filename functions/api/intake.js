@@ -4,7 +4,7 @@ import { R2_LIMITS, UPLOADS_PAUSED, reserveUpload, rollbackUpload } from "../_sh
 import { verifyUploadTurnstile } from "../_shared/turnstile.js";
 import { checkSafety, safetyResponse } from "../_shared/safety.js";
 import { notifyLater } from "../_shared/notify.js";
-import { dispatchJobsLater, finalizeDraft, makerPageUrl, verifyDraftToken } from "../_shared/jobs.js";
+import { captureLocation, dispatchJobsLater, finalizeDraft, makerPageUrl, verifyDraftToken } from "../_shared/jobs.js";
 import { cleanPrinterIds, printerById, printerLabel, requestNeeds } from "../_shared/printers.js";
 import { priceEstimate } from "../_shared/estimate.js";
 import { statusToken } from "../_shared/status-link.js";
@@ -728,12 +728,17 @@ async function handleIntake(context, state) {
   }
 
   let draftId = null;
+  let previousLocation = {};
   if (role === "buyer" && typeof data.draft_id === "string" && typeof data.draft_token === "string") {
     if (await verifyDraftToken(env.JOB_LINK_SECRET, data.draft_token, data.draft_id)) {
-      const existing = await env.DB.prepare("SELECT id FROM submissions WHERE id = ?1 AND role = 'buyer' AND contact = ''").bind(data.draft_id).first().catch(() => null);
-      if (existing) draftId = data.draft_id;
+      const existing = await env.DB.prepare("SELECT id, payload_json FROM submissions WHERE id = ?1 AND role = 'buyer' AND contact = ''").bind(data.draft_id).first().catch(() => null);
+      if (existing) {
+        draftId = data.draft_id;
+        try { previousLocation = JSON.parse(existing.payload_json || "{}"); } catch (e) {}
+      }
     }
   }
+  captureLocation(payload, request, data.country || body.country, previousLocation);
 
   const createdAt = new Date().toISOString();
   for (let attempt = 0; attempt < 3; attempt++) {

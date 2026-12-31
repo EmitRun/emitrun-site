@@ -100,8 +100,8 @@ test("per-maker daily cap", async () => {
   const env = fresh();
   addMaker(env, "40115");
   calls = [];
-  for (let i = 0; i < 7; i++) await post(intake, env, buyer("40119"));
-  assert.equal(jobMails().length, JOB_LIMITS.perMakerDaily);
+  for (let i = 0; i < 27; i++) await post(intake, env, buyer("40119"));
+  assert.equal(jobMails().length, Math.min(JOB_LIMITS.perMakerDaily, JOB_LIMITS.globalDaily));
 });
 
 test("claim once: first maker wins, others see already taken, status claimed", async () => {
@@ -170,12 +170,12 @@ test("stop job emails: one click works and later jobs skip the maker", async () 
 
 test("no secret or no nearby maker: nothing extra sent", async () => {
   const env = fresh();
-  addMaker(env, "70115");
+  addMaker(env, "70115 DE");
   calls = [];
-  await post(intake, env, buyer("80115"));
+  await post(intake, env, buyer("80115 US"));
   assert.equal(jobMails().length, 0);
   delete env.JOB_LINK_SECRET;
-  const r = await post(intake, env, buyer("70119"));
+  const r = await post(intake, env, buyer("70119 DE"));
   assert.equal(r.status, 201);
   assert.equal(jobMails().length, 0);
 });

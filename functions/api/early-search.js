@@ -1,7 +1,7 @@
 // Starts searching nearby online makers as soon as a buyer taps "Make this part" or "None of these".
 // Stores no buyer contact. Auto-cancels after 10 minutes if the buyer never submits. Refuses unsafe parts.
 import { checkSafety, safetyResponse } from "../_shared/safety.js";
-import { parseArea, dispatchJobs, signDraftToken } from "../_shared/jobs.js";
+import { parseArea, captureLocation, routingArea, dispatchJobs, signDraftToken } from "../_shared/jobs.js";
 import { statusToken } from "../_shared/status-link.js";
 import { knownPart } from "../_shared/learned.js";
 
@@ -34,7 +34,9 @@ export async function onRequestPost(context) {
   if (!project) return json({ ok: false, error: "Part is required." }, 400);
   const unsafe = checkSafety(project, fileDetails, modelUrl);
   if (unsafe) return json(safetyResponse(unsafe), 422);
-  if (!parseArea(region).prefix) return json({ ok: false, error: "Postal code is required to start searching." }, 400);
+  const location = captureLocation({}, context.request, (body && body.country) || undefined);
+  const routed = routingArea(region, location);
+  if (!parseArea(routed).prefix && !/^([A-Z]{2})$/.test(routed)) return json({ ok: false, error: "Postal code is required to start searching." }, 400);
 
   const id = refId();
   const createdAt = new Date().toISOString();
@@ -45,6 +47,7 @@ export async function onRequestPost(context) {
     process: "3D Print",
     needed_within: "asap",
     region,
+    ...location,
     file_details: fileDetails,
     ...(chosenPart ? { chosen_part: chosenPart } : {}),
     ...(modelUrl ? { model_url: modelUrl } : {})

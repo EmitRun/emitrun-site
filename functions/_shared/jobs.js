@@ -10,9 +10,9 @@ import { sendWebPush } from "./webpush.js";
 
 export const JOB_LIMITS = Object.freeze({
   makersPerRequest: 5,
-  perMakerDaily: 5,
+  perMakerDaily: 25,
   globalDaily: 20,
-  pushPerMakerDaily: 15,
+  pushPerMakerDaily: 50,
   pushGlobalDaily: 200,
   claimDays: 14,
   onlineHours: 8,
@@ -47,6 +47,83 @@ export function parseArea(region) {
   return { country, prefix: null, wide: null };
 }
 
+const US_STATES = new Set("AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split(" "));
+const COUNTRY_NAMES = {
+  "UNITED STATES": "US", "UNITED STATES OF AMERICA": "US", "USA": "US", "U.S.": "US", "U.S.A.": "US",
+  "UNITED KINGDOM": "GB", "UK": "GB", "GERMANY": "DE", "FRANCE": "FR", "INDIA": "IN",
+  "INDONESIA": "ID", "CANADA": "CA", "AUSTRALIA": "AU", "JAPAN": "JP", "ITALY": "IT",
+  "SPAIN": "ES", "MEXICO": "MX", "BRAZIL": "BR"
+};
+function normalizeCountry(v) {
+  if (typeof v !== "string") return null;
+  const s = v.trim().toUpperCase();
+  if (COUNTRY_NAMES[s]) return COUNTRY_NAMES[s];
+  return ISO2.has(s) ? s : null;
+}
+
+// Capture only the country, never the IP address, when a request is created.
+export function captureLocation(payload, request, country, previous = {}) {
+  const cf = normalizeCountry(request && request.cf && request.cf.country) ||
+    normalizeCountry(request && request.headers && request.headers.get("CF-IPCountry"));
+  const saved = normalizeCountry(previous && previous.cf_country);
+  if (saved || cf) payload.cf_country = saved || cf;
+  const form = normalizeCountry(country);
+  if (form) payload.country = form;
+  return payload;
+}
+
+function routingInfo(area, payload = {}) {
+  const p = payload || {};
+  const text = String(area || "").toUpperCase().normalize("NFKC").trim();
+  const parsed = parseArea(text);
+  const zip = /(?:^|[^A-Z0-9])(\d{5})(?:-\d{4})?(?![A-Z0-9])/.exec(text);
+  const usMarked = /(?:^|[^A-Z])(?:US|USA|UNITED STATES(?: OF AMERICA)?)(?=$|[^A-Z])/.test(text) ||
+    /(?:^|\s)U\.S\.(?:A\.)?(?=$|[\s,])/.test(text);
+  const cf = normalizeCountry(p.cf_country);
+  let country = normalizeCountry(p.country);
+  if (!country) {
+    if (usMarked) country = "US";
+    else {
+      const names = Object.keys(COUNTRY_NAMES).filter((n) => n.length > 3);
+      const named = names.find((n) => new RegExp("(?:^|[^A-Z])" + n.replace(/\./g, "\\.") + "(?=$|[^A-Z])").test(text));
+      country = named ? COUNTRY_NAMES[named] : parsed.country;
+      if (!named && cf === "US" && (US_STATES.has(text) || (zip && country && US_STATES.has(country)))) country = "US";
+    }
+  }
+  if (!country && zip && !(parsed.prefix && parsed.prefix.startsWith("UK:"))) country = "US";
+  if (!country && cf) country = cf;
+  const num = /(?:^|[^A-Z0-9])(\d{4,6})(?:-\d{4})?(?![0-9])/.exec(text);
+  if (parsed.prefix && parsed.prefix.startsWith("UK:")) {
+    if (country && country !== "GB") return { country, prefix: null, wide: null, postal: "" };
+    return { country: "GB", prefix: parsed.prefix, wide: parsed.wide, postal: text.match(/[A-Z]{1,2}\d[A-Z\d]?(?:\s*\d[A-Z]{2})?/)?.[0] || "" };
+  }
+  return { country, prefix: parsed.prefix, wide: parsed.wide, postal: num ? num[1] : "" };
+}
+
+// Normalized area used for matching and the rough area shown to makers.
+export function routingArea(area, payload = {}) {
+  const a = routingInfo(area, payload);
+  if (!a.country) return String(area || "");
+  return (a.postal ? a.postal + " " : "") + a.country;
+}
+
+function hasRoutingArea(area) {
+  const a = parseArea(area);
+  return Boolean(a.prefix || a.country);
+}
+
+function routingMatch(buyer, maker, step) {
+  const a = routingInfo(buyer);
+  const b = routingInfo(maker);
+  if (a.country && b.country && a.country !== b.country) return false;
+  if (step === 3) {
+    if (a.country) return a.country === b.country;
+    return Boolean(a.prefix && b.prefix);
+  }
+  if (!a.prefix || !b.prefix) return false;
+  return step === 1 ? a.prefix === b.prefix : a.wide === b.wide;
+}
+
 export function areasMatch(buyerRegion, makerRegion) {
   return areasMatchAtStep(buyerRegion, makerRegion, 1);
 }
@@ -66,7 +143,7 @@ export function areasMatchAtStep(buyerRegion, makerRegion, step = 1) {
 // Rough area shown to makers: postal-code prefix only, never the full area text.
 export function roughArea(region) {
   const a = parseArea(region);
-  if (!a.prefix) return "";
+  if (!a.prefix) return a.country || "";
   const p = a.prefix.startsWith("UK:") ? a.prefix.slice(3) : a.prefix;
   return "postal area " + p + (a.country ? " (" + a.country + ")" : "");
 }
@@ -336,7 +413,8 @@ export async function dispatchStep(env, { id, payload, area, contact, photo, sta
     if (!env || !env.DB || !env.JOB_LINK_SECRET) return sent;
     if (!/^ER-(BUY|AGT)-[A-Z0-9]{8}$/.test(id || "")) return sent;
     if (requestUnsafe(payload)) return sent;
-    if (!parseArea(area).prefix) return sent;
+    area = routingArea(area, payload);
+    if (!hasRoutingArea(area)) return sent;
     const db = env.DB;
 
     // Never ping if already claimed or closed/cancelled.
@@ -366,6 +444,11 @@ export async function dispatchStep(env, { id, payload, area, contact, photo, sta
       "ORDER BY s.created_at ASC LIMIT 500"
     ).bind(id).all()).results || [];
 
+    for (const m of makers) {
+      let mp = {};
+      try { mp = JSON.parse(m.payload_json || "{}"); } catch (e) {}
+      m.region = routingArea(m.region, mp);
+    }
     // Online makers are always pinged first.
     if (onlyMakers) {
       const allowed = new Set(onlyMakers);
@@ -373,6 +456,12 @@ export async function dispatchStep(env, { id, payload, area, contact, photo, sta
     }
     makers.sort((a, b) => (onlineSet.has(b.id) ? 1 : 0) - (onlineSet.has(a.id) ? 1 : 0));
 
+    let separateChannels = false;
+    if (faster) {
+      try {
+        separateChannels = Boolean(await db.prepare("SELECT 1 FROM pragma_table_info('job_offers') WHERE name = 'channel'").bind().first());
+      } catch (e) {}
+    }
     const buyerEmail = isEmail(contact) ? contact.trim().toLowerCase() : "";
     const seen = new Set();
     const needs = requestNeeds(payload);
@@ -387,9 +476,9 @@ export async function dispatchStep(env, { id, payload, area, contact, photo, sta
         const email = isEmail(m.contact) ? m.contact.trim().toLowerCase() : "";
         return !email || email !== buyerEmail;
       };
-      if (!makers.some((m) => onlineSet.has(m.id) && areasMatchAtStep(area, m.region, stage) && eligible(m))) {
+      if (!makers.some((m) => onlineSet.has(m.id) && routingMatch(area, m.region, stage) && eligible(m))) {
         for (const tier of [1, 2, 3]) {
-          if (makers.some((m) => areasMatchAtStep(area, m.region, tier) && eligible(m) &&
+          if (makers.some((m) => routingMatch(area, m.region, tier) && eligible(m) &&
               ((onlineSet.has(m.id) && env.VAPID_PRIVATE_KEY) || (env.RESEND_API_KEY && isEmail(m.contact))))) {
             fallbackTier = tier;
             break;
@@ -398,11 +487,38 @@ export async function dispatchStep(env, { id, payload, area, contact, photo, sta
       }
     }
 
+    // No eligible maker in the postal prefix or wider region: start country-wide immediately.
+    let matchStage = fallbackTier || stage;
+    if (stage < 3 && routingInfo(area).country) {
+      const reachable = (m) => {
+        let mp = {};
+        try { mp = JSON.parse(m.payload_json || "{}"); } catch (e) {}
+        if (!makerCanMake(mp, needs)) return false;
+        const email = isEmail(m.contact) ? m.contact.trim().toLowerCase() : "";
+        if (email && email === buyerEmail) return false;
+        return (onlineSet.has(m.id) && Boolean(env.VAPID_PRIVATE_KEY)) || Boolean(env.RESEND_API_KEY && isEmail(m.contact));
+      };
+      if (!makers.some((m) => routingMatch(area, m.region, 2) && reachable(m))) {
+        matchStage = 3;
+        fallbackTier = 0;
+      }
+    }
+    const nationwideEarly = faster && stage < 3 && matchStage === 3;
+    const nationwideOnline = nationwideEarly && makers.some((x) => {
+      if (!onlineSet.has(x.id) || !routingMatch(area, x.region, 3)) return false;
+      let xp = {};
+      try { xp = JSON.parse(x.payload_json || "{}"); } catch (e) {}
+      const xe = isEmail(x.contact) ? x.contact.trim().toLowerCase() : "";
+      return makerCanMake(xp, needs) && (!xe || xe !== buyerEmail) &&
+        (Boolean(env.VAPID_PRIVATE_KEY) || Boolean(env.RESEND_API_KEY && isEmail(x.contact)));
+    });
+
     for (const m of makers) {
       if (sent.length >= JOB_LIMITS.makersPerRequest) break;
       const isOnline = onlineSet.has(m.id);
-      if (faster && stage < 3 && !isOnline && !fallbackTier) continue;
-      if (!areasMatchAtStep(area, m.region, fallbackTier || stage)) continue;
+      if (faster && matchStage < 3 && !isOnline && !fallbackTier) continue;
+      if (nationwideOnline && !isOnline) continue;
+      if (!routingMatch(area, m.region, matchStage)) continue;
       let mp = {};
       try { mp = JSON.parse(m.payload_json || "{}"); } catch (e) {}
       if (!makerCanMake(mp, needs)) continue;
@@ -422,8 +538,10 @@ export async function dispatchStep(env, { id, payload, area, contact, photo, sta
 
       if (pushed) {
         try {
-          await db.prepare("INSERT INTO job_offers (request_id, maker_id, day, sent_at) VALUES (?1, ?2, ?3, ?4)")
-            .bind(id, m.id, day, nowIso).run();
+          const insert = separateChannels
+            ? "INSERT INTO job_offers (request_id, maker_id, day, sent_at, channel) VALUES (?1, ?2, ?3, ?4, 'push')"
+            : "INSERT INTO job_offers (request_id, maker_id, day, sent_at) VALUES (?1, ?2, ?3, ?4)";
+          await db.prepare(insert).bind(id, m.id, day, nowIso).run();
         } catch (e) { continue; }
         if (email) seen.add(email);
         sent.push(m.id);
@@ -432,7 +550,8 @@ export async function dispatchStep(env, { id, payload, area, contact, photo, sta
 
       // Email fallback (requires RESEND_API_KEY and a valid maker email).
       if (!env.RESEND_API_KEY || !hasMail) continue;
-      const n = await db.prepare("SELECT COUNT(*) AS n FROM job_offers WHERE maker_id = ?1 AND day = ?2").bind(m.id, day).first();
+      const n = await db.prepare("SELECT COUNT(*) AS n FROM job_offers WHERE maker_id = ?1 AND day = ?2" +
+        (separateChannels ? " AND channel = 'email'" : "")).bind(m.id, day).first();
       if (n && Number(n.n) >= JOB_LIMITS.perMakerDaily) continue;
       if (!(await reserveJobSlot(db, day))) break;
       try {
@@ -455,7 +574,8 @@ export async function dispatchJobs(env, { id, payload, area, contact, photo, dra
     if (!env || !env.DB || !env.JOB_LINK_SECRET) return [];
     if (!/^ER-(BUY|AGT)-[A-Z0-9]{8}$/.test(id || "")) return [];
     if (requestUnsafe(payload)) return [];
-    if (!parseArea(area).prefix) return [];
+    area = routingArea(area, payload);
+    if (!hasRoutingArea(area)) return [];
     const faster = await hasFasterTables(env.DB);
     if (faster) {
       const nowIso = new Date(now).toISOString();
@@ -674,6 +794,7 @@ export async function finalizeDraft(env, { id, payload, area, contact, photo, no
   const db = env.DB;
   const nowIso = new Date(now).toISOString();
   const prev = await loadSearchRow(db, id);
+  area = routingArea(area, payload);
   await db.prepare(
     "UPDATE job_searches SET finalized_at = ?2, area = ?3, payload_json = ?4 WHERE request_id = ?1 AND cancelled_at IS NULL"
   ).bind(id, nowIso, area, JSON.stringify(payload || {})).run().catch(() => {});
@@ -686,7 +807,8 @@ export async function finalizeDraft(env, { id, payload, area, contact, photo, no
     return;
   }
   // If buyer changed their postal area before submitting, ping stage 1 for the new area.
-  if (prev && parseArea(prev.area).prefix !== parseArea(area).prefix && parseArea(area).prefix) {
+  if (prev && !prev.cancelled_at && hasRoutingArea(area) &&
+      (parseArea(prev.area).prefix !== parseArea(area).prefix || parseArea(prev.area).country !== parseArea(area).country)) {
     await dispatchStep(env, { id, payload, area, contact, photo, stage: 1, now });
   }
 }

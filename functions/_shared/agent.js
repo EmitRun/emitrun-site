@@ -3,7 +3,7 @@
 import { PARTS, PILOT_NOTE, findModel, publicPart, searchParts } from "./parts-catalog.js";
 import { checkSafety, safetyResponse } from "./safety.js";
 import { notifyLater } from "./notify.js";
-import { dispatchJobsLater } from "./jobs.js";
+import { captureLocation, dispatchJobsLater } from "./jobs.js";
 
 export const AGENT_LIMITS = Object.freeze({ perVisitorPerDay: 5, globalPerDay: 500, maxBodyBytes: 4 * 1024 });
 
@@ -216,6 +216,7 @@ export async function createAgentRequest(env, request, parsed, now = Date.now(),
   for (const key of ["model_url", "measurements_mm", "photo_description", "quantity", "needed_by"]) {
     if (d[key] !== undefined) payload[key] = d[key];
   }
+  captureLocation(payload, request, input && input.country);
   const model = d.model_url ? findModel(d.model_url) : null;
   if (d.model_url) {
     payload.model_license = model ? model.license : "unknown";

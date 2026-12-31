@@ -1,6 +1,6 @@
 # Maker job alerts, push pop-ups, online switch and widening search
 
-When a buyer request starts (homepage photo flow early-start or submit, buyer request form, or agent/MCP `request_part`), signed-up makers are alerted in widening steps. Code: `functions/_shared/jobs.js`, `functions/_shared/webpush.js`, `workers/search-widener/index.js`. Migrations: `0011_job_alerts.sql`, `0012_faster_search.sql`.
+When a buyer request starts (homepage photo flow early-start or submit, buyer request form, or agent/MCP `request_part`), signed-up makers are alerted in widening steps. Code: `functions/_shared/jobs.js`, `functions/_shared/webpush.js`, `workers/search-widener/index.js`. Migrations: `0011_job_alerts.sql`, `0012_faster_search.sql`, `0013_raise_maker_caps.sql`.
 
 ## Maker page, online switch & phone pop-ups (Web Push)
 
@@ -22,6 +22,8 @@ A free Cloudflare Worker (`emitrun-search-widener`) runs every minute via Cron T
 - If Step 1 or Step 2 finds no eligible online makers, the search immediately emails the nearest offline makers: same postal prefix first, otherwise the wider region, otherwise the same country.
 - The authenticated buyer status page also advances its own overdue search as a backup to the independent cron.
 - Cloudflare can take up to 15 minutes to propagate a newly created or changed Cron Trigger.
+- If the first step finds no eligible maker in the buyer's postal prefix or wider region, it immediately contacts makers anywhere in the same country (online first by push; offline makers by email when none are online).
+- Country routing: the form's country, then the country written in the postal area, then a five-digit ZIP code (treated as US), then the Cloudflare country captured when the request started. A known country with an unrecognizable postal code starts a country-wide search. The same ZIP and stored-country rules apply to makers.
 - Max 5 makers per step; never pings the same maker twice for the same request (`job_offers` primary key `(request_id, maker_id)`).
 - Stops immediately as soon as any maker claims or the request is closed/cancelled.
 - Printer-fit matching (size + material) still filters out makers whose stored printers cannot make the part.
@@ -36,6 +38,6 @@ A free Cloudflare Worker (`emitrun-search-widener`) runs every minute via Cron T
 
 ## Caps ($0)
 
-- **Push:** max 15 pushes per maker per UTC day; max 200 pushes per UTC day globally.
-- **Job email:** max 5 job emails per maker per UTC day; max 20 job emails per UTC day globally, inside the existing Resend free-tier caps (70 confirmation / 90 total per UTC day, 2,900 per UTC month).
+- **Push:** max 50 pushes per maker per UTC day; max 200 pushes per UTC day globally.
+- **Job email:** max 25 job emails per maker per UTC day; max 20 job emails per UTC day globally, inside the existing Resend free-tier caps (70 confirmation / 90 total per UTC day, 2,900 per UTC month).
 - **Makers per step:** max 5 makers per step.
