@@ -20,7 +20,7 @@ const CREATE = "CREATE TABLE IF NOT EXISTS job_payments (" +
 export function defaultPriceUsd(payload) {
   const p = payload || {};
   const needs = requestNeeds(p);
-  const est = priceEstimate({ slug: p.chosen_part, size: needs.size, material: needs.material, quantity: p.quantity });
+  const est = priceEstimate({ slug: p.chosen_part, size: needs.size, meshGrams: needs.meshGrams, material: needs.material, quantity: p.quantity });
   return Math.round(((est.low + est.high) / 2) * 100) / 100;
 }
 

@@ -789,7 +789,14 @@
 
   /* ---------- Dropzone + Sample Wiring ---------- */
   var localFileSeq = 0;
+  var quoteMesh = null;
+  function clearQuoteMesh() {
+    quoteMesh = null;
+    var box = $("quoteCadCheck");
+    if (box) { box.hidden = true; box.textContent = ""; }
+  }
   function rejectLocalFile(msg) {
+    clearQuoteMesh();
     lastPlanSummary = null;
     showPlanError(msg);
     var el = $("buyerFile");
@@ -803,6 +810,7 @@
   function handleFile(file) {
     if (!file) return;
     var seq = ++localFileSeq;
+    clearQuoteMesh();
     var ext = extOf(file.name);
     if (["stl", "3mf", "step", "stp"].indexOf(ext) < 0) {
       rejectLocalFile(/^(gcode|gco|bgcode|g|nc|tap)$/.test(ext)
@@ -822,6 +830,21 @@
       return file.arrayBuffer().then(function (buf) {
         if (seq !== localFileSeq) return;
         document.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
+        var quoteBox = $("quoteCadCheck");
+        if (quoteBox) {
+          quoteBox.hidden = false;
+          quoteBox.textContent = "";
+          var quoteList = document.createElement("ul");
+          quoteList.className = "cad-check-list";
+          quoteBox.appendChild(quoteList);
+          addCheckLine(quoteList, file.name);
+          if (res.checked) {
+            var qd = res.bounding_box_mm;
+            addCheckLine(quoteList, "Size: " + fmtMm(qd[0]) + " × " + fmtMm(qd[1]) + " × " + fmtMm(qd[2]) + " mm", "ok");
+            quoteMesh = window.EmitRunIntakeFileCheck.measurements ? window.EmitRunIntakeFileCheck.measurements(res) : null;
+            if (window.EmitRunIntakeFileCheck.renderDetails) window.EmitRunIntakeFileCheck.renderDetails(quoteBox, res);
+          } else addCheckLine(quoteList, res.message || "Could not check this file.", "warn");
+        }
         analyze(file.name, buf, null, null, null);
       });
     }).catch(function () {
@@ -1001,6 +1024,7 @@
     chip.addEventListener("click", function (e) {
       e.stopPropagation();
       localFileSeq++;
+      clearQuoteMesh();
       document.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
       chip.classList.add("active");
       var key = chip.dataset.sample;
@@ -1109,6 +1133,8 @@
     var fileEl = $("buyerFile"), hint = $("buyerFileHint"), proj = $("buyerProject");
     fileEl.value = lastPlanSummary.line;
     fileEl.dataset.autofilled = "plan";
+    transferredQuoteMesh = quoteMesh;
+    transferredQuoteLine = lastPlanSummary.line;
     if (hint) hint.hidden = false;
     if (proj && (!proj.value.trim() || proj.dataset.autofilled === "1")) {
       proj.value = lastPlanSummary.name.replace(/\.[a-z0-9]+$/i, "").replace(/[-_]+/g, " ");
@@ -1211,6 +1237,7 @@
 
   /* Buyer 3D file: browser-side check (intake-file-check.js) and upload on submit. */
   var buyerCadState = { file: null, result: null, seq: 0 };
+  var transferredQuoteMesh = null, transferredQuoteLine = null;
 
   function fmtMm(n) { return (Math.round(n * 100) / 100).toLocaleString("en-US"); }
   function fmtInt(n) { return Number(n || 0).toLocaleString("en-US"); }
@@ -1244,6 +1271,11 @@
       addCheckLine(list, "Triangles: " + fmtInt(res.triangles), "ok");
       if (res.watertight) addCheckLine(list, "Watertight: yes, the mesh is closed", "ok");
       else addCheckLine(list, "Watertight: no, " + fmtInt(res.openEdges) + " open edge" + (res.openEdges === 1 ? "" : "s") + (res.nonManifold ? " and " + fmtInt(res.nonManifold) + " non-manifold edge" + (res.nonManifold === 1 ? "" : "s") : "") + ". You can still submit; a maker may need to repair it.", "warn");
+    }
+    var oldDetails = box.querySelector(".cad-details");
+    if (oldDetails) oldDetails.remove();
+    if (res && res.ok && res.checked && window.EmitRunIntakeFileCheck && window.EmitRunIntakeFileCheck.renderDetails) {
+      window.EmitRunIntakeFileCheck.renderDetails(box, res);
     }
     box.classList.remove("hidden");
     box.hidden = false;
@@ -1466,6 +1498,10 @@
         setFieldError(photoInput, $("errBuyerPhoto"), "Wait for the photo preview, or remove the file and try again.");
         errors.push(photoInput);
       }
+      if (cadFile && (!buyerCadState.result || buyerCadState.file !== cadFile) && errors.indexOf(cadInput) < 0) {
+        setFieldError(cadInput, $("errBuyerCad"), "Wait for the 3D file check to finish, or choose the file again.");
+        errors.push(cadInput);
+      }
       payload = {
         project: project || (buyerPhotoState.meta ? "Photo request" : "File request"),
         quantity: qtyOk ? qty : 1,
@@ -1476,6 +1512,12 @@
         file_details: fileDetails,
         fulfillment: fulfillment
       };
+      if (cadFile && buyerCadState.file === cadFile && window.EmitRunIntakeFileCheck && window.EmitRunIntakeFileCheck.measurements) {
+        var measured = window.EmitRunIntakeFileCheck.measurements(buyerCadState.result);
+        if (measured) payload.mesh = measured;
+      } else if (!cadFile && transferredQuoteMesh && fileDetails === transferredQuoteLine) {
+        payload.mesh = transferredQuoteMesh;
+      }
       var supplierQuote = val(form, "supplier_quote_amount");
       if (supplierQuote) {
         payload.supplier_quote_amount = Number(supplierQuote);

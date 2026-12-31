@@ -1551,3 +1551,9 @@ html:not([data-theme="light"]) .legal a:is(.btn-primary,.btn-primary:hover,.btn-
 .android-photo-option{display:flex;align-items:center;justify-content:center;min-height:52px;padding:10px 16px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);font:inherit;font-weight:600;cursor:pointer}
 .android-photo-cancel{background:transparent}
 .android-photo-option:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Local 3D file measurements */
+.cad-details{flex:1 1 100%;min-width:0;border-top:1px solid var(--line, #64748b);padding-top:8px;color:var(--ink,inherit)}
+.cad-check[hidden]{display:none}
+.cad-details a{display:inline-flex;align-items:center;min-height:32px;color:inherit;text-decoration:underline}
+#quoteCadCheck{flex-direction:column;gap:4px}

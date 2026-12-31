@@ -271,11 +271,12 @@ export function jobEmail({ id, payload, area, claimUrl, stopUrl, makerUrl, photo
   const links = modelLinks(p);
   const rough = roughArea(area);
   const needs = requestNeeds(p);
-  const est = priceEstimate({ slug: p.chosen_part, size: needs.size, material: needs.material, quantity: p.quantity });
+  const est = priceEstimate({ slug: p.chosen_part, size: needs.size, meshGrams: needs.meshGrams, material: needs.material, quantity: p.quantity });
   const text = [
     "New job near you on EmitRun",
     "",
     "Part: " + part,
+    ...(p.mesh ? ["Measured file: " + p.mesh.size_mm.join(" x ") + " mm, about " + p.mesh.grams + " g PLA per part" + (p.mesh.watertight ? "" : " (mesh may need repair)")] : []),
     "Estimate: " + est.text + " (non-binding; no payments on EmitRun)",
     "Needed: " + urgency(p),
     "Rough area: " + rough,
@@ -380,7 +381,7 @@ async function sendMakerPush(env, makerId, { id, payload, claimUrl, day }) {
   const p = payload || {};
   const part = line(p.project || p.part_description || "Requested part").slice(0, 70);
   const needs = requestNeeds(p);
-  const est = priceEstimate({ slug: p.chosen_part, size: needs.size, material: needs.material, quantity: p.quantity });
+  const est = priceEstimate({ slug: p.chosen_part, size: needs.size, meshGrams: needs.meshGrams, material: needs.material, quantity: p.quantity });
   const pushData = {
     title: "New job near you: " + part,
     body: est.text + ". Tap to accept.",

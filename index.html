@@ -28,7 +28,7 @@
 <meta name="twitter:title" content="EmitRun — Local Manufacturing, Dispatched by Your AI Agent" />
 <meta name="twitter:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Invite-only pilot, opening city by city." />
 <meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
-<link rel="stylesheet" href="/styles.css?v=20261231-android" />
+<link rel="stylesheet" href="/styles.css?v=20261231-mesh" />
 <script src="/theme.js?v=20261230-23"></script>
 <script type="application/ld+json">
 {
@@ -254,6 +254,7 @@
             <button type="button" class="dz-pill" id="resetViewBtn">Reset view</button>
           </div>
         </div>
+        <div class="cad-check" id="quoteCadCheck" hidden aria-live="polite"></div>
         <div class="dz-note">Supported: <b>.stl</b> (live 3D spin, X-Ray &amp; mesh repair) · .3mf · .step / .stp — one file, up to 25 MB per file.</div>
       </div>
 
@@ -757,10 +758,10 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/intake-file-check.js?v=20261230-23" defer></script>
+<script src="/intake-file-check.js?v=20261231-mesh" defer></script>
 <script src="/mesh-repair.js?v=20261230-20" defer></script>
 <script src="/viewer3d.js?v=20261230-23" defer></script>
-<script src="/app.js?v=20261231-maker" defer></script>
+<script src="/app.js?v=20261231-mesh" defer></script>
 <script src="/estimate.js?v=2" defer></script>
 <script src="/job-status.js?v=2" defer></script>
 <script src="/photo-match.js?v=20261231-licence" defer></script>

@@ -12,6 +12,7 @@ function summary(req) {
   const links = modelLinks(p);
   let h = "<p><strong>Part:</strong> " + e(p.project || p.part_description || "Requested part") +
     "<br><strong>Rough area:</strong> " + e(roughArea(req.region)) + "<br><strong>Reference:</strong> " + e(req.id) + "</p>";
+  if (p.mesh && Array.isArray(p.mesh.size_mm)) h += "<p><strong>Measured file:</strong> " + e(p.mesh.size_mm.join(" × ")) + " mm<br><strong>Estimated material:</strong> " + e(String(p.mesh.grams)) + " g PLA per part" + (p.mesh.watertight ? "" : "<br>The mesh may not be closed and may need repair.") + "</p>";
   if (links.partPage) h += '<p><a href="' + e(links.partPage) + '">Part page</a></p>';
   if (links.printables) h += '<p><a href="' + e(links.printables) + '">Matched model on Printables</a>. On that page, pick the file and choose &ldquo;Open in Bambu Studio&rdquo; (Printables may ask you to log in), or download the file and open it in Bambu Studio.</p>';
   else if (links.otherModel) h += '<p><a href="' + e(links.otherModel) + '">Model link</a></p>';

@@ -62,7 +62,7 @@ export async function onRequest(context) {
       }
     } catch (e) {}
     const needs = requestNeeds(payload);
-    const est = priceEstimate({ slug: payload.chosen_part, size: needs.size, material: needs.material, quantity: payload.quantity });
+    const est = priceEstimate({ slug: payload.chosen_part, size: needs.size, meshGrams: needs.meshGrams, material: needs.material, quantity: payload.quantity });
     let payment = null;
     let pickup = null;
     if (status === "claimed" || status === "maker_matched") {

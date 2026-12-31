@@ -125,6 +125,157 @@
 
   function round2(n) { return Math.round(n * 100) / 100; }
 
+
+  /* Standalone STL reader. Binary files are identified by their exact byte length,
+     because a binary header may also begin with the word "solid". */
+  function parseStlMesh(buf) {
+    var dv = new DataView(buf), tris = [], i;
+    if (buf.byteLength >= 84 && 84 + dv.getUint32(80, true) * 50 === buf.byteLength) {
+      var count = dv.getUint32(80, true);
+      for (i = 0; i < count; i++) {
+        var t = [], o = 84 + i * 50 + 12;
+        for (var k = 0; k < 3; k++) t.push([dv.getFloat32(o + k * 12, true), dv.getFloat32(o + k * 12 + 4, true), dv.getFloat32(o + k * 12 + 8, true)]);
+        tris.push(t);
+      }
+      return tris;
+    }
+    var text = new TextDecoder("utf-8", { fatal: false }).decode(buf);
+    if (!/^\s*solid\b/i.test(text)) throw new Error("Not an STL file.");
+    var re = /\bvertex\s+([^\s]+)\s+([^\s]+)\s+([^\s]+)/gi, m, batch = [];
+    while ((m = re.exec(text))) {
+      batch.push([Number(m[1]), Number(m[2]), Number(m[3])]);
+      if (batch.length === 3) { tris.push(batch); batch = []; }
+    }
+    if (batch.length) throw new Error("Incomplete STL triangle.");
+    var facets = (text.match(/\bfacet\s+normal\b/gi) || []).length;
+    if (facets && facets !== tris.length) throw new Error("Incomplete STL facets.");
+    return tris;
+  }
+
+  /* Volume uses signed tetrahedra. Walls: 0.8 mm (two 0.4 mm walls).
+     shell = min(volume, surface area * 0.8 mm); printed = shell + 20% of the rest.
+     grams = printed cm3 * 1.24 g/cm3 (PLA). Supports and purge material are excluded. */
+  function measure(tris) {
+    var vol6 = 0, area = 0, o = tris[0][0];
+    for (var i = 0; i < tris.length; i++) {
+      var t = tris[i];
+      for (var k = 0; k < 3; k++) for (var a = 0; a < 3; a++) {
+        if (!Number.isFinite(t[k][a])) throw new Error("File contains invalid coordinates.");
+      }
+      var p = [t[0][0] - o[0], t[0][1] - o[1], t[0][2] - o[2]];
+      var q = [t[1][0] - o[0], t[1][1] - o[1], t[1][2] - o[2]];
+      var r = [t[2][0] - o[0], t[2][1] - o[1], t[2][2] - o[2]];
+      vol6 += p[0] * (q[1] * r[2] - q[2] * r[1]) - p[1] * (q[0] * r[2] - q[2] * r[0]) + p[2] * (q[0] * r[1] - q[1] * r[0]);
+      var ux = q[0] - p[0], uy = q[1] - p[1], uz = q[2] - p[2];
+      var vx = r[0] - p[0], vy = r[1] - p[1], vz = r[2] - p[2];
+      area += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
+    }
+    var volume = Math.abs(vol6) / 6, shell = Math.min(volume, area * 0.8);
+    var grams = (shell + 0.2 * (volume - shell)) / 1000 * 1.24;
+    return { volume_cm3: volume / 1000, grams: Math.round(grams * 100) / 100 };
+  }
+
+  /* Same price formula as functions/_shared/estimate.js, for one PLA part. */
+  function meshPrice(grams) {
+    var mid = grams * 0.03 + 0.25 * 27 + (grams / 30) * 3 + 2;
+    var low = Math.max(5, Math.floor(mid * 0.85 + 1e-9));
+    var high = Math.max(low, Math.ceil(mid * 1.25 - 1e-9));
+    return { low: low, high: high, text: "about $" + low + "–" + high };
+  }
+
+  /* Same fit rule as maker matching: sorted dimensions allow the part to be rotated. */
+  function printerFit(size, printers) {
+    var s = size.slice().sort(function (a, b) { return a - b; });
+    return printers.filter(function (p) {
+      if (!Array.isArray(p.build) || p.build.length !== 3) return false;
+      var b = p.build.slice().sort(function (a, b) { return a - b; });
+      return s.every(function (v, i) { return v <= b[i] + 1e-6; });
+    });
+  }
+
+  var printersPromise = null;
+  function loadPrinters() {
+    if (!printersPromise) {
+      printersPromise = fetch("/api/printers", { headers: { Accept: "application/json" } })
+        .then(function (r) { if (!r.ok) throw new Error("Printer list unavailable"); return r.json(); })
+        .then(function (d) { return Array.isArray(d.printers) ? d.printers : []; })
+        .catch(function () { printersPromise = null; return []; });
+    }
+    return printersPromise;
+  }
+
+  function n(v, digits) {
+    var p = Math.pow(10, digits == null ? 2 : digits);
+    return (Math.round(v * p) / p).toLocaleString("en-US", { maximumFractionDigits: digits == null ? 2 : digits });
+  }
+
+  function measurements(res) {
+    if (!res || !res.ok || !res.checked || !res.mesh) return null;
+    return { format: res.format, size_mm: res.mesh.size_mm.slice(), volume_cm3: res.mesh.volume_cm3,
+      grams: res.mesh.grams, watertight: !!res.watertight };
+  }
+
+  function renderDetails(container, res) {
+    if (!container || !res) return Promise.resolve();
+    var old = container.querySelector(".cad-details");
+    if (old) old.remove();
+    var details = document.createElement("div");
+    details.className = "cad-details";
+    container.appendChild(details);
+    var ul = document.createElement("ul");
+    ul.className = "cad-check-list";
+    details.appendChild(ul);
+    function line(text, kind, parent) {
+      var li = document.createElement("li");
+      li.textContent = text;
+      if (kind) li.className = "cad-check-" + kind;
+      (parent || ul).appendChild(li);
+      return li;
+    }
+    function printerLink(li) {
+      li.appendChild(document.createTextNode(" "));
+      var a = document.createElement("a");
+      a.href = "/printers";
+      a.textContent = "See printers";
+      li.appendChild(a);
+    }
+    if (!res.checked || !res.mesh) { details.remove(); return Promise.resolve(); }
+    var m = res.mesh, d = res.bounding_box_mm;
+    line("Volume: " + n(m.volume_cm3, m.volume_cm3 < 1 ? 4 : 2) + " cm³", "ok");
+    line("Estimated material: " + n(m.grams, m.grams < 1 ? 4 : 2) + " g PLA (20% infill + walls)", "ok");
+    var price = meshPrice(m.grams);
+    line("Price estimate for 1 part: " + price.text + " (non-binding)", "ok");
+    if (!res.watertight || m.volume_cm3 <= 0 || (res.degenerate && res.degenerate === res.triangles)) {
+      line("Warning: this mesh is not watertight or may be broken. Volume, weight and price may be inaccurate, and a maker may need to repair it.", "warn");
+    }
+    if (res.ext === "stl" && Math.max.apply(null, d) < 10) {
+      line("This is very small. Inches? STL files have no units. If these numbers are inches, the size would be " +
+        d.map(function (v) { return n(v * 25.4); }).join(" × ") + " mm. The values above assume millimetres.", "warn");
+    }
+    if (Math.max.apply(null, d) > 1000 || m.grams > 1000) {
+      line("Warning: this part is huge (over 1 metre or 1 kg). Check the file's units and scale.", "warn");
+    }
+    var fitLine = line("Checking which printers it fits…", "note");
+    var privateLine = line("Checked in your browser. Choosing a file does not upload it.", "note");
+    return loadPrinters().then(function (printers) {
+      fitLine.textContent = "";
+      if (!printers.length) {
+        fitLine.textContent = "Printer fit is not available right now.";
+      } else {
+        var fit = printerFit(m.size_mm, printers);
+        if (fit.length) {
+          fitLine.className = "cad-check-ok";
+          fitLine.textContent = "Fits " + fit.length + " of our " + printers.length + " printers, for example " +
+            fit.slice(0, 3).map(function (p) { return p.label; }).join(", ") + ".";
+        } else {
+          fitLine.className = "cad-check-warn";
+          fitLine.textContent = "Warning: this part fits none of our " + printers.length + " printers with known sizes. It may need to be split into parts.";
+        }
+      }
+      printerLink(fitLine);
+    });
+  }
+
   /* Inspect a File. Resolves to a result object; never rejects. */
   function inspect(file) {
     var e = ext(file && file.name);
@@ -145,30 +296,33 @@
       if (e === "step" || e === "stp") {
         return { ok: true, ext: e, format: "STEP", checked: false, message: "STEP file recognised. Size and mesh checks for STEP run after you submit; the browser check covers STL and 3MF." };
       }
-      return loadLibs().then(function (libs) {
-        var THREE = libs.THREE, tris, unit = "millimeter";
+      var parsed = e === "stl" ? Promise.resolve({ tris: null }) : loadLibs();
+      return parsed.then(function (libs) {
+        var tris, unit = "millimeter";
         if (e === "stl") {
-          var geo = new libs.STLLoader().parse(buf);
-          var holder = new THREE.Mesh(geo);
-          tris = collectTriangles(THREE, holder);
+          tris = parseStlMesh(buf);
         } else {
           var group = new libs.ThreeMFLoader().parse(buf);
-          tris = collectTriangles(THREE, group);
+          tris = collectTriangles(libs.THREE, group);
           var u = threeMfUnitScale(buf, libs.unzipSync);
           unit = u.unit;
           if (u.scale !== 1) tris = tris.map(function (t) { return t.map(function (p) { return [p[0] * u.scale, p[1] * u.scale, p[2] * u.scale]; }); });
         }
         if (!tris.length) return { ok: false, blocking: true, ext: e, message: "No triangles found in this file." };
+        var mesh = measure(tris);
         var ec = edgeCheck(tris);
-        var d = bbox(tris).map(round2);
+        var raw = bbox(tris);
+        var d = raw.map(round2);
+        mesh.size_mm = raw.map(function (v) { return Math.round(v * 1000) / 1000; });
+        if (!Number.isFinite(mesh.volume_cm3) || !Number.isFinite(mesh.grams)) throw new Error("Invalid mesh measurements.");
         return {
           ok: true, checked: true, ext: e, format: e === "stl" ? "STL" : "3MF", unit: unit,
-          triangles: tris.length, bounding_box_mm: d,
-          openEdges: ec.openEdges, nonManifold: ec.nonManifold, watertight: ec.watertight,
+          triangles: tris.length, bounding_box_mm: d, mesh: mesh,
+          openEdges: ec.openEdges, nonManifold: ec.nonManifold, degenerate: ec.degenerate, watertight: ec.watertight,
           tris: tris
         };
       }).catch(function () {
-        return { ok: true, ext: e, checked: false, message: "Could not run the browser check on this file. You can still submit it." };
+        return { ok: true, ext: e, checked: false, broken: true, message: "Warning: this 3D file looks broken or could not be read, so its size and weight are unknown. You can still submit it, but a maker may need to repair it." };
       });
     });
   }
@@ -211,5 +365,5 @@
     }).catch(function () { return false; });
   }
 
-  window.EmitRunIntakeFileCheck = { inspect: inspect, renderPreview: renderPreview, maxBytes: MAX_BYTES, allowed: ALLOWED };
+  window.EmitRunIntakeFileCheck = { inspect: inspect, renderPreview: renderPreview, renderDetails: renderDetails, measurements: measurements, printerFit: printerFit, meshPrice: meshPrice, maxBytes: MAX_BYTES, allowed: ALLOWED };
 })();

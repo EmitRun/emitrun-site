@@ -14,7 +14,8 @@ export const ESTIMATE = Object.freeze({
   }
 });
 
-export function estimateGrams({ slug, size } = {}) {
+export function estimateGrams({ slug, size, meshGrams } = {}) {
+  if (typeof meshGrams === "number" && Number.isFinite(meshGrams) && meshGrams >= 0) return meshGrams;
   if (Array.isArray(size) && size.length === 3) {
     const volCm3 = (size[0] * size[1] * size[2]) / 1000;
     return Math.max(2, Math.round(volCm3 * 0.25 * 1.24)); // bounding box, ~25% effective fill, PLA density

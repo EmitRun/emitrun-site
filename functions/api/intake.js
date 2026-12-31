@@ -6,7 +6,7 @@ import { checkSafety, safetyResponse } from "../_shared/safety.js";
 import { homePrintOnlyPayload, homePrintOnlyResponse } from "../_shared/parts-catalog.js";
 import { notifyLater } from "../_shared/notify.js";
 import { captureLocation, dispatchJobsLater, finalizeDraft, makerPageUrl, verifyDraftToken } from "../_shared/jobs.js";
-import { cleanPrinterIds, printerById, printerLabel, requestNeeds } from "../_shared/printers.js";
+import { cleanPrinterIds, printerById, printerLabel, requestNeeds, cleanMesh } from "../_shared/printers.js";
 import { priceEstimate } from "../_shared/estimate.js";
 import { statusToken } from "../_shared/status-link.js";
 import { validateLearnedVector, knownPart, plausibleForPart, saveLearnedVector } from "../_shared/learned.js";
@@ -719,6 +719,11 @@ async function handleIntake(context, state) {
       payload.max_pay_currency = maxCur.value;
     }
     if (photo.value) payload.photo = photo.value;
+    if (data.mesh != null) {
+      const mesh = cleanMesh(data.mesh);
+      if (!mesh) return json({ ok: false, error: "The 3D file measurements are not valid. Choose the file again and retry." }, 400);
+      payload.mesh = mesh;
+    }
   }
 
   if (!env.DB) return json({ ok: false, error: "Intake storage unavailable." }, 503);
@@ -843,7 +848,7 @@ async function handleIntake(context, state) {
           const tok = await statusToken(env, id);
           if (tok) extra.status_url = "/status?r=" + encodeURIComponent(id) + "&t=" + tok;
           const needs = requestNeeds(payload);
-          extra.estimate = priceEstimate({ slug: payload.chosen_part, size: needs.size, material: needs.material, quantity: payload.quantity });
+          extra.estimate = priceEstimate({ slug: payload.chosen_part, size: needs.size, meshGrams: needs.meshGrams, material: needs.material, quantity: payload.quantity });
         }
         return json({
           ok: false,
@@ -864,7 +869,7 @@ async function handleIntake(context, state) {
         const tok = await statusToken(env, id);
         if (tok) res.status_url = "/status?r=" + encodeURIComponent(id) + "&t=" + tok;
         const needs = requestNeeds(payload);
-        res.estimate = priceEstimate({ slug: payload.chosen_part, size: needs.size, material: needs.material, quantity: payload.quantity });
+        res.estimate = priceEstimate({ slug: payload.chosen_part, size: needs.size, meshGrams: needs.meshGrams, material: needs.material, quantity: payload.quantity });
       }
       if (fileInfo) res.file = { stored: fileInfo.stored === "r2", sha256: fileInfo.sha256 };
       return json(res, 201);

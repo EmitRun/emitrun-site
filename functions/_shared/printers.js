@@ -1038,11 +1038,23 @@ export function makerCanMake(makerPayload, request) {
   });
 }
 
+// Browser-measured mesh data supplied with a buyer's request. Client data is validated, not trusted as exact.
+export function cleanMesh(m) {
+  if (!m || typeof m !== "object" || Array.isArray(m)) return null;
+  const num = (v, max) => typeof v === "number" && Number.isFinite(v) && v >= 0 && v <= max;
+  if (!["STL", "3MF", "OBJ"].includes(m.format)) return null;
+  if (!Array.isArray(m.size_mm) || m.size_mm.length !== 3 || !m.size_mm.every((v) => num(v, 1000000))) return null;
+  if (!m.size_mm.some((v) => v > 0) || !num(m.volume_cm3, 1e12) || !num(m.grams, 1e12) || typeof m.watertight !== "boolean") return null;
+  return { format: m.format, size_mm: m.size_mm.slice(), volume_cm3: m.volume_cm3, grams: m.grams, watertight: m.watertight, source: "browser" };
+}
+
 export function requestNeeds(payload) {
   const p = payload || {};
+  const mesh = cleanMesh(p.mesh);
   return {
-    size: parseSize(p.measurements_mm) || parseSize(p.file_details) || parseSize(p.project),
-    material: parseMaterial(p.material, p.file_details, p.project, p.part_description, p.photo_description)
+    size: mesh ? mesh.size_mm.slice().sort((a, b) => a - b) : parseSize(p.measurements_mm) || parseSize(p.file_details) || parseSize(p.project),
+    material: parseMaterial(p.material, p.file_details, p.project, p.part_description, p.photo_description),
+    ...(mesh ? { meshGrams: mesh.grams } : {})
   };
 }
 

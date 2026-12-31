@@ -50,3 +50,17 @@ Material is only known when the request text names one (for example "PETG"). Oth
 Even a very small single part costs $8.75 before material and machine time (15 min at $27/h plus the $2 fee), because every requested job includes hands-on setup and packing.
 
 The estimate is not a quote. No payment is taken anywhere.
+
+## Uploaded STL and 3MF files
+
+The buyer browser measures the mesh before submission without uploading it for the check. Coordinates are millimetres, except 3MF files that declare another unit.
+
+- Volume V (mm³) is the absolute sum of signed tetrahedra formed by the mesh triangles; surface area A is the sum of triangle areas.
+- Wall and surface shell S = min(V, A × 0.8 mm), approximating two 0.4 mm walls.
+- Printed volume = S + 20% × (V − S).
+- Estimated grams = printed volume / 1000 × 1.24 g/cm³ for PLA. Supports, brim and purge material are not included.
+- The price uses the same formula above with these grams instead of the bounding-box estimate. The displayed upload price is for one part; the submitted request applies its quantity.
+- A printer fits when the three dimensions, sorted from smallest to largest, each fit within that printer's sorted build dimensions (the part may be rotated). Printers without known build dimensions are not counted.
+- Warnings: an open, inconsistent or unreadable mesh; no fitting printer; a tiny STL (largest dimension under 10 mm, possibly inches); or a huge part (over 1000 mm or over 1000 g). Open-mesh volume and weight may be inaccurate.
+
+The validated browser measurements are sent with the request. Maker matching uses the measured size, and stored estimates use the measured grams.
