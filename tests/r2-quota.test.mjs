@@ -288,7 +288,7 @@ await test("private Standard storage and ledger recording", async () => {
   const before = Date.now();
   const r = await upload(env);
   assert.equal(r.status, 201);
-  assert.deepEqual(Object.keys(r.json).sort(), ["file", "id", "ok"]);
+  assert.deepEqual(Object.keys(r.json).sort().filter((k) => k !== "estimate" && k !== "status_url"), ["file", "id", "ok"]);
   assert.deepEqual(Object.keys(r.json.file).sort(), ["sha256", "stored"]);
   const [key, obj] = Array.from(env.FILES.objects.entries())[0];
   assert.equal(obj.opts.storageClass, "Standard");

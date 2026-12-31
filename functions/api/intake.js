@@ -5,6 +5,9 @@ import { verifyUploadTurnstile } from "../_shared/turnstile.js";
 import { checkSafety, safetyResponse } from "../_shared/safety.js";
 import { notifyLater } from "../_shared/notify.js";
 import { dispatchJobsLater } from "../_shared/jobs.js";
+import { cleanPrinterIds, printerById, printerLabel, requestNeeds } from "../_shared/printers.js";
+import { priceEstimate } from "../_shared/estimate.js";
+import { statusToken } from "../_shared/status-link.js";
 import { validateLearnedVector, knownPart, plausibleForPart, saveLearnedVector } from "../_shared/learned.js";
 
 const MAX_BYTES = 12 * 1024; // includes room for the carried photo fingerprint (about 2 KB)
@@ -319,6 +322,9 @@ function plainFormBody(form) {
       if (value !== undefined) data[key] = value;
     }
     if (role === "maker") {
+      const printers = form.getAll("printers");
+      if (printers.some((c) => typeof c !== "string")) return invalid;
+      data.printers = printers;
       const categories = form.getAll("categories");
       if (categories.some((c) => typeof c !== "string")) return invalid;
       data.categories = categories;
@@ -601,10 +607,13 @@ async function handleIntake(context, state) {
     const cats = Array.isArray(data.categories) ? data.categories.filter((c) => MAKER_CATEGORIES.includes(c)) : [];
     const unique = Array.from(new Set(cats));
     if (!unique.length) return json({ ok: false, error: "Pick at least one machine category." }, 400);
-    const models = clean(data.models, 200);
-    if (!models) return json({ ok: false, error: "Machine model(s) are required." }, 400);
+    const printers = cleanPrinterIds(data.printers);
+    let models = clean(data.models, 200);
+    if (!models && printers.length) models = printers.map((id) => printerLabel(printerById(id))).join(", ").slice(0, 200);
+    if (!models) return json({ ok: false, error: "Pick your printer(s), or type the model under Other." }, 400);
     payload.categories = unique;
     payload.models = models;
+    if (printers.length) payload.printers = printers;
     payload.materials = clean(data.materials, 200);
     payload.region = region;
     payload.hourly_rate = clean(data.hourly_rate, 40);
@@ -781,16 +790,30 @@ async function handleIntake(context, state) {
       notifyLater(context, { id, role, createdAt, payload, area: region, contact });
       if (role === "buyer") dispatchJobsLater(context, { id, payload, area: region, contact, photo: upload && upload.photo ? { bytes: upload.photo.bytes, ext: upload.photo.ext } : null });
       if (uploadPaused) {
+        const extra = {};
+        if (role === "buyer") {
+          const tok = await statusToken(env, id);
+          if (tok) extra.status_url = "/status?r=" + encodeURIComponent(id) + "&t=" + tok;
+          const needs = requestNeeds(payload);
+          extra.estimate = priceEstimate({ slug: payload.chosen_part, size: needs.size, material: needs.material });
+        }
         return json({
           ok: false,
           saved: true,
           id,
+          ...extra,
           error: uploadUnverified ? UPLOAD_UNVERIFIED : UPLOADS_PAUSED,
           ...(uploadUnverified ? { code: "upload_verification_failed" } : {}),
           file: { stored: false, sha256: fileInfo.sha256 }
         }, 503);
       }
       const res = { ok: true, id };
+      if (role === "buyer") {
+        const tok = await statusToken(env, id);
+        if (tok) res.status_url = "/status?r=" + encodeURIComponent(id) + "&t=" + tok;
+        const needs = requestNeeds(payload);
+        res.estimate = priceEstimate({ slug: payload.chosen_part, size: needs.size, material: needs.material });
+      }
       if (fileInfo) res.file = { stored: fileInfo.stored === "r2", sha256: fileInfo.sha256 };
       return json(res, 201);
     } catch (e) {

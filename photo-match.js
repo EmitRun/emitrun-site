@@ -186,6 +186,7 @@
       b.type = "button";
       b.addEventListener("click", function () { finalStep(m, i); });
       card.appendChild(b);
+      if (window.EmitRunEstimate) { var ep = el("div", null, ""); ep.innerHTML = window.EmitRunEstimate.html(m.slug); card.appendChild(ep.firstChild); }
       cards.appendChild(card);
     });
     if (list.length) results.appendChild(cards);
@@ -297,6 +298,7 @@
     var tsDiv = el("div");
     tsDiv.id = "pmReqTurnstile";
     form.appendChild(tsDiv);
+    if (window.EmitRunEstimate) { var estBox = el("div", null, ""); estBox.innerHTML = window.EmitRunEstimate.html(match && match.slug); form.appendChild(estBox.firstChild); }
     var submit = el("button", "btn-primary pm-submit", "Request a nearby maker");
     submit.type = "submit";
     form.appendChild(submit);
@@ -364,6 +366,16 @@
         done.appendChild(el("p", null, "We've emailed you a confirmation."));
         if (b.saved === true && b.file && b.file.stored === false) done.appendChild(el("p", "pm-hint", "Your request was saved, but the photo could not be stored this time."));
         done.appendChild(el("p", "pm-hint", "Unpaid early-access pilot: nothing is ordered and nothing is charged."));
+        if (b.status_url && window.EmitRunLiveStatus) {
+          try {
+            var su = new URL(b.status_url, location.origin);
+            var live = el("div", null, "");
+            live.dataset.ref = su.searchParams.get("r") || "";
+            live.dataset.token = su.searchParams.get("t") || "";
+            done.appendChild(live);
+            window.EmitRunLiveStatus.mount(live);
+          } catch (e) {}
+        }
         results.appendChild(done);
         done.scrollIntoView({ block: "nearest", behavior: "smooth" });
       }).catch(function () {

@@ -1,0 +1,35 @@
+/* Live status screen and printer picker. Uses theme variables so dark (default) and light mode both work. */
+.job-live{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:18px 12px;margin:14px 0;border:1px solid var(--border, #2a2a3a);border-radius:14px;background:var(--card, transparent)}
+.jl-radar{position:relative;width:180px;height:180px;border-radius:50%;overflow:hidden;border:1px solid var(--border, #2a2a3a);background:radial-gradient(circle, rgba(80,140,255,.10), transparent 70%)}
+.jl-ring{position:absolute;inset:0;margin:auto;border:1px solid rgba(90,150,255,.45);border-radius:50%;animation:jl-pulse 2.4s ease-out infinite}
+.jl-ring2{animation-delay:.8s}.jl-ring3{animation-delay:1.6s}
+.jl-sweep{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg, rgba(90,150,255,.35), transparent 25%);animation:jl-spin 3s linear infinite}
+.jl-dot{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:#5a96ff}
+.jl-printer-wrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.jl-printer-wrap[hidden]{display:none}
+.jl-printer rect{fill:#5a96ff}.jl-printer .jl-part{fill:#3ecf8e}.jl-printer .jl-led{fill:#3ecf8e}
+.jl-claimed .jl-ring,.jl-claimed .jl-sweep,.jl-claimed .jl-dot{display:none}
+.jl-claimed .jl-printer-wrap{animation:jl-pop .5s ease-out}
+.jl-stopped .jl-sweep{animation:none;opacity:.3}
+.jl-title{margin:4px 0 0;font-size:1.15rem}
+.jl-sub,.jl-ref{margin:0;opacity:.85;font-size:.95rem}
+.jl-est{margin:0;font-size:1rem}
+.jl-est-label{display:block;font-size:.85rem;opacity:.8}
+.jl-sound{min-height:40px}
+@keyframes jl-pulse{0%{transform:scale(.15);opacity:.9}100%{transform:scale(1);opacity:0}}
+@keyframes jl-spin{to{transform:rotate(360deg)}}
+@keyframes jl-pop{0%{transform:scale(.4);opacity:0}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion: reduce){.jl-ring,.jl-sweep,.jl-claimed .jl-printer-wrap{animation:none}}
+.printer-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.printer-tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 6px;border:1px solid var(--border, #2a2a3a);border-radius:10px;cursor:pointer;text-align:center;min-height:44px}
+.printer-tile input{position:absolute;opacity:0;width:1px;height:1px}
+.printer-tile:has(input:checked){border-color:#5a96ff;box-shadow:0 0 0 2px rgba(90,150,255,.35)}
+.printer-tile:has(input:focus-visible){outline:2px solid #5a96ff;outline-offset:2px}
+.printer-tile svg{width:40px;height:40px}
+.printer-tile svg rect{fill:currentColor;opacity:.85}
+.printer-tile svg .pt-part{fill:#3ecf8e;opacity:1}
+.printer-tile .pt-brand{font-size:.75rem;opacity:.75}
+.printer-tile .pt-model{font-weight:600;font-size:.9rem}
+.printer-tile .pt-kind{font-size:.7rem;opacity:.7}
+.pm-estimate,.buyer-estimate{font-size:.9rem;margin:6px 0}
+.pm-estimate small,.buyer-estimate small{display:block;opacity:.8}

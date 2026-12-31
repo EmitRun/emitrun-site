@@ -1405,8 +1405,9 @@
       if (fs) fs.classList.toggle("fieldset-invalid", !cats.length);
       if (!cats.length) errors.push(fs);
       var models = val(form, "models");
-      setFieldError($("makerModels"), $("errMakerModels"), models ? "" : "Tell us which machine model(s) you run.");
-      if (!models) errors.push($("makerModels"));
+      var picked = Array.prototype.slice.call(form.querySelectorAll('input[name="printers"]:checked')).map(function (c) { return c.value; });
+      setFieldError($("makerModels"), $("errMakerModels"), models || picked.length ? "" : "Tap your printer(s), or type the model under Other.");
+      if (!models && !picked.length) errors.push($("makerModels"));
       var region = val(form, "region");
       setFieldError($("makerRegion"), $("errMakerRegion"), region ? "" : "Add your city or postal area.");
       if (!region) errors.push($("makerRegion"));
@@ -1424,6 +1425,7 @@
       payload = {
         categories: cats,
         models: models,
+        printers: picked,
         materials: val(form, "materials"),
         region: region,
         hourly_rate: val(form, "hourly_rate"),
@@ -1606,6 +1608,7 @@
           intakeConfirm.classList.remove("hidden");
           intakeConfirm.dataset.role = role;
           intakeConfirm.focus({ preventScroll: true });
+          showBuyerLiveStatus(role, res.body);
           form.reset();
           if (role === "buyer") { clearBuyerPhoto(); clearBuyerCad(); }
           status.textContent = "";
@@ -2044,6 +2047,39 @@
   if (canvas) requestAnimationFrame(renderFrame);
 
   window.EmitRun = { dfmAnalyzeMesh: dfmAnalyzeMesh, fitsBed: fitsBed, buildJobCard: buildJobCard, lastDfm: function () { return lastDfm; }, parseStl: parseStl, parseZipEntries: parseZipEntries, buildPlan: buildPlan, samples: SAMPLES, analyze: analyze, viewer: function () { return dropViewer; }, repairCurrentMesh: runInBrowserRepair, meshSession: function () { return meshSession; } };
+  /* Buyer request: show the live "Searching nearby makers" screen and the non-binding estimate. */
+  function showBuyerLiveStatus(role, body) {
+    var host = document.getElementById("confirmLive");
+    if (!host) {
+      host = document.createElement("div");
+      host.id = "confirmLive";
+      var ref = $("confirmId");
+      if (ref && ref.parentNode) ref.parentNode.parentNode.insertBefore(host, ref.parentNode.nextSibling);
+    }
+    host.innerHTML = "";
+    if (role !== "buyer" || !body) return;
+    if (body.estimate && body.estimate.text) {
+      var p = document.createElement("p");
+      p.className = "buyer-estimate";
+      var s = document.createElement("strong");
+      s.textContent = body.estimate.text;
+      var small = document.createElement("small");
+      small.textContent = body.estimate.label || "";
+      p.appendChild(s); p.appendChild(small);
+      host.appendChild(p);
+    }
+    if (body.status_url && window.EmitRunLiveStatus) {
+      try {
+        var u = new URL(body.status_url, location.origin);
+        var live = document.createElement("div");
+        live.dataset.ref = u.searchParams.get("r") || "";
+        live.dataset.token = u.searchParams.get("t") || "";
+        host.appendChild(live);
+        window.EmitRunLiveStatus.mount(live);
+      } catch (e) {}
+    }
+  }
+
 })();
 
 /* Links inside the pilot-terms label open the terms without toggling the checkbox. */

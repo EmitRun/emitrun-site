@@ -3,6 +3,7 @@
 import { isEmail, sendMail } from "./notify.js";
 import { checkSafety } from "./safety.js";
 import { PARTS, partUrl } from "./parts-catalog.js";
+import { makerCanMake, requestNeeds } from "./printers.js";
 
 export const JOB_LIMITS = Object.freeze({ makersPerRequest: 5, perMakerDaily: 5, globalDaily: 20, claimDays: 14 });
 const SITE = "https://emitrun.com";
@@ -193,15 +194,19 @@ export async function dispatchJobs(env, { id, payload, area, contact, photo }) {
     if (!parseArea(area).prefix) return sent;
     const db = env.DB;
     const makers = (await db.prepare(
-      "SELECT s.id, s.contact, s.region FROM submissions s WHERE s.role = 'maker' " +
+      "SELECT s.id, s.contact, s.region, s.payload_json FROM submissions s WHERE s.role = 'maker' " +
       "AND NOT EXISTS (SELECT 1 FROM job_optout o WHERE o.maker_id = s.id) ORDER BY s.created_at ASC LIMIT 500"
     ).bind().all()).results || [];
     const day = new Date().toISOString().slice(0, 10);
     const buyerEmail = isEmail(contact) ? contact.trim().toLowerCase() : "";
     const seen = new Set();
+    const needs = requestNeeds(payload);
     for (const m of makers) {
       if (sent.length >= JOB_LIMITS.makersPerRequest) break;
       if (!isEmail(m.contact) || !areasMatch(area, m.region)) continue;
+      let mp = {};
+      try { mp = JSON.parse(m.payload_json || "{}"); } catch (e) {}
+      if (!makerCanMake(mp, needs)) continue;
       const email = m.contact.trim().toLowerCase();
       if (email === buyerEmail || seen.has(email)) continue;
       seen.add(email);
