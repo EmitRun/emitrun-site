@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>EmitRun — Local Manufacturing, Dispatched by Your AI Agent</title>
-<meta name="description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Invite-only pilot, opening city by city." />
+<meta name="description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. US pilot. Nearby makers are alerted automatically; pay the maker directly." />
 <meta name="color-scheme" content="dark light" />
 <meta name="theme-color" content="#06060E" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261230-20" />
@@ -18,7 +18,7 @@
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="EmitRun for AI agents" />
 <link rel="service-desc" type="application/openapi+json" href="/openapi.json" />
 <meta property="og:title" content="EmitRun — Local Manufacturing, Dispatched by Your AI Agent" />
-<meta property="og:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Invite-only pilot, opening city by city." />
+<meta property="og:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. US pilot. Nearby makers are alerted automatically; pay the maker directly." />
 <meta property="og:url" content="https://emitrun.com/" />
 <meta property="og:type" content="website" />
 <meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
@@ -26,9 +26,9 @@
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="EmitRun — Local Manufacturing, Dispatched by Your AI Agent" />
-<meta name="twitter:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Invite-only pilot, opening city by city." />
+<meta name="twitter:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. US pilot. Nearby makers are alerted automatically; pay the maker directly." />
 <meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
-<link rel="stylesheet" href="/styles.css?v=20261231-unified" />
+<link rel="stylesheet" href="/styles.css?v=20261231-steps" />
 <script src="/theme.js?v=20261230-23"></script>
 <script type="application/ld+json">
 {
@@ -39,7 +39,7 @@
       "@id": "https://emitrun.com/#organization",
       "name": "EmitRun",
       "url": "https://emitrun.com/",
-      "description": "EmitRun is a global, invite-only pilot network for local, on-demand manufacturing. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
+      "description": "EmitRun is a US pilot network for local, on-demand manufacturing. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
       "logo": {
         "@type": "ImageObject",
         "url": "https://emitrun.com/apple-touch-icon.png",
@@ -56,7 +56,7 @@
       "@id": "https://emitrun.com/#website",
       "name": "EmitRun",
       "url": "https://emitrun.com/",
-      "description": "EmitRun is a global, invite-only pilot network for local, on-demand manufacturing. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
+      "description": "EmitRun is a US pilot network for local, on-demand manufacturing. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
       "inLanguage": "en",
       "publisher": {
         "@id": "https://emitrun.com/#organization"
@@ -105,7 +105,7 @@
 
 <main>
   <section class="hero photo-match" id="photoMatch" aria-labelledby="heroTitle">
-    <p class="hero-kicker">Invite-only early access · jobs are paid to the maker directly · EmitRun only matches</p>
+    <p class="hero-kicker">US pilot · jobs are paid to the maker directly · EmitRun only matches</p>
     <h1 id="heroTitle">Broken? Snap it. Get the part made nearby.</h1>
     <div class="hero-snap">
       <p class="hero-snap-prompt" id="heroSnapPrompt" hidden>Take a photo of the broken part or upload one from your phone.</p>
@@ -146,7 +146,7 @@
     <div class="hero-cta hero-maker-row">
       <a class="btn-ghost hero-maker-btn" href="#intake" data-intake-tab="maker">Join as a maker</a>
     </div>
-    <p class="pay-note">At launch: pay with card (via Stripe), Apple Pay, Google Pay, or PayPal. This pilot does not take payment.</p>
+    <p class="pay-note">You pay the maker directly at pickup or delivery. EmitRun does not take payment.</p>
   </section>
 
   <section class="section" id="bits-to-atoms">
@@ -154,29 +154,30 @@
       <p class="eyebrow">How it works</p>
       <h2>One flow: file in, price upfront, printed near you</h2>
     </div>
-    <div class="storyboard storyboard-4">
-      <article class="story-card">
-        <div class="story-num">01</div>
-        <h3>File, photo, or part number</h3>
-        <p>Drop STL, 3MF or STEP (one file, up to 25 MB per file), or send a photo or manufacturer part number.</p>
-      </article>
-      <article class="story-card">
-        <div class="story-num">02</div>
-        <h3>Full price upfront</h3>
-        <p>See the instant price before any order. This pilot does not charge yet.</p>
-      </article>
-      <article class="story-card">
-        <div class="story-num">03</div>
-        <h3>Printed near you</h3>
-        <p>Matched in your city once a local maker confirms. Hours show only then.</p>
-      </article>
-      <article class="story-card">
-        <div class="story-num">04</div>
-        <h3>Pickup or delivery</h3>
-        <p>Choose local pickup or nearby delivery after the maker confirms.</p>
-      </article>
-    </div>
-    <p class="trust-line">Trust design: two-way ratings for buyers and makers, plus photo-quorum checks. Ratings are not live yet.</p>
+    <ol class="how-steps" aria-label="How EmitRun works">
+      <li class="how-step">
+        <span class="how-icon" aria-hidden="true">📷</span>
+        <div class="how-text"><h3>Snap it</h3><p>Photo, voice, text or 3D file.</p></div>
+      </li>
+      <li class="how-step how-step-link">
+        <a class="how-link" href="#quote" aria-label="Fix the mesh: optional auto-repair for holes. Go to the 3D file panel.">
+        <span class="how-icon" aria-hidden="true">🧩</span>
+        <div class="how-text"><h3>Fix the mesh</h3><p>Optional auto-repair for holes.</p></div>
+        </a>
+      </li>
+      <li class="how-step">
+        <span class="how-icon" aria-hidden="true">💲</span>
+        <div class="how-text"><h3>See the price</h3><p>Get an instant estimate.</p></div>
+      </li>
+      <li class="how-step">
+        <span class="how-icon" aria-hidden="true">🛠</span>
+        <div class="how-text"><h3>Made nearby</h3><p>The first nearby maker claims it.</p></div>
+      </li>
+      <li class="how-step">
+        <span class="how-icon" aria-hidden="true">🤝</span>
+        <div class="how-text"><h3>Pay at pickup</h3><p>You pay the maker directly.</p></div>
+      </li>
+    </ol>
     <div class="section-cta dual-cta">
       <a class="btn-primary" href="#quote">Get an instant quote</a>
       <a class="btn-ghost" href="#intake" data-intake-tab="maker">Join as a maker</a>
@@ -397,7 +398,7 @@
   </section>
 
   <section class="hero photo-match maker-snap" id="makerSnap" aria-labelledby="makerSnapTitle">
-    <p class="hero-kicker">For makers · invite-only early access</p>
+    <p class="hero-kicker">For makers · US pilot</p>
     <h2 class="maker-snap-title" id="makerSnapTitle">Got a 3D printer? Snap it. Earn from jobs nearby.</h2>
     <div class="hero-snap">
       <div class="hero-photo-buttons">
@@ -418,9 +419,9 @@
   <section class="section intake" id="intake">
     <span id="join" class="anchor-alias" aria-hidden="true"></span>
     <div class="section-head">
-      <p class="eyebrow">Invite-only early access</p>
+      <p class="eyebrow">US pilot</p>
       <h2>Join the first EmitRun runs</h2>
-      <p class="intake-lead">Register a machine, or request a free pilot quote. Your city or postal area helps us open city by city. Unpaid — live paid routing is not open yet.</p>
+      <p class="intake-lead">Join as a maker or request a part. Nearby makers are alerted automatically, and the buyer pays the maker directly.</p>
     </div>
 
     <div class="intake-card">
@@ -694,7 +695,7 @@
           <p class="field-err" id="errBuyerTerms" hidden></p>
         </div>
 
-        <p class="trust-line field-full">Material and fit noted per part. Free reprint if it doesn't fit. Not for safety-critical parts (brakes, gas, electrical safety, medical, etc.). Unpaid invite-only pilot — no live checkout.</p>
+        <p class="trust-line field-full">Material and fit noted per part. Free reprint if it doesn't fit. Not for safety-critical parts (brakes, gas, electrical safety, medical, etc.). US pilot — you pay the maker directly; EmitRun does not take payment.</p>
 
         <div class="hp" hidden aria-hidden="true">
           <label for="buyerWebsite">Website</label>
@@ -746,7 +747,7 @@
   <div>
     <strong>EmitRun</strong>
     <p>Global marketplace for nearby home 3D printers and print farms. Opening city by city wherever makers join.</p>
-    <p class="footer-notice"><strong>Invite-only pilot notice:</strong> EmitRun is an early-stage experimental pilot. Quotes and payouts are non-binding estimates; no orders or payments are processed yet. Hours appear only after a local maker confirms availability. At launch, buyers will be able to pay with card (via Stripe), Apple Pay, Google Pay, or PayPal. Form submissions are unpaid expressions of interest only. See the <a href="/terms">Early-Access Pilot Terms</a> and <a href="/privacy">Privacy Notice</a>.</p>
+    <p class="footer-notice"><strong>US pilot notice:</strong> EmitRun is an early-stage experimental pilot. Quotes are non-binding estimates, and a request is not a confirmed order. Nearby makers are alerted automatically. The maker confirms the final price, and the buyer pays the maker directly. EmitRun does not take payment. Hours appear only after a local maker confirms availability. See the <a href="/terms">Early-Access Pilot Terms</a> and <a href="/privacy">Privacy Notice</a>.</p>
   </div>
   <div class="footer-links">
     <a href="#stage">Print demo</a>
