@@ -115,7 +115,7 @@ export function inferContext(part, product) {
     confidence = Math.min(confidence, 0.48);
   }
   const vision = Number(product && product.confidence);
-  if (Number.isFinite(vision) && vision > 0 && vision < 0.55) confidence = Math.min(confidence, 0.52);
+  if (!hits.length && Number.isFinite(vision) && vision > 0 && vision < 0.55) confidence = Math.min(confidence, 0.52);
   return {
     inferred_conditions: conditions,
     inference_source: source,

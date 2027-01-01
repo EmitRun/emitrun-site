@@ -28,6 +28,8 @@ test("dishwasher wheel recommends PETG or ASA without user input", () => {
   assert.ok(rec.inferred_conditions.some((c) => /65-75/.test(c.condition)));
   assert.match(rec.inference_source, /inferred from:/);
   assert.ok(rec.confidence >= 0.6);
+  const advised = applyMaterialAdvice({ label: "rack wheel", route: "needs_designer", printable: true }, { name: "dishwasher rack", confidence: 0.5 });
+  assert.equal(advised.change_prompt, "");
 });
 
 test("car dashboard clip recommends ASA", () => {

@@ -109,6 +109,10 @@
         if (mat) mat.textContent = "Material: " + part.material;
         var est = item.querySelector(".sp-estimate");
         if (est && part.estimate) est.textContent = part.estimate.text + " · Estimate, not a quote";
+        var reason = item.querySelector(".sp-reason");
+        if (reason && d.material_recommendation && d.material_recommendation.reason && d.material === part.material) {
+          reason.textContent = "Changed to " + part.material + ". Guidance, not a guarantee.";
+        }
       }
       refreshKit(wrap);
     }).catch(function () {});
@@ -192,7 +196,7 @@
       if (p.material && p.printable) {
         li.appendChild(el("p", "sp-material", "Material: " + p.material));
         if (p.material_recommendation && p.material_recommendation.reason) {
-          li.appendChild(el("p", "photo-match-note", p.material_recommendation.reason));
+          li.appendChild(el("p", "photo-match-note sp-reason", p.material_recommendation.reason));
         }
         if (p.material_recommendation && p.material_recommendation.inference_source) {
           li.appendChild(el("p", "photo-match-note", p.material_recommendation.inference_source));
@@ -210,7 +214,15 @@
           if (name === p.material) opt.selected = true;
           sel.appendChild(opt);
         });
-        sel.addEventListener("change", function () { applyChoice(wrap, p, sel.value); });
+        sel.addEventListener("change", function () {
+          p.material = sel.value;
+          var mat = li.querySelector(".sp-material");
+          if (mat) mat.textContent = "Material: " + p.material;
+          var reason = li.querySelector(".sp-reason");
+          if (reason) reason.textContent = "Changed to " + p.material + ". Guidance, not a guarantee.";
+          refreshKit(wrap);
+          applyChoice(wrap, p, sel.value);
+        });
         change.appendChild(sel);
         li.appendChild(change);
       }
