@@ -34,7 +34,7 @@ test("MCP discovery files and descriptions agree with the invite-only worldwide 
   assert.deepEqual([...discovery.tools].sort(), tools.map(t => t.name).sort());
   const texts = [init.instructions, tools.find(t => t.name === "request_part").description, read("llms.txt"), read("README.md"), read(".well-known/mcp.json")];
   for (const t of texts) {
-    assert.ok(/invite-only/i.test(t));
+    assert.ok(/Early access pilot/.test(t));
     assert.ok(/nearby makers are alerted automatically/i.test(t));
     assert.ok(!/US pilot/i.test(t));
     assert.ok(!/pay the maker directly/i.test(t));

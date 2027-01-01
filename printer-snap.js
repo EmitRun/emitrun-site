@@ -264,7 +264,7 @@
     var fit = el("p", "pv-note");
     fit.hidden = true;
     details.appendChild(fit);
-    var compare = el("p", "pv-note", "The 183 × 119 × 31 mm drawer is too large for this printer.");
+    var compare = el("p", "pv-note", "");
     compare.hidden = true;
     details.appendChild(compare);
     var ok = el("div", "printer-actions pv-actions");
@@ -274,10 +274,12 @@
     card.appendChild(details);
     results.appendChild(card);
     if (hasBuild && window.EmitRunPrinterVolume) window.EmitRunPrinterVolume.create(canvas, printer);
-    if (hasBuild) {
-      var b = printer.build.map(Number);
-      var drawerFits = 31.2 <= b[2] && ((182.8 <= b[0] && 119 <= b[1]) || (119 <= b[0] && 182.8 <= b[1]));
-      if (!drawerFits) { compare.hidden = false; scene.querySelector(".pv-credit").hidden = true; }
+    if (hasBuild && window.EmitRunPrinterVolume && window.EmitRunPrinterVolume.fitScale) {
+      var scale = window.EmitRunPrinterVolume.fitScale(window.EmitRunPrinterVolume.sample, printer.build);
+      if (scale < 0.999) {
+        compare.textContent = "The sample drawer is shown scaled down so it fits this printer.";
+        compare.hidden = false;
+      }
     }
     if (hasBuild) catalog().then(function (data) {
       var pct = catalogPercentage(data, printer);
@@ -544,6 +546,45 @@
   }
 
   bindPicker(document.getElementById("makerPickList"));
+  bindPicker(document.getElementById("makerIdlePick"));
+  bindPicker(document.getElementById("makerIdlePickMobile"));
+
+  var idleStarted = false;
+  function startIdle() {
+    if (idleStarted || !window.EmitRunPrinterVolume || !window.EmitRunPrinterVolume.createIdle) return;
+    var desktopIdle = document.getElementById("makerIdleCanvas");
+    var mobileIdle = document.getElementById("makerIdleCanvasMobile");
+    var mobileWrap = document.getElementById("makerIdleMobile");
+    if (desktopIdle) window.EmitRunPrinterVolume.createIdle(desktopIdle);
+    if (mobileIdle) window.EmitRunPrinterVolume.createIdle(mobileIdle);
+    idleStarted = true;
+    function syncMobileIdle() {
+      if (!mobileWrap) return;
+      var picked = results && results.childNodes.length > 0;
+      mobileWrap.hidden = picked;
+    }
+    syncMobileIdle();
+    if (results && window.MutationObserver) new MutationObserver(syncMobileIdle).observe(results, { childList: true });
+  }
+  var makerTab = document.getElementById("sideMaker");
+  function tapToSnap(canvas) {
+    if (!canvas) return;
+    var start = null;
+    canvas.addEventListener("pointerdown", function (e) { start = { x: e.clientX, y: e.clientY }; });
+    canvas.addEventListener("pointerup", function (e) {
+      if (!start) return;
+      var moved = Math.hypot(e.clientX - start.x, e.clientY - start.y);
+      start = null;
+      if (moved < 8) {
+        var input = document.getElementById("makerSnapInput");
+        if (input) input.click();
+      }
+    });
+  }
+  tapToSnap(document.getElementById("makerIdleCanvas"));
+  tapToSnap(document.getElementById("makerIdleCanvasMobile"));
+  if (makerTab) makerTab.addEventListener("click", startIdle);
+  if (location.search.indexOf("side=maker") >= 0 || /^#(maker|makersnap)$/i.test(location.hash)) startIdle();
 
   input.addEventListener("change", function () {
     var file = input.files && input.files[0];

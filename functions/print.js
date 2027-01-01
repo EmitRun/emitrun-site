@@ -27,7 +27,7 @@ const FOOTER = `<footer class="footer">
   <div>
     <strong>EmitRun</strong>
     <p>Local, on-demand manufacturing network. Early access.</p>
-    <p class="footer-notice"><strong>Early-Stage Pilot Notice:</strong> EmitRun is an invite-only, unpaid early-access pilot. All estimates are illustrative and non-binding; no orders or payments are processed yet.</p>
+    <p class="footer-notice"><strong>Early-Stage Pilot Notice:</strong> EmitRun is an Early access pilot. All estimates are illustrative and non-binding; no orders or payments are processed yet.</p>
   </div>
   <div class="footer-links">
     <a href="/">Home</a>
@@ -47,7 +47,7 @@ function layout(main) {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Get This Model Printed Nearby — EmitRun Local Manufacturing</title>
-<meta name="description" content="Get a public 3D model printed by a maker nearby through EmitRun local manufacturing. Invite-only, unpaid pilot." />
+<meta name="description" content="Get a public 3D model printed by a maker nearby through EmitRun local manufacturing. Early access pilot." />
 <meta name="robots" content="noindex, follow" />
 <meta name="color-scheme" content="dark light" />
 <meta name="theme-color" content="#06060E" />
@@ -135,7 +135,7 @@ function formPage(modelUrl, values = {}, error = "") {
     </label>
     <button class="btn-primary" type="submit">Send unpaid request</button>
   </form>
-  <p class="print-note">Invite-only, unpaid pilot: a request is an expression of interest only. Give only a city or postal area. See the <a href="/terms">pilot terms</a> and <a href="/privacy">privacy notice</a>.</p>
+  <p class="print-note">Early access pilot: a request is an expression of interest only. Give only a city or postal area. See the <a href="/terms">pilot terms</a> and <a href="/privacy">privacy notice</a>.</p>
   <div class="print-result" data-print-result hidden></div>`);
 }
 

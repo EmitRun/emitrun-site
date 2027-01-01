@@ -126,7 +126,7 @@ try {
         assert.ok(content.includes(ref));
         assert.ok(content.includes("hello@emitrun.com"));
         assert.ok(!content.includes("proton.me"));
-        assert.match(content, /invite-only, unpaid/);
+        assert.match(content, /Early access pilot/);
         assert.match(content, /Nothing has been ordered/);
         assert.ok(content.includes("https://emitrun.com/terms"));
       }

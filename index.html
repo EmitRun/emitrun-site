@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>EmitRun — Local Manufacturing, Dispatched by Your AI Agent</title>
-<meta name="description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Pilot: invite-only, opening to makers and buyers worldwide in waves. Nearby makers are alerted automatically." />
+<meta name="description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Early access pilot. Nearby makers are alerted automatically." />
 <meta name="color-scheme" content="dark light" />
 <meta name="theme-color" content="#06060E" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261230-20" />
@@ -18,7 +18,7 @@
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="EmitRun for AI agents" />
 <link rel="service-desc" type="application/openapi+json" href="/openapi.json" />
 <meta property="og:title" content="EmitRun — Local Manufacturing, Dispatched by Your AI Agent" />
-<meta property="og:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Pilot: invite-only, opening to makers and buyers worldwide in waves. Nearby makers are alerted automatically." />
+<meta property="og:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Early access pilot. Nearby makers are alerted automatically." />
 <meta property="og:url" content="https://emitrun.com/" />
 <meta property="og:type" content="website" />
 <meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
@@ -26,9 +26,9 @@
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="EmitRun — Local Manufacturing, Dispatched by Your AI Agent" />
-<meta name="twitter:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Pilot: invite-only, opening to makers and buyers worldwide in waves. Nearby makers are alerted automatically." />
+<meta name="twitter:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Early access pilot. Nearby makers are alerted automatically." />
 <meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
-<link rel="stylesheet" href="/styles.css?v=20270101-snapparts3" />
+<link rel="stylesheet" href="/styles.css?v=20270101-snapfix" />
 <script src="/theme.js?v=20261230-23"></script>
 <script type="application/ld+json">
 {
@@ -39,7 +39,7 @@
       "@id": "https://emitrun.com/#organization",
       "name": "EmitRun",
       "url": "https://emitrun.com/",
-      "description": "EmitRun is a global, invite-only network for local, on-demand manufacturing. Pilot: invite-only, opening to makers and buyers worldwide in waves. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
+      "description": "EmitRun is an Early access pilot network for local, on-demand manufacturing. Early access pilot. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
       "logo": {
         "@type": "ImageObject",
         "url": "https://emitrun.com/apple-touch-icon.png",
@@ -56,7 +56,7 @@
       "@id": "https://emitrun.com/#website",
       "name": "EmitRun",
       "url": "https://emitrun.com/",
-      "description": "EmitRun is a global, invite-only network for local, on-demand manufacturing. Pilot: invite-only, opening to makers and buyers worldwide in waves. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
+      "description": "EmitRun is an Early access pilot network for local, on-demand manufacturing. Early access pilot. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
       "inLanguage": "en",
       "publisher": {
         "@id": "https://emitrun.com/#organization"
@@ -81,7 +81,9 @@
 <link rel="stylesheet" href="/site-announcement.css?v=2" />
 <link rel="stylesheet" href="/job-status.css?v=3" />
 <link rel="stylesheet" href="/demo-kit.css?v=20270101-sim" />
-<link rel="stylesheet" href="/hero-switch.css?v=20270101-printer" />
+<link rel="stylesheet" href="/hero-switch.css?v=20270101-together" />
+<link rel="stylesheet" href="/fit-check.css?v=20270101-fit" />
+<link rel="stylesheet" href="/print-facts.css?v=20270101-facts2" />
 </head>
 <body>
 <a class="skip" href="#quote">Skip to quote</a>
@@ -112,7 +114,7 @@
       <button type="button" class="hero-side-tab" role="tab" id="sideMaker" aria-controls="makerSnap" aria-selected="false" tabindex="-1">Have a printer</button>
     </div>
     <div class="hero-panel" id="heroPartPanel" role="tabpanel" aria-labelledby="sidePart">
-    <p class="hero-kicker">Pilot: invite-only, opening to makers and buyers worldwide in waves.</p>
+    <p class="hero-kicker">Early access pilot</p>
     <h1 id="heroTitle">Broken? Snap it. <br class="hero-mobile-break">Get the part <br class="hero-mobile-break">made nearby.</h1>
     <div class="hero-snap">
       <p class="hero-snap-prompt" id="heroSnapPrompt" hidden>Take a photo of the broken part or upload one from your phone.</p>
@@ -146,10 +148,10 @@
     <noscript><p class="hero-describe"><a href="#intake-buyer" data-intake-tab="buyer">No JavaScript? Use the request form instead</a></p></noscript>
     <p class="photo-match-status" id="photoMatchStatus" role="status" aria-live="polite"></p>
     <div class="photo-match-results" id="photoMatchResults" aria-live="polite"></div>
-    <p class="pay-note">You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. During this invite-only pilot nothing is charged yet.</p>
+    <p class="pay-note">You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. Early access pilot. Nothing is charged yet.</p>
     </div>
     <div class="hero-panel maker-snap" id="makerSnap" role="tabpanel" aria-labelledby="sideMaker" hidden>
-    <p class="hero-kicker">Invite-only · for makers</p>
+    <p class="hero-kicker">Early access pilot</p>
     <h2 class="maker-snap-title" id="makerSnapTitle">Got a 3D printer? <br class="hero-mobile-break">Snap it. Earn from <br class="hero-mobile-break">jobs nearby.</h2>
     <div class="hero-snap">
       <div class="hero-photo-buttons">
@@ -162,10 +164,21 @@
       <a class="hero-text-link" id="makerPickList" href="/printers">Pick it from a list instead</a>
       <a class="hero-text-link" href="#intake-maker" data-intake-tab="maker">Join as a maker</a>
     </p>
-    <p class="pay-note maker-pay-note">The buyer sees the full price upfront. EmitRun takes a platform fee and the rest goes to you. During this invite-only pilot nothing is charged yet.</p>
+    <p class="pay-note maker-pay-note">The buyer sees the full price upfront. EmitRun takes a platform fee and the rest goes to you. Early access pilot. Nothing is charged yet.</p>
     <div id="makerSnapTurnstile"></div>
     <p class="photo-match-status" id="makerSnapStatus" role="status" aria-live="polite"></p>
     <div class="photo-match-results" id="makerSnapResults" aria-live="polite"></div>
+    <div class="maker-idle-mobile" id="makerIdleMobile" hidden>
+      <div class="pv-scene pv-idle-scene">
+        <canvas class="pv-canvas" id="makerIdleCanvasMobile" tabindex="0" role="img" aria-label="Example printer preview. Drag to spin, or tap to snap your printer."></canvas>
+      </div>
+      <p class="hero-visual-caption">Your printer</p>
+      <div class="pv-idle-actions maker-idle-actions">
+        <label class="photo-match-btn hero-snap-btn" for="makerSnapInput">&#128247; Snap your printer</label>
+        <a class="btn-ghost" id="makerIdlePickMobile" href="/printers">Pick from list</a>
+      </div>
+      <p class="hero-visual-credit">Example model · Drag to spin · tap to snap</p>
+    </div>
     </div>
     </div>
     <aside class="hero-visual" id="heroVisual" aria-label="Preview">
@@ -184,10 +197,15 @@
       <div class="hero-visual-result" id="heroVisualResult" hidden></div>
       <div class="hero-visual-maker" id="heroVisualMaker" hidden>
         <div class="hero-maker-idle" id="heroMakerIdle">
-        <div class="hero-scan" aria-hidden="true"><span></span><span></span><span></span><span></span><i></i>
-          <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 14h76v92H22zM22 34h76M52 34v18h16V34M56 52h8l-4 8zM36 78h48M36 90h48M60 64v-4"/></svg>
-        </div>
-        <p class="hero-visual-caption">Snap your printer. We match it to jobs nearby.</p>
+          <div class="pv-scene pv-idle-scene">
+            <canvas class="pv-canvas" id="makerIdleCanvas" tabindex="0" role="img" aria-label="Example printer preview. Drag to spin, or tap to snap your printer."></canvas>
+          </div>
+          <p class="hero-visual-caption">Your printer</p>
+          <div class="pv-idle-actions maker-idle-actions">
+            <label class="photo-match-btn hero-snap-btn" for="makerSnapInput">&#128247; Snap your printer</label>
+            <a class="btn-ghost" id="makerIdlePick" href="/printers">Pick from list</a>
+          </div>
+          <p class="hero-visual-credit">Example model · Drag to spin · tap to snap</p>
         </div>
       </div>
     </aside>
@@ -199,7 +217,7 @@
       <input type="email" id="photoMatchEmail" class="photo-match-email" maxlength="254" placeholder="Email me the matches (optional)" aria-label="Email me the matches (optional)" autocomplete="email" />
       <div id="photoMatchTurnstile"></div>
     </div>
-    <p class="hero-lead">Broken knob, clip, bracket, gear, or housing. Pickup or Delivery. Pilot: invite-only, opening to makers and buyers worldwide in waves.</p>
+    <p class="hero-lead">Broken knob, clip, bracket, gear, or housing. Pickup or Delivery. Early access pilot.</p>
   </div>
 
   <section class="section" id="bits-to-atoms">
@@ -240,7 +258,7 @@
     <span id="intake-maker" class="anchor-alias" aria-hidden="true"></span>
     <span id="intake-buyer" class="anchor-alias" aria-hidden="true"></span>
     <div class="section-head">
-      <p class="eyebrow">Pilot: invite-only, opening to makers and buyers worldwide in waves.</p>
+      <p class="eyebrow">Early access pilot</p>
       <h2>Join the first EmitRun runs</h2>
       <p class="intake-lead">Join as a maker or request a part. Nearby makers are alerted automatically, and the EmitRun team confirms the match. During the pilot nothing is charged yet.</p>
     </div>
@@ -265,7 +283,7 @@
           <ol>
             <li>You send this unpaid pilot form. Nothing is charged.</li>
             <li>Nearby buyer requests can alert you. The EmitRun team confirms the match during the pilot.</li>
-            <li>Paid jobs open later. Pilot: invite-only, opening to makers and buyers worldwide in waves.</li>
+            <li>Paid jobs open later. Early access pilot</li>
           </ol>
         </div>
         <fieldset class="field field-full">
@@ -288,9 +306,15 @@
         </fieldset>
 
         <div class="field">
+          <label for="makerCountry">Country <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="makerCountry" name="country" maxlength="2" placeholder="NL" required autocomplete="country" />
+          <p class="field-help">Two-letter country code, for example NL or US.</p>
+        </div>
+
+        <div class="field">
           <label for="makerRegion">City / postal area <span class="req" aria-hidden="true">*</span></label>
           <input type="text" id="makerRegion" name="region" maxlength="120" placeholder="Austin 78701 · Berlin 10115" required aria-describedby="makerRegionHelp errMakerRegion" autocomplete="postal-code" />
-          <p class="field-help" id="makerRegionHelp">Used to plan nearby matching. Please do not include a street address.</p>
+          <p class="field-help" id="makerRegionHelp">City or area only. Never a street address.</p>
           <p class="field-help" id="makerJobMailHelp">If you sign up with an email address, we email you when a buyer near you requests a part. Every job email has a &ldquo;Stop job emails&rdquo; link.</p>
           <p class="field-err" id="errMakerRegion" hidden></p>
         </div>
@@ -303,6 +327,37 @@
           </div>
           <p class="field-err" id="errMakerPickup" hidden></p>
         </fieldset>
+
+        <fieldset class="field field-full">
+          <legend>Delivery</legend>
+          <div class="pill-checks">
+            <label class="pill-check"><input type="checkbox" name="delivery" value="yes" /><span>I can deliver locally</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="makerNozzle">Nozzle (mm)</label>
+          <input type="text" id="makerNozzle" name="nozzle_mm" maxlength="8" placeholder="0.4" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label class="terms-check" for="makerEnclosed"><input type="checkbox" id="makerEnclosed" name="enclosed" value="true" /><span>Enclosed printer</span></label>
+        </div>
+        <div class="field">
+          <label for="makerTolerance">Declared tolerance (mm)</label>
+          <input type="text" id="makerTolerance" name="tolerance_mm" maxlength="8" placeholder="0.3" inputmode="decimal" />
+          <p class="field-help">Self-reported. EmitRun does not mark this as verified.</p>
+        </div>
+        <div class="field">
+          <label for="makerLead">Lead time (days)</label>
+          <input type="text" id="makerLead" name="lead_time_days" maxlength="4" placeholder="2" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label for="makerColours">Material colours in stock</label>
+          <input type="text" id="makerColours" name="material_colours" maxlength="120" placeholder="black, white, grey" />
+        </div>
+        <div class="field">
+          <label class="terms-check" for="makerAccepting"><input type="checkbox" id="makerAccepting" name="accepting_jobs" value="true" checked /><span>I am accepting jobs</span></label>
+        </div>
 
         <fieldset class="field field-full">
           <legend>Typical turnaround window <span class="req" aria-hidden="true">*</span></legend>
@@ -391,11 +446,11 @@
           <ol>
             <li>You send this unpaid pilot request. Nothing is charged.</li>
             <li>Nearby makers are alerted, and the EmitRun team confirms the match.</li>
-            <li>You see the full price upfront when a maker can take it. Pilot: invite-only, opening to makers and buyers worldwide in waves.</li>
+            <li>You see the full price upfront when a maker can take it. Early access pilot</li>
           </ol>
         </div>
         <p class="intake-value field-full">Two ways in: upload a ready-made 3D file or paste a link, or send a photo or part number. We check whether a maker nearby can make it. This is not automatic photo-to-3D.</p>
-        <p class="intake-eoi field-full"><strong>Invite-only pilot.</strong> A request is not a binding order. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the independent maker. Card via Stripe, Apple Pay, Google Pay and PayPal open at launch; during the pilot nothing is charged yet. Some parts are never accepted — see the <a href="/terms#prohibited">Prohibited &amp; Excluded Parts</a> list.</p>
+        <p class="intake-eoi field-full"><strong>Early access pilot.</strong> A request is not a binding order. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the independent maker. Card via Stripe, Apple Pay, Google Pay and PayPal open at launch; during the pilot nothing is charged yet. Some parts are never accepted — see the <a href="/terms#prohibited">Prohibited &amp; Excluded Parts</a> list.</p>
 
         <input type="hidden" name="process" value="3D Print" />
         <div class="field field-full buyer-way">
@@ -403,9 +458,14 @@
           <input type="file" id="buyerCad" name="file" accept=".stl,.3mf,.step,.stp" aria-describedby="buyerCadHelp" />
           <div id="buyerUploadVerification" hidden></div>
           <p class="field-help" id="buyerCadHelp">STL (.stl), 3MF (.3mf) or STEP (.step, .stp): one file, up to 25 MB per file. Quote preview: your file stays in your browser and is never uploaded. Sending a request: the file is uploaded only if you choose to attach it here, stored privately, and deleted after 30 days. If storage is unavailable, only the file name is stored.</p>
+          <label class="terms-check" id="buyerCadAttachWrap" hidden>
+            <input type="checkbox" id="buyerCadAttach" />
+            <span id="buyerCadAttachLabel">Attach this file to the request</span>
+          </label>
           <div class="cad-check hidden" id="buyerCadCheck" hidden aria-live="polite">
             <canvas id="buyerCadPreview" class="cad-check-canvas" width="240" height="180" aria-label="Preview of the selected 3D file" hidden></canvas>
             <ul class="cad-check-list" id="buyerCadCheckList"></ul>
+            <button type="button" class="btn-ghost" id="openInspectorBtn">Open in 3D inspector</button>
           </div>
           <p class="field-err" id="errBuyerCad" hidden></p>
         </div>
@@ -568,7 +628,7 @@
           <p class="field-err" id="errBuyerTerms" hidden></p>
         </div>
 
-        <p class="trust-line field-full">Material and fit noted per part. Free reprint if it doesn't fit. Not for safety-critical parts (brakes, gas, electrical safety, medical, etc.). Pilot: invite-only, opening to makers and buyers worldwide in waves. During the pilot nothing is charged yet.</p>
+        <p class="trust-line field-full">Material and fit noted per part. Free reprint if it doesn't fit. Not for safety-critical parts (brakes, gas, electrical safety, medical, etc.). Early access pilot During the pilot nothing is charged yet.</p>
 
         <div class="hp" hidden aria-hidden="true">
           <label for="buyerWebsite">Website</label>
@@ -588,6 +648,7 @@
         <h3 id="confirmTitle">You are on the early-access list</h3>
         <p id="confirmText">Thanks. We will reply to the contact you shared.</p>
         <p id="confirmCityNote">We'll let you know when makers near you can take jobs.</p>
+        <div id="makersNearby" class="maker-panel" hidden></div>
         <p class="confirm-ref">Reference ID: <strong id="confirmId"></strong></p>
         <p class="confirm-invite" id="confirmInvite">Know someone with a 3D printer? Share <a href="/#intake-maker">emitrun.com/#intake-maker</a></p>
         <div class="confirm-actions">
@@ -615,6 +676,7 @@
             <span class="dz-badge-local">100% local · nothing uploaded</span>
           </div>
           <button type="button" class="btn-primary dz-upload-btn" id="browseBtn">Upload your 3D file</button>
+          <button type="button" class="btn-ghost" id="useFileInRequestBtn" hidden>Use this file in my request</button>
         </div>
 
         <div class="dz-stage" id="viewerStage">
@@ -664,7 +726,62 @@
           </div>
           <span class="uq-status" id="repairStatus" role="status" aria-live="polite"></span>
         </div>
+        <div class="fit-check-launch">
+          <button type="button" class="btn-ghost" id="fitCheckOpen">Fit check</button>
+          <span class="fit-check-note">Place a reference board inside the uploaded case. Reference model, check against your real part.</span>
+        </div>
+        <div class="fit-check-panel" id="fitCheckPanel" hidden>
+          <div class="fit-check-head">
+            <div>
+              <h3>Fit check</h3>
+              <p class="fit-check-note">Early access pilot. Search a board or connector, then snap, rotate, and nudge it inside the case. Reference model, check against your real part.</p>
+            </div>
+            <button type="button" id="fitCheckClose">Close</button>
+          </div>
+          <div class="fit-check-tools">
+            <button type="button" id="fitCheckUseFile">Use inspector STL</button>
+            <button type="button" id="fitCheckSample">Load sample tray</button>
+          </div>
+          <label class="sr-only" for="fitCheckSearch">Search reference parts</label>
+          <input class="fit-check-search" id="fitCheckSearch" type="search" maxlength="80" placeholder="Search Arduino UNO, Pico, M5Stack, ESP32, USB-C…" autocomplete="off" />
+          <div class="fit-check-list" id="fitCheckList" role="listbox" aria-label="Reference parts"></div>
+          <div class="fit-check-stage" id="fitCheckStage" hidden>
+            <canvas id="fitCheckCanvas" width="760" height="280" aria-label="Fit check view of the case and reference part"></canvas>
+          </div>
+          <div class="fit-check-tools" role="group" aria-label="Snap to case faces">
+            <button type="button" data-snap="x-">Snap −X</button>
+            <button type="button" data-snap="x+">Snap +X</button>
+            <button type="button" data-snap="y-">Snap −Y</button>
+            <button type="button" data-snap="y+">Snap +Y</button>
+            <button type="button" data-snap="z-">Snap −Z</button>
+            <button type="button" data-snap="z+">Snap +Z</button>
+          </div>
+          <div class="fit-check-tools" role="group" aria-label="Rotate in 90 degree steps">
+            <button type="button" data-rot="x">Rotate X 90°</button>
+            <button type="button" data-rot="y">Rotate Y 90°</button>
+            <button type="button" data-rot="z">Rotate Z 90°</button>
+          </div>
+          <div class="fit-check-tools" role="group" aria-label="Nudge in millimetres">
+            <button type="button" data-nudge="x:-1:0.1">−X 0.1</button>
+            <button type="button" data-nudge="x:1:0.1">+X 0.1</button>
+            <button type="button" data-nudge="y:-1:0.1">−Y 0.1</button>
+            <button type="button" data-nudge="y:1:0.1">+Y 0.1</button>
+            <button type="button" data-nudge="z:-1:0.1">−Z 0.1</button>
+            <button type="button" data-nudge="z:1:0.1">+Z 0.1</button>
+            <button type="button" data-nudge="x:-1:1">−X 1</button>
+            <button type="button" data-nudge="x:1:1">+X 1</button>
+            <button type="button" data-nudge="y:-1:1">−Y 1</button>
+            <button type="button" data-nudge="y:1:1">+Y 1</button>
+            <button type="button" data-nudge="z:-1:1">−Z 1</button>
+            <button type="button" data-nudge="z:1:1">+Z 1</button>
+          </div>
+          <p class="fit-check-clearance" id="fitCheckClearance">Load a case and a reference part to measure clearance.</p>
+          <p class="fit-check-status" id="fitCheckStatus" role="status" aria-live="polite"></p>
+          <p class="fit-check-credit" id="fitCheckCredit">電子部品 3Dライブラリ / sin1's studio / CC BY 4.0 / https://github.com/sin1n24/electronic-parts-3d</p>
+          <p class="fit-check-legal">Reference model, check against your real part. <a href="/credits">Credits and licences</a>. If a made part does not fit as specified, see <a href="/terms#reprint">Free reprint if it doesn't fit</a>.</p>
+        </div>
         <div class="uq-chips hidden" id="quoteChips" aria-label="Summary of your file"></div>
+        <div class="print-facts-host hidden" id="printFactsInspector"></div>
         <div class="plan-card" id="planCard">
           <div class="plan-empty" id="planEmpty">
             <p class="plan-empty-text">Drop a file to see an instant price. Estimates are not orders.</p>
@@ -719,11 +836,11 @@
       </details>
       <details>
         <summary>How much?</summary>
-        <p>You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. During the invite-only pilot nothing is charged yet.</p>
+        <p>You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. Early access pilot. Nothing is charged yet.</p>
       </details>
       <details>
         <summary>How fast?</summary>
-        <p>You can ask for 4 hours, 24 hours, 48 hours, or no rush. A nearby maker confirms whether that timing works. The pilot is invite-only.</p>
+        <p>You can ask for 4 hours, 24 hours, 48 hours, or no rush. A nearby maker confirms whether that timing works. Early access pilot.</p>
       </details>
       <details>
         <summary>Who makes it?</summary>
@@ -765,7 +882,7 @@
         <button type="button" class="btn-primary demo-next" id="demoNext">Next →</button>
       </div>
       <p class="demo-time" id="demoTime"></p>
-      <p class="demo-example-label">Example, not live</p>
+      <p class="demo-example-label">Example</p>
       <p class="demo-note">Demo only. The shapes are simple stand-ins labelled with the real Philips part names; the catalog links go to the real parts. Philips Fixables files are published by Philips; EmitRun does not host them.</p>
       <p class="demo-maker-links">
         <a href="#makerSnap">Got a 3D printer? Snap it →</a>
@@ -788,7 +905,7 @@
         <a class="btn-ghost" href="/agent-setup/prompt.md" target="_blank" rel="noopener">prompt.md</a>
         <a class="btn-ghost" href="/llms.txt" target="_blank" rel="noopener">llms.txt</a>
       </div>
-      <p class="agent-note">Early access — estimates are non-binding. During the invite-only pilot nothing is charged yet. A human submits <a href="#intake-buyer" data-intake-tab="buyer">/#intake-buyer</a> after adding city or postal area and choosing Pickup or Delivery.</p>
+      <p class="agent-note">Early access — Estimate, not a quote. Early access pilot. Nothing is charged yet. A human submits <a href="#intake-buyer" data-intake-tab="buyer">/#intake-buyer</a> after adding city or postal area and choosing Pickup or Delivery.</p>
     </div>
   </section>
 </main>
@@ -796,8 +913,8 @@
 <footer class="footer">
   <div>
     <strong>EmitRun</strong>
-    <p>Pilot: invite-only, opening to makers and buyers worldwide in waves.</p>
-    <p class="footer-notice">Quotes are non-binding estimates, and a request is not a confirmed order. Nearby makers are alerted automatically, and the team confirms the match. You see the full price upfront. During the pilot nothing is charged yet. Hours appear only after a local maker confirms availability. See the <a href="/terms">Early-Access Pilot Terms</a> and <a href="/privacy">Privacy Notice</a>.</p>
+    <p>Early access pilot</p>
+    <p class="footer-notice">Estimate, not a quote, and a request is not a confirmed order. Nearby makers are alerted automatically, and the team confirms the match. You see the full price upfront. During the pilot nothing is charged yet. Hours appear only after a local maker confirms availability. See the <a href="/terms">Early-Access Pilot Terms</a> and <a href="/privacy">Privacy Notice</a>.</p>
   </div>
   <div class="footer-links">
     <a href="#stage">Print demo</a>
@@ -811,6 +928,7 @@
     <a href="https://github.com/EmitRun/protocol" target="_blank" rel="noopener">GitHub (EmitRun/protocol)</a>
     <a href="/terms">Pilot Terms</a>
     <a href="/privacy">Privacy Notice</a>
+    <a href="/credits">Fit check credits</a>
     <a href="#intake-maker" data-intake-tab="maker">Register a machine</a>
     <a href="#intake-buyer" data-intake-tab="buyer">Request a pilot quote</a>
     <a href="https://x.com/EmitRun" target="_blank" rel="noopener">X (@EmitRun)</a>
@@ -820,21 +938,25 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script src="/intake-file-check.js?v=20261231-unified" defer></script>
-<script src="/mesh-repair.js?v=20261230-20" defer></script>
+<script src="/pricing-config.js?v=20270101-cal" defer></script>
+<script src="/estimate.js?v=20270101-min" defer></script>
+<script src="/intake-file-check.js?v=20270101-min" defer></script>
+<script src="/dispatch-estimate.js?v=20270101-facts" defer></script>
+<script src="/print-facts.js?v=20270101-facts" defer></script>
+<script src="/mesh-repair.js?v=20270101-guard" defer></script>
 <script src="/viewer3d.js?v=20261231-3dpreview" defer></script>
+<script src="/fit-check.js?v=20270101-fit" defer></script>
 <script src="/demo-kit.js?v=5" defer></script>
-<script src="/app.js?v=20270101-copy" defer></script>
-<script src="/estimate.js?v=2" defer></script>
+<script src="/app.js?v=20270101-fulfil3" defer></script>
 <script src="/job-status.js?v=3" defer></script>
 <script src="/part-shapes.js?v=20261231-3dpreview" defer></script>
 <script src="/photo-match.js?v=20270101-snapparts" defer></script>
 <script src="/snap-parts.js?v=20270101-snapparts7" defer></script>
 <script src="/hero-inputs.js?v=20261231-buyer3" defer></script>
 <script src="/voice-describe.js?v=20261231-buyer3" defer></script>
-<script src="/printer-volume.js?v=20270101-wire" defer></script>
-<script src="/printer-snap.js?v=20270101-printer" defer></script>
+<script src="/printer-volume.js?v=20270101-together" defer></script>
+<script src="/printer-snap.js?v=20270101-drawer" defer></script>
 <script src="/android-photo.js?v=20261231-android" defer></script>
-<script src="/hero-switch.js?v=20270101-copy" defer></script>
+<script src="/hero-switch.js?v=20270101-file" defer></script>
 </body>
 </html>

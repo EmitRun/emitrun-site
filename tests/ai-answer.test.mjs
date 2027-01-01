@@ -51,11 +51,11 @@ for (const page of pages) {
   if (diyPart) {
     assert.ok(!html.includes('href="/#intake-buyer"'), page + " no request CTA");
     assert.ok(html.includes(diyPart.official_url), page + " official CTA");
-    assert.match(html, /invite-only and unpaid|invite-only, unpaid/, page + " pilot honesty");
+    assert.match(html, /Early access pilot/, page + " pilot honesty");
     continue;
   }
   assert.ok(html.includes('href="/#intake-buyer"'), page + " CTA");
-  assert.match(html, /invite-only and unpaid|invite-only, unpaid/, page + " pilot honesty");
+  assert.match(html, /Early access pilot/, page + " pilot honesty");
   for (const link of html.matchAll(/https:[/][/](?:www[.])?(?:printables[.]com[/]model[/]|thingiverse[.]com[/]thing:)[^<>"']+/g)) {
     const listed = PARTS.find((o) => page === "parts/" + o.slug + ".html");
     assert.ok(listed && listed.models.some((m) => m.url === link[0]), page + " no invented model URLs");
@@ -150,7 +150,7 @@ body = await (await rpc({ jsonrpc: "2.0", id: 1, method: "initialize", params: {
 assert.equal(body.result.protocolVersion, "2025-03-26");
 assert.ok(body.result.capabilities.tools);
 body = await (await rpc({ jsonrpc: "2.0", id: 2, method: "tools/list" })).json();
-assert.deepEqual(body.result.tools.map((t) => t.name), ["get_estimate", "cancel_request", "search_printers", "search_parts", "request_part", "check_request_status", "identify_parts"]);
+assert.deepEqual(body.result.tools.map((t) => t.name), ["get_estimate", "cancel_request", "search_printers", "search_parts", "request_part", "check_request_status", "identify_parts", "search_repair_index", "discover_makers", "compare_options", "create_request"]);
 db = agentDb();
 res = await mcp({ request: post("/mcp", { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "search_parts", arguments: { q: "battery cover" } } }), env: { DB: db } });
 body = await res.json();

@@ -43,7 +43,7 @@ async function cleanExpired(env, now) {
   const db = env.DB;
   const cutoff = now - R2_LIMITS.retentionMs;
   const expired = await q(db,
-    "SELECT object_key FROM intake_r2_objects WHERE counted = 1 AND uploaded_at <= ?1 ORDER BY uploaded_at LIMIT 1000",
+    "SELECT object_key FROM intake_r2_objects WHERE counted = 1 AND uploaded_at <= ?1 AND object_key NOT LIKE 'passport/%' ORDER BY uploaded_at LIMIT 1000",
     cutoff
   ).all();
   if (!expired || expired.success === false || !Array.isArray(expired.results)) throw new Error("Quota lookup failed");

@@ -38,8 +38,19 @@ async function reserve(db, confirmation) {
 
 export async function sendMail(env, confirmation, message) {
   try {
-    if (!(await reserve(env.DB, confirmation))) return;
-    await fetch("https://api.resend.com/emails", {
+    await sendMailNow(env, confirmation, message);
+  } catch (e) {
+    // The request is already saved. Do not log personal data or retry and risk duplicates.
+  }
+}
+
+// Same quota as sendMail, but reports whether Resend accepted the message.
+// Magic-link login fails closed when this returns false.
+export async function sendMailNow(env, confirmation, message) {
+  try {
+    if (!env || !env.RESEND_API_KEY || !env.DB) return false;
+    if (!(await reserve(env.DB, confirmation))) return false;
+    const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         "Authorization": "Bearer " + env.RESEND_API_KEY,
@@ -52,8 +63,9 @@ export async function sendMail(env, confirmation, message) {
       }),
       signal: AbortSignal.timeout(5000)
     });
+    return Boolean(res && res.ok);
   } catch (e) {
-    // The request is already saved. Do not log personal data or retry and risk duplicates.
+    return false;
   }
 }
 
@@ -100,7 +112,7 @@ async function notify(env, { id, role, createdAt, payload, area, contact }) {
   const paragraphs = [
     "We received your EmitRun request. Your reference is " + id + ".",
     "A person will review your request, and we reply from hello@emitrun.com.",
-    "EmitRun is an invite-only, unpaid early-access pilot. Nothing has been ordered and you have not been charged.",
+    "EmitRun is an Early access pilot. Nothing has been ordered and you have not been charged.",
     "If you did not submit this request, you can ignore this email."
   ];
   if (mUrl) paragraphs.splice(1, 0, "Open your personal Maker page to turn on instant phone pop-ups and switch online when your printer is free: " + mUrl);

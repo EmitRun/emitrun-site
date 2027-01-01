@@ -394,6 +394,48 @@
       vol6 += a3[0] * (b3[1] * c3[2] - b3[2] * c3[1]) - a3[1] * (b3[0] * c3[2] - b3[2] * c3[0]) + a3[2] * (b3[0] * c3[1] - b3[1] * c3[0]);
     }
     var outDims = outTris.length ? [oMax[0] - oMin[0], oMax[1] - oMin[1], oMax[2] - oMin[2]] : [0, 0, 0];
+    var outVolume = Math.abs(vol6 / 6) / 1000;
+    var inVol6 = 0;
+    for (var iv = 0; iv < rawTris.length; iv++) {
+      var ip = rawTris[iv];
+      inVol6 += ip[0][0] * (ip[1][1] * ip[2][2] - ip[1][2] * ip[2][1]) - ip[0][1] * (ip[1][0] * ip[2][2] - ip[1][2] * ip[2][0]) + ip[0][2] * (ip[1][0] * ip[2][1] - ip[1][1] * ip[2][0]);
+    }
+    var inVolume = Math.abs(inVol6 / 6) / 1000;
+    var inDims = [dx, dy, dz];
+    var volumeChange = inVolume > 1e-6 ? Math.abs(outVolume - inVolume) / inVolume : (outVolume > 1e-6 ? 1 : 0);
+    var keptTriangles = rawTris.length - removedDegenerate - removedDuplicates;
+    var triangleDrop = keptTriangles > 0 ? Math.max(0, keptTriangles - outTris.length) / keptTriangles : (rawTris.length && !outTris.length ? 1 : 0);
+    var dimChange = 0;
+    for (var di = 0; di < 3; di++) {
+      if (inDims[di] > 1e-6) dimChange = Math.max(dimChange, Math.abs(outDims[di] - inDims[di]) / inDims[di]);
+    }
+    if (!outTris.length || volumeChange > 0.20 || triangleDrop > 0.20 || dimChange > 0.02) {
+      var why = !outTris.length
+        ? "Repair stopped. The fixed mesh had no triangles left, so the original file was kept."
+        : volumeChange > 0.20
+        ? "Repair stopped. The fixed mesh volume changed by more than 20%, so the original file was kept."
+        : triangleDrop > 0.20
+          ? "Repair stopped. The fixed mesh lost more than 20% of its triangles, so the original file was kept."
+          : "Repair stopped. The fixed mesh size changed by more than 2%, so the original file was kept.";
+      return {
+        refused: true,
+        reason: why,
+        rawTris: rawTris,
+        triangles: rawTris.length,
+        dims: inDims,
+        min: [minX, minY, minZ],
+        max: [maxX, maxY, maxZ],
+        volumeCm3: inVolume,
+        degenerate: 0,
+        stats: {
+          weldedVertices: 0, removedDegenerate: removedDegenerate, removedDuplicates: removedDuplicates,
+          flippedFaces: flippedFaces, holesFilled: holesFilled, addedFaces: addedFaces,
+          volumeChange: Math.round(volumeChange * 1000) / 1000,
+          triangleDrop: Math.round(triangleDrop * 1000) / 1000,
+          ms: Math.round((performance.now() - t0) * 10) / 10
+        }
+      };
+    }
 
     return {
       rawTris: outTris,
@@ -401,7 +443,7 @@
       dims: outDims,
       min: oMin,
       max: oMax,
-      volumeCm3: Math.abs(vol6 / 6) / 1000,
+      volumeCm3: outVolume,
       degenerate: 0,
       stats: {
         weldedVertices: Math.max(0, rawVertCount - V.length),

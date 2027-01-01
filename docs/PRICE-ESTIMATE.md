@@ -1,68 +1,56 @@
 # Price estimate (non-binding)
 
-All estimates are shown in US dollars. Shown on photo match cards, the final photo-request step, the buyer confirmation and the live status screen. Label: "Estimate. You pay nothing now; the early-access pilot takes no payments."
+All estimates are shown in US dollars. Label: "Estimate, not a quote". Early access pilot estimates exclude shipping and the unset platform fee.
 
-Code: `functions/_shared/estimate.js` (server) and `estimate.js` (browser, same formula for a single part).
+Code: `functions/_shared/estimate.js` (server) and `estimate.js` (browser). Rates live in `pricing.config.json`.
 
 ## Formula
 
 ```
-grams per part = if the request gives a size L × W × H in mm: max(2, round(L × W × H / 1000 × 0.25 × 1.24))
-                 else if the part category is known: category grams (below)
-                 else 20 g
-total grams    = grams per part × quantity
-hands-on hours = (15 min + 5 min × (quantity − 1)) / 60
-machine hours  = total grams / 30 g per hour
-cost           = total grams × material cost per gram + hands-on hours × $27/h + machine hours × $3/h + $2 fixed fee
-low            = max($5, floor(cost × 0.85))
-high           = max(low, ceil(cost × 1.25))
+grams            = measured mesh grams, else size estimate, else category grams
+support grams    = grams × 10% when supports are likely
+material         = (grams + support grams) × material $/kg / 1000
+machine hours    = grams / grams_per_hour, or a stated print time
+machine          = machine hours × machine $/h for the printer class
+setup            = $5 per job
+supports         = $1.50 per part when supports are likely
+optional         = sanding $5, resin wash and cure $4; basic cleanup is included
+subtotal         = material + machine + setup + supports + optional
+failure          = 10% for PLA, PETG, and the default material rate; 15% otherwise
+raw              = subtotal × (1 + failure)
+point            = max($8, raw)
+low              = max($8, round(raw × 0.80))
+high             = ceil(raw × 1.25)
 ```
 
-## Reasoning
+Regional multipliers are stored at 1.0 for every region and are not applied yet.
 
-The previous estimate charged the maker's full hourly rate for every hour the printer ran, which made small household parts look far too expensive. Modern printers run unattended after setup. The maker now earns $27/h for every minute of actual hands-on work (setup, removal and packing), while unattended printing is costed separately at $3/h for electricity, wear and maintenance. The mid-point therefore includes at least $27 per hands-on hour. The lower end of the displayed range is 15% below that mid-point and is only the spread of a non-binding estimate, not a different wage.
-
-## Assumptions
+## Rates
 
 | Item | Value |
 | --- | --- |
-| Maker hands-on rate | $27/h |
-| Hands-on time | 15 min for setup, removal and packing, plus 5 min for each extra part |
-| Machine rate | $3/h of unattended printing |
-| Print rate | 30 g per hour (planning average for PLA/PETG, also used for other materials) |
-| Fixed fee | $2 |
-| Material cost | $0.03/g; TPU $0.04/g; resin $0.06/g. Named snap-parts materials use the same rates: PLA, PETG, ABS, ASA, PA and PA-CF at the default rate. |
-| Size to grams | bounding box × 25% effective fill × 1.24 g/cm³ |
-| Range | 85% to 125% of the cost, rounded outward to whole dollars; low end at least $5 |
-| Category grams | appliance knob 15, dishwasher rack wheel 8, drawer/shelf clip 6, battery cover 12, cable/hose clip 5, cable protector or charger cord saver 5, small gear or bracket 25, other 20 |
+| PLA, PETG | $22/kg |
+| ABS | $23/kg |
+| ASA | $28/kg |
+| TPU | $35/kg |
+| Resin | $30/kg |
+| PA / Nylon, PA-CF | default material rate in pricing.config.json unless a named rate is added |
+| Compact bedslinger | $1.00/h |
+| Enclosed CoreXY | $1.25/h |
+| Large format | $2.00/h |
+| Resin printer | $1.50/h |
+| Setup | $5 per job |
+| Supports | $1.50 per part + 10% filament |
+| Minimum job | $8 |
+| Displayed range | −20% / +25% of the computed point, before the $8 floor |
+| Size to grams | mesh grams when known; otherwise bounding box × 25% effective fill × 1.24 g/cm³; otherwise catalog dims |
 
-Print-rate check: Bambu Lab profiles allow up to about 12–25 mm³/s for PLA, roughly 54–112 g/h at 1.24 g/cm³, but actual parts average less because of acceleration, outer walls and heating. 30 g/h remains a reasonable planning value. No single authoritative average was found.
+`grams_per_hour` is the planning rate that makes a 250 g PLA part on the default enclosed CoreXY class equal $27.56 after the 10% reprint allowance.
 
-Material is only known when the request text names one (for example "PETG"). Otherwise the default $0.03/g is used.
+## Benchmark checks
 
-## Examples
-
-- Drawer/shelf clip: 6 g. Material $0.18 + hands-on $6.75 + machine $0.60 + fee $2.00 = $9.53 → **about $8–12**.
-- USB or Lightning cable protector: 5 g. Material $0.15 + hands-on $6.75 + machine $0.50 + fee $2.00 = $9.40 → **about $7–12**.
-- Small gear or bracket: 25 g. Material $0.75 + hands-on $6.75 + machine $2.50 + fee $2.00 = $12.00 → **about $10–15**.
-- Two drawer/shelf clips: 12 g. Material $0.36 + hands-on $9.00 + machine $1.20 + fee $2.00 = $12.56 → **about $10–16**.
-
-Even a very small single part costs $8.75 before material and machine time (15 min at $27/h plus the $2 fee), because every requested job includes hands-on setup and packing.
+- 15 g PLA bracket, no supports: **$8.00 ($8–9)**.
+- bears-on-the-block, 51 g PLA, supports, 3.5 h on a P1S-class enclosed CoreXY: **$13.32 ($11–17)**.
+- 250 g PLA part, no supports: **$27.56 ($22–35)**.
 
 The estimate is not a quote. No payment is taken anywhere.
-
-## Uploaded STL and 3MF files
-
-The buyer browser measures the mesh before submission without uploading it for the check. Coordinates are millimetres, except 3MF files that declare another unit.
-
-- Volume V (mm³) is the absolute sum of signed tetrahedra formed by the mesh triangles; surface area A is the sum of triangle areas.
-- Wall and surface shell S = min(V, A × 0.8 mm), approximating two 0.4 mm walls.
-- Printed volume = S + 20% × (V − S).
-- Estimated grams = printed volume / 1000 × 1.24 g/cm³ for PLA. Supports, brim and purge material are not included.
-- The price uses the same formula above with these grams instead of the bounding-box estimate. The displayed upload price is for one part; the submitted request applies its quantity.
-- A printer fits when the three dimensions, sorted from smallest to largest, each fit within that printer's sorted build dimensions (the part may be rotated). Printers without known build dimensions are not counted.
-- Warnings: an open, inconsistent or unreadable mesh; no fitting printer; a tiny STL (largest dimension under 10 mm, possibly inches); or a huge part (over 1000 mm or over 1000 g). Open-mesh volume and weight may be inaccurate.
-
-The validated browser measurements are sent with the request. Maker matching uses the measured size, and stored estimates use the measured grams.
-
-The unified upload panel uses one estimate everywhere. After a mesh repair, its price, details, copied agent data and transferred request measurements use the fixed mesh.

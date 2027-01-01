@@ -11,6 +11,10 @@ import { priceEstimate } from "../_shared/estimate.js";
 import { statusToken } from "../_shared/status-link.js";
 import { validateLearnedVector, knownPart, plausibleForPart, saveLearnedVector } from "../_shared/learned.js";
 import { sanitizeKitParts } from "../_shared/identify-parts.js";
+import { buildCapabilities, saveMakerProfile } from "../_shared/capabilities.js";
+import { recordRequestedJob } from "../_shared/fulfilment.js";
+import { looksLikeStreetAddress } from "../_shared/agent.js";
+import { hmacHex } from "../_shared/hash.js";
 
 const MAX_BYTES = 16 * 1024; // includes room for the carried photo fingerprint and a parts kit
 const PILOT_TERMS_VERSION = "pilot-v0.4";
@@ -330,7 +334,7 @@ function refId(role) {
   return (role === "maker" ? "ER-MKR-" : "ER-BUY-") + s;
 }
 
-const MAKER_FORM_FIELDS = ["models", "materials", "region", "hourly_rate", "local_pickup", "turnaround", "webhook_api_opt_in", "business_name", "business_type", "opening_hours", "walk_in_pickup"];
+const MAKER_FORM_FIELDS = ["models", "materials", "region", "hourly_rate", "local_pickup", "turnaround", "webhook_api_opt_in", "business_name", "business_type", "opening_hours", "walk_in_pickup", "country", "nozzle_mm", "enclosed", "tolerance_mm", "lead_time_days", "accepting_jobs", "material_colours", "delivery"];
 const BUYER_FORM_FIELDS = [
   "project", "quantity", "process", "region", "timeline", "needed_within", "file_details",
   "part_number", "fulfillment", "supplier_quote_amount", "supplier_quote_currency",
@@ -636,6 +640,7 @@ async function handleIntake(context, state) {
 
   const region = clean(data.region, 120);
   if (!region) return json({ ok: false, error: "City / postal area is required." }, 400);
+  if (looksLikeStreetAddress(region)) return json({ ok: false, error: "Please share only a city or postal area, no street address." }, 400);
 
   let fileInfo = null;
   if (upload) {
@@ -688,6 +693,14 @@ async function handleIntake(context, state) {
     if (data.webhook_api_opt_in != null && data.webhook_api_opt_in !== "") {
       payload.webhook_api_opt_in = asBool(data.webhook_api_opt_in);
     }
+    if (data.country) payload.country = clean(data.country, 2).toUpperCase();
+    if (data.nozzle_mm != null && data.nozzle_mm !== "") payload.nozzle_mm = Number(data.nozzle_mm);
+    if (data.enclosed != null && data.enclosed !== "") payload.enclosed = asBool(data.enclosed);
+    if (data.tolerance_mm != null && data.tolerance_mm !== "") payload.tolerance_mm = Number(data.tolerance_mm);
+    if (data.lead_time_days != null && data.lead_time_days !== "") payload.lead_time_days = Number(data.lead_time_days);
+    if (data.material_colours) payload.material_colours = clean(data.material_colours, 120);
+    if (data.delivery != null && data.delivery !== "") payload.delivery = asBool(data.delivery);
+    if (data.accepting_jobs != null && data.accepting_jobs !== "") payload.accepting_jobs = asBool(data.accepting_jobs);
   } else {
     const photo = photoMeta(data.photo);
     if (!photo.ok) return json({ ok: false, error: photo.error }, 400);
@@ -767,6 +780,9 @@ async function handleIntake(context, state) {
       if (!mesh) return json({ ok: false, error: "The 3D file measurements are not valid. Choose the file again and retry." }, 400);
       payload.mesh = mesh;
     }
+    const claimedSha = typeof data.sha256 === "string" ? data.sha256.trim().toLowerCase()
+      : (data.source && typeof data.source.sha256 === "string" ? data.source.sha256.trim().toLowerCase() : "");
+    if (/^[a-f0-9]{64}$/.test(claimedSha)) payload.sha256 = claimedSha;
   }
 
   if (!env.DB) return json({ ok: false, error: "Intake storage unavailable." }, 503);
@@ -888,6 +904,16 @@ async function handleIntake(context, state) {
         }
       }
       notifyLater(context, { id, role, createdAt, payload, area: region, contact });
+      if (role === "maker") {
+        const built = buildCapabilities(id, { ...payload, printers: payload.printers, materials: payload.materials }, region, { cfCountry: payload.cf_country || payload.country });
+        if (built.ok) {
+          const emailHash = contact.includes("@") ? await hmacHex(env.JOB_LINK_SECRET || "emitrun-email-hash", "email|" + contact.trim().toLowerCase()) : null;
+          await saveMakerProfile(env.DB, id, built.value, emailHash).catch(() => {});
+        }
+      }
+      if (role === "buyer") {
+        await recordRequestedJob(env, { requestId: id, payload, contact, region, createdAt, fileSha: (fileInfo && fileInfo.sha256) || payload.sha256 }).catch(() => {});
+      }
       if (role === "buyer" && !payload.needs_designer_permission) {
         const photoArg = upload && upload.photo ? { bytes: upload.photo.bytes, ext: upload.photo.ext } : null;
         if (draftId) {

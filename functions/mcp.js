@@ -1,10 +1,13 @@
 import { searchPrinters, PRINTER_SEARCH_SCHEMA } from "./api/printers.js";
 // Minimal stateless remote MCP server (JSON-RPC 2.0 over HTTP POST, Streamable HTTP style).
-import { createAgentRequest, getRequestStatus, jsonResponse, preflight, searchPartsResult, estimateForAgent, cancelAgentRequest } from "./_shared/agent.js";
+import { createAgentRequest, getRequestStatus, jsonResponse, preflight, searchPartsResult, estimateForAgent, cancelAgentRequest, compareOptions, createApprovalRequest } from "./_shared/agent.js";
+import { discoverMakers } from "./_shared/capabilities.js";
+import { parseSize, parseMaterial } from "./_shared/printers.js";
 import { loadProgress } from "./_shared/print-progress.js";
 import { logSearchMissLater } from "./_shared/search-miss.js";
 import { identifyPhoto, dryRunIdentify, sniffImage, readIdempotent, writeIdempotent, kitFromParts } from "./_shared/identify-parts.js";
 import { PHOTO_LIMITS, reservePhotoCall } from "./api/photo-match.js";
+import { searchRepairIndex } from "./_shared/repair-index.js";
 
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05", "2025-11-25"];
 const LIMIT_SCHEMA = { type: "integer", minimum: 1, maximum: 25, default: 10, description: "Maximum number of results. Default 10, maximum 25." };
@@ -13,7 +16,7 @@ const TOOLS = [
   {
     name: "get_estimate",
     title: "Estimate an EmitRun part",
-    description: "Returns an illustrative USD estimate for a part from its name, material and size. Postal area or country can be included but do not change the price. The buyer sees the full price upfront. At launch, payment goes through EmitRun; EmitRun takes a platform fee and the rest goes to the maker. During the invite-only pilot nothing is charged yet.",
+    description: "Returns an illustrative USD estimate for a part from its name, material and size, using emitrun.dispatch.v0.1-draft fields. Unknown platform fee and shipping are null, not zero. Postal area or country can be included but do not change the price. The buyer sees the full price upfront. At launch, payment goes through EmitRun; EmitRun takes a platform fee and the rest goes to the maker. Early access pilot. Nothing is charged yet.",
     inputSchema: { type: "object", properties: { part: { type: "string" }, material: { type: "string" }, size: { type: "string", description: "Size in mm, for example 40 x 25 x 10 mm." }, area: { type: "string", description: "Postal area, no street address." }, country: { type: "string" }, quantity: { type: "integer", minimum: 1, maximum: 100 } } },
     annotations: { title: "Estimate an EmitRun part", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
   },
@@ -44,7 +47,7 @@ const TOOLS = [
   {
     name: "request_part",
     title: "Request a part from EmitRun",
-    description: "Creates a text-only request for a replacement part. Nearby makers are alerted automatically, and a reference number is returned. Only use it after the user approves. If an email address is provided, EmitRun sends a confirmation email. Pilot: invite-only, opening to makers and buyers worldwide in waves; the EmitRun team confirms the match. A request is not a confirmed order. The buyer sees the full price upfront. During the pilot nothing is charged yet.",
+    description: "Creates a text-only request for a replacement part. Nearby makers are alerted automatically, and a reference number is returned. Only use it after the user approves. If an email address is provided, EmitRun sends a confirmation email. Early access pilot. The EmitRun team confirms the match. A request is not a confirmed order. The buyer sees the full price upfront. During the pilot nothing is charged yet.",
     inputSchema: {
       type: "object",
       properties: {
@@ -90,6 +93,59 @@ const TOOLS = [
       }
     },
     annotations: { title: "Identify parts in a photo", readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: true }
+  },
+  {
+    name: "search_repair_index",
+    title: "Search the EmitRun Repair Index",
+    description: "Searches the public Repair Index of Annex II products, spare parts, OEM part numbers, OEM listings and verified printable-file links. Part-number lookup: pass q=00611475, or open https://emitrun.com/repair/pn/00611475. Part-number search ignores leading zeros, spaces and dashes. Returns the four answers for each part: buy, print, maker proof and safety, plus the canonical page https://emitrun.com/repair/{part-slug}. Early access pilot. Estimate, not a quote. Information, not legal advice. Linked files keep their own licences. EmitRun metadata is CC BY 4.0.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        q: { type: "string", description: "Brand, model, part name, OEM part number or category. Part numbers match exactly after ignoring leading zeros, spaces and dashes." },
+        brand: { type: "string" },
+        model: { type: "string" },
+        category: { type: "string", description: "household_dishwasher, household_washing_machine, refrigerating_appliance, vacuum_cleaner, mobile_phone_or_tablet, household_tumble_dryer or electronic_display." },
+        route: { type: "string", description: "printable_file_found, buy_off_the_shelf, needs_designer or not_printable." },
+        safety: { type: "string", description: "printable, caution or not_printable." },
+        commercial_ok: { type: "boolean", description: "If true, only parts with a commercially usable indexed file." },
+        limit: LIMIT_SCHEMA
+      }
+    },
+    annotations: { title: "Search the EmitRun Repair Index", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
+  },
+  {
+    name: "discover_makers",
+    title: "Discover nearby EmitRun makers",
+    description: "Live. Returns a coarse count and capability summary of approved makers near a city or postal area whose bed fits the part and who have the material. Never returns emails, street addresses or exact locations. If none match, says so honestly.",
+    inputSchema: { type: "object", properties: { area: { type: "string" }, material: { type: "string" }, size: { type: "string" }, country: { type: "string" }, dry_run: { type: "boolean" } }, required: ["area"] },
+    annotations: { title: "Discover nearby EmitRun makers", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
+  },
+  {
+    name: "compare_options",
+    title: "Compare EmitRun material and price options",
+    description: "Live. Returns illustrative USD material, process, price and time options from the estimator. During the pilot nothing is charged yet.",
+    inputSchema: { type: "object", properties: { part: { type: "string" }, size: { type: "string" }, quantity: { type: "integer" }, dry_run: { type: "boolean" } } },
+    annotations: { title: "Compare EmitRun material and price options", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
+  },
+  {
+    name: "create_request",
+    title: "Prepare an EmitRun request for human approval",
+    description: "Live. Validates a text-only request and returns an approval link. Nearby makers are not alerted until a person opens that link and approves. Supports dry_run and idempotency_key. During the pilot nothing is charged yet.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        part_description: { type: "string" },
+        area: { type: "string" },
+        contact: { type: "string" },
+        model_url: { type: "string" },
+        measurements_mm: { type: "string" },
+        quantity: { type: "integer" },
+        dry_run: { type: "boolean" },
+        idempotency_key: { type: "string" }
+      },
+      required: ["part_description", "area"]
+    },
+    annotations: { title: "Prepare an EmitRun request for human approval", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true }
   }
 ];
 
@@ -135,7 +191,7 @@ async function handleOne(msg, context) {
             { src: "https://emitrun.com/assets/emitrun-icon.svg", mimeType: "image/svg+xml", sizes: ["any"] }
           ]
         },
-        instructions: "EmitRun has seven tools: search replacement parts (search_parts), get a USD estimate (get_estimate), search 3D printers (search_printers), identify parts in a photo (identify_parts), send a request (request_part), check its status (check_request_status) and cancel it (cancel_request). Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match during this invite-only pilot. Ask the user before sending or cancelling a request. The buyer sees the full price upfront. During the pilot nothing is charged yet. EmitRun (emitrun.com) is not emit.run. Documentation: https://emitrun.com/connect",
+        instructions: "Early access pilot. EmitRun tools: search_parts, search_repair_index, get_estimate, search_printers, identify_parts, request_part, create_request, check_request_status, cancel_request, discover_makers and compare_options. identify_parts takes a photo and returns product, parts, routes, inferred material and risk. get_estimate returns emitrun.dispatch.v0.1-draft fields. Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match. create_request returns an approval link; makers are alerted only after a person approves. discover_makers returns coarse approved-maker counts only. Ask the user before sending or cancelling a request. Estimate, not a quote. During the pilot nothing is charged yet. EmitRun (emitrun.com) is not emit.run. Documentation: https://emitrun.com/connect",
       });
     }
     case "ping":
@@ -145,7 +201,7 @@ async function handleOne(msg, context) {
     case "tools/call": {
       const params = msg.params && typeof msg.params === "object" ? msg.params : {};
       const args = params.arguments && typeof params.arguments === "object" && !Array.isArray(params.arguments) ? params.arguments : {};
-      const isSearch = params.name === "search_printers" || params.name === "search_parts";
+      const isSearch = params.name === "search_printers" || params.name === "search_parts" || params.name === "search_repair_index";
       const limit = args.limit === undefined ? 10 : args.limit;
       if (isSearch && (!Number.isInteger(limit) || limit < 1 || limit > 25)) {
         return rpcResult(id, toolText({ ok: false, error: "limit must be a whole number from 1 to 25." }, true));
@@ -163,6 +219,19 @@ async function handleOne(msg, context) {
       if (params.name === "cancel_request") {
         const r = await cancelAgentRequest(context.env, args.reference);
         return rpcResult(id, toolText(r.body, r.status >= 400));
+      }
+      if (params.name === "search_repair_index") {
+        const result = searchRepairIndex({
+          q: typeof args.q === "string" ? args.q : "",
+          brand: typeof args.brand === "string" ? args.brand : "",
+          model: typeof args.model === "string" ? args.model : "",
+          category: typeof args.category === "string" ? args.category : "",
+          route: typeof args.route === "string" ? args.route : "",
+          safety: typeof args.safety === "string" ? args.safety : "",
+          commercial_ok: args.commercial_ok,
+          limit
+        });
+        return rpcResult(id, compactText(result));
       }
       if (params.name === "search_parts") {
         const q = typeof args.q === "string" ? args.q : "";
@@ -222,6 +291,25 @@ async function handleOne(msg, context) {
         } catch (e) {
           return rpcResult(id, toolText({ ok: false, error: "Photo matching is not available right now." }, true));
         }
+      }
+      if (params.name === "discover_makers") {
+        const area = typeof args.area === "string" ? args.area.slice(0, 120) : "";
+        const result = await discoverMakers(context.env && context.env.DB, {
+          area,
+          size: parseSize(typeof args.size === "string" ? args.size : ""),
+          material: parseMaterial(typeof args.material === "string" ? args.material : "") || (typeof args.material === "string" ? args.material : null),
+          country: typeof args.country === "string" ? args.country.slice(0, 2).toUpperCase() : null
+        });
+        result.makers = (result.makers || []).map((m) => ({
+          handle: m.handle, country: m.country, coarse_region: m.coarse_region, delivery_modes: m.delivery_modes,
+          printers: m.printers, materials: m.materials, lead_time_days: m.lead_time_days
+        }));
+        return rpcResult(id, toolText(result, false));
+      }
+      if (params.name === "compare_options") return rpcResult(id, toolText(compareOptions(args)));
+      if (params.name === "create_request") {
+        const r = await createApprovalRequest(context.env, context.request, args);
+        return rpcResult(id, toolText(r.body, r.status >= 400));
       }
       if (params.name === "check_request_status") {
         const r = await getRequestStatus(context.env, args.reference);

@@ -567,6 +567,9 @@ export async function dispatchStep(env, { id, payload, area, contact, photo, sta
       const msg = jobEmail({ id, payload, area, claimUrl, stopUrl, makerUrl, photo });
       await sendMail(env, true, { to: [m.contact.trim()], reply_to: "hello@emitrun.com", ...msg });
       sent.push(m.id);
+      try {
+        await db.prepare("INSERT OR IGNORE INTO job_offers_dash (request_id, maker_id, offered_at) VALUES (?1, ?2, ?3)").bind(id, m.id, nowIso).run();
+      } catch (err) {}
     }
   } catch (e) {
     // Missing migration or D1 error: send nothing extra.
@@ -721,7 +724,7 @@ async function sendClaimEmails(env, requestId, req, maker) {
       text: ["You accepted this EmitRun job. Thank you!", "", "Reference: " + requestId, "Part: " + part,
         "Buyer area: " + line(req.region),
         "Buyer contact: " + (buyerContact || "none provided; email hello@emitrun.com with the reference"),
-        "", "Please contact the buyer to arrange Pickup or Delivery. You see the full price upfront. EmitRun takes a platform fee and the rest goes to you. During the invite-only pilot nothing is charged yet.", "", "EmitRun"].join("\n")
+        "", "Please contact the buyer to arrange Pickup or Delivery. You see the full price upfront. EmitRun takes a platform fee and the rest goes to you. Early access pilot. Nothing is charged yet.", "", "EmitRun"].join("\n")
     });
   }
   const pay = env.DB ? await loadPayment(env.DB, requestId) : null;
@@ -732,7 +735,7 @@ async function sendClaimEmails(env, requestId, req, maker) {
       subject: "A nearby maker took your EmitRun request " + requestId,
       text: ["Good news: a nearby maker has accepted your request " + requestId + " (" + part + ").",
         "The maker will contact you from or through the email you gave, to arrange Pickup or Delivery.",
-        ...(payText.length ? payText : ["The maker will confirm the final price. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. During the invite-only pilot nothing is charged yet."]),
+        ...(payText.length ? payText : ["The maker will confirm the final price. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. Early access pilot. Nothing is charged yet."]),
         "Questions: reply to this email or write to hello@emitrun.com with your reference.", "", "EmitRun"].join("\n\n")
     });
   }
@@ -794,6 +797,10 @@ export async function claimJob(env, requestId, makerId, now = Date.now()) {
   if (after.state === "reserved") return after;
 
   await sendClaimEmails(env, requestId, after.req, after.maker);
+  try {
+    const { markAccepted } = await import("./fulfilment.js");
+    await markAccepted(env, requestId, makerId, null);
+  } catch (e) {}
   return { state: "won", req: after.req, maker: after.maker };
 }
 

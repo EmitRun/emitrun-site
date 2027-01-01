@@ -66,7 +66,8 @@ test("maker starts with an estimated time, updates remaining time, and finishes 
   let html = await (await makerGet({ env: f.env, request: new Request("https://emitrun.com/jobs/claim?t=" + encodeURIComponent(f.maker)) })).text();
   assert.match(html, /Started printing/);
   assert.match(html, /Done – ready for pickup/);
-  assert.match(html, /id="print-start-minutes"[^>]*value="50"/);
+  assert.match(html, /id="print-start-hours"[^>]*value="1"/);
+  assert.match(html, /id="print-start-minutes"[^>]*value="10"/);
   assert.equal((await (await read(f)).json()).print, null);
 
   assert.equal((await act(f, "start", { hours: "0", minutes: "0" })).status, 400);

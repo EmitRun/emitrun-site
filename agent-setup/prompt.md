@@ -2,7 +2,7 @@
 
 > Machine-readable instructions for AI agents (Claude, Gemini, Grok, Cursor, OpenClaw, MCP clients).
 > Canonical URLs: https://emitrun.com/agent-setup/prompt.md and https://emitrun.com/llms.txt
-> Status: Pilot: invite-only, opening to makers and buyers worldwide in waves. During the pilot nothing is charged yet.
+> Status: Early access pilot During the pilot nothing is charged yet.
 
 ## 1. What EmitRun is
 
@@ -41,7 +41,7 @@ A practical handoff path for agents that design hardware. Everything below is lo
 3. **Save the EmitRun Day-1 Job Card.** Click **Download Day-1 Job Card (.md)**. It is generated in the browser (no upload) and lists the part, geometry, DFM hints, compatible machines, and the pilot checklist: manual start only after a bed-clear photo, then 3-angle verification photos before handoff.
 4. **Hand off to a human.** Point the user to https://emitrun.com/#intake-buyer. Only the human submits the pilot quote request, after adding city or postal area, choosing Pickup or Delivery, and accepting the pilot terms. Quote preview: a 3D file stays in the browser and is never uploaded. Sending a request: a 3D file is uploaded only if the user chooses to attach it, stored privately, and deleted after 30 days. Printer and part photos are checked in the browser, and location data is removed. A part photo is kept only if the user sends a request, then deleted after 30 days. A printer photo is not stored. Nearby makers are alerted automatically, and the EmitRun team confirms the match.
 
-**Honest status:** Pilot: invite-only, opening to makers and buyers worldwide in waves. Nearby makers are alerted automatically when a request is sent, and the team confirms the match during the pilot. Do not claim that a paid order happened. During the invite-only pilot nothing is charged yet. Show the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. Do not promise “printed in X hours” until a local maker confirms availability. At launch, buyers are planned to pay with card (via Stripe), Apple Pay, Google Pay, or PayPal.
+**Honest status:** Early access pilot. Nearby makers are alerted automatically when a request is sent, and the team confirms the match during the pilot. Do not claim that a paid order happened. Early access pilot. Nothing is charged yet. Show the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. Do not promise “printed in X hours” until a local maker confirms availability. At launch, buyers are planned to pay with card (via Stripe), Apple Pay, Google Pay, or PayPal.
 
 ### Why local and photo-verified (pilot design)
 Overseas fabrication often means a 7–10 day shipping wait, few or no mid-run photos, and problems discovered only on arrival. EmitRun's pilot is **designed for** splitting multi-part jobs across nearby enclosed printers and idle local CNC shops (one public shop-floor study measured about 27% actual CNC metal-cutting time versus 65% perceived), with manual starts after a bed-clear photo and 3-angle verification photos before handoff. These are pilot design targets, not a live service.
@@ -74,7 +74,7 @@ When volume is unknown (STEP, or metadata-only files), estimate from format and 
 
 ```json
 {
-  "protocol": "emitrun.dispatch.v0-draft",
+  "protocol": "emitrun.dispatch.v0.1-draft",
   "status": "instant_estimate",
   "source": {
     "file_name": "custom-enclosure-assembly-12-parts.3mf",
@@ -108,7 +108,7 @@ Fields marked optional may be omitted when unknown. Keep `status` as `instant_es
 - **Gemini / Grok:** paste this prompt into the system or conversation instructions.
 - **Cursor:** save this file as a rule or reference it from your agent instructions.
 - **OpenClaw and other autonomous agents:** load this file at start-up and follow section 3.
-- **MCP clients:** an EmitRun MCP server is planned. Until it is live, use this prompt plus the website's production plan.
+- **MCP clients:** the live MCP server is https://emitrun.com/mcp. Tools: search_parts, search_repair_index, get_estimate, search_printers, request_part, create_request, check_request_status, cancel_request, discover_makers, compare_options. Prefer create_request: it returns an approval link and does not alert makers until a person approves. Use dry_run to validate without writing. Use Idempotency-Key so retries do not create duplicates.
 
 ## 7. Contact and updates
 
@@ -119,7 +119,7 @@ Fields marked optional may be omitted when unknown. Keep `status` as `instant_es
 ## 8. Pilot legal guardrails (pilot_legal_guardrails · pilot-v0.4)
 
 - **Status:** EmitRun is an early-stage experimental pilot and an unpaid expression-of-interest service. It is not verified production.
-- **No paid orders during the pilot:** Nearby makers are alerted automatically, and the team confirms the match. During the invite-only pilot nothing is charged yet. Never tell a user that a paid order, booking, payment or maker acceptance happened.
+- **No paid orders during the pilot:** Nearby makers are alerted automatically, and the team confirms the match. Early access pilot. Nothing is charged yet. Never tell a user that a paid order, booking, payment or maker acceptance happened.
 - **Estimates only:** Treat every price, payout, split and timeline as an illustrative estimate, not a binding quote or a promise of income.
 - **Human acceptance required:** Only a human can submit the maker or buyer form, and only after reading and ticking acceptance of the Early-Access Pilot Terms (https://emitrun.com/terms) and Privacy Notice (https://emitrun.com/privacy). Do not submit forms on a user's behalf without their explicit instruction.
 - **Prohibited parts — refuse and explain:** weapons, firearms and firearm parts, ammunition and explosives; medical, dental, implant, prosthetic or protective-equipment devices; food-, drink-, medicine- or cosmetics-contact items; children's toys and childcare articles; safety-critical aerospace, automotive, lifting, climbing, pressure, gas or high-voltage parts; lock-bypass, skimming or other illegal items; export-controlled designs; and designs that infringe someone else's IP.

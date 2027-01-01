@@ -18,7 +18,7 @@ const BASE_PRINTERS = Object.freeze([
   { id: "prusa-mini", brand: "Prusa", model: "Mini+", kind: "fdm", build: [180, 180, 180], materials: FDM_OPEN, verified: true },
   { id: "creality-ender3", brand: "Creality", model: "Ender-3", kind: "fdm", build: [220, 220, 250], materials: FDM_OPEN, enclosed: false, aliases: ["ender3", "ender 3 original"], verified: true },
   { id: "creality-ender3-v3", brand: "Creality", model: "Ender-3 V3", kind: "fdm", build: [220, 220, 250], materials: FDM_OPEN, verified: true },
-  { id: "creality-k1", brand: "Creality", model: "K1 / K1C", kind: "fdm", build: [220, 220, 250], materials: FDM_ENCLOSED, verified: true },
+  { id: "creality-k1", brand: "Creality", model: "K1", kind: "fdm", build: [220, 220, 250], materials: FDM_ENCLOSED, verified: true },
   { id: "creality-k2-plus", brand: "Creality", model: "K2 Plus", kind: "fdm", build: [350, 350, 350], materials: FDM_ENCLOSED, verified: true },
   { id: "elegoo-neptune-4-pro", brand: "Elegoo", model: "Neptune 4 Pro", kind: "fdm", build: [225, 225, 265], materials: FDM_OPEN, verified: true },
   { id: "elegoo-centauri-carbon", brand: "Elegoo", model: "Centauri Carbon", kind: "fdm", build: [256, 256, 256], materials: FDM_ENCLOSED, verified: true },
@@ -1063,6 +1063,7 @@ export const PRINTERS = Object.freeze(BASE_PRINTERS.concat(MORE_PRINTERS.map((p)
 export const PRINTER_IDS = new Set(PRINTERS.map((p) => p.id));
 export const printerById = (id) => PRINTERS.find((p) => p.id === id) || null;
 export const printerLabel = (p) => (p.brand === "Other" ? "Other " + p.model : p.brand + " " + p.model);
+export const printerSlug = (p) => String((p && p.id) || "").replace(/-/g, "_");
 
 // Reads the maker's chosen printers from form data. Returns ids (known only, unique, max 18).
 export function cleanPrinterIds(raw) {
@@ -1159,6 +1160,7 @@ const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9+]+/g, " ").r
 export function printerCard(p) {
   return {
     id: p.id,
+    slug: printerSlug(p),
     brand: p.brand,
     model: p.model,
     label: printerLabel(p),

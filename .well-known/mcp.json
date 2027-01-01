@@ -1,6 +1,6 @@
 {
   "name": "EmitRun",
-  "description": "Find replacement parts for broken household items, get a USD price estimate, and send a request to nearby makers. Pilot: invite-only, opening to makers and buyers worldwide in waves; no API key needed. Nearby makers are alerted automatically and the team confirms the match. During the pilot nothing is charged yet. Print links: use https://emitrun.com/print?model=<model URL> or request_part with model_url. Not emit.run.",
+  "description": "Find replacement parts for broken household items, get a USD price estimate, and send a request to nearby makers. Early access pilot. no API key needed. Nearby makers are alerted automatically and the team confirms the match. During the pilot nothing is charged yet. Print links: use https://emitrun.com/print?model=<model URL> or request_part with model_url. Not emit.run.",
   "url": "https://emitrun.com/mcp",
   "transport": "streamable-http",
   "authentication": "none",
@@ -12,7 +12,11 @@
     "request_part",
     "check_request_status",
     "cancel_request",
-    "identify_parts"
+    "identify_parts",
+    "search_repair_index",
+    "discover_makers",
+    "compare_options",
+    "create_request"
   ],
   "server_card": "https://emitrun.com/mcp/server-card"
 }
