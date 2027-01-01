@@ -615,7 +615,7 @@
       grams = 20;
       basis = "default size";
     }
-    var price = api.meshPrice(grams);
+    var price = api.meshPrice(grams, "PLA", null, false);
     var low = price.low, high = price.high;
     /* Buyers pay makers directly; EmitRun takes no fee during the pilot. */
     var makerLow = low, makerHigh = high;
@@ -645,36 +645,52 @@
     }
   }
 
+  function priceForPlan(plan, dfm) {
+    var api = window.EmitRunIntakeFileCheck;
+    var supports = !!(dfm && dfm.overhangPct >= 15);
+    if (!api || !plan) return plan;
+    var price = api.meshPrice(plan.grams, "PLA", null, supports);
+    return Object.assign({}, plan, { cost: [price.low, price.high], makerPayout: [price.low, price.high], supportsLikely: supports, minimumApplied: !!price.minimumApplied });
+  }
+
   function renderUnifiedPrice(a, plan, mesh, dfm) {
-    var priceText = plan.cost[0] === plan.cost[1] ? formatMoney(plan.cost[0]) : formatMoneyRange(plan.cost[0], plan.cost[1]);
+    plan = priceForPlan(plan, dfm);
+    var priceText = plan.minimumApplied && plan.cost[0] === plan.cost[1]
+      ? formatMoney(plan.cost[0]) + " (minimum job price)"
+      : formatMoneyRange(plan.cost[0], plan.cost[1]);
     var printers = quotePrinters || [];
     var api = window.EmitRunIntakeFileCheck;
-    var fit = a.dims && printers.length ? api.printerFit(a.dims, printers) : [];
-    currentDispatch = {
-      protocol: "emitrun.dispatch.v0-draft",
-      status: "instant_estimate",
-      source: {
-        file_name: a.name,
-        format: a.ext.toUpperCase(),
-        size_bytes: a.size,
-        parts: plan.parts,
-        triangles: a.triangles || undefined,
-        size_mm: a.dims || undefined,
-        estimated_volume_cm3: a.volumeCm3 != null ? Number(a.volumeCm3.toFixed(2)) : undefined,
-        estimated_grams: Math.round(plan.grams * 100) / 100,
-        repaired: !!(meshSession && meshSession.repairedParsed),
-        watertight: mesh ? mesh.watertight : undefined,
-        open_edges: dfm ? dfm.openEdges : undefined
-      },
-      plan: {
-        process: plan.process,
-        currency: "USD",
-        estimated_unit_cost_usd: plan.cost,
-        estimated_maker_payout_usd: plan.cost,
-        printer_fit: printers.length && a.dims ? { fits: fit.length, total: printers.length, printers: fit.map(function (p) { return p.label; }) } : undefined
-      },
-      note: "Instant estimate for one part in PLA. Not a binding quote or an order."
-    };
+    var pricedMesh = meshSession && meshSession.repairedParsed ? meshSession.repairedMesh : mesh;
+    currentDispatch = window.EmitRunDispatch ? window.EmitRunDispatch.build({
+      file: a,
+      plan: plan,
+      mesh: pricedMesh || mesh,
+      dfm: dfm,
+      printers: printers,
+      repaired: !!(meshSession && meshSession.repairedParsed),
+      sha256: meshSession && meshSession.sha256,
+      sha256Reason: meshSession && meshSession.sha256Reason,
+      breakdown: window.EmitRunEstimate ? (function () {
+        var b = window.EmitRunEstimate.breakdown(plan.grams, "PLA", null, plan.supportsLikely);
+        return { material: b.material, machine_time: b.machine_time, setup_handling: b.setup_handling, failure_allowance: b.failure_allowance, computed_usd: b.raw, minimum_usd: 8, minimum_applied: !!b.minimumApplied, regional_multiplier: b.regional_multiplier, platform_fee: b.platform_fee, shipping: b.shipping, mid_usd: b.mid, range_usd: plan.cost };
+      })() : null
+    }) : null;
+    if (meshSession && !meshSession.sha256 && !meshSession.sha256Pending && meshSession.buf && window.crypto && crypto.subtle) {
+      var hashSession = meshSession;
+      hashSession.sha256Pending = true;
+      crypto.subtle.digest("SHA-256", hashSession.buf).then(function (digest) {
+        hashSession.sha256Pending = false;
+        if (meshSession !== hashSession) return;
+        hashSession.sha256 = Array.prototype.map.call(new Uint8Array(digest), function (b) { return (b + 256).toString(16).slice(1); }).join("");
+        hashSession.sha256Reason = null;
+        if (window.EmitRunSharedFile) window.EmitRunSharedFile.sha256 = hashSession.sha256;
+        if (lastRendered) renderUnifiedPrice(lastRendered.a, lastRendered.plan, mesh, dfm);
+      }).catch(function () {
+        hashSession.sha256Pending = false;
+        if (meshSession !== hashSession) return;
+        hashSession.sha256Reason = "Browser hash failed.";
+      });
+    }
     var warning = "";
     if (mesh && (!mesh.watertight || mesh.volume_cm3 <= 0)) {
       warning = "The displayed model may not be fully closed. Fix the mesh for a more accurate estimate.";
@@ -696,15 +712,85 @@
     var overview = plan.basis === "measured file"
       ? "For 1 part in PLA" + (meshSession && meshSession.repairedParsed ? ", using the fixed file" : "") + "."
       : "Rough estimate: the weight could not be measured from this file.";
+    var repairHtml = heroRepairBlock(a);
     planEmpty.classList.add("hidden");
     planBody.classList.remove("hidden");
     planBody.innerHTML =
-      (warnings.length ? '<div class="uq-warnings">' + warnings.map(function (w) { return '<p>' + esc(w) + '</p>'; }).join("") + '</div>' : '') +
-      '<div class="uq-price-row"><div class="uq-price"><span>Estimated price</span><strong id="quotePrice">' + esc(priceText) + '</strong><small>' + esc(overview) + ' Full price upfront. During the pilot nothing is charged yet.</small></div>' +
+      ((warnings.length || repairHtml) ? '<div class="uq-warnings">' + warnings.map(function (w) { return '<p>' + esc(w) + '</p>'; }).join("") + repairHtml + '</div>' : '') +
+      '<div class="uq-price-row"><div class="uq-price"><span>Estimated price</span><strong id="quotePrice">' + esc(priceText) + '</strong><small>' + esc(overview) + ' Early access pilot.</small></div>' +
       '<div class="plan-actions"><a class="btn-primary" id="sendPlanBtn" href="#intake-buyer">Request this part</a></div></div>' +
-      '<p class="plan-disclaimer">Prices in USD. This is an estimate, not a binding quote or an order.</p>';
+      priceBreakdownHtml(plan) +
+      '<p class="plan-disclaimer">Estimate, not a quote</p>';
     lastPlanSummary = { line: planSummaryLine(a, plan), name: a.name, process: processFromPlan(plan) };
     $("sendPlanBtn").addEventListener("click", function (e) { e.preventDefault(); sendPlanToIntake(); });
+    var heroFix = $("heroRepairMeshBtn");
+    if (heroFix) heroFix.addEventListener("click", function (e) { e.preventDefault(); runInBrowserRepair(); });
+    var heroDownload = $("heroDownloadRepairedBtn");
+    if (heroDownload) heroDownload.addEventListener("click", function (e) { e.preventDefault(); downloadRepairedStl(); });
+  }
+
+  function priceBreakdownHtml(plan) {
+    var api = window.EmitRunEstimate;
+    if (!api || !plan) return "";
+    var b = api.breakdown(plan.grams, "PLA", null, plan.supportsLikely);
+    function row(label, value) { return "<div><dt>" + esc(label) + "</dt><dd>" + esc(value) + "</dd></div>"; }
+    var materialLine = b.material.grams + " g × $" + b.material.usd_per_kg + "/kg = $" + b.material.usd.toFixed(2);
+    if (b.material.support_grams) materialLine = b.material.grams + " g + " + b.material.support_grams + " g supports × $" + b.material.usd_per_kg + "/kg = $" + b.material.usd.toFixed(2);
+    var setupLine = "$" + Number(b.setup_handling.flat_usd).toFixed(2) + " setup";
+    if (b.setup_handling.support_adder_usd) setupLine += " + $" + Number(b.setup_handling.support_adder_usd).toFixed(2) + " supports";
+    setupLine += " = $" + Number(b.setup_handling.usd).toFixed(2) + ". Basic cleanup included.";
+    var classLabel = { desktop_fdm_compact: "compact bedslinger", desktop_fdm: "enclosed CoreXY", desktop_fdm_large: "large format", desktop_resin_compact: "resin", desktop_resin: "resin" }[b.machine_time.printer_class] || b.machine_time.printer_class;
+    var html = '<details class="price-breakdown" open><summary>How this price is built</summary><dl>' +
+      row("Material", materialLine) +
+      row("Machine time", b.machine_time.hours + " h × $" + b.machine_time.usd_per_hour.toFixed(2) + "/h (" + classLabel + ") = $" + b.machine_time.usd.toFixed(2)) +
+      row("Setup and handling", setupLine) +
+      row("Failure allowance", b.failure_allowance.pct + "% = $" + b.failure_allowance.usd.toFixed(2)) +
+      row("Computed", "$" + b.raw.toFixed(2));
+    if (b.mid > b.raw) html += row("Minimum job", "$8.00");
+    html += row("Point estimate", "$" + b.mid.toFixed(2)) +
+      row("Displayed range", b.minimumApplied && b.low === b.high ? "$" + b.low + " (minimum job price)" : "$" + b.low + "–$" + b.high) +
+      row("Platform fee", "Not set") +
+      row("Shipping", "Not quoted") +
+      row("Regional multiplier", "1.0, not applied") +
+      "</dl></details>";
+    return html;
+  }
+
+  function edgeLabel(n) {
+    n = Number(n) || 0;
+    return num(n, 0) + (n === 1 ? " open edge" : " open edges");
+  }
+
+  function repairOutcomeLine(s) {
+    var before = s.originalDfm ? s.originalDfm.openEdges : 0;
+    var after = s.repairedDfm ? s.repairedDfm.openEdges : 0;
+    var line = edgeLabel(before) + " -> " + num(after, 0);
+    if (s.repairedMesh && s.repairedMesh.watertight) return line + ", watertight";
+    var bits = [];
+    if (after) bits.push(edgeLabel(after) + " remain");
+    if (s.repairedDfm && s.repairedDfm.nonManifold) bits.push(num(s.repairedDfm.nonManifold, 0) + (s.repairedDfm.nonManifold === 1 ? " edge is" : " edges are") + " still shared by more than two faces");
+    return line + ". " + (bits.length ? bits.join(". ") + ". " : "") + "The mesh is still not fully closed.";
+  }
+
+  function heroRepairBlock(a) {
+    var s = meshSession;
+    if (!s || a.ext !== "stl" || !s.originalParsed || !s.originalParsed.triangles || !window.EmitRunRepair) return "";
+    var needs = s.originalMesh && (!s.originalMesh.watertight || (s.originalDfm && s.originalDfm.nonManifold > 0));
+    if (s.repairedParsed) {
+      return '<div class="uq-hero-repair">' +
+        '<span class="uq-free-tag">Free tool</span>' +
+        '<p class="uq-repair-outcome">' + esc(repairOutcomeLine(s)) + '</p>' +
+        '<button type="button" class="btn-primary" id="heroDownloadRepairedBtn">Download repaired STL (free)</button>' +
+        '<p class="uq-repair-local">Repair and download run in your browser. Nothing is uploaded.</p>' +
+        '</div>';
+    }
+    if (!needs) return "";
+    return '<div class="uq-hero-repair">' +
+      '<span class="uq-free-tag">Free tool</span>' +
+      '<button type="button" class="btn-primary" id="heroRepairMeshBtn"' + (s.repairing ? " disabled" : "") + ">" + (s.repairing ? "Fixing…" : "Fix the mesh, free") + "</button>" +
+      (s.repairError ? '<p class="uq-repair-outcome">' + esc(s.repairError) + "</p>" : "") +
+      '<p class="uq-repair-local">Repair and download run in your browser. Nothing is uploaded.</p>' +
+      '</div>';
   }
 
   function showPlanError(msg) {
@@ -731,8 +817,16 @@
       var models = entries.filter(function (e) { return e.ext === "stl" || e.ext === "step" || e.ext === "stp" || e.ext === "3mf" || e.ext === "obj"; });
       a.parts = forcedParts || Math.max(1, models.length);
     }
-    var parsed = ext === "stl" ? parseStl(buf) : null;
-    if (ext === "3mf" && checked && checked.checked && checked.tris && checked.tris.length) {
+    var parsed = null;
+    if ((ext === "stl" || ext === "3mf") && checked && checked.checked && checked.tris && checked.tris.length) {
+      var sharedApi = window.EmitRunIntakeFileCheck;
+      var smn = [Infinity, Infinity, Infinity], smx = [-Infinity, -Infinity, -Infinity];
+      checked.tris.forEach(function (t) { t.forEach(function (p) {
+        for (var k = 0; k < 3; k++) { if (p[k] < smn[k]) smn[k] = p[k]; if (p[k] > smx[k]) smx[k] = p[k]; }
+      }); });
+      parsed = { triangles: checked.tris.length, dims: sharedApi ? sharedApi.bbox(checked.tris) : checked.bounding_box_mm, min: smn, max: smx, volumeCm3: checked.mesh ? checked.mesh.volume_cm3 : null, degenerate: checked.degenerate || 0, rawTris: checked.tris };
+    } else if (ext === "stl") parsed = parseStl(buf);
+    if (ext === "3mf" && !parsed && checked && checked.checked && checked.tris && checked.tris.length) {
       var api = window.EmitRunIntakeFileCheck;
       var mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
       checked.tris.forEach(function (t) { t.forEach(function (p) {
@@ -824,10 +918,49 @@
         if (seq !== localFileSeq) return;
         document.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
         analyze(file.name, buf, null, null, null, false, res);
+        rememberSharedFile(file, res, buf);
+        syncBuyerCardFromShared(file, res, false);
+        var useBtn = $("useFileInRequestBtn");
+        if (useBtn) useBtn.hidden = false;
       });
     }).catch(function () {
       if (seq === localFileSeq) rejectLocalFile("Could not check this file.");
     });
+  }
+
+  function rememberSharedFile(file, res, buf) {
+    window.EmitRunSharedFile = { file: file, result: res, buf: buf, repaired: false };
+  }
+
+  function setAttachVisible(on, repaired) {
+    var wrap = $("buyerCadAttachWrap"), label = $("buyerCadAttachLabel"), box = $("buyerCadAttach");
+    if (wrap) wrap.hidden = !on;
+    if (label) label.textContent = repaired ? "Attach this repaired file to the request" : "Attach this file to the request";
+    if (box && !on) box.checked = false;
+  }
+
+  function syncBuyerCardFromShared(file, res, repaired) {
+    if (!file || !res) return;
+    buyerCadState.file = res.blocking || !res.ok ? null : file;
+    buyerCadState.result = res;
+    buyerCadState.repaired = !!repaired;
+    var fileEl = $("buyerFile");
+    if (buyerCadState.file && fileEl && (!fileEl.value.trim() || fileEl.dataset.autofilled)) {
+      fileEl.value = file.name + (repaired ? " (repaired 3D file)" : " (3D file selected)");
+      fileEl.dataset.autofilled = "1";
+    }
+    setAttachVisible(!!buyerCadState.file, repaired);
+    if (buyerCadState.file) renderBuyerCadCheck(file, res, repaired);
+    var input = $("buyerCad");
+    if (input && buyerCadState.file && window.DataTransfer) {
+      try {
+        buyerCadState.syncing = true;
+        var transfer = new DataTransfer();
+        transfer.items.add(file);
+        input.files = transfer.files;
+      } catch (e) {}
+      buyerCadState.syncing = false;
+    }
   }
 
   var dropViewer = null;
@@ -1250,11 +1383,11 @@
     list.appendChild(li);
   }
 
-  function renderBuyerCadCheck(file, res) {
+  function renderBuyerCadCheck(file, res, repaired) {
     var box = $("buyerCadCheck"), canvas = $("buyerCadPreview"), list = $("buyerCadCheckList");
     if (!box || !list) return;
     list.textContent = "";
-    addCheckLine(list, file.name + " · " + (file.size >= 1048576 ? (file.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(file.size / 1024)) + " KB"));
+    addCheckLine(list, file.name + " · " + (file.size >= 1048576 ? (file.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(file.size / 1024)) + " KB") + (repaired ? " · repaired" : ""));
     if (!res || !res.ok) {
       addCheckLine(list, (res && res.message) || "Could not check this file.", "bad");
     } else if (!res.checked) {
@@ -1285,6 +1418,7 @@
   function clearBuyerCad() {
     buyerCadState = { file: null, result: null, seq: buyerCadState.seq + 1 };
     hideBuyerCadCheck();
+    setAttachVisible(false, false);
     setFieldError($("buyerCad"), $("errBuyerCad"), "");
   }
 
@@ -1354,6 +1488,7 @@
     var input = $("buyerCad");
     if (!input) return;
     input.addEventListener("change", function () {
+      if (buyerCadState.syncing) return;
       var file = input.files && input.files[0];
       var fileEl = $("buyerFile");
       clearBuyerCad();
@@ -1363,25 +1498,23 @@
       }
       var seq = buyerCadState.seq;
       if (fileEl && fileEl.dataset.autofilled) { fileEl.value = ""; delete fileEl.dataset.autofilled; }
-      var checked = window.EmitRunIntakeFileCheck ? window.EmitRunIntakeFileCheck.inspect(file) : Promise.resolve({ ok: false, blocking: true, message: "Could not check this file." });
-      checked.catch(function () { return { ok: false, blocking: true, message: "Could not check this file." }; }).then(function (res) {
+      handleFile(file);
+      var wait = 0;
+      (function poll() {
         if (seq !== buyerCadState.seq) return;
-        if (!res) res = { ok: false, blocking: true, message: "Could not check this file." };
-        buyerCadState.result = res;
-        if (res.blocking || !res.ok) {
-          buyerCadState.file = null;
-          if (fileEl && fileEl.dataset.autofilled) { fileEl.value = ""; delete fileEl.dataset.autofilled; }
-          hideBuyerCadCheck();
-          setFieldError(input, $("errBuyerCad"), res.message || "Could not check this file.");
+        var shared = window.EmitRunSharedFile;
+        if (shared && shared.file === file && shared.result) {
+          if (shared.result.blocking || !shared.result.ok) {
+            buyerCadState.file = null;
+            hideBuyerCadCheck();
+            setAttachVisible(false, false);
+            setFieldError(input, $("errBuyerCad"), shared.result.message || "Could not check this file.");
+          }
           return;
         }
-        buyerCadState.file = file;
-        if (fileEl && (!fileEl.value.trim() || fileEl.dataset.autofilled)) {
-          fileEl.value = file.name + " (3D file selected)";
-          fileEl.dataset.autofilled = "1";
-        }
-        renderBuyerCadCheck(file, res);
-      });
+        if (++wait > 80) return;
+        setTimeout(poll, 50);
+      })();
     });
   })();
 
@@ -1477,8 +1610,8 @@
       var project = val(form, "project");
       var fileDetails = val(form, "file_details");
       var cadInput = $("buyerCad");
-      var cadFile = cadInput && cadInput.files && cadInput.files[0];
-      if (cadFile && !fileDetails && !(buyerCadState.result && (buyerCadState.result.blocking || !buyerCadState.result.ok)) && buyerCadState.file === cadFile) fileDetails = cadFile.name + " (3D file selected)";
+      var cadFile = buyerCadState.file || (cadInput && cadInput.files && cadInput.files[0]);
+      if (cadFile && !fileDetails && !(buyerCadState.result && (buyerCadState.result.blocking || !buyerCadState.result.ok)) && buyerCadState.file === cadFile) fileDetails = cadFile.name + (buyerCadState.repaired ? " (repaired 3D file)" : " (3D file selected)");
       if (cadFile && buyerCadState.result && buyerCadState.result.blocking) {
         setFieldError(cadInput, $("errBuyerCad"), buyerCadState.result.message);
         errors.push(cadInput);
@@ -1647,7 +1780,8 @@
       btn.disabled = true;
       var label = btn.textContent;
       btn.textContent = "Sending...";
-      var uploadFile = form.dataset.role === "buyer" && buyerCadState.file && !(buyerCadState.result && buyerCadState.result.blocking) ? buyerCadState.file : null;
+      var attachBox = $("buyerCadAttach");
+      var uploadFile = form.dataset.role === "buyer" && attachBox && attachBox.checked && buyerCadState.file && !(buyerCadState.result && buyerCadState.result.blocking) ? buyerCadState.file : null;
       var fetchOpts;
       if (uploadFile && window.FormData) {
         var fd = new FormData();
@@ -1903,12 +2037,22 @@
     if (!s || s.a.ext !== "stl" || !s.originalParsed || !s.originalParsed.triangles || !window.EmitRunRepair) return;
     if (s.repairedParsed || s.repairing) return;
     var btn = $("repairMeshBtn");
+    var heroBtn = $("heroRepairMeshBtn");
     s.repairing = true;
+    s.repairError = "";
     if (btn) { btn.disabled = true; btn.textContent = "Fixing…"; }
+    if (heroBtn) { heroBtn.disabled = true; heroBtn.textContent = "Fixing…"; }
     setTimeout(function () {
       if (meshSession !== s) return;
       try {
         var rep = window.EmitRunRepair.repairStlMesh(s.originalParsed.rawTris);
+        if (rep && rep.refused) {
+          s.repairing = false;
+          s.repairError = rep.reason || "Repair stopped. The original file was kept.";
+          renderDfmView();
+          if ($("repairStatus")) $("repairStatus").textContent = s.repairError;
+          return;
+        }
         if (!rep || !rep.triangles) throw new Error("Empty mesh");
         var repDfm = fullMeshCheck(rep);
         s.repairedParsed = rep;
@@ -1921,12 +2065,42 @@
         clearScanTimers();
         if (viewerScanOverlay) viewerScanOverlay.classList.add("hidden");
         showSessionViewer(true);
+        offerRepairedAttachment(s);
       } catch (err) {
         s.repairing = false;
+        s.repairError = "Could not fix this mesh. Try another file or ask a maker to review it.";
         renderDfmView();
-        $("repairStatus").textContent = "Could not fix this mesh. Try another file or ask a maker to review it.";
+        $("repairStatus").textContent = s.repairError;
       }
     }, 30);
+  }
+
+  function offerRepairedAttachment(s) {
+    if (!s || !s.repairedParsed || !window.EmitRunRepair) return;
+    var buf = window.EmitRunRepair.exportBinaryStl(s.repairedParsed.rawTris, "EmitRun repaired binary STL");
+    var name = String(s.a.name || "part.stl").replace(/\.stl$/i, "") + "-repaired.stl";
+    var file = new File([buf], name, { type: "model/stl" });
+    var mesh = s.repairedMesh || {};
+    var dfm = s.repairedDfm || {};
+    var res = {
+      ok: true, checked: true, ext: "stl", format: "STL",
+      triangles: s.repairedParsed.triangles,
+      bounding_box_mm: mesh.size_mm || s.repairedParsed.dims,
+      mesh: mesh,
+      openEdges: dfm.openEdges || 0,
+      nonManifold: dfm.nonManifold || 0,
+      degenerate: 0,
+      watertight: !!mesh.watertight,
+      tris: s.repairedParsed.rawTris
+    };
+    rememberSharedFile(file, res, buf);
+    window.EmitRunSharedFile.repaired = true;
+    s.buf = buf;
+    s.sha256 = null;
+    s.sha256Pending = false;
+    s.a = Object.assign({}, s.a, { name: name, size: buf.byteLength });
+    if (lastRendered) renderDfmView();
+    syncBuyerCardFromShared(file, res, true);
   }
 
   function setRepairView(fixed) {
@@ -1967,16 +2141,19 @@
       list.innerHTML = '<li class="dfm-machine">Size unknown. Export an STL to check printer fit.</li>';
       return;
     }
-    var fit = api.printerFit(dims, printers);
-    holder.innerHTML = chip("Fits " + fit.length + " of " + printers.length + " printers →", fit.length ? "ok" : "warn", "/printers");
-    list.innerHTML = printers.map(function (p) {
+    var process = lastRendered && lastRendered.plan ? lastRendered.plan.process : "";
+    var kind = /resin|sla|msla/i.test(process) ? "resin" : "fdm";
+    var scoped = printers.filter(function (p) { return (p.kind || (p.process === "Resin" ? "resin" : "fdm")) === kind; });
+    var fit = api.printerFit(dims, scoped);
+    holder.innerHTML = chip("Fits " + fit.length + " of " + scoped.length + " " + (kind === "resin" ? "resin" : "filament") + " printers →", fit.length ? "ok" : "warn", "/printers");
+    list.innerHTML = scoped.map(function (p) {
       var known = Array.isArray(p.build) && p.build.length === 3;
       var ok = known && api.printerFit(dims, [p]).length > 0;
       return '<li class="dfm-machine"><span class="dfm-machine-name">' + esc(p.label || ((p.brand || "") + " " + (p.model || "")).trim()) +
         (known ? ' <small>(' + esc(p.build.join(" × ")) + ' mm)</small>' : '') + '</span>' +
         pill(ok ? "ok" : "muted", !known ? "Unknown size" : ok ? "Fits" : "Too large for this printer") + '</li>';
     }).join("");
-    if (lastDfm) lastDfm.machines = printers.map(function (p) {
+    if (lastDfm) lastDfm.machines = scoped.map(function (p) {
       return p.label + ": " + (api.printerFit(dims, [p]).length ? "Fits" : "Not confirmed");
     });
   }
@@ -1991,9 +2168,7 @@
       var s = meshSession;
       if (s && lastRendered && currentDispatch) {
         var a = lastRendered.a;
-        var fit = a.dims && list.length ? window.EmitRunIntakeFileCheck.printerFit(a.dims, list) : [];
-        currentDispatch.plan.printer_fit = a.dims && list.length
-          ? { fits: fit.length, total: list.length, printers: fit.map(function (p) { return p.label; }) } : undefined;
+        if (lastRendered) renderUnifiedPrice(lastRendered.a, lastRendered.plan, s.repairedParsed && s.showingRepaired ? s.repairedMesh : s.originalMesh, s.repairedParsed && s.showingRepaired ? s.repairedDfm : s.originalDfm);
       }
     });
   }
@@ -2012,7 +2187,7 @@
     a.mesh = pricedMesh || null;
     a.volumeCm3 = pricedMesh ? pricedMesh.volume_cm3 : null;
     a.triangles = (s.repairedParsed || s.originalParsed || {}).triangles || null;
-    var plan = buildPlan(a);
+    var plan = priceForPlan(buildPlan(a), dfm);
     lastRendered = { a: a, plan: plan };
     if (pricedMesh && !base.sampleKey) {
       quoteMesh = {
@@ -2066,6 +2241,8 @@
           ? num(s.repairedDfm.openEdges, 0) + " open edges remain"
           : "some mesh problems remain");
       }
+    } else if (s.repairError) {
+      statusText = s.repairError;
     } else if (canRepair && !needs) {
       statusText = "No repair needed";
     }
@@ -2092,7 +2269,7 @@
     if (parsed && parsed.triangles) rows.push(["Triangles", num(parsed.triangles, 0)]);
     if (mesh) {
       rows.push(["Volume", num(mesh.volume_cm3, mesh.volume_cm3 < 1 ? 4 : 2) + " cm³"]);
-      rows.push(["Plastic", num(pricedMesh.grams, pricedMesh.grams < 1 ? 4 : 2) + " g PLA (20% infill + walls)" + (s.repairedParsed ? ", fixed file" : "")]);
+      rows.push(["Plastic", num(pricedMesh.grams, pricedMesh.grams < 1 ? 4 : 2) + " g PLA (15% infill + walls)" + (s.repairedParsed ? ", fixed file" : "")]);
     }
     if (dfm) {
       rows.push(["Steep overhangs (over 45°)", num(dfm.overhangPct, 1) + "% of downward area" + (dfm.overhangSampled ? " (sampled)" : "")]);
@@ -2104,7 +2281,7 @@
       rec.repairNote = "Mesh repair: " + s.originalDfm.openEdges + " -> " + s.repairedDfm.openEdges + " open edges.";
       rows.push(["Repair", num(s.originalDfm.openEdges, 0) + " → " + num(s.repairedDfm.openEdges, 0) + " open edges · " + num(s.repairStats.addedFaces || 0, 0) + " faces added"]);
     }
-    rows.push(["Estimated price", formatMoneyRange(plan.cost[0], plan.cost[1]) + " USD"]);
+    rows.push(["Estimated price", (plan.minimumApplied && plan.cost[0] === plan.cost[1] ? formatMoney(plan.cost[0]) + " (minimum job price)" : formatMoneyRange(plan.cost[0], plan.cost[1])) + " USD"]);
     if (base.sampleKey) rec.notes.push("This is a sample model. Upload your own file to check your part.");
     rec.notes = rec.notes.concat(s.notes || []);
     rec.checks = rows.map(function (r) { return r[0] + ": " + r[1]; });
@@ -2157,6 +2334,15 @@
       if (el) el.addEventListener("click", function (e) { e.stopPropagation(); fn(); });
     }
     on("repairMeshBtn", runInBrowserRepair);
+    on("openInspectorBtn", function () {
+      var quote = $("quote");
+      if (quote) quote.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    });
+    on("useFileInRequestBtn", function () {
+      if (lastPlanSummary) sendPlanToIntake();
+      var card = $("buyerCadCheck") || $("formBuyer");
+      if (card) card.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+    });
     on("downloadRepairedBtn", downloadRepairedStl);
     on("viewOriginalBtn", function () { setRepairView(false); });
     on("viewFixedBtn", function () { setRepairView(true); });

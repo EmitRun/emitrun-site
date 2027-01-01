@@ -311,9 +311,29 @@
     moveInto(quoteChips, filePane);
 
     if (/\.stl$/i.test(f.name) && f.size > 0 && f.size <= 26214400) {
-      f.arrayBuffer().then(function (buf) {
+      var ready = new Promise(function (resolve) {
+        var tries = 0;
+        (function wait() {
+          var shared = window.EmitRunSharedFile;
+          if (shared && shared.file && shared.file.name === f.name && shared.result && shared.result.tris) {
+            resolve({ rawTris: shared.result.tris, dims: shared.result.bounding_box_mm, min: null, max: null });
+            return;
+          }
+          if (++tries > 40) {
+            f.arrayBuffer().then(function (buf) { resolve(parseStl(buf)); }, function () { resolve({ rawTris: [] }); });
+            return;
+          }
+          setTimeout(wait, 50);
+        })();
+      });
+      ready.then(function (parsed) {
         if (seq !== fileSeq || buyerMode !== "file") return;
-        var parsed = parseStl(buf);
+        if (!parsed.min && parsed.rawTris && parsed.rawTris.length) {
+          var min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+          parsed.rawTris.forEach(function (t) { t.forEach(function (p) { for (var k = 0; k < 3; k++) { min[k] = Math.min(min[k], p[k]); max[k] = Math.max(max[k], p[k]); } }); });
+          parsed.min = min; parsed.max = max;
+          parsed.dims = [max[0] - min[0], max[1] - min[1], max[2] - min[2]];
+        }
         if (!parsed.rawTris.length) throw new Error("empty");
         if (window.EmitRunViewer3D) {
           var size = Math.max(parsed.dims[0], parsed.dims[1], parsed.dims[2]);

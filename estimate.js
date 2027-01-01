@@ -1,19 +1,52 @@
-/* Non-binding price estimate shown to buyers. Same formula as functions/_shared/estimate.js (see docs/PRICE-ESTIMATE.md). */
+/* Price estimate shown to buyers. Rates come from pricing-config.js, which matches pricing.config.json. */
 (function () {
   "use strict";
   var CATEGORY = { "appliance-knob": 15, "dishwasher-rack-wheel": 8, "drawer-shelf-clip": 6, "battery-cover": 12, "cable-hose-clip": 5, "small-gear-bracket": 25, "usb-lightning-cable-protector": 5, "charger-cord-strain-relief": 5 };
-  var LABEL = "Estimate. You pay nothing now; the early-access pilot takes no payments.";
+  var LABEL = "Estimate, not a quote";
+  function pricing() { return window.EmitRunPricing; }
   function grams(slug) { return (slug && CATEGORY[slug]) || 20; }
+  function money(n) { return Math.round(n * 100) / 100; }
+  function breakdown(g, material, printerClass, supportsLikely, machineHours) {
+    var p = pricing();
+    var key = material && p.material_usd_per_kg[material] != null ? material : "default";
+    var usdPerKg = p.material_usd_per_kg[key];
+    var cls = printerClass && p.machine_usd_per_hour[printerClass] != null ? printerClass : p.default_printer_class;
+    var supports = !!supportsLikely;
+    var supportGrams = supports ? g * (p.support_material_pct / 100) : 0;
+    var hours = typeof machineHours === "number" && isFinite(machineHours) && machineHours >= 0 ? machineHours : g / p.grams_per_hour;
+    var materialUsd = (g + supportGrams) * (usdPerKg / 1000);
+    var machineUsd = hours * p.machine_usd_per_hour[cls];
+    var supportUsd = supports ? p.support_part_adder_usd : 0;
+    var setupUsd = p.setup_flat_usd + supportUsd + p.post_processing_adder_usd;
+    var subtotal = materialUsd + machineUsd + setupUsd;
+    var failurePct = p.failure_allowance_pct[key] != null ? p.failure_allowance_pct[key] : p.failure_allowance_pct.default;
+    var failureUsd = subtotal * (failurePct / 100);
+    var raw = subtotal + failureUsd;
+    var minimumApplied = raw < p.minimum_usd;
+    var mid = Math.max(p.minimum_usd, raw);
+    var low = Math.max(p.minimum_usd, Math.round(raw * p.range_low));
+    var high = Math.max(low, Math.ceil(raw * p.range_high - 1e-9));
+    return {
+      low: low, high: high, mid: money(mid), raw: money(raw), minimumApplied: minimumApplied,
+      material: { grams: Math.round(g * 100) / 100, support_grams: Math.round(supportGrams * 100) / 100, usd_per_kg: usdPerKg, usd: money(materialUsd) },
+      machine_time: { hours: Math.round(hours * 1000) / 1000, printer_class: cls, usd_per_hour: p.machine_usd_per_hour[cls], usd: money(machineUsd) },
+      setup_handling: { flat_usd: p.setup_flat_usd, support_adder_usd: supportUsd, post_processing_adder_usd: p.post_processing_adder_usd, usd: money(setupUsd) },
+      failure_allowance: { pct: failurePct, usd: money(failureUsd) },
+      regional_multiplier: { value: p.regional_multipliers.default, applied: p.regional_multipliers_applied },
+      platform_fee: { usd: null, status: p.platform_fee_status },
+      shipping: { usd: null, status: p.shipping_status },
+      minimum_applied: minimumApplied,
+      range_usd: [low, high]
+    };
+  }
   function estimate(slug) {
-    var g = grams(slug);
-    var mid = g * 0.03 + 0.25 * 27 + (g / 30) * 3 + 2;
-    var low = Math.max(5, Math.floor(mid * 0.85 + 1e-9));
-    var high = Math.max(low, Math.ceil(mid * 1.25 - 1e-9));
-    return { text: "about $" + low + "\u2013" + high, label: LABEL };
+    var b = breakdown(grams(slug));
+    var text = b.minimumApplied && b.low === b.high ? "$" + b.low + " (minimum job price)" : "about $" + b.low + "\u2013" + b.high;
+    return { text: text, label: LABEL, breakdown: b };
   }
   function html(slug) {
     var e = estimate(slug);
     return '<p class="pm-estimate"><strong>' + e.text + "</strong><small>" + LABEL + "</small></p>";
   }
-  window.EmitRunEstimate = { estimate: estimate, html: html };
+  window.EmitRunEstimate = { estimate: estimate, html: html, breakdown: breakdown };
 })();

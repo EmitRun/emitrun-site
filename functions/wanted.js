@@ -42,7 +42,7 @@ export function renderWanted(items) {
 '  <p>Parts people looked for with a photo or a search, but that we don\'t have yet. Each photo helps this list grow, and every confirmed match makes our photo matching better. Only anonymous counts are shown: no photos, no names, no contact details.</p>\n' +
 list + '\n' +
 '  <div class="wanted-designers">\n    <p>Designed one of these? Tell us, or learn more about making parts with EmitRun.</p><!--email_off--><a class="wanted-action" href="mailto:hello@emitrun.com">hello@emitrun.com</a><!--/email_off--><a class="wanted-action" href="/designers">EmitRun for designers</a>\n  </div>\n</main>\n\n' +
-'<footer class="footer">\n  <div>\n    <strong>EmitRun</strong>\n    <p>Local, on-demand manufacturing network. Early access.</p>\n    <p class="footer-notice"><strong>Early-Stage Pilot Notice:</strong> EmitRun is an invite-only, unpaid early-access pilot. All estimates are illustrative and non-binding; no orders or payments are processed yet.</p>\n  </div>\n' +
+'<footer class="footer">\n  <div>\n    <strong>EmitRun</strong>\n    <p>Local, on-demand manufacturing network. Early access.</p>\n    <p class="footer-notice"><strong>Early-Stage Pilot Notice:</strong> EmitRun is an Early access pilot. All estimates are illustrative and non-binding; no orders or payments are processed yet.</p>\n  </div>\n' +
 '  <div class="footer-links">\n    <a href="/">Home</a>\n    <a href="/parts/">Parts</a>\n    <a href="/designers">For designers</a>\n    <a href="/terms">Pilot Terms</a>\n    <a href="/privacy">Privacy Notice</a>\n    <a href="/llms.txt">llms.txt</a>\n    <!--email_off--><a href="mailto:hello@emitrun.com">hello@emitrun.com</a><!--/email_off-->\n  </div>\n</footer>\n</body>\n</html>\n';
 }
 
