@@ -35,9 +35,10 @@ test("buyer FAQ has five collapsible questions", () => {
   assert.match(faq, /What if it doesn't fit\?/);
   assert.equal((faq.match(/<details>/g) || []).length, 5);
   assert.match(faq, /full price upfront/);
-  assert.match(faq, /nothing is charged yet/);
+  assert.match(faq, /Nothing is charged yet/);
+  assert.match(faq, /Early access pilot/);
   assert.match(faq, /within 14 days with photos/);
-  assert.match(home, /worldwide in waves/);
+  assert.match(home, /Early access pilot/);
   assert.doesNotMatch(home, /city by city/);
 });
 
@@ -48,11 +49,11 @@ test("MCP estimate, OpenAPI tools, and agent prompt match Terms and privacy stat
   const prompt = read("agent-setup/prompt.md");
   const terms = read("terms.html");
   assert.match(terms, /full price upfront/);
-  assert.match(terms, /nothing is charged yet/);
+  assert.match(terms, /nothing is charged yet/i);
   assert.doesNotMatch(mcp, /pays the maker directly/);
   assert.match(mcp, /full price upfront/);
   assert.match(mcp, /payment goes through EmitRun/);
-  assert.match(mcp, /nothing is charged yet/);
+  assert.match(mcp, /nothing is charged yet/i);
   const listed = openapi.paths["/mcp"].post.description;
   for (const name of discovery.tools) assert.match(listed, new RegExp(name));
   assert.equal(discovery.tools.length, 9);

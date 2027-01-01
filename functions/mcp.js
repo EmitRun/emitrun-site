@@ -13,7 +13,7 @@ const TOOLS = [
   {
     name: "get_estimate",
     title: "Estimate an EmitRun part",
-    description: "Returns an illustrative USD estimate for a part from its name, material and size. Postal area or country can be included but do not change the price. The buyer sees the full price upfront. At launch, payment goes through EmitRun; EmitRun takes a platform fee and the rest goes to the maker. During the invite-only pilot nothing is charged yet.",
+    description: "Returns an illustrative USD estimate for a part from its name, material and size, using emitrun.dispatch.v0.1-draft fields. Unknown platform fee and shipping are null, not zero. Postal area or country can be included but do not change the price. The buyer sees the full price upfront. At launch, payment goes through EmitRun; EmitRun takes a platform fee and the rest goes to the maker. Early access pilot. Nothing is charged yet.",
     inputSchema: { type: "object", properties: { part: { type: "string" }, material: { type: "string" }, size: { type: "string", description: "Size in mm, for example 40 x 25 x 10 mm." }, area: { type: "string", description: "Postal area, no street address." }, country: { type: "string" }, quantity: { type: "integer", minimum: 1, maximum: 100 } } },
     annotations: { title: "Estimate an EmitRun part", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
   },
@@ -44,7 +44,7 @@ const TOOLS = [
   {
     name: "request_part",
     title: "Request a part from EmitRun",
-    description: "Creates a text-only request for a replacement part. Nearby makers are alerted automatically, and a reference number is returned. Only use it after the user approves. If an email address is provided, EmitRun sends a confirmation email. Pilot: invite-only, opening to makers and buyers worldwide in waves; the EmitRun team confirms the match. A request is not a confirmed order. The buyer sees the full price upfront. During the pilot nothing is charged yet.",
+    description: "Creates a text-only request for a replacement part. Nearby makers are alerted automatically, and a reference number is returned. Only use it after the user approves. If an email address is provided, EmitRun sends a confirmation email. Early access pilot. The EmitRun team confirms the match. A request is not a confirmed order. The buyer sees the full price upfront. During the pilot nothing is charged yet.",
     inputSchema: {
       type: "object",
       properties: {
@@ -151,7 +151,7 @@ async function handleOne(msg, context) {
             { src: "https://emitrun.com/assets/emitrun-icon.svg", mimeType: "image/svg+xml", sizes: ["any"] }
           ]
         },
-        instructions: "Pilot: invite-only, opening to makers and buyers worldwide in waves. EmitRun tools: search_parts, get_estimate, search_printers, request_part, create_request, check_request_status, cancel_request, discover_makers and compare_options. Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match. create_request returns an approval link; makers are alerted only after a person approves. discover_makers returns coarse approved-maker counts only. Ask the user before sending or cancelling a request. During the pilot nothing is charged yet. EmitRun (emitrun.com) is not emit.run. Documentation: https://emitrun.com/connect",
+        instructions: "Early access pilot. EmitRun tools: search_parts, get_estimate, search_printers, request_part, create_request, check_request_status, cancel_request, discover_makers and compare_options. get_estimate returns emitrun.dispatch.v0.1-draft fields. Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match. create_request returns an approval link; makers are alerted only after a person approves. discover_makers returns coarse approved-maker counts only. Ask the user before sending or cancelling a request. Estimate, not a quote. During the pilot nothing is charged yet. EmitRun (emitrun.com) is not emit.run. Documentation: https://emitrun.com/connect",
       });
     }
     case "ping":

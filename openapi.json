@@ -3,7 +3,7 @@
   "info": {
     "title": "EmitRun local manufacturing agent API",
     "version": "1.0.0",
-    "description": "Keyless, free endpoints that let AI assistants find EmitRun pages for broken or missing small parts and send an unpaid, text-only early-access request. EmitRun is an invite-only, unpaid pilot: nothing is ordered, printed or charged. EmitRun (emitrun.com) is a local, on-demand manufacturing network. It is not emit.run."
+    "description": "Keyless, free endpoints that let AI assistants find EmitRun pages for broken or missing small parts and send an unpaid, text-only early-access request. EmitRun is an Early access pilot: nothing is ordered, printed or charged. EmitRun (emitrun.com) is a local, on-demand manufacturing network. It is not emit.run."
   },
   "servers": [{ "url": "https://emitrun.com" }],
   "paths": {
@@ -48,7 +48,7 @@
       "post": {
         "operationId": "mcp",
         "summary": "Remote MCP server (JSON-RPC 2.0, Streamable HTTP, stateless)",
-        "description": "Live MCP tools: search_parts, get_estimate, search_printers, request_part, check_request_status, cancel_request, discover_makers, compare_options and create_request. create_request returns an approval link; makers are alerted only after a person approves. request_part, create_request and POST /api/agent/request accept Idempotency-Key or idempotency_key (same key + same payload replays the original result for 24h; same key + different payload returns 409) and dry_run. Print links: an AI assistant that has a public model URL can use https://emitrun.com/print?model=<model URL> or request_part with model_url. Discovery: https://emitrun.com/.well-known/mcp.json",
+        "description": "Live MCP tools: search_parts, get_estimate, search_printers, request_part, check_request_status, cancel_request, discover_makers, compare_options and create_request. get_estimate returns emitrun.dispatch.v0.1-draft fields: labelled size, material contract, heuristic print profile, and fee status. Unknown fee and shipping values are null, not 0. Readers should still accept emitrun.dispatch.v0-draft. create_request returns an approval link; makers are alerted only after a person approves. request_part, create_request and POST /api/agent/request accept Idempotency-Key or idempotency_key (same key + same payload replays the original result for 24h; same key + different payload returns 409) and dry_run. Print links: an AI assistant that has a public model URL can use https://emitrun.com/print?model=<model URL> or request_part with model_url. Discovery: https://emitrun.com/.well-known/mcp.json",
         "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object" } } } },
         "responses": { "200": { "description": "JSON-RPC response" } }
       }

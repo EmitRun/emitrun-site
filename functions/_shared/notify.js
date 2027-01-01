@@ -112,7 +112,7 @@ async function notify(env, { id, role, createdAt, payload, area, contact }) {
   const paragraphs = [
     "We received your EmitRun request. Your reference is " + id + ".",
     "A person will review your request, and we reply from hello@emitrun.com.",
-    "EmitRun is an invite-only, unpaid early-access pilot. Nothing has been ordered and you have not been charged.",
+    "EmitRun is an Early access pilot. Nothing has been ordered and you have not been charged.",
     "If you did not submit this request, you can ignore this email."
   ];
   if (mUrl) paragraphs.splice(1, 0, "Open your personal Maker page to turn on instant phone pop-ups and switch online when your printer is free: " + mUrl);

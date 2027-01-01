@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { sqliteDb } from "./sqlite-helper.mjs";
 import { requestMagicLink, consumeMagicLink, makerFromSession, sessionCookie } from "../functions/_shared/maker-auth.js";
 import { createAgentRequest, createApprovalRequest } from "../functions/_shared/agent.js";
-import { recordRequestedJob, markAccepted, transitionJob, publicPassport, passportDisplay } from "../functions/_shared/fulfilment.js";
+import { recordRequestedJob, markAccepted, transitionJob, publicPassport, passportDisplay, designSha256 } from "../functions/_shared/fulfilment.js";
 import { discoverMakers, saveMakerProfile, buildCapabilities } from "../functions/_shared/capabilities.js";
 import { onRequest as ops } from "../functions/ops.js";
 import { onRequest as mcp } from "../functions/mcp.js";
@@ -103,6 +103,23 @@ test("dry-run writes nothing", async () => {
   const appr = await createApprovalRequest(env, req("https://emitrun.com/mcp"), { part_description: "broken clip", area: "Rotterdam", dry_run: true });
   assert.equal(appr.body.dry_run, true);
   assert.equal(d.sql.prepare("SELECT COUNT(*) AS n FROM request_approvals").get().n, 0);
+});
+
+test("source.sha256 is stored as design_sha256", async () => {
+  const sha = "b".repeat(64);
+  assert.equal(designSha256(null, { source: { sha256: sha } }), sha);
+  assert.equal(designSha256("c".repeat(64), { source: { sha256: sha } }), "c".repeat(64));
+  const d = db();
+  const env = { DB: d, JOB_LINK_SECRET: "secret" };
+  await recordRequestedJob(env, {
+    requestId: "ER-BUY-TESTSHA1",
+    payload: { project: "clip", source: { sha256: sha } },
+    contact: "buyer@example.com",
+    region: "Rotterdam",
+    createdAt: "2027-01-01T10:00:00.000Z"
+  });
+  const job = d.sql.prepare("SELECT design_sha256 FROM fulfilment_jobs WHERE request_id = ?").get("ER-BUY-TESTSHA1");
+  assert.equal(job.design_sha256, sha);
 });
 
 test("state transitions set timestamps automatically", async () => {

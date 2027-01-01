@@ -779,6 +779,9 @@ async function handleIntake(context, state) {
       if (!mesh) return json({ ok: false, error: "The 3D file measurements are not valid. Choose the file again and retry." }, 400);
       payload.mesh = mesh;
     }
+    const claimedSha = typeof data.sha256 === "string" ? data.sha256.trim().toLowerCase()
+      : (data.source && typeof data.source.sha256 === "string" ? data.source.sha256.trim().toLowerCase() : "");
+    if (/^[a-f0-9]{64}$/.test(claimedSha)) payload.sha256 = claimedSha;
   }
 
   if (!env.DB) return json({ ok: false, error: "Intake storage unavailable." }, 503);
@@ -896,7 +899,7 @@ async function handleIntake(context, state) {
         }
       }
       if (role === "buyer") {
-        await recordRequestedJob(env, { requestId: id, payload, contact, region, createdAt, fileSha: fileInfo && fileInfo.sha256 }).catch(() => {});
+        await recordRequestedJob(env, { requestId: id, payload, contact, region, createdAt, fileSha: (fileInfo && fileInfo.sha256) || payload.sha256 }).catch(() => {});
       }
       if (role === "buyer" && !payload.needs_designer_permission) {
         const photoArg = upload && upload.photo ? { bytes: upload.photo.bytes, ext: upload.photo.ext } : null;

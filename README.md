@@ -2,7 +2,7 @@
 
 Source for [https://emitrun.com](https://emitrun.com). EmitRun connects people who need a broken or missing part with local makers who have 3D printers.
 
-Pilot: invite-only, opening to makers and buyers worldwide in waves. Nearby makers are alerted automatically when a request is sent, and the team confirms the match. A request is not a confirmed order. The buyer sees the full price upfront. During the pilot nothing is charged yet. The site opens in dark mode and has a light mode switch.
+Early access pilot. Nearby makers are alerted automatically when a request is sent, and the team confirms the match. A request is not a confirmed order. The buyer sees the full price upfront. During the pilot nothing is charged yet. The site opens in dark mode and has a light mode switch.
 
 ## What is live
 
@@ -42,7 +42,7 @@ The homepage also has a 3D workbench that inspects and repairs mesh files entire
 
 The public EmitRun MCP server is **https://emitrun.com/mcp**. It uses Streamable HTTP and needs no API key or sign-in.
 
-Find replacement parts for broken household items, get a USD price estimate, and send a request to nearby makers. Pilot: invite-only, opening to makers and buyers worldwide in waves; no API key needed. Nearby makers are alerted automatically and the team confirms the match. During the pilot nothing is charged yet.
+Find replacement parts for broken household items, get a USD price estimate, and send a request to nearby makers. Early access pilot. no API key needed. Nearby makers are alerted automatically and the team confirms the match. During the pilot nothing is charged yet.
 
 Add it to an MCP client. Clients differ slightly; if one asks for a transport, choose Streamable HTTP.
 
@@ -65,7 +65,7 @@ claude mcp add --transport http emitrun https://emitrun.com/mcp
 | Tool | Access | What it does |
 | --- | --- | --- |
 | `search_parts` | Read-only | Searches the catalog for a part and returns part pages and public 3D model links, with each model's designer and licence. Returns 10 by default; set `limit` for up to 25. |
-| `get_estimate` | Read-only | Returns an illustrative USD price estimate for a part. |
+| `get_estimate` | Read-only | Returns an illustrative USD price estimate for a part, with emitrun.dispatch.v0.1-draft fields. Unknown fee and shipping are null. |
 | `search_printers` | Read-only | Lists or searches 3D printers and their build volume, materials and features. Returns 10 by default; set `limit` for up to 25. |
 | `request_part` | Write | Sends a text-only request to nearby makers and returns a reference number. Ask the user first. |
 | `check_request_status` | Read-only | Checks a request by its reference number and returns its status and next steps. |
@@ -84,7 +84,7 @@ claude mcp add --transport http emitrun https://emitrun.com/mcp
 - Always ask the user before sending or cancelling a request.
 - Send a city or postal area only, never a street address.
 - The MCP server takes text only. To describe a photo, the agent can write what it sees.
-- Pilot: invite-only, opening to makers and buyers worldwide in waves. Nearby makers are alerted automatically and the team confirms the match. Prices are illustrative. The buyer sees the full price upfront. During the pilot nothing is charged yet.
+- Early access pilot. Nearby makers are alerted automatically and the team confirms the match. Prices are illustrative. The buyer sees the full price upfront. During the pilot nothing is charged yet.
 - Some models are for home printing only and cannot be requested from a maker.
 
 See [connection guide](https://emitrun.com/connect), [llms.txt](https://emitrun.com/llms.txt), the [EmitRun protocol](https://github.com/EmitRun/protocol) (MIT) and the [Privacy Notice](https://emitrun.com/privacy). Contact: hello@emitrun.com.

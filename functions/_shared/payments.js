@@ -1,5 +1,5 @@
 // Claimed-job price details shown to the buyer of that job.
-// During the invite-only pilot nothing is charged. At launch EmitRun routes payment, takes a platform fee, and pays the rest to the maker.
+// Early access pilot. Nothing is charged. At launch EmitRun routes payment, takes a platform fee, and pays the rest to the maker.
 import { priceEstimate } from "./estimate.js";
 import { requestNeeds } from "./printers.js";
 
@@ -86,6 +86,6 @@ export function paymentLines(pay, { includeHandle = true } = {}) {
   const labels = methodLabels(pay.methods);
   if (labels.length) lines.push("Payment methods: " + labels.join(", ") + ".");
   if (includeHandle && pay.handle) lines.push("Payment details from the maker: " + pay.handle);
-  lines.push("You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. During the invite-only pilot nothing is charged yet.");
+  lines.push("You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. Early access pilot. Nothing is charged yet.");
   return lines;
 }

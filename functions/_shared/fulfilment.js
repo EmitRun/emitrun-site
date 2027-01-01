@@ -14,6 +14,15 @@ const NEXT = {
 
 const iso = (now) => new Date(now).toISOString();
 
+export function designSha256(fileSha, payload) {
+  const p = payload || {};
+  const candidates = [fileSha, p.file && p.file.sha256, p.source && p.source.sha256, p.sha256, p.design_sha256];
+  for (const value of candidates) {
+    if (typeof value === "string" && /^[a-f0-9]{64}$/.test(value)) return value;
+  }
+  return null;
+}
+
 export async function buyerEmailHash(env, email) {
   if (!email || typeof email !== "string" || !email.includes("@")) return null;
   const secret = (env && (env.JOB_LINK_SECRET || env.ADMIN_TOKEN)) || "emitrun-buyer-hash";
@@ -54,12 +63,13 @@ export async function recordRequestedJob(env, { requestId, payload, contact, reg
   }
   const id = jobId();
   const now = createdAt || iso(Date.now());
+  const designSha = designSha256(fileSha, p);
   try {
     await env.DB.prepare(
       "INSERT OR IGNORE INTO fulfilment_jobs (job_id, request_id, design_sha256, design_license, material, colour, system_estimate_usd, requested_at, buyer_email_hash, buyer_region, fit_critical, state, repeat_buyer, updated_at) " +
       "VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 'requested', ?12, ?8)"
     ).bind(
-      id, requestId, fileSha || (p.file && p.file.sha256) || null, p.design_license || p.model_license || null,
+      id, requestId, designSha, p.design_license || p.model_license || null,
       needs.material || p.material || null, p.colour || null, mid, now, emailHash, region || p.region || null,
       p.measurements_mm || p.fit_critical ? 1 : 0, repeat
     ).run();
