@@ -731,8 +731,16 @@
       var models = entries.filter(function (e) { return e.ext === "stl" || e.ext === "step" || e.ext === "stp" || e.ext === "3mf" || e.ext === "obj"; });
       a.parts = forcedParts || Math.max(1, models.length);
     }
-    var parsed = ext === "stl" ? parseStl(buf) : null;
-    if (ext === "3mf" && checked && checked.checked && checked.tris && checked.tris.length) {
+    var parsed = null;
+    if ((ext === "stl" || ext === "3mf") && checked && checked.checked && checked.tris && checked.tris.length) {
+      var sharedApi = window.EmitRunIntakeFileCheck;
+      var smn = [Infinity, Infinity, Infinity], smx = [-Infinity, -Infinity, -Infinity];
+      checked.tris.forEach(function (t) { t.forEach(function (p) {
+        for (var k = 0; k < 3; k++) { if (p[k] < smn[k]) smn[k] = p[k]; if (p[k] > smx[k]) smx[k] = p[k]; }
+      }); });
+      parsed = { triangles: checked.tris.length, dims: sharedApi ? sharedApi.bbox(checked.tris) : checked.bounding_box_mm, min: smn, max: smx, volumeCm3: checked.mesh ? checked.mesh.volume_cm3 : null, degenerate: checked.degenerate || 0, rawTris: checked.tris };
+    } else if (ext === "stl") parsed = parseStl(buf);
+    if (ext === "3mf" && !parsed && checked && checked.checked && checked.tris && checked.tris.length) {
       var api = window.EmitRunIntakeFileCheck;
       var mn = [Infinity, Infinity, Infinity], mx = [-Infinity, -Infinity, -Infinity];
       checked.tris.forEach(function (t) { t.forEach(function (p) {
@@ -824,10 +832,49 @@
         if (seq !== localFileSeq) return;
         document.querySelectorAll(".chip").forEach(function (c) { c.classList.remove("active"); });
         analyze(file.name, buf, null, null, null, false, res);
+        rememberSharedFile(file, res, buf);
+        syncBuyerCardFromShared(file, res, false);
+        var useBtn = $("useFileInRequestBtn");
+        if (useBtn) useBtn.hidden = false;
       });
     }).catch(function () {
       if (seq === localFileSeq) rejectLocalFile("Could not check this file.");
     });
+  }
+
+  function rememberSharedFile(file, res, buf) {
+    window.EmitRunSharedFile = { file: file, result: res, buf: buf, repaired: false };
+  }
+
+  function setAttachVisible(on, repaired) {
+    var wrap = $("buyerCadAttachWrap"), label = $("buyerCadAttachLabel"), box = $("buyerCadAttach");
+    if (wrap) wrap.hidden = !on;
+    if (label) label.textContent = repaired ? "Attach this repaired file to the request" : "Attach this file to the request";
+    if (box && !on) box.checked = false;
+  }
+
+  function syncBuyerCardFromShared(file, res, repaired) {
+    if (!file || !res) return;
+    buyerCadState.file = res.blocking || !res.ok ? null : file;
+    buyerCadState.result = res;
+    buyerCadState.repaired = !!repaired;
+    var fileEl = $("buyerFile");
+    if (buyerCadState.file && fileEl && (!fileEl.value.trim() || fileEl.dataset.autofilled)) {
+      fileEl.value = file.name + (repaired ? " (repaired 3D file)" : " (3D file selected)");
+      fileEl.dataset.autofilled = "1";
+    }
+    setAttachVisible(!!buyerCadState.file, repaired);
+    if (buyerCadState.file) renderBuyerCadCheck(file, res, repaired);
+    var input = $("buyerCad");
+    if (input && buyerCadState.file && window.DataTransfer) {
+      try {
+        buyerCadState.syncing = true;
+        var transfer = new DataTransfer();
+        transfer.items.add(file);
+        input.files = transfer.files;
+      } catch (e) {}
+      buyerCadState.syncing = false;
+    }
   }
 
   var dropViewer = null;
@@ -1250,11 +1297,11 @@
     list.appendChild(li);
   }
 
-  function renderBuyerCadCheck(file, res) {
+  function renderBuyerCadCheck(file, res, repaired) {
     var box = $("buyerCadCheck"), canvas = $("buyerCadPreview"), list = $("buyerCadCheckList");
     if (!box || !list) return;
     list.textContent = "";
-    addCheckLine(list, file.name + " · " + (file.size >= 1048576 ? (file.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(file.size / 1024)) + " KB"));
+    addCheckLine(list, file.name + " · " + (file.size >= 1048576 ? (file.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(file.size / 1024)) + " KB") + (repaired ? " · repaired" : ""));
     if (!res || !res.ok) {
       addCheckLine(list, (res && res.message) || "Could not check this file.", "bad");
     } else if (!res.checked) {
@@ -1285,6 +1332,7 @@
   function clearBuyerCad() {
     buyerCadState = { file: null, result: null, seq: buyerCadState.seq + 1 };
     hideBuyerCadCheck();
+    setAttachVisible(false, false);
     setFieldError($("buyerCad"), $("errBuyerCad"), "");
   }
 
@@ -1354,6 +1402,7 @@
     var input = $("buyerCad");
     if (!input) return;
     input.addEventListener("change", function () {
+      if (buyerCadState.syncing) return;
       var file = input.files && input.files[0];
       var fileEl = $("buyerFile");
       clearBuyerCad();
@@ -1363,25 +1412,23 @@
       }
       var seq = buyerCadState.seq;
       if (fileEl && fileEl.dataset.autofilled) { fileEl.value = ""; delete fileEl.dataset.autofilled; }
-      var checked = window.EmitRunIntakeFileCheck ? window.EmitRunIntakeFileCheck.inspect(file) : Promise.resolve({ ok: false, blocking: true, message: "Could not check this file." });
-      checked.catch(function () { return { ok: false, blocking: true, message: "Could not check this file." }; }).then(function (res) {
+      handleFile(file);
+      var wait = 0;
+      (function poll() {
         if (seq !== buyerCadState.seq) return;
-        if (!res) res = { ok: false, blocking: true, message: "Could not check this file." };
-        buyerCadState.result = res;
-        if (res.blocking || !res.ok) {
-          buyerCadState.file = null;
-          if (fileEl && fileEl.dataset.autofilled) { fileEl.value = ""; delete fileEl.dataset.autofilled; }
-          hideBuyerCadCheck();
-          setFieldError(input, $("errBuyerCad"), res.message || "Could not check this file.");
+        var shared = window.EmitRunSharedFile;
+        if (shared && shared.file === file && shared.result) {
+          if (shared.result.blocking || !shared.result.ok) {
+            buyerCadState.file = null;
+            hideBuyerCadCheck();
+            setAttachVisible(false, false);
+            setFieldError(input, $("errBuyerCad"), shared.result.message || "Could not check this file.");
+          }
           return;
         }
-        buyerCadState.file = file;
-        if (fileEl && (!fileEl.value.trim() || fileEl.dataset.autofilled)) {
-          fileEl.value = file.name + " (3D file selected)";
-          fileEl.dataset.autofilled = "1";
-        }
-        renderBuyerCadCheck(file, res);
-      });
+        if (++wait > 80) return;
+        setTimeout(poll, 50);
+      })();
     });
   })();
 
@@ -1477,8 +1524,8 @@
       var project = val(form, "project");
       var fileDetails = val(form, "file_details");
       var cadInput = $("buyerCad");
-      var cadFile = cadInput && cadInput.files && cadInput.files[0];
-      if (cadFile && !fileDetails && !(buyerCadState.result && (buyerCadState.result.blocking || !buyerCadState.result.ok)) && buyerCadState.file === cadFile) fileDetails = cadFile.name + " (3D file selected)";
+      var cadFile = buyerCadState.file || (cadInput && cadInput.files && cadInput.files[0]);
+      if (cadFile && !fileDetails && !(buyerCadState.result && (buyerCadState.result.blocking || !buyerCadState.result.ok)) && buyerCadState.file === cadFile) fileDetails = cadFile.name + (buyerCadState.repaired ? " (repaired 3D file)" : " (3D file selected)");
       if (cadFile && buyerCadState.result && buyerCadState.result.blocking) {
         setFieldError(cadInput, $("errBuyerCad"), buyerCadState.result.message);
         errors.push(cadInput);
@@ -1647,7 +1694,8 @@
       btn.disabled = true;
       var label = btn.textContent;
       btn.textContent = "Sending...";
-      var uploadFile = form.dataset.role === "buyer" && buyerCadState.file && !(buyerCadState.result && buyerCadState.result.blocking) ? buyerCadState.file : null;
+      var attachBox = $("buyerCadAttach");
+      var uploadFile = form.dataset.role === "buyer" && attachBox && attachBox.checked && buyerCadState.file && !(buyerCadState.result && buyerCadState.result.blocking) ? buyerCadState.file : null;
       var fetchOpts;
       if (uploadFile && window.FormData) {
         var fd = new FormData();
@@ -1921,12 +1969,36 @@
         clearScanTimers();
         if (viewerScanOverlay) viewerScanOverlay.classList.add("hidden");
         showSessionViewer(true);
+        offerRepairedAttachment(s);
       } catch (err) {
         s.repairing = false;
         renderDfmView();
         $("repairStatus").textContent = "Could not fix this mesh. Try another file or ask a maker to review it.";
       }
     }, 30);
+  }
+
+  function offerRepairedAttachment(s) {
+    if (!s || !s.repairedParsed || !window.EmitRunRepair) return;
+    var buf = window.EmitRunRepair.exportBinaryStl(s.repairedParsed.rawTris, "EmitRun repaired binary STL");
+    var name = String(s.a.name || "part.stl").replace(/\.stl$/i, "") + "-repaired.stl";
+    var file = new File([buf], name, { type: "model/stl" });
+    var mesh = s.repairedMesh || {};
+    var dfm = s.repairedDfm || {};
+    var res = {
+      ok: true, checked: true, ext: "stl", format: "STL",
+      triangles: s.repairedParsed.triangles,
+      bounding_box_mm: mesh.size_mm || s.repairedParsed.dims,
+      mesh: mesh,
+      openEdges: dfm.openEdges || 0,
+      nonManifold: dfm.nonManifold || 0,
+      degenerate: 0,
+      watertight: !!mesh.watertight,
+      tris: s.repairedParsed.rawTris
+    };
+    rememberSharedFile(file, res, buf);
+    window.EmitRunSharedFile.repaired = true;
+    syncBuyerCardFromShared(file, res, true);
   }
 
   function setRepairView(fixed) {
@@ -2157,6 +2229,15 @@
       if (el) el.addEventListener("click", function (e) { e.stopPropagation(); fn(); });
     }
     on("repairMeshBtn", runInBrowserRepair);
+    on("openInspectorBtn", function () {
+      var quote = $("quote");
+      if (quote) quote.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
+    });
+    on("useFileInRequestBtn", function () {
+      if (lastPlanSummary) sendPlanToIntake();
+      var card = $("buyerCadCheck") || $("formBuyer");
+      if (card) card.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
+    });
     on("downloadRepairedBtn", downloadRepairedStl);
     on("viewOriginalBtn", function () { setRepairView(false); });
     on("viewFixedBtn", function () { setRepairView(true); });

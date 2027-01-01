@@ -403,9 +403,14 @@
           <input type="file" id="buyerCad" name="file" accept=".stl,.3mf,.step,.stp" aria-describedby="buyerCadHelp" />
           <div id="buyerUploadVerification" hidden></div>
           <p class="field-help" id="buyerCadHelp">STL (.stl), 3MF (.3mf) or STEP (.step, .stp): one file, up to 25 MB per file. Quote preview: your file stays in your browser and is never uploaded. Sending a request: the file is uploaded only if you choose to attach it here, stored privately, and deleted after 30 days. If storage is unavailable, only the file name is stored.</p>
+          <label class="terms-check" id="buyerCadAttachWrap" hidden>
+            <input type="checkbox" id="buyerCadAttach" />
+            <span id="buyerCadAttachLabel">Attach this file to the request</span>
+          </label>
           <div class="cad-check hidden" id="buyerCadCheck" hidden aria-live="polite">
             <canvas id="buyerCadPreview" class="cad-check-canvas" width="240" height="180" aria-label="Preview of the selected 3D file" hidden></canvas>
             <ul class="cad-check-list" id="buyerCadCheckList"></ul>
+            <button type="button" class="btn-ghost" id="openInspectorBtn">Open in 3D inspector</button>
           </div>
           <p class="field-err" id="errBuyerCad" hidden></p>
         </div>
@@ -615,6 +620,7 @@
             <span class="dz-badge-local">100% local · nothing uploaded</span>
           </div>
           <button type="button" class="btn-primary dz-upload-btn" id="browseBtn">Upload your 3D file</button>
+          <button type="button" class="btn-ghost" id="useFileInRequestBtn" hidden>Use this file in my request</button>
         </div>
 
         <div class="dz-stage" id="viewerStage">
@@ -824,7 +830,7 @@
 <script src="/mesh-repair.js?v=20261230-20" defer></script>
 <script src="/viewer3d.js?v=20261231-3dpreview" defer></script>
 <script src="/demo-kit.js?v=5" defer></script>
-<script src="/app.js?v=20270101-copy" defer></script>
+<script src="/app.js?v=20270101-file" defer></script>
 <script src="/estimate.js?v=2" defer></script>
 <script src="/job-status.js?v=3" defer></script>
 <script src="/part-shapes.js?v=20261231-3dpreview" defer></script>
@@ -834,6 +840,6 @@
 <script src="/printer-volume.js?v=20270101-wire" defer></script>
 <script src="/printer-snap.js?v=20270101-printer" defer></script>
 <script src="/android-photo.js?v=20261231-android" defer></script>
-<script src="/hero-switch.js?v=20270101-copy" defer></script>
+<script src="/hero-switch.js?v=20270101-file" defer></script>
 </body>
 </html>
