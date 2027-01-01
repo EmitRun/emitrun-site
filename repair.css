@@ -16,7 +16,9 @@
 .repair-answers strong{display:block;margin-bottom:4px}
 .repair-card a.btn-primary,.repair-card a.btn-ghost{display:inline-flex;align-items:center;min-height:44px;margin:4px 8px 0 0}
 .repair-legal{margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
-.repair-legal a{color:var(--blue)}
+.repair-legal a,.repair-hubs a,.repair-card h2 a,.repair-page a{color:var(--blue)}
+.repair-hub-list{padding-left:18px}
+.repair-hub-list li{margin:6px 0}
 @media (min-width:768px){
   .repair-search{grid-template-columns:1fr 1fr 1fr}
   .repair-search label:first-child{grid-column:1 / -1}

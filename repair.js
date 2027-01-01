@@ -52,7 +52,11 @@
   function card(part) {
     var article = el("article", "repair-card");
     article.id = part.id;
-    article.appendChild(el("h2", "", part.name));
+    var heading = el("h2");
+    var headingLink = el("a", "", part.name);
+    headingLink.href = "/repair/" + part.id;
+    heading.appendChild(headingLink);
+    article.appendChild(heading);
     var product = part.product || {};
     article.appendChild(el("p", "repair-meta", [product.brand, product.model, categoryLabel(product.category)].filter(Boolean).join(" · ")));
     if (part.part_numbers && part.part_numbers.length) {

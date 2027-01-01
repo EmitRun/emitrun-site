@@ -17,6 +17,10 @@ Public index: product → spare part → what you can do.
 | `scripts/seed-repair-index.sql` | Seed rows for D1 |
 | `scripts/build-repair-index.mjs` | Rebuilds JSON, CSV, SQL and the Functions data module |
 | `/repair` | Public search page |
+| `/repair/<part-slug>` | Pre-rendered indexable page for one part |
+| `/repair/pn/<part-number>` | Part-number alias to the canonical part page |
+| `/repair/dishwasher` and other category hubs | Pre-rendered category lists |
+| `scripts/build-repair-pages.mjs` | Writes the static part, hub and alias pages |
 | `GET /api/repair/search` | Search API |
 | `GET /api/repair/parts/:id` and `.json` | One part |
 | `GET /api/repair/download?format=csv\|json` | Full download |
