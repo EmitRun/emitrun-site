@@ -37,8 +37,14 @@
 .hero-maker-idle{display:flex;flex-direction:column;align-items:stretch;justify-content:stretch;gap:0;height:100%;min-height:0}
 .pv-idle-scene{height:100%;min-height:280px}
 .pv-idle-scene .pv-canvas{transition:opacity .28s ease}
-.pv-idle-overlay{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:rgba(11,14,23,.78);color:#F8FAFC;text-align:center}
+.pv-idle-overlay{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;display:flex;flex-direction:column;gap:6px;padding:10px;border-radius:12px;background:rgba(11,14,23,.78);color:#F8FAFC;text-align:center}
 .pv-idle-overlay p{margin:0;font-size:14px;line-height:20px;font-weight:700}
+.pv-idle-hint,.pv-example-badge{font-weight:600!important;font-size:12px!important;color:#F6A05A}
+.pv-scan-frame{position:absolute;inset:18px 18px 118px;width:auto;height:auto;z-index:1;pointer-events:none}
+.hero-part-actions{padding:12px 16px 16px;display:flex;flex-direction:column;gap:8px;text-align:center}
+.hero-part-actions p{margin:0;font-weight:700}
+.hero-part-hint{font-weight:500!important;font-size:12px;color:var(--muted)}
+html[data-theme="light"] .pv-idle-overlay{background:rgba(255,255,255,.9);color:#0F121D}
 .pv-idle-actions{display:flex;gap:8px}
 .pv-idle-actions>*{flex:1 1 auto;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .maker-idle-mobile{display:none;margin-top:16px;height:240px}

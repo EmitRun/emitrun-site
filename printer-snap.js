@@ -567,6 +567,27 @@
     if (results && window.MutationObserver) new MutationObserver(syncMobileIdle).observe(results, { childList: true });
   }
   var makerTab = document.getElementById("sideMaker");
+  function tapToSnap(canvas) {
+    if (!canvas) return;
+    var start = null;
+    canvas.addEventListener("pointerdown", function (e) { start = { x: e.clientX, y: e.clientY }; });
+    canvas.addEventListener("pointerup", function (e) {
+      if (!start) return;
+      var moved = Math.hypot(e.clientX - start.x, e.clientY - start.y);
+      start = null;
+      if (moved < 8) {
+        var input = document.getElementById("makerSnapInput");
+        if (input) input.click();
+      }
+    });
+  }
+  tapToSnap(document.getElementById("makerIdleCanvas"));
+  tapToSnap(document.getElementById("makerIdleCanvasMobile"));
+  var partDrop = document.getElementById("heroPartDrop");
+  if (partDrop) partDrop.addEventListener("click", function () {
+    var drop = document.getElementById("heroDropFile");
+    if (drop) drop.click();
+  });
   if (makerTab) makerTab.addEventListener("click", startIdle);
   if (location.search.indexOf("side=maker") >= 0 || /^#(maker|makersnap)$/i.test(location.hash)) startIdle();
 
