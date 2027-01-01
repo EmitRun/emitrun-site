@@ -121,10 +121,11 @@
     return g.canvas;
   }
 
-  function shade(hex, n) {
+  function shade(hex, n, alpha) {
     var light = .42 + .58 * Math.max(0, n[0] * .35 + n[1] * .78 + n[2] * .4);
     var r = parseInt(hex.slice(1, 3), 16), g = parseInt(hex.slice(3, 5), 16), b = parseInt(hex.slice(5, 7), 16);
-    return "rgb(" + Math.round(r * light) + "," + Math.round(g * light) + "," + Math.round(b * light) + ")";
+    var rgb = Math.round(r * light) + "," + Math.round(g * light) + "," + Math.round(b * light);
+    return alpha == null ? "rgb(" + rgb + ")" : "rgba(" + rgb + "," + alpha + ")";
   }
   function normal(pts) {
     var u = [pts[1][0] - pts[0][0], pts[1][1] - pts[0][1], pts[1][2] - pts[0][2]];
@@ -141,7 +142,8 @@
     var idx = [[0, 1, 2, 3], [4, 7, 6, 5], [0, 4, 5, 1], [1, 5, 6, 2], [2, 6, 7, 3], [3, 7, 4, 0]];
     idx.forEach(function (f) {
       var pts = f.map(function (i) { return p[i]; });
-      faces.push({ p: pts, color: glass ? color : shade(color, normal(pts)), glass: !!glass });
+      var nrm = normal(pts);
+      faces.push({ p: pts, color: glass ? color : shade(color, nrm), glass: !!glass, hex: glass ? null : color, n: nrm });
     });
   }
   function addPrism(faces, cx, cz, radius, y0, y1, sides, color) {
@@ -154,10 +156,11 @@
     for (var s = 0; s < sides; s++) {
       var n = (s + 1) % sides;
       var side = [ring0[s], ring0[n], ring1[n], ring1[s]];
-      faces.push({ p: side, color: shade(color, normal(side)), glass: false });
+      var sideN = normal(side);
+      faces.push({ p: side, color: shade(color, sideN), glass: false, hex: color, n: sideN });
     }
-    faces.push({ p: ring1.slice(), color: shade(color, [0, 1, 0]), glass: false });
-    faces.push({ p: ring0.slice().reverse(), color: shade(color, [0, -1, 0]), glass: false });
+    faces.push({ p: ring1.slice(), color: shade(color, [0, 1, 0]), glass: false, hex: color, n: [0, 1, 0] });
+    faces.push({ p: ring0.slice().reverse(), color: shade(color, [0, -1, 0]), glass: false, hex: color, n: [0, -1, 0] });
   }
 
   function buildModel(printer) {
@@ -173,6 +176,14 @@
     var frame = "#8B95A8", dark = "#3D4658", bed = "#C5CEDB", accent = "#6E7C93";
     var glass = "rgba(120, 168, 196, 0.10)";
     var uv = "rgba(196, 92, 48, 0.14)";
+    if (printer.idle) {
+      frame = "#9BB0CD";
+      dark = "#F6821F";
+      bed = "#F6A05A";
+      accent = "#7E93B0";
+      glass = "rgba(163, 184, 214, 0.28)";
+      uv = "rgba(163, 184, 214, 0.22)";
+    }
     if (form === "enclosed_corexy" || form === "open_corexy") {
       var m = Math.max(18, Math.min(W, D) * 0.12);
       var baseH = Math.max(16, H * 0.08);
@@ -195,7 +206,7 @@
       }
       if (printer.ams_top) {
         var aw = Math.min(W * 0.72, 220), ah = Math.max(36, H * 0.16);
-        addBox(faces, -aw / 2, top + post + 4, -hz * 0.35, aw / 2, top + post + 4 + ah, hz * 0.55, "#5C677A");
+        addBox(faces, -aw / 2, top + post + 4, -hz * 0.35, aw / 2, top + post + 4 + ah, hz * 0.55, printer.idle ? frame : "#5C677A");
       }
     } else if (form === "bedslinger") {
       var bh = Math.max(18, H * 0.08);
@@ -222,7 +233,7 @@
       addBox(faces, -12, H * 0.55, -12, 12, H * 0.55 + 18, 12, dark);
     } else if (form === "resin_msla") {
       addBox(faces, -hx - 22, -28, -hz - 18, hx + 22, 0, hz + 28, dark);
-      addBox(faces, -hx - 8, 0, -hz - 6, hx + 8, 10, hz + 6, "#7E8B78");
+      addBox(faces, -hx - 8, 0, -hz - 6, hx + 8, 10, hz + 6, printer.idle ? bed : "#7E8B78");
       addBox(faces,  -10, 10, -hz - 8, 10, H + 24, -hz + 8, frame);
       addBox(faces, -hx * 0.7, H * 0.78, -hz * 0.45, hx * 0.7, H * 0.78 + 6, hz * 0.45, bed);
       addBox(faces, -hx - 16, 8, -hz - 12, hx + 16, H + 36, hz + 18, uv, true);
@@ -353,8 +364,15 @@
         canvas.width = Math.round(w*dpr); canvas.height = Math.round(h*dpr);
       }
       ctx.setTransform(dpr,0,0,dpr,0,0);
-      ctx.fillStyle = "#0F121D";
+      var light = document.documentElement.getAttribute("data-theme") === "light";
+      ctx.fillStyle = idle ? (light ? "#FFFFFF" : "#0F121D") : "#0F121D";
       ctx.fillRect(0,0,w,h);
+      if (idle) {
+        ctx.fillStyle = light ? "rgba(15,18,29,.08)" : "rgba(0,0,0,.28)";
+        ctx.beginPath();
+        ctx.ellipse(w/2, h*0.78, Math.min(w,h)*0.28, 10, 0, 0, Math.PI*2);
+        ctx.fill();
+      }
 
       var cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
       var radius = Math.hypot(W * 1.35, D * 1.45, spanY) / 2;
@@ -392,7 +410,17 @@
           (face.glass ? glassFaces : solid).push(item);
         });
         solid.sort(function (a, c) { return a.z - c.z; });
-        solid.forEach(function (item) { polygon(item.face.p, item.face.color); });
+        solid.forEach(function (item) {
+          var face = item.face;
+          var fill = face.color;
+          if (idle && face.hex && face.n) {
+            var orange = face.hex === "#F6821F" || face.hex === "#F6A05A";
+            var body = light ? "#607491" : "#9BB0CD";
+            if (face.hex === "#7E93B0" || face.hex === "#6E7C93") body = light ? "#7A8BA3" : "#8AA0BE";
+            fill = orange ? shade(face.hex, face.n) : shade(body, face.n, 0.78);
+          }
+          polygon(face.p, fill);
+        });
       } else {
         var fw=hx*1.12, fd=hz*1.12;
         polygon([[-fw,0,-fd],[fw,0,-fd],[fw,0,fd],[-fw,0,fd]],"rgba(246,130,31,.045)");
@@ -437,7 +465,7 @@
         glassFaces.forEach(function (item) { polygon(item.face.p, item.face.color); });
       }
       // Draw the build volume after the translucent panels so the orange edges stay visible.
-      edges.forEach(function(ed){line(ed[0],ed[1],"rgba(246,130,31,.95)",1.8);});
+      if (!idle) edges.forEach(function(ed){line(ed[0],ed[1],"rgba(246,130,31,.95)",1.8);});
       ctx.restore();
 
       var frontX=proj([0,0,hz])[2] >= proj([0,0,-hz])[2] ? hz : -hz;
@@ -472,30 +500,10 @@
     return { build: [W,D,H], form_factor: machine ? machine.form_factor : null };
   }
 
-  var IDLE = [
-    { form_factor: "enclosed_corexy", build: [256, 256, 256], kind: "fdm", idle: true },
-    { form_factor: "bedslinger", build: [220, 220, 250], kind: "fdm", idle: true },
-    { form_factor: "resin_msla", build: [145, 145, 185], kind: "resin", idle: true }
-  ];
+  var IDLE = { form_factor: "enclosed_corexy", build: [256, 256, 256], kind: "fdm", idle: true, ams_top: true };
   function createIdle(canvas) {
-    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    var index = 0;
-    var timer = null;
-    function show() {
-      create(canvas, IDLE[index]);
-    }
-    show();
-    if (!reduced) timer = setInterval(function () {
-      if (!canvas.isConnected) { clearInterval(timer); return; }
-      canvas.style.opacity = "0";
-      setTimeout(function () {
-        if (!canvas.isConnected) return;
-        index = (index + 1) % IDLE.length;
-        show();
-        canvas.style.opacity = "1";
-      }, 280);
-    }, 4000);
-    return { stop: function () { if (timer) clearInterval(timer); } };
+    create(canvas, IDLE);
+    return { stop: function () {} };
   }
   window.EmitRunPrinterVolume={create:create,createIdle:createIdle,buildModel:buildModel,fitScale:fitScale,sample:SAMPLE.slice(),forms:FORMS.slice()};
 })();

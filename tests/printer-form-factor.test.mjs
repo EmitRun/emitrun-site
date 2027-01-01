@@ -57,12 +57,12 @@ test("viewer builds each form factor without throwing", () => {
   assert.ok(api.sample[0] * form3 <= 145 && api.sample[2] * form3 <= 185);
   assert.equal(api.fitScale(api.sample, [305, 305, 280]), 1);
   const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
-  assert.match(home, /Pick your printer or snap a photo/);
   assert.match(home, /Pick from list/);
   assert.match(home, /Drag to spin · tap to snap/);
-  assert.match(home, /pv-scan-frame/);
-  assert.match(home, /id="heroPartDrop"/);
-  assert.match(home, /Snap a photo or drop a 3D file/);
+  assert.match(home, />Your printer</);
+  assert.match(home, /Screw organizer drawer by Ivan Marchand/);
+  assert.doesNotMatch(home, /hero-part-actions/);
+  assert.match(readFileSync(new URL("../printer-volume.js", import.meta.url), "utf8"), /printer\.idle/);
   assert.match(home, /id="makerIdleCanvas"/);
   assert.match(readFileSync(new URL("../printer-snap.js", import.meta.url), "utf8"), /shown scaled down so it fits/);
   assert.doesNotMatch(readFileSync(new URL("../printer-snap.js", import.meta.url), "utf8"), /drawer is too large/);

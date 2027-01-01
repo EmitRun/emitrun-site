@@ -583,11 +583,6 @@
   }
   tapToSnap(document.getElementById("makerIdleCanvas"));
   tapToSnap(document.getElementById("makerIdleCanvasMobile"));
-  var partDrop = document.getElementById("heroPartDrop");
-  if (partDrop) partDrop.addEventListener("click", function () {
-    var drop = document.getElementById("heroDropFile");
-    if (drop) drop.click();
-  });
   if (makerTab) makerTab.addEventListener("click", startIdle);
   if (location.search.indexOf("side=maker") >= 0 || /^#(maker|makersnap)$/i.test(location.hash)) startIdle();
 
