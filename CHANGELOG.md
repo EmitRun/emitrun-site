@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01
+
+- Added an early-access fit check in the 3D inspector: a licensed reference board can be placed inside an uploaded case, with snap, 90-degree rotate, millimetre nudge, and an approximate clearance readout.
+
 ## 2026-12-31
 
 - Added maker job alerts, one-time claims and job-email opt-out.
