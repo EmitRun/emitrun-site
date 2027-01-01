@@ -30,12 +30,19 @@ jobs:
         with:
           node-version: 24
 
-      - name: Test intake and R2 zero-cost guard
+      - name: Run all tests
         run: |
-          node tests/intake.test.mjs
-          node tests/intake-files.test.mjs
-          node tests/r2-quota.test.mjs
-          node tests/seo.test.mjs
+          set -euo pipefail
+          shopt -s nullglob
+          files=(tests/*.test.mjs)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No tests found"
+            exit 1
+          fi
+          for f in "${files[@]}"; do
+            echo "Running $f"
+            node "$f"
+          done
 
       - name: Stage static site (exclude git and workflow metadata)
         run: |

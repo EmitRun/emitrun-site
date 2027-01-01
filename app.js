@@ -700,7 +700,7 @@
     planBody.classList.remove("hidden");
     planBody.innerHTML =
       (warnings.length ? '<div class="uq-warnings">' + warnings.map(function (w) { return '<p>' + esc(w) + '</p>'; }).join("") + '</div>' : '') +
-      '<div class="uq-price-row"><div class="uq-price"><span>Estimated price</span><strong id="quotePrice">' + esc(priceText) + '</strong><small>' + esc(overview) + ' You pay the maker directly.</small></div>' +
+      '<div class="uq-price-row"><div class="uq-price"><span>Estimated price</span><strong id="quotePrice">' + esc(priceText) + '</strong><small>' + esc(overview) + ' Full price upfront. During the pilot nothing is charged yet.</small></div>' +
       '<div class="plan-actions"><a class="btn-primary" id="sendPlanBtn" href="#intake?tab=buyer">Request this part</a></div></div>' +
       '<p class="plan-disclaimer">Prices in USD. This is an estimate, not a binding quote or an order.</p>';
     lastPlanSummary = { line: planSummaryLine(a, plan), name: a.name, process: processFromPlan(plan) };
@@ -1188,7 +1188,7 @@
         return;
       }
       if (file.size > PHOTO_MAX_BYTES) {
-        resolve({ error: "Please choose a photo smaller than 12 MB. The image stays in your browser." });
+        resolve({ error: "Please choose a photo smaller than 12 MB." });
         return;
       }
       var reader = new FileReader();
@@ -1389,6 +1389,24 @@
     currencySelect.addEventListener("change", syncBuyerCurrencyFields);
   }
 
+  (function bindDesignLicense() {
+    var select = $("buyerDesignLicense");
+    var flow = $("buyerNcFlow");
+    var noteWrap = $("buyerPermissionNoteWrap");
+    var askWrap = $("buyerDesignerAskWrap");
+    if (!select || !flow) return;
+    function sync() {
+      var nc = select.value === "cc-by-nc" || select.value === "unsure";
+      flow.hidden = !nc;
+      var choice = checkedValue($("formBuyer"), "nc_permission_choice");
+      if (noteWrap) noteWrap.hidden = !(nc && choice === "claimed");
+      if (askWrap) askWrap.hidden = !(nc && choice === "ask");
+    }
+    select.addEventListener("change", sync);
+    if ($("formBuyer")) $("formBuyer").addEventListener("change", sync);
+    sync();
+  })();
+
   (function bindBuyerPhoto() {
     var input = $("buyerPhoto"), clearBtn = $("buyerPhotoClear");
     if (input) {
@@ -1527,13 +1545,41 @@
           stored: "metadata_only"
         };
       }
+      var designLicense = val(form, "design_license");
+      var needsLicense = !!(cadFile || /https?:\/\//i.test(fileDetails) || /\.(stl|3mf|step|stp)\b/i.test(fileDetails));
+      var allowedLicenses = ["own", "cc0", "cc-by", "cc-by-sa", "cc-by-nc", "permission", "unsure"];
+      var licenseEl = $("buyerDesignLicense");
+      var licenseErr = "";
+      if (needsLicense && !designLicense) licenseErr = "Say whether this is your own design, or choose the licence of the downloaded design.";
+      else if (designLicense && allowedLicenses.indexOf(designLicense) < 0) licenseErr = "Choose Own design, CC0, CC BY, CC BY-SA, CC BY-NC (or other non-commercial), explicit permission from designer, or Not sure.";
+      setFieldError(licenseEl, $("errBuyerDesignLicense"), licenseErr);
+      if (licenseErr) errors.push(licenseEl);
+      if (designLicense && !licenseErr) payload.design_license = designLicense;
+      if (designLicense === "cc-by-nc" || designLicense === "unsure") {
+        var ncChoice = checkedValue(form, "nc_permission_choice");
+        var ncErr = $("errBuyerNcChoice");
+        setFieldError(null, ncErr, ncChoice ? "" : "Choose whether you already have permission, or ask us to contact the designer.");
+        if (!ncChoice) errors.push($("buyerNcFlow"));
+        if (ncChoice === "claimed") {
+          var note = val(form, "permission_note");
+          setFieldError($("buyerPermissionNote"), $("errBuyerPermissionNote"), note.length >= 3 ? "" : "Say where or how you have the designer's permission (a link or a short note).");
+          if (note.length < 3) errors.push($("buyerPermissionNote"));
+          else {
+            payload.permission_claimed = true;
+            payload.permission_note = note;
+          }
+        } else if (ncChoice === "ask") {
+          var askUrl = val(form, "designer_ask_url");
+          if (askUrl) payload.designer_ask_url = askUrl;
+        }
+      }
     }
     var terms = form.elements["pilot_terms_accepted"];
     var termsOk = !!(terms && terms.checked);
     setFieldError(terms, $(role === "maker" ? "errMakerTerms" : "errBuyerTerms"), termsOk ? "" : "Please tick the early-access pilot acceptance box to continue.");
     if (!termsOk) errors.push(terms);
     payload.pilot_terms_accepted = termsOk;
-    payload.pilot_terms_version = "pilot-v0.3";
+    payload.pilot_terms_version = "pilot-v0.4";
 
     var contact = val(form, "contact");
     var cErr = role === "maker" ? $("errMakerContact") : $("errBuyerContact");

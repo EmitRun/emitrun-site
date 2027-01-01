@@ -69,6 +69,9 @@ async function notify(env, { id, role, createdAt, payload, area, contact }) {
        ["hourly_rate", "Hourly rate"], ["local_pickup", "Local pickup"], ["turnaround", "Turnaround"]]
     : [["project", "Part"], ["part_number", "Part number"], ["model_number", "Model number"],
        ["quantity", "Quantity"], ["model_url", "Model link"], ["model_license", "Model license"],
+       ["design_license", "Design licence"], ["needs_designer_permission", "Needs designer permission"],
+       ["permission_claimed", "Permission claimed"], ["permission_note", "Permission note"],
+       ["designer_ask_url", "Designer page"],
        ["measurements_mm", "Measurements (mm)"], ["photo_description", "Photo description"], ["needed_by", "Needed by"],
        ["process", "Process"], ["timeline", "Timeline"],
        ["fulfillment", "Fulfilment"], ["buyer_type", "Buyer type"], ["file_details", "File details"]];
@@ -87,7 +90,7 @@ async function notify(env, { id, role, createdAt, payload, area, contact }) {
   lines.push("Contact: " + (contact ? line(contact) : "none provided"));
 
   await sendMail(env, false, {
-    to: [env.ALERT_TO || "helloemitrun@proton.me"],
+    to: [env.ALERT_TO || "hello@emitrun.com"],
     subject: "New EmitRun request " + id + " (" + role + ")",
     text: lines.join("\n")
   });

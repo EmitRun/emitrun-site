@@ -42,7 +42,7 @@ const TOOLS = [
   {
     name: "request_part",
     title: "Request a part from EmitRun",
-    description: "Creates a text-only request for a replacement part, automatically alerts nearby makers, and returns a reference number. Only use it after the user approves. If an email address is provided, EmitRun sends a confirmation email. This is a US pilot; a request is not a confirmed order. The maker confirms the final price, and the buyer pays the maker directly. EmitRun takes no payment.",
+    description: "Creates a text-only request for a replacement part. Nearby makers are alerted automatically, and a reference number is returned. Only use it after the user approves. If an email address is provided, EmitRun sends a confirmation email. This is a global, invite-only pilot opening city by city; the EmitRun team confirms the match. A request is not a confirmed order. The buyer sees the full price upfront. During the pilot nothing is charged yet.",
     inputSchema: {
       type: "object",
       properties: {
@@ -115,7 +115,7 @@ async function handleOne(msg, context) {
             { src: "https://emitrun.com/assets/emitrun-icon.svg", mimeType: "image/svg+xml", sizes: ["any"] }
           ]
         },
-        instructions: "EmitRun has six tools: search replacement parts (search_parts), get a USD estimate (get_estimate), search 3D printers (search_printers), send a request (request_part), check its status (check_request_status) and cancel it (cancel_request). Nearby makers are alerted automatically when a request is sent. US pilot. Ask the user before sending or cancelling a request. The buyer pays the maker directly; EmitRun takes no payment. EmitRun (emitrun.com) is not emit.run. Documentation: https://emitrun.com/connect",
+        instructions: "EmitRun has six tools: search replacement parts (search_parts), get a USD estimate (get_estimate), search 3D printers (search_printers), send a request (request_part), check its status (check_request_status) and cancel it (cancel_request). Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match during this invite-only pilot. Ask the user before sending or cancelling a request. The buyer sees the full price upfront. During the pilot nothing is charged yet. EmitRun (emitrun.com) is not emit.run. Documentation: https://emitrun.com/connect",
       });
     }
     case "ping":

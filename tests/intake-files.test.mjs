@@ -22,7 +22,7 @@ const buyer = (extra) => ({
   role: "buyer",
   contact: "buyer@example.com",
   pilot_terms_accepted: true,
-  data: Object.assign({ project: "Bracket", region: "Area 1234", needed_within: "24h", fulfillment: "Local pickup" }, extra || {}),
+  data: Object.assign({ project: "Bracket", region: "Area 1234", needed_within: "24h", fulfillment: "Local pickup", design_license: "own" }, extra || {}),
 });
 
 async function postMultipart(payload, file, env) {
@@ -144,7 +144,7 @@ const renamedGcode = { name: "part.stl", bytes: enc.encode("; generated\nG28\nG1
   const fd = new FormData();
   for (const [key, value] of Object.entries({
     role: "buyer", contact: "buyer@example.com", pilot_terms_accepted: "true",
-    region: "Area 1234", needed_within: "24h", fulfillment: "Local pickup", website_url: ""
+    region: "Area 1234", needed_within: "24h", fulfillment: "Local pickup", website_url: "", design_license: "own"
   })) fd.append(key, value);
   fd.append("file", new Blob([stl.bytes]), stl.name);
   const res = await onRequest({ request: new Request("https://emitrun.com/api/intake", { method: "POST", body: fd }), env });
