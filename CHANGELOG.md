@@ -2,6 +2,7 @@
 
 ## 2027-01-01
 
+- Added a print facts strip on the request card and the 3D inspector: print time, parts, layer height, nozzle, material, weight, supports, and printer fit, labelled Estimate, not a quote.
 - Added the Repair Index v1: a public product-to-spare-part index at /repair, with search, filters, JSON/CSV download, API endpoints and the MCP tool search_repair_index. The index stores links, licence and metadata only.
 - Added an early-access fit check in the 3D inspector: a licensed reference board can be placed inside an uploaded case, with snap, 90-degree rotate, millimetre nudge, and an approximate clearance readout.
 

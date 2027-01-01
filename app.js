@@ -719,6 +719,7 @@
       ((warnings.length || repairHtml) ? '<div class="uq-warnings">' + warnings.map(function (w) { return '<p>' + esc(w) + '</p>'; }).join("") + repairHtml + '</div>' : '') +
       '<div class="uq-price-row"><div class="uq-price"><span>Estimated price</span><strong id="quotePrice">' + esc(priceText) + '</strong><small>' + esc(overview) + ' Early access pilot.</small></div>' +
       '<div class="plan-actions"><a class="btn-primary" id="sendPlanBtn" href="#intake-buyer">Request this part</a></div></div>' +
+      (window.EmitRunPrintFacts && currentDispatch && currentDispatch.print_facts ? window.EmitRunPrintFacts.html(currentDispatch.print_facts) : "") +
       priceBreakdownHtml(plan) +
       '<p class="plan-disclaimer">Estimate, not a quote</p>';
     lastPlanSummary = { line: planSummaryLine(a, plan), name: a.name, process: processFromPlan(plan) };
@@ -727,6 +728,7 @@
     if (heroFix) heroFix.addEventListener("click", function (e) { e.preventDefault(); runInBrowserRepair(); });
     var heroDownload = $("heroDownloadRepairedBtn");
     if (heroDownload) heroDownload.addEventListener("click", function (e) { e.preventDefault(); downloadRepairedStl(); });
+    if (window.EmitRunPrintFacts) window.EmitRunPrintFacts.render($("printFactsInspector"), currentDispatch && currentDispatch.print_facts);
   }
 
   function priceBreakdownHtml(plan) {
@@ -795,7 +797,7 @@
 
   function showPlanError(msg) {
     if (dfmCard) dfmCard.classList.add("hidden");
-    ["viewerRepair", "quoteChips"].forEach(function (id) { if ($(id)) $(id).classList.add("hidden"); });
+    ["viewerRepair", "quoteChips", "printFactsInspector"].forEach(function (id) { if ($(id)) $(id).classList.add("hidden"); });
     meshSession = null;
     currentDispatch = null;
     lastRendered = null;
@@ -2250,6 +2252,7 @@
     status.className = "uq-status" + (fixedDone ? (s.repairedMesh.watertight ? " uq-status-ok" : " uq-status-warn") : "");
 
     renderUnifiedPrice(a, plan, mesh, dfm);
+    if (window.EmitRunPrintFacts) window.EmitRunPrintFacts.render($("printFactsInspector"), currentDispatch && currentDispatch.print_facts);
 
     var rec = {
       name: base.name,

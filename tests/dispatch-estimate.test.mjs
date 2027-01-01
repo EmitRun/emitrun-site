@@ -47,6 +47,11 @@ test("v0.1 dispatch filters fit by process and keeps unknown fees null", () => {
   assert.equal(payload.print_profile.infill_pattern, "gyroid");
   assert.equal(payload.print_profile.walls, 2);
   assert.equal(payload.print_profile.layer_height_mm, 0.2);
+  assert.equal(payload.print_facts.layer_height_mm, 0.2);
+  assert.equal(payload.print_facts.nozzle_mm, 0.4);
+  assert.equal(payload.print_facts.material, "PLA");
+  assert.equal(payload.print_facts.grams, payload.source.estimated_grams);
+  assert.equal(payload.print_facts.label, "Estimate, not a quote");
   assert.equal(payload.material.infill_pct, 15);
   assert.equal(payload.material.layer_height_mm, 0.2);
   assert.equal(payload.material.material, "PLA");

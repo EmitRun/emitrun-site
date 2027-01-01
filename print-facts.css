@@ -1,0 +1,28 @@
+.print-facts{margin:12px 0 0;padding:10px 0 0;border-top:1px solid var(--line);min-width:0}
+.print-facts-label{margin:0 0 8px;font-size:12px;line-height:16px;color:var(--muted)}
+.print-facts-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.print-fact{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;min-width:0;min-height:64px;padding:8px 4px;border:1px solid var(--line);border-radius:12px;background:var(--soft);color:var(--ink);text-align:center}
+.print-fact:focus{outline:2px solid var(--accent);outline-offset:2px}
+.print-fact-icon{display:flex;width:22px;height:22px;color:var(--muted)}
+.print-fact-icon svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.print-fact-value{display:block;max-width:100%;font-size:12px;font-weight:650;line-height:1.25;overflow-wrap:anywhere}
+.print-fact-tip{position:absolute;left:50%;bottom:calc(100% + 6px);z-index:4;width:max-content;max-width:180px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font-size:11px;font-weight:500;line-height:1.35;text-align:left;box-shadow:0 8px 20px rgba(0,0,0,.18);opacity:0;pointer-events:none;transform:translateX(-50%);transition:opacity .12s ease}
+.print-fact:hover .print-fact-tip,.print-fact:focus .print-fact-tip,.print-fact:focus-within .print-fact-tip{opacity:1}
+#quote .print-facts{margin:0}
+#quote #planCard .print-facts{display:none}
+#heroVisualResult .print-facts{margin-top:8px}
+#heroVisualResult .print-fact{min-height:58px;padding:6px 3px}
+#heroVisualResult .print-fact-value{font-size:11px}
+@media (min-width:960px){
+  #quote .print-facts-row{grid-template-columns:repeat(8,minmax(0,1fr))}
+}
+@media (max-width:959px){
+  .print-facts-row{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (prefers-reduced-motion:reduce){
+  .print-fact-tip{transition:none}
+}
+html[data-theme="light"] .print-fact{background:#F4F5F8;border-color:#CBD5E1;color:#0F172A}
+html[data-theme="light"] .print-fact-icon{color:#475569}
+html[data-theme="light"] .print-fact-tip{background:#FFFFFF;color:#0F172A;border-color:#CBD5E1;box-shadow:0 8px 20px rgba(15,23,42,.12)}
+html[data-theme="light"] .print-facts-label{color:#475569}
