@@ -7,12 +7,12 @@ function csvEscape(v) {
 }
 
 function toCsv(index) {
-  const rows = [["id", "brand", "model", "category", "name", "part_type", "safety_class", "route", "oem_sells", "oem_price", "oem_currency", "oem_url", "printable_url", "licence", "commercial_ok", "source_url"]];
+  const rows = [["id", "brand", "model", "category", "name", "part_type", "part_numbers", "safety_class", "route", "oem_sells", "oem_price", "oem_currency", "oem_url", "printable_url", "licence", "commercial_ok", "material_hint", "file_material_hint", "source_url"]];
   const products = Object.fromEntries(index.products.map((p) => [p.id, p]));
   for (const part of index.parts) {
     const prod = products[part.product_id] || {};
     const file = (part.printable_files && part.printable_files[0]) || {};
-    rows.push([part.id, prod.brand, prod.model, prod.category, part.name, part.part_type, part.safety_class, part.route, part.availability.oem_sells, part.availability.oem_price, part.availability.oem_currency, part.availability.oem_url, file.url || "", file.licence || "", file.commercial_ok == null ? "" : file.commercial_ok, part.sources[0] && part.sources[0].url]);
+    rows.push([part.id, prod.brand, prod.model, prod.category, part.name, part.part_type, (part.part_numbers || []).join(" "), part.safety_class, part.route, part.availability.oem_sells, part.availability.oem_price, part.availability.oem_currency, part.availability.oem_url, file.url || "", file.licence || "", file.commercial_ok == null ? "" : file.commercial_ok, part.material_hint || "", file.file_material_hint || "", part.sources[0] && part.sources[0].url]);
   }
   return rows.map((r) => r.map(csvEscape).join(",")).join("\n") + "\n";
 }

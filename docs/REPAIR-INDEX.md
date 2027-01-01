@@ -11,7 +11,9 @@ Public index: product → spare part → what you can do.
 | `data/repair-index.json` | Canonical seed and public JSON download |
 | `data/repair-index.csv` | CSV download |
 | `data/repair-index-file-checks.json` | Printables GraphQL checks: model exists, licence read from the API that backs the model page |
+| `data/repair-index-enrichment.json` | Verified OEM part numbers and designer material hints from cited pages |
 | `migrations/0017_repair_index.sql` | Additive D1 schema |
+| `migrations/0018_repair_index_part_numbers.sql` | Additive columns for part numbers and designer material hints |
 | `scripts/seed-repair-index.sql` | Seed rows for D1 |
 | `scripts/build-repair-index.mjs` | Rebuilds JSON, CSV, SQL and the Functions data module |
 | `/repair` | Public search page |
@@ -28,6 +30,7 @@ Do **not** apply this to production until the owner asks. Preview deploys of thi
 
 ```bash
 npx wrangler d1 execute emitrun-intake --remote --file=migrations/0017_repair_index.sql
+npx wrangler d1 execute emitrun-intake --remote --file=migrations/0018_repair_index_part_numbers.sql
 npx wrangler d1 execute emitrun-intake --remote --file=scripts/seed-repair-index.sql
 ```
 

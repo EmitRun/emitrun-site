@@ -22,6 +22,42 @@ function safetyLabel(value) {
   return SAFETY_LABELS[value] || value;
 }
 
+export function normalizePartNumber(value) {
+  const raw = String(value || "").toUpperCase().replace(/[\s\-_./]/g, "");
+  if (/^\d+$/.test(raw)) return raw.replace(/^0+(?=\d)/, "");
+  return raw;
+}
+
+function looksLikePartNumber(token) {
+  const normalized = normalizePartNumber(token);
+  return normalized.length >= 5 && /\d/.test(normalized);
+}
+
+function queryIsPartNumber(q) {
+  const words = String(q || "").trim().split(/\s+/).filter(Boolean);
+  if (!words.length || words.some((w) => !/\d/.test(w))) return false;
+  return looksLikePartNumber(q);
+}
+
+function partNumberMatch(part, token) {
+  const want = normalizePartNumber(token);
+  return (part.part_numbers || []).some((pn) => normalizePartNumber(pn) === want);
+}
+
+function textWords(part) {
+  return haystack(part).split(/[^a-z0-9]+/).filter(Boolean);
+}
+
+function tokenMatches(part, token) {
+  const lower = token.toLowerCase();
+  if (looksLikePartNumber(token)) {
+    if (partNumberMatch(part, token)) return true;
+    const want = normalizePartNumber(token);
+    return textWords(part).some((word) => word === lower || normalizePartNumber(word) === want);
+  }
+  return haystack(part).includes(lower);
+}
+
 const productsById = Object.fromEntries(REPAIR_INDEX.products.map((p) => [p.id, p]));
 
 export function repairIndex() {
@@ -52,6 +88,7 @@ export function publicPart(part) {
     id: part.id,
     name: part.name,
     part_type: part.part_type,
+    part_numbers: part.part_numbers || null,
     material_hint: part.material_hint,
     safety_class: part.safety_class,
     safety_reason: part.safety_reason,
@@ -98,6 +135,8 @@ function printAnswer(part) {
 function haystack(part) {
   const product = productFor(part) || {};
   return [part.id, part.name, part.part_type, part.material_hint, product.brand, product.model, product.category, part.route, part.safety_class]
+    .concat(part.part_numbers || [])
+    .concat((part.printable_files || []).map((f) => f.file_material_hint))
     .concat((part.sources || []).map((s) => s.title))
     .join(" ")
     .toLowerCase();
@@ -127,7 +166,9 @@ export function searchRepairIndex(params = {}) {
     if (commercial === false || commercial === "false" || commercial === "0") {
       if (!(part.printable_files || []).some((f) => f.commercial_ok === false)) continue;
     }
-    if (tokens.length && !tokens.every((t) => haystack(part).includes(t))) continue;
+    if (queryIsPartNumber(params.q)) {
+      if (!partNumberMatch(part, params.q) && !tokenMatches(part, String(params.q).trim())) continue;
+    } else if (tokens.length && !tokens.every((t) => tokenMatches(part, t))) continue;
     matches.push(publicPart(part));
   }
   return {
@@ -150,13 +191,14 @@ export function getRepairPart(id) {
 }
 
 export function repairCounts() {
-  const counts = { category: {}, route: {}, safety: {}, with_file: 0, parts: REPAIR_INDEX.parts.length };
+  const counts = { category: {}, route: {}, safety: {}, with_file: 0, with_part_numbers: 0, parts: REPAIR_INDEX.parts.length };
   for (const part of REPAIR_INDEX.parts) {
     const cat = (productFor(part) || {}).category || "unknown";
     counts.category[cat] = (counts.category[cat] || 0) + 1;
     counts.route[part.route] = (counts.route[part.route] || 0) + 1;
     counts.safety[part.safety_class] = (counts.safety[part.safety_class] || 0) + 1;
     if (part.printable_files && part.printable_files.length) counts.with_file++;
+    if (part.part_numbers && part.part_numbers.length) counts.with_part_numbers++;
   }
   return counts;
 }

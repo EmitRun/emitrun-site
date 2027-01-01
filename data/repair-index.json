@@ -770,6 +770,7 @@
       ],
       "name": "Bosch dishwasher top rack wheel and clip",
       "part_type": "rack_wheel",
+      "part_numbers": null,
       "material_hint": "PETG, ABS or ASA; not PLA",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -804,6 +805,7 @@
           "licence_id": "CC0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PETG; ABS or higher heat-resistance if wash temperature requires it",
           "checked_at": "2027-01-01"
         }
       ],
@@ -821,6 +823,7 @@
       ],
       "name": "Bosch dishwasher rack wheel (ScooterMAC design)",
       "part_type": "rack_wheel",
+      "part_numbers": null,
       "material_hint": "PETG, ABS or ASA; not PLA",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -850,6 +853,7 @@
           "licence_id": "CC-BY-NC",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "PETG or other high-temperature material",
           "checked_at": "2027-01-01"
         }
       ],
@@ -867,6 +871,7 @@
       ],
       "name": "Improved Bosch dishwasher rack wheel",
       "part_type": "rack_wheel",
+      "part_numbers": null,
       "material_hint": "PETG, ABS or ASA; not PLA",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -896,6 +901,7 @@
           "licence_id": "CC0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "ASA recommended for chemical resistance; PETG used as a short-term print; ABS failed in use",
           "checked_at": "2027-01-01"
         }
       ],
@@ -913,6 +919,7 @@
       ],
       "name": "Bosch SMV46KX01E dishwasher rack wheel",
       "part_type": "rack_wheel",
+      "part_numbers": null,
       "material_hint": "PETG or tougher",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -942,6 +949,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "PETG; more heat- and chemical-resistant filament if available; not PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -960,6 +968,9 @@
       ],
       "name": "Bosch, Siemens or Neff dishwasher rack wheel",
       "part_type": "rack_wheel",
+      "part_numbers": [
+        "00611475"
+      ],
       "material_hint": "PETG, ABS, ASA, PC or nylon",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -994,6 +1005,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "PETG, ABS, ASA, PC or nylon",
           "checked_at": "2027-01-01"
         }
       ],
@@ -1011,6 +1023,9 @@
       ],
       "name": "BSH dishwasher spare wheel matching 00611475",
       "part_type": "rack_wheel",
+      "part_numbers": [
+        "00611475"
+      ],
       "material_hint": "PC or PETG; not PLA",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -1045,6 +1060,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "PC preferred; PETG also used; not PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -1062,6 +1078,7 @@
       ],
       "name": "Bosch or Siemens lower dishwasher rack wheel and clip",
       "part_type": "rack_wheel",
+      "part_numbers": null,
       "material_hint": "heat-resistant filament",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -1091,6 +1108,7 @@
           "licence_id": "CC0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -1108,6 +1126,7 @@
       ],
       "name": "Bosch or Siemens dishwasher cart wheel and clip",
       "part_type": "rack_wheel",
+      "part_numbers": null,
       "material_hint": "ABS or ASA",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -1137,6 +1156,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "ABS or ASA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -1154,6 +1174,7 @@
       ],
       "name": "BSH dishwasher upper basket separator clip",
       "part_type": "rack_clip",
+      "part_numbers": null,
       "material_hint": "PETG or ASA",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -1183,6 +1204,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -1200,6 +1222,7 @@
       ],
       "name": "Miele dishwasher 10 mm rack wheel holder",
       "part_type": "rack_clip",
+      "part_numbers": null,
       "material_hint": "ASA",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -1229,6 +1252,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "ASA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -1246,6 +1270,7 @@
       ],
       "name": "Miele G2432-60 SCi dishwasher wheel clip",
       "part_type": "rack_clip",
+      "part_numbers": null,
       "material_hint": "ASA",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -1275,6 +1300,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "ASA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -1292,6 +1318,7 @@
       ],
       "name": "Miele dishwasher top rack wheel stop clip",
       "part_type": "rack_clip",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -1321,6 +1348,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PETG; PLA broke after heat cycles",
           "checked_at": "2027-01-01"
         }
       ],
@@ -1338,6 +1366,7 @@
       ],
       "name": "Miele G6100 SC dishwasher tray roller C-clip",
       "part_type": "rack_clip",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -1367,6 +1396,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PETG or better; PLA likely to fail",
           "checked_at": "2027-01-01"
         }
       ],
@@ -1384,6 +1414,9 @@
       ],
       "name": "Miele dishwasher lower basket support roller",
       "part_type": "rack_wheel",
+      "part_numbers": [
+        "02372353"
+      ],
       "material_hint": "OEM plastic roller",
       "safety_class": "caution",
       "safety_reason": "This wheel or roller carries the rack, floor head or appliance. Check load, axle fit and wear.",
@@ -1418,6 +1451,7 @@
       ],
       "name": "Dishwasher cutlery basket floor repair clip",
       "part_type": "cutlery_basket",
+      "part_numbers": null,
       "material_hint": "PP or other dishwasher-safe filament",
       "safety_class": "caution",
       "safety_reason": "This part sits next to washed dishes or stored food. Use a suitable material and keep it clean.",
@@ -1447,6 +1481,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "PP",
           "checked_at": "2027-01-01"
         }
       ],
@@ -1464,6 +1499,7 @@
       ],
       "name": "Miele dishwasher cutlery drawer tine clip",
       "part_type": "cutlery_basket",
+      "part_numbers": null,
       "material_hint": "heat-resistant filament",
       "safety_class": "caution",
       "safety_reason": "This part sits next to washed dishes or stored food. Use a suitable material and keep it clean.",
@@ -1493,6 +1529,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -1510,6 +1547,7 @@
       ],
       "name": "Miele dishwasher cutlery compartment end clip",
       "part_type": "cutlery_basket",
+      "part_numbers": null,
       "material_hint": "PLA-plus or TPU; not standard PLA",
       "safety_class": "caution",
       "safety_reason": "This part sits next to washed dishes or stored food. Use a suitable material and keep it clean.",
@@ -1539,6 +1577,7 @@
           "licence_id": "GPL 3.0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PLA-plus or TPU; not standard PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -1556,6 +1595,7 @@
       ],
       "name": "Bosch or Siemens dishwasher basket holder",
       "part_type": "rack_clip",
+      "part_numbers": null,
       "material_hint": "PETG or ASA",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -1585,6 +1625,7 @@
           "licence_id": "CC-BY-NC",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -1602,6 +1643,7 @@
       ],
       "name": "Siemens dishwasher cutlery drawer clip",
       "part_type": "cutlery_basket",
+      "part_numbers": null,
       "material_hint": "PC-ABS",
       "safety_class": "caution",
       "safety_reason": "This part sits next to washed dishes or stored food. Use a suitable material and keep it clean.",
@@ -1631,6 +1673,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "PC-ABS",
           "checked_at": "2027-01-01"
         }
       ],
@@ -1648,6 +1691,7 @@
       ],
       "name": "Bosch dishwasher snap-in silverware grid",
       "part_type": "cutlery_basket",
+      "part_numbers": null,
       "material_hint": "dishwasher-safe filament",
       "safety_class": "caution",
       "safety_reason": "This part sits next to washed dishes or stored food. Use a suitable material and keep it clean.",
@@ -1677,6 +1721,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "ASA; PLA deformed in dishwasher heat",
           "checked_at": "2027-01-01"
         }
       ],
@@ -1694,6 +1739,7 @@
       ],
       "name": "Bosch dishwasher basket joint",
       "part_type": "rack_clip",
+      "part_numbers": null,
       "material_hint": "ABS or ASA",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -1723,6 +1769,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "ABS or ASA, or other dishwasher-safe filament",
           "checked_at": "2027-01-01"
         }
       ],
@@ -1740,6 +1787,7 @@
       ],
       "name": "Bosch dishwasher rack clip",
       "part_type": "rack_clip",
+      "part_numbers": null,
       "material_hint": "PETG or ASA",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -1769,6 +1817,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -1786,6 +1835,9 @@
       ],
       "name": "Bosch dishwasher cutlery basket 11057829",
       "part_type": "cutlery_basket",
+      "part_numbers": [
+        "11057829"
+      ],
       "material_hint": "OEM plastic basket",
       "safety_class": "caution",
       "safety_reason": "This part sits next to washed dishes or stored food. Use a suitable material and keep it clean.",
@@ -1820,6 +1872,9 @@
       ],
       "name": "Miele dishwasher cutlery tray slider",
       "part_type": "cutlery_basket",
+      "part_numbers": [
+        "7686430"
+      ],
       "material_hint": "OEM plastic slider",
       "safety_class": "caution",
       "safety_reason": "This part sits next to washed dishes or stored food. Use a suitable material and keep it clean.",
@@ -1854,6 +1909,9 @@
       ],
       "name": "Bosch dishwasher door seal 00263096",
       "part_type": "door_seal",
+      "part_numbers": [
+        "00263096"
+      ],
       "material_hint": "OEM elastomer seal",
       "safety_class": "not_printable",
       "safety_reason": "Door seals keep water in. A printed substitute is not a reliable watertight seal.",
@@ -1888,6 +1946,9 @@
       ],
       "name": "Bosch dishwasher lower spray arm 00668148",
       "part_type": "spray_arm",
+      "part_numbers": [
+        "00668148"
+      ],
       "material_hint": "OEM plastic spray arm",
       "safety_class": "caution",
       "safety_reason": "Spray arms carry hot water under pressure. A printed copy can leak, warp or come loose.",
@@ -1922,6 +1983,7 @@
       ],
       "name": "Beko dishwasher plate rack clip",
       "part_type": "rack_clip",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -1951,6 +2013,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -1968,6 +2031,7 @@
       ],
       "name": "Beko dishwasher cart wheel",
       "part_type": "rack_wheel",
+      "part_numbers": null,
       "material_hint": "heat-resistant filament",
       "safety_class": "caution",
       "safety_reason": "This wheel or roller carries the rack, floor head or appliance. Check load, axle fit and wear.",
@@ -1997,6 +2061,7 @@
           "licence_id": "CC0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -2014,6 +2079,7 @@
       ],
       "name": "Beko dishwasher rail cap",
       "part_type": "rail_cap",
+      "part_numbers": null,
       "material_hint": "PETG or ASA",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -2043,6 +2109,7 @@
           "licence_id": "CC-BY-NC-ND",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -2060,6 +2127,10 @@
       ],
       "name": "Beko 6634 FX dishwasher rail mounting stopper",
       "part_type": "rail_stopper",
+      "part_numbers": [
+        "3152303",
+        "3.15.23.03-0"
+      ],
       "material_hint": "PETG or ASA",
       "safety_class": "caution",
       "safety_reason": "Dishwasher heat, water and detergent can deform ordinary PLA. Use a heat- and chemical-resistant material and check fit.",
@@ -2089,6 +2160,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -2106,6 +2178,7 @@
       ],
       "name": "Beko dishwasher door opening roller",
       "part_type": "door_roller",
+      "part_numbers": null,
       "material_hint": "tough filament",
       "safety_class": "caution",
       "safety_reason": "This is part of a door or latch assembly. A poor fit can stop the door closing or opening safely.",
@@ -2135,6 +2208,7 @@
           "licence_id": "CC0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -2152,6 +2226,9 @@
       ],
       "name": "Beko washing machine door handle 282878",
       "part_type": "door_handle",
+      "part_numbers": [
+        "282878"
+      ],
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "This is part of a door or latch assembly. A poor fit can stop the door closing or opening safely.",
@@ -2181,6 +2258,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PETG",
           "checked_at": "2027-01-01"
         }
       ],
@@ -2198,6 +2276,9 @@
       ],
       "name": "Bosch washing machine door handle 00649193",
       "part_type": "door_handle",
+      "part_numbers": [
+        "00649193"
+      ],
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "This is part of a door or latch assembly. A poor fit can stop the door closing or opening safely.",
@@ -2232,6 +2313,7 @@
           "licence_id": "GPL 3.0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PETG",
           "checked_at": "2027-01-01"
         }
       ],
@@ -2249,6 +2331,7 @@
       ],
       "name": "Bosch Logixx 8 washing machine door handle reinforcement",
       "part_type": "door_handle",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "This is part of a door or latch assembly. A poor fit can stop the door closing or opening safely.",
@@ -2278,6 +2361,7 @@
           "licence_id": "CC-BY-NC",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -2295,6 +2379,7 @@
       ],
       "name": "Samsung WF337AAG washer soap drawer door",
       "part_type": "detergent_drawer",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "printable",
       "safety_reason": "Detergent drawer door is a plastic peripheral away from the drum and mains.",
@@ -2324,6 +2409,7 @@
           "licence_id": "CC0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -2341,6 +2427,7 @@
       ],
       "name": "Samsung WA50F9A6DSW washing machine knob",
       "part_type": "knob",
+      "part_numbers": null,
       "material_hint": "PLA or PETG",
       "safety_class": "printable",
       "safety_reason": "Control knobs are small plastic parts away from mains contacts if the original shaft is intact. Check the shaft fit.",
@@ -2370,6 +2457,7 @@
           "licence_id": "CC0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -2387,6 +2475,9 @@
       ],
       "name": "Samsung washer or dryer knob DC64-02768A",
       "part_type": "knob",
+      "part_numbers": [
+        "DC64-02768A"
+      ],
       "material_hint": "PLA or PETG",
       "safety_class": "printable",
       "safety_reason": "Control knobs are small plastic parts away from mains contacts if the original shaft is intact. Check the shaft fit.",
@@ -2416,6 +2507,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -2433,6 +2525,7 @@
       ],
       "name": "Samsung washer or dryer selector knob",
       "part_type": "knob",
+      "part_numbers": null,
       "material_hint": "PLA or PETG",
       "safety_class": "printable",
       "safety_reason": "Control knobs are small plastic parts away from mains contacts if the original shaft is intact. Check the shaft fit.",
@@ -2462,6 +2555,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -2479,6 +2573,7 @@
       ],
       "name": "Whirlpool Ultimate Care II washing machine knob",
       "part_type": "knob",
+      "part_numbers": null,
       "material_hint": "PLA or PETG",
       "safety_class": "printable",
       "safety_reason": "Control knobs are small plastic parts away from mains contacts if the original shaft is intact. Check the shaft fit.",
@@ -2508,6 +2603,7 @@
           "licence_id": "CC-BY-NC",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -2525,6 +2621,9 @@
       ],
       "name": "Kenmore or Whirlpool washer detergent clasp 8540400",
       "part_type": "detergent_drawer",
+      "part_numbers": [
+        "8540400"
+      ],
       "material_hint": "PETG",
       "safety_class": "printable",
       "safety_reason": "Detergent clasp is a small plastic catch on the drawer.",
@@ -2554,6 +2653,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -2571,6 +2671,7 @@
       ],
       "name": "Whirlpool washer or dryer knob",
       "part_type": "knob",
+      "part_numbers": null,
       "material_hint": "PLA or PETG",
       "safety_class": "printable",
       "safety_reason": "Control knobs are small plastic parts away from mains contacts if the original shaft is intact. Check the shaft fit.",
@@ -2600,6 +2701,7 @@
           "licence_id": "CC-BY-SA",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PETG",
           "checked_at": "2027-01-01"
         }
       ],
@@ -2617,6 +2719,10 @@
       ],
       "name": "Maytag or Whirlpool washer and dryer knobs",
       "part_type": "knob",
+      "part_numbers": [
+        "W11328381",
+        "W11398762"
+      ],
       "material_hint": "PLA or PETG",
       "safety_class": "printable",
       "safety_reason": "Control knobs are small plastic parts away from mains contacts if the original shaft is intact. Check the shaft fit.",
@@ -2646,6 +2752,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -2663,6 +2770,7 @@
       ],
       "name": "LG washing machine door handle",
       "part_type": "door_handle",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "This is part of a door or latch assembly. A poor fit can stop the door closing or opening safely.",
@@ -2692,6 +2800,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -2709,6 +2818,9 @@
       ],
       "name": "LG washing machine magnetic door plunger AGM73610701",
       "part_type": "door_plunger",
+      "part_numbers": [
+        "AGM73610701"
+      ],
       "material_hint": "reuse original magnet",
       "safety_class": "caution",
       "safety_reason": "This is part of a door or latch assembly. A poor fit can stop the door closing or opening safely.",
@@ -2738,6 +2850,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -2755,6 +2868,9 @@
       ],
       "name": "LG washer detergent dispenser drawer AAZ72925601",
       "part_type": "detergent_drawer",
+      "part_numbers": [
+        "AAZ72925601"
+      ],
       "material_hint": "OEM plastic drawer",
       "safety_class": "printable",
       "safety_reason": "Detergent drawer is a plastic peripheral listed for end-users.",
@@ -2789,6 +2905,9 @@
       ],
       "name": "Bosch washing machine boot gasket 00443455",
       "part_type": "door_seal",
+      "part_numbers": [
+        "00443455"
+      ],
       "material_hint": "OEM elastomer gasket",
       "safety_class": "not_printable",
       "safety_reason": "Door seals keep water in. A printed substitute is not a reliable watertight seal.",
@@ -2823,6 +2942,7 @@
       ],
       "name": "Samsung fridge shelf bracket",
       "part_type": "shelf_bracket",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "Fridge door bins and shelf clips carry bottles or shelves. Printed plastic can crack in the cold; check load and fit.",
@@ -2852,6 +2972,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "PETG",
           "checked_at": "2027-01-01"
         }
       ],
@@ -2869,6 +2990,9 @@
       ],
       "name": "Samsung refrigerator door shelf DA63-08645A",
       "part_type": "door_bin",
+      "part_numbers": [
+        "DA63-08645A"
+      ],
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "Fridge door bins and shelf clips carry bottles or shelves. Printed plastic can crack in the cold; check load and fit.",
@@ -2898,6 +3022,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -2915,6 +3040,7 @@
       ],
       "name": "Samsung fridge cupboard door rail clip",
       "part_type": "door_clip",
+      "part_numbers": null,
       "material_hint": "PLA or PETG",
       "safety_class": "caution",
       "safety_reason": "Fridge door bins and shelf clips carry bottles or shelves. Printed plastic can crack in the cold; check load and fit.",
@@ -2944,6 +3070,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -2961,6 +3088,7 @@
       ],
       "name": "Samsung fridge replacement door shelf",
       "part_type": "door_bin",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "Fridge door bins and shelf clips carry bottles or shelves. Printed plastic can crack in the cold; check load and fit.",
@@ -2990,6 +3118,7 @@
           "licence_id": "CC0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PETG",
           "checked_at": "2027-01-01"
         }
       ],
@@ -3007,6 +3136,9 @@
       ],
       "name": "Samsung refrigerator door bin DA63-08646A",
       "part_type": "door_bin",
+      "part_numbers": [
+        "DA63-08646A"
+      ],
       "material_hint": "PLA or PETG",
       "safety_class": "caution",
       "safety_reason": "Fridge door bins and shelf clips carry bottles or shelves. Printed plastic can crack in the cold; check load and fit.",
@@ -3036,6 +3168,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -3053,6 +3186,9 @@
       ],
       "name": "Samsung fridge drawer divider bracket DA61-09409A",
       "part_type": "drawer_bracket",
+      "part_numbers": [
+        "DA61-09409A"
+      ],
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "Fridge door bins and shelf clips carry bottles or shelves. Printed plastic can crack in the cold; check load and fit.",
@@ -3082,6 +3218,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -3099,6 +3236,7 @@
       ],
       "name": "Samsung fridge crisper drawer reinforcement bracket",
       "part_type": "crisper",
+      "part_numbers": null,
       "material_hint": "PLA or PETG",
       "safety_class": "caution",
       "safety_reason": "Fridge door bins and shelf clips carry bottles or shelves. Printed plastic can crack in the cold; check load and fit.",
@@ -3128,6 +3266,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -3145,6 +3284,9 @@
       ],
       "name": "LG refrigerator door bin AAP73792201",
       "part_type": "door_bin",
+      "part_numbers": [
+        "AAP73792201"
+      ],
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "Fridge door bins and shelf clips carry bottles or shelves. Printed plastic can crack in the cold; check load and fit.",
@@ -3174,6 +3316,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "PETG",
           "checked_at": "2027-01-01"
         }
       ],
@@ -3191,6 +3334,11 @@
       ],
       "name": "LG LSC27925 refrigerator door bin MAN61844401",
       "part_type": "door_bin",
+      "part_numbers": [
+        "MAN61844401",
+        "241H",
+        "AAP72911202"
+      ],
       "material_hint": "PLA+ or PETG",
       "safety_class": "caution",
       "safety_reason": "Fridge door bins and shelf clips carry bottles or shelves. Printed plastic can crack in the cold; check load and fit.",
@@ -3220,6 +3368,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PLA+; designer said normal PLA should work",
           "checked_at": "2027-01-01"
         }
       ],
@@ -3237,6 +3386,7 @@
       ],
       "name": "LG fridge crisper drawer part",
       "part_type": "crisper",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "Fridge door bins and shelf clips carry bottles or shelves. Printed plastic can crack in the cold; check load and fit.",
@@ -3266,6 +3416,7 @@
           "licence_id": "CC-BY-NC",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -3283,6 +3434,10 @@
       ],
       "name": "LG refrigerator door hinge cam 4430JJ2004A/B",
       "part_type": "door_hinge",
+      "part_numbers": [
+        "4430JJ2004A",
+        "4430JJ2004B"
+      ],
       "material_hint": "tough filament",
       "safety_class": "caution",
       "safety_reason": "Door hinge cams carry the door. A weak print can let the door drop.",
@@ -3312,6 +3467,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -3329,6 +3485,7 @@
       ],
       "name": "Electrolux LXB1SE11W0 fridge door shelf support peg",
       "part_type": "shelf_bracket",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "Fridge door bins and shelf clips carry bottles or shelves. Printed plastic can crack in the cold; check load and fit.",
@@ -3358,6 +3515,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -3375,6 +3533,7 @@
       ],
       "name": "Frigidaire or Electrolux fridge shelf clip 241993701",
       "part_type": "shelf_bracket",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "Fridge door bins and shelf clips carry bottles or shelves. Printed plastic can crack in the cold; check load and fit.",
@@ -3404,6 +3563,7 @@
           "licence_id": "CC-BY-NC",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -3421,6 +3581,7 @@
       ],
       "name": "Bosch fridge door tray hook",
       "part_type": "door_bin",
+      "part_numbers": null,
       "material_hint": "PLA or PETG",
       "safety_class": "caution",
       "safety_reason": "Fridge door bins and shelf clips carry bottles or shelves. Printed plastic can crack in the cold; check load and fit.",
@@ -3450,6 +3611,7 @@
           "licence_id": "CC0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -3467,6 +3629,9 @@
       ],
       "name": "Bosch fridge door tray 00705901 mounting fix",
       "part_type": "door_bin",
+      "part_numbers": [
+        "00705901"
+      ],
       "material_hint": "PLA or PETG",
       "safety_class": "caution",
       "safety_reason": "Fridge door bins and shelf clips carry bottles or shelves. Printed plastic can crack in the cold; check load and fit.",
@@ -3496,6 +3661,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -3513,6 +3679,9 @@
       ],
       "name": "Bosch fridge door tray 00705901 top support",
       "part_type": "door_bin",
+      "part_numbers": [
+        "00705901"
+      ],
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "Fridge door bins and shelf clips carry bottles or shelves. Printed plastic can crack in the cold; check load and fit.",
@@ -3542,6 +3711,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -3559,6 +3729,9 @@
       ],
       "name": "Bosch fridge door shelf 00709635",
       "part_type": "door_bin",
+      "part_numbers": [
+        "00709635"
+      ],
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "Fridge door bins and shelf clips carry bottles or shelves. Printed plastic can crack in the cold; check load and fit.",
@@ -3588,6 +3761,7 @@
           "licence_id": "CC0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -3605,6 +3779,7 @@
       ],
       "name": "Siemens or Bosch fridge door shelf divider",
       "part_type": "door_bin",
+      "part_numbers": null,
       "material_hint": "PLA or PETG",
       "safety_class": "printable",
       "safety_reason": "Divider clip organises a door shelf and does not carry the shelf load.",
@@ -3634,6 +3809,7 @@
           "licence_id": "CC-BY-NC",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -3651,6 +3827,9 @@
       ],
       "name": "Bosch refrigerator door seal 00215217",
       "part_type": "door_seal",
+      "part_numbers": [
+        "00215217"
+      ],
       "material_hint": "OEM elastomer gasket",
       "safety_class": "not_printable",
       "safety_reason": "Door seals keep water in. A printed substitute is not a reliable watertight seal.",
@@ -3685,6 +3864,10 @@
       ],
       "name": "Whirlpool or Maytag dryer door handle W10861225",
       "part_type": "door_handle",
+      "part_numbers": [
+        "W10861225",
+        "4380739"
+      ],
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "This is part of a door or latch assembly. A poor fit can stop the door closing or opening safely.",
@@ -3714,6 +3897,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PETG",
           "checked_at": "2027-01-01"
         }
       ],
@@ -3731,6 +3915,7 @@
       ],
       "name": "Bosch Avantixx tumble dryer door handle",
       "part_type": "door_handle",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "This is part of a door or latch assembly. A poor fit can stop the door closing or opening safely.",
@@ -3760,6 +3945,7 @@
           "licence_id": "CC-BY-SA",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PETG",
           "checked_at": "2027-01-01"
         }
       ],
@@ -3777,6 +3963,7 @@
       ],
       "name": "Siemens or Bosch tumble dryer door handle",
       "part_type": "door_handle",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "This is part of a door or latch assembly. A poor fit can stop the door closing or opening safely.",
@@ -3806,6 +3993,7 @@
           "licence_id": "CC-BY-NC",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -3823,6 +4011,7 @@
       ],
       "name": "AEG 7000-series tumble dryer door tap",
       "part_type": "door_handle",
+      "part_numbers": null,
       "material_hint": "tough filament",
       "safety_class": "caution",
       "safety_reason": "This is part of a door or latch assembly. A poor fit can stop the door closing or opening safely.",
@@ -3852,6 +4041,7 @@
           "licence_id": "CC-BY-SA",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -3869,6 +4059,7 @@
       ],
       "name": "Tumble dryer lint trap handle",
       "part_type": "lint_filter",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "printable",
       "safety_reason": "Lint trap handle is a small plastic grip, not a heater or motor part.",
@@ -3898,6 +4089,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PETG; designer said PLA would probably be fine",
           "checked_at": "2027-01-01"
         }
       ],
@@ -3915,6 +4107,9 @@
       ],
       "name": "Bosch tumble dryer fluff filter 00752387",
       "part_type": "lint_filter",
+      "part_numbers": [
+        "00752387"
+      ],
       "material_hint": "OEM filter",
       "safety_class": "caution",
       "safety_reason": "Lint filters sit in the airflow path. A poor copy can restrict airflow.",
@@ -3949,6 +4144,7 @@
       ],
       "name": "Samsung Galaxy S8 SIM card tray",
       "part_type": "sim_tray",
+      "part_numbers": null,
       "material_hint": "PLA, fine layers",
       "safety_class": "caution",
       "safety_reason": "SIM trays are small non-structural covers. A printed tray may not seal against water or dust.",
@@ -3983,6 +4179,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -4000,6 +4197,7 @@
       ],
       "name": "Samsung Galaxy A56 nano-SIM tray",
       "part_type": "sim_tray",
+      "part_numbers": null,
       "material_hint": "PLA, fine layers",
       "safety_class": "caution",
       "safety_reason": "SIM trays are small non-structural covers. A printed tray may not seal against water or dust.",
@@ -4029,6 +4227,7 @@
           "licence_id": "CC0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -4046,6 +4245,7 @@
       ],
       "name": "Samsung Galaxy A22 4G SIM tray",
       "part_type": "sim_tray",
+      "part_numbers": null,
       "material_hint": "PLA, fine layers",
       "safety_class": "caution",
       "safety_reason": "SIM trays are small non-structural covers. A printed tray may not seal against water or dust.",
@@ -4075,6 +4275,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -4092,6 +4293,7 @@
       ],
       "name": "Samsung Galaxy Tab S8 case stand clip",
       "part_type": "case_clip",
+      "part_numbers": null,
       "material_hint": "PLA",
       "safety_class": "printable",
       "safety_reason": "Small plastic clip or cover, away from mains, heat and pressure, if the original mounting is intact.",
@@ -4121,6 +4323,7 @@
           "licence_id": "CC-BY-SA",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -4138,6 +4341,7 @@
       ],
       "name": "Apple iPhone SIM tray",
       "part_type": "sim_tray",
+      "part_numbers": null,
       "material_hint": "OEM tray preferred",
       "safety_class": "caution",
       "safety_reason": "SIM trays are small non-structural covers. A printed tray may not seal against water or dust.",
@@ -4172,6 +4376,7 @@
       ],
       "name": "Dyson wand or cleaner head clip latch tab",
       "part_type": "wand_clip",
+      "part_numbers": null,
       "material_hint": "PLA or PETG",
       "safety_class": "printable",
       "safety_reason": "Small plastic clip or cover, away from mains, heat and pressure, if the original mounting is intact.",
@@ -4201,6 +4406,7 @@
           "licence_id": "CC0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -4218,6 +4424,7 @@
       ],
       "name": "Dyson wand tube latch",
       "part_type": "wand_clip",
+      "part_numbers": null,
       "material_hint": "PLA",
       "safety_class": "printable",
       "safety_reason": "Small plastic clip or cover, away from mains, heat and pressure, if the original mounting is intact.",
@@ -4247,6 +4454,7 @@
           "licence_id": "CC-BY-NC",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -4264,6 +4472,7 @@
       ],
       "name": "Dyson V10 dust bin clip",
       "part_type": "bin_clip",
+      "part_numbers": null,
       "material_hint": "PLA",
       "safety_class": "printable",
       "safety_reason": "Small plastic clip or cover, away from mains, heat and pressure, if the original mounting is intact.",
@@ -4293,6 +4502,7 @@
           "licence_id": "CC-BY-NC",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -4310,6 +4520,7 @@
       ],
       "name": "Dyson V8 dust bin clip",
       "part_type": "bin_clip",
+      "part_numbers": null,
       "material_hint": "PLA",
       "safety_class": "printable",
       "safety_reason": "Small plastic clip or cover, away from mains, heat and pressure, if the original mounting is intact.",
@@ -4339,6 +4550,7 @@
           "licence_id": "CC-BY-NC",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -4356,6 +4568,7 @@
       ],
       "name": "Dyson V-ball floor tool wheel",
       "part_type": "wheel",
+      "part_numbers": null,
       "material_hint": "PETG, ABS or nylon",
       "safety_class": "caution",
       "safety_reason": "This wheel or roller carries the rack, floor head or appliance. Check load, axle fit and wear.",
@@ -4385,6 +4598,7 @@
           "licence_id": "CC-BY-NC-SA",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "PETG, ABS, ASA, PC or PA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -4402,6 +4616,7 @@
       ],
       "name": "Dyson V6 dust bin clip",
       "part_type": "bin_clip",
+      "part_numbers": null,
       "material_hint": "PLA or PETG",
       "safety_class": "printable",
       "safety_reason": "Small plastic clip or cover, away from mains, heat and pressure, if the original mounting is intact.",
@@ -4431,6 +4646,7 @@
           "licence_id": "GPL 2.0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -4448,6 +4664,7 @@
       ],
       "name": "Dyson V7 battery clip",
       "part_type": "battery_clip",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "caution",
       "safety_reason": "This clip sits next to a battery or battery door. Do not print a substitute that can short, swell or trap a cell.",
@@ -4477,6 +4694,7 @@
           "licence_id": "CC0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -4494,6 +4712,7 @@
       ],
       "name": "Dyson clip-on dual attachment holder",
       "part_type": "tool_holder",
+      "part_numbers": null,
       "material_hint": "PLA or PETG",
       "safety_class": "printable",
       "safety_reason": "Small plastic clip or cover, away from mains, heat and pressure, if the original mounting is intact.",
@@ -4523,6 +4742,7 @@
           "licence_id": "CC-BY",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -4540,6 +4760,9 @@
       ],
       "name": "Dyson Cyclone V10 wand clip 969291-01",
       "part_type": "wand_clip",
+      "part_numbers": [
+        "969291-01"
+      ],
       "material_hint": "OEM clip",
       "safety_class": "printable",
       "safety_reason": "Small plastic clip or cover, away from mains, heat and pressure, if the original mounting is intact.",
@@ -4574,6 +4797,7 @@
       ],
       "name": "Numatic Henry vacuum hose clip",
       "part_type": "hose_clip",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "printable",
       "safety_reason": "Small plastic clip or cover, away from mains, heat and pressure, if the original mounting is intact.",
@@ -4603,6 +4827,7 @@
           "licence_id": "CC-BY-NC",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -4620,6 +4845,7 @@
       ],
       "name": "Henry vacuum floor head clip",
       "part_type": "floor_head_clip",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "printable",
       "safety_reason": "Small plastic clip or cover, away from mains, heat and pressure, if the original mounting is intact.",
@@ -4649,6 +4875,7 @@
           "licence_id": "CC0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -4666,6 +4893,7 @@
       ],
       "name": "Numatic Henry 32 mm hose nozzle and retaining clip",
       "part_type": "nozzle",
+      "part_numbers": null,
       "material_hint": "PETG",
       "safety_class": "printable",
       "safety_reason": "Small plastic clip or cover, away from mains, heat and pressure, if the original mounting is intact.",
@@ -4695,6 +4923,7 @@
           "licence_id": "CC-BY-NC",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "PETG",
           "checked_at": "2027-01-01"
         }
       ],
@@ -4712,6 +4941,7 @@
       ],
       "name": "Numatic Henry vacuum front wheel",
       "part_type": "wheel",
+      "part_numbers": null,
       "material_hint": "ABS",
       "safety_class": "caution",
       "safety_reason": "This wheel or roller carries the rack, floor head or appliance. Check load, axle fit and wear.",
@@ -4741,6 +4971,7 @@
           "licence_id": "CC-BY-SA",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "ABS",
           "checked_at": "2027-01-01"
         }
       ],
@@ -4758,6 +4989,7 @@
       ],
       "name": "Henry vacuum Airo floor head wheel",
       "part_type": "wheel",
+      "part_numbers": null,
       "material_hint": "PLA or tougher",
       "safety_class": "caution",
       "safety_reason": "This wheel or roller carries the rack, floor head or appliance. Check load, axle fit and wear.",
@@ -4787,6 +5019,7 @@
           "licence_id": "CC-BY-NC",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -4804,6 +5037,7 @@
       ],
       "name": "Numatic Henry FloMax hose",
       "part_type": "hose",
+      "part_numbers": null,
       "material_hint": "OEM hose",
       "safety_class": "not_printable",
       "safety_reason": "A vacuum hose is a flexible air path. Printed plastic is not a substitute for the hose.",
@@ -4838,6 +5072,7 @@
       ],
       "name": "TCL Roku TV RC-AL5 remote battery cover",
       "part_type": "battery_cover",
+      "part_numbers": null,
       "material_hint": "PLA",
       "safety_class": "caution",
       "safety_reason": "This clip sits next to a battery or battery door. Do not print a substitute that can short, swell or trap a cell.",
@@ -4867,6 +5102,7 @@
           "licence_id": "CC0",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -4884,6 +5120,7 @@
       ],
       "name": "Samsung TV remote battery cover",
       "part_type": "battery_cover",
+      "part_numbers": null,
       "material_hint": "PLA",
       "safety_class": "caution",
       "safety_reason": "This clip sits next to a battery or battery door. Do not print a substitute that can short, swell or trap a cell.",
@@ -4913,6 +5150,7 @@
           "licence_id": "CC-BY-SA",
           "commercial_ok": true,
           "sha256": null,
+          "file_material_hint": "PLA",
           "checked_at": "2027-01-01"
         }
       ],
@@ -4930,6 +5168,9 @@
       ],
       "name": "Samsung TV remote AA59-00484A battery cover",
       "part_type": "battery_cover",
+      "part_numbers": [
+        "AA59-00484A"
+      ],
       "material_hint": "PLA",
       "safety_class": "caution",
       "safety_reason": "This clip sits next to a battery or battery door. Do not print a substitute that can short, swell or trap a cell.",
@@ -4959,6 +5200,7 @@
           "licence_id": "CC-BY-NC",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": null,
           "checked_at": "2027-01-01"
         }
       ],
@@ -4976,6 +5218,10 @@
       ],
       "name": "Philips TV remote battery cover",
       "part_type": "battery_cover",
+      "part_numbers": [
+        "BRC0884402",
+        "BRC0884402/01"
+      ],
       "material_hint": "PLA",
       "safety_class": "caution",
       "safety_reason": "This clip sits next to a battery or battery door. Do not print a substitute that can short, swell or trap a cell.",
@@ -5005,6 +5251,7 @@
           "licence_id": "CC-BY-NC",
           "commercial_ok": false,
           "sha256": null,
+          "file_material_hint": "PLA+",
           "checked_at": "2027-01-01"
         }
       ],
@@ -5022,6 +5269,9 @@
       ],
       "name": "Bosch dishwasher coarse and micro filter 00645038",
       "part_type": "drain_filter",
+      "part_numbers": [
+        "00645038"
+      ],
       "material_hint": "OEM filter",
       "safety_class": "caution",
       "safety_reason": "This part sits next to washed dishes or stored food. Use a suitable material and keep it clean.",
@@ -5056,6 +5306,9 @@
       ],
       "name": "Bosch dishwasher coarse and micro filter 00615079",
       "part_type": "drain_filter",
+      "part_numbers": [
+        "00615079"
+      ],
       "material_hint": "OEM filter",
       "safety_class": "caution",
       "safety_reason": "This part sits next to washed dishes or stored food. Use a suitable material and keep it clean.",
@@ -5090,6 +5343,9 @@
       ],
       "name": "Bosch dishwasher drain mesh filter 00751458",
       "part_type": "drain_filter",
+      "part_numbers": [
+        "00751458"
+      ],
       "material_hint": "OEM mesh filter",
       "safety_class": "caution",
       "safety_reason": "This part sits next to washed dishes or stored food. Use a suitable material and keep it clean.",
@@ -5124,6 +5380,9 @@
       ],
       "name": "Dyson wand storage clip 970129-01",
       "part_type": "tool_holder",
+      "part_numbers": [
+        "970129-01"
+      ],
       "material_hint": "OEM clip",
       "safety_class": "printable",
       "safety_reason": "Small plastic clip or cover, away from mains, heat and pressure, if the original mounting is intact.",
@@ -5158,6 +5417,9 @@
       ],
       "name": "Miele dishwasher cutlery basket 06024710",
       "part_type": "cutlery_basket",
+      "part_numbers": [
+        "06024710"
+      ],
       "material_hint": "OEM plastic basket",
       "safety_class": "caution",
       "safety_reason": "This part sits next to washed dishes or stored food. Use a suitable material and keep it clean.",

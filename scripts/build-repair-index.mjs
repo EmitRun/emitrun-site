@@ -7,6 +7,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const CHECKED = "2027-01-01";
 const checks = JSON.parse(readFileSync(root + "data/repair-index-file-checks.json", "utf8"));
 const byId = new Map(checks.filter((c) => c.ok).map((c) => [c.id, c]));
+const enrichment = JSON.parse(readFileSync(root + "data/repair-index-enrichment.json", "utf8")).parts;
 
 const LEGAL = {
   dw_rack: { years: 10, basis: "Commission Regulation (EU) 2019/2022 Annex II point 5(1)(b): interior racks and plastic peripherals such as baskets and lids, for 10 years after the last unit of the model is placed on the market." },
@@ -40,6 +41,7 @@ function fileFromCheck(id) {
     licence_id: c.abbreviation,
     commercial_ok: commercialOk(c.abbreviation),
     sha256: null,
+    file_material_hint: null,
     checked_at: CHECKED
   };
 }
@@ -79,6 +81,7 @@ function part(p) {
     compatible_products: p.compatible_products || [p.product_id],
     name: p.name,
     part_type: p.part_type,
+    part_numbers: null,
     material_hint: p.material_hint || null,
     safety_class: p.safety_class,
     safety_reason: p.safety_reason,
@@ -279,10 +282,16 @@ function assignRoute(p) {
 
 for (const p of parts) {
   if (!p.sources.length) throw new Error(p.id + " missing source");
+  const extra = enrichment[p.id] || {};
+  p.part_numbers = extra.part_numbers && extra.part_numbers.length ? extra.part_numbers : null;
   for (const f of p.printable_files) {
     if (!f.licence) throw new Error(p.id + " file missing licence");
+    f.file_material_hint = extra.file_material_hint || null;
   }
   p.route = assignRoute(p);
+}
+for (const id of Object.keys(enrichment)) {
+  if (!parts.some((p) => p.id === id)) throw new Error("Enrichment for unknown part " + id);
 }
 
 const productById = Object.fromEntries(products.map((p) => [p.id, p]));
@@ -335,7 +344,7 @@ function sqlEscape(v) {
 }
 
 const sql = [];
-sql.push("-- Seed for Repair Index v1. Apply after migrations/0017_repair_index.sql.");
+sql.push("-- Seed for Repair Index v1. Apply after migrations/0017_repair_index.sql and 0018_repair_index_part_numbers.sql.");
 sql.push("-- Do not apply to production until the owner asks.");
 sql.push("DELETE FROM repair_proofs;");
 sql.push("DELETE FROM repair_printable_files;");
@@ -346,11 +355,11 @@ for (const p of products) {
   sql.push(`INSERT INTO repair_products (id, brand, model, category, annex_ii, sources_json) VALUES (${sqlEscape(p.id)}, ${sqlEscape(p.brand)}, ${sqlEscape(p.model)}, ${sqlEscape(p.category)}, ${p.annex_ii ? 1 : 0}, ${sqlEscape(JSON.stringify(p.sources))});`);
 }
 for (const p of parts) {
-  sql.push(`INSERT INTO repair_parts (id, product_id, compatible_products_json, name, part_type, material_hint, safety_class, safety_reason, sources_json, route) VALUES (${sqlEscape(p.id)}, ${sqlEscape(p.product_id)}, ${sqlEscape(JSON.stringify(p.compatible_products))}, ${sqlEscape(p.name)}, ${sqlEscape(p.part_type)}, ${sqlEscape(p.material_hint)}, ${sqlEscape(p.safety_class)}, ${sqlEscape(p.safety_reason)}, ${sqlEscape(JSON.stringify(p.sources))}, ${sqlEscape(p.route)});`);
+  sql.push(`INSERT INTO repair_parts (id, product_id, compatible_products_json, name, part_type, part_numbers_json, material_hint, safety_class, safety_reason, sources_json, route) VALUES (${sqlEscape(p.id)}, ${sqlEscape(p.product_id)}, ${sqlEscape(JSON.stringify(p.compatible_products))}, ${sqlEscape(p.name)}, ${sqlEscape(p.part_type)}, ${sqlEscape(p.part_numbers ? JSON.stringify(p.part_numbers) : null)}, ${sqlEscape(p.material_hint)}, ${sqlEscape(p.safety_class)}, ${sqlEscape(p.safety_reason)}, ${sqlEscape(JSON.stringify(p.sources))}, ${sqlEscape(p.route)});`);
   const a = p.availability;
   sql.push(`INSERT INTO repair_availability (part_id, oem_sells, oem_price, oem_currency, oem_url, availability_obligation_years, availability_legal_basis, checked_at) VALUES (${sqlEscape(p.id)}, ${a.oem_sells === null ? "NULL" : a.oem_sells ? 1 : 0}, ${sqlEscape(a.oem_price)}, ${sqlEscape(a.oem_currency)}, ${sqlEscape(a.oem_url)}, ${sqlEscape(a.availability_obligation_years)}, ${sqlEscape(a.availability_legal_basis)}, ${sqlEscape(a.checked_at)});`);
   p.printable_files.forEach((f, i) => {
-    sql.push(`INSERT INTO repair_printable_files (part_id, url, host, title, designer, licence, commercial_ok, sha256, checked_at) VALUES (${sqlEscape(p.id)}, ${sqlEscape(f.url)}, ${sqlEscape(f.host)}, ${sqlEscape(f.title)}, ${sqlEscape(f.designer)}, ${sqlEscape(f.licence)}, ${f.commercial_ok ? 1 : 0}, ${sqlEscape(f.sha256)}, ${sqlEscape(f.checked_at)});`);
+    sql.push(`INSERT INTO repair_printable_files (part_id, url, host, title, designer, licence, commercial_ok, sha256, file_material_hint, checked_at) VALUES (${sqlEscape(p.id)}, ${sqlEscape(f.url)}, ${sqlEscape(f.host)}, ${sqlEscape(f.title)}, ${sqlEscape(f.designer)}, ${sqlEscape(f.licence)}, ${f.commercial_ok ? 1 : 0}, ${sqlEscape(f.sha256)}, ${sqlEscape(f.file_material_hint)}, ${sqlEscape(f.checked_at)});`);
   });
   sql.push(`INSERT INTO repair_proofs (part_id, part_passport_ids_json, fit_confirmed_count) VALUES (${sqlEscape(p.id)}, '[]', 0);`);
 }
@@ -359,11 +368,11 @@ function csvEscape(v) {
   const s = v == null ? "" : String(v);
   return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
-const csvRows = [["id", "brand", "model", "category", "name", "part_type", "safety_class", "route", "oem_sells", "oem_price", "oem_currency", "oem_url", "printable_url", "licence", "commercial_ok", "source_url"]];
+const csvRows = [["id", "brand", "model", "category", "name", "part_type", "part_numbers", "safety_class", "route", "oem_sells", "oem_price", "oem_currency", "oem_url", "printable_url", "licence", "commercial_ok", "material_hint", "file_material_hint", "source_url"]];
 for (const p of parts) {
   const prod = productById[p.product_id];
   const f = p.printable_files[0] || {};
-  csvRows.push([p.id, prod.brand, prod.model, prod.category, p.name, p.part_type, p.safety_class, p.route, p.availability.oem_sells, p.availability.oem_price, p.availability.oem_currency, p.availability.oem_url, f.url || "", f.licence || "", f.commercial_ok == null ? "" : f.commercial_ok, p.sources[0].url]);
+  csvRows.push([p.id, prod.brand, prod.model, prod.category, p.name, p.part_type, (p.part_numbers || []).join(" "), p.safety_class, p.route, p.availability.oem_sells, p.availability.oem_price, p.availability.oem_currency, p.availability.oem_url, f.url || "", f.licence || "", f.commercial_ok == null ? "" : f.commercial_ok, p.material_hint || "", f.file_material_hint || "", p.sources[0].url]);
 }
 
 mkdirSync(root + "data", { recursive: true });
@@ -372,12 +381,14 @@ writeFileSync(root + "data/repair-index.csv", csvRows.map((r) => r.map(csvEscape
 writeFileSync(root + "scripts/seed-repair-index.sql", sql.join("\n") + "\n");
 writeFileSync(root + "functions/_shared/repair-index-data.js", "export const REPAIR_INDEX = " + JSON.stringify(index) + ";\n");
 
-const counts = { category: {}, route: {}, safety: {}, with_file: 0 };
+const counts = { category: {}, route: {}, safety: {}, with_file: 0, with_part_numbers: 0, with_file_material_hint: 0 };
 for (const p of parts) {
   const cat = productById[p.product_id].category;
   counts.category[cat] = (counts.category[cat] || 0) + 1;
   counts.route[p.route] = (counts.route[p.route] || 0) + 1;
   counts.safety[p.safety_class] = (counts.safety[p.safety_class] || 0) + 1;
   if (p.printable_files.length) counts.with_file++;
+  if (p.part_numbers && p.part_numbers.length) counts.with_part_numbers++;
+  if (p.printable_files.some((f) => f.file_material_hint)) counts.with_file_material_hint++;
 }
 console.log(JSON.stringify({ parts: parts.length, products: products.length, counts }, null, 2));

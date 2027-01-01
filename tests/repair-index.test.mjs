@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
-import { searchRepairIndex, getRepairPart, repairCounts, repairIndex } from "../functions/_shared/repair-index.js";
+import { searchRepairIndex, getRepairPart, repairCounts, repairIndex, normalizePartNumber } from "../functions/_shared/repair-index.js";
 import { onRequest as searchApi } from "../functions/api/repair/search.js";
 import { onRequest as partApi } from "../functions/api/repair/parts/[[id]].js";
 import { onRequest as downloadApi } from "../functions/api/repair/download.js";
@@ -52,7 +52,12 @@ test("seed has 100 sourced Annex II parts and no file without a licence", () => 
       assert.ok(part.availability.oem_currency, part.id);
       assert.ok(part.availability.oem_url, part.id);
     }
+    if (part.part_numbers != null) {
+      assert.ok(Array.isArray(part.part_numbers) && part.part_numbers.length, part.id);
+      for (const pn of part.part_numbers) assert.ok(String(pn).trim(), part.id);
+    }
   }
+  assert.ok(index.parts.filter((p) => p.part_numbers && p.part_numbers.length).length >= 30);
 });
 
 test("search, part JSON and downloads work without D1", async () => {
@@ -74,6 +79,15 @@ test("search, part JSON and downloads work without D1", async () => {
   const counts = repairCounts();
   assert.equal(counts.parts, 100);
   assert.equal(counts.with_file, 83);
+  assert.equal(normalizePartNumber("00611475"), "611475");
+  assert.equal(normalizePartNumber("006-114-75"), "611475");
+  const byNumber = searchRepairIndex({ q: "611475", limit: 10 });
+  assert.ok(byNumber.matches.some((p) => p.id === "bsh-spare-wheel-00611475"));
+  const dashed = searchRepairIndex({ q: "DC64 02768A", limit: 10 });
+  assert.equal(dashed.matches[0].id, "samsung-dc64-knob");
+  const numbered = getRepairPart("bsh-spare-wheel-00611475");
+  assert.deepEqual(numbered.part_numbers, ["00611475"]);
+  assert.ok(numbered.printable_files[0].file_material_hint);
 });
 
 test("MCP tool search_repair_index returns compact index hits", async () => {
@@ -89,9 +103,11 @@ test("MCP tool search_repair_index returns compact index hits", async () => {
 test("migration and seed SQL stay additive and load in SQLite", () => {
   const db = new DatabaseSync(":memory:");
   db.exec(read("migrations/0017_repair_index.sql"));
+  db.exec(read("migrations/0018_repair_index_part_numbers.sql"));
   db.exec(read("scripts/seed-repair-index.sql"));
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM repair_parts").get().n, 100);
   assert.equal(db.prepare("SELECT COUNT(*) AS n FROM repair_printable_files WHERE licence IS NULL OR licence = ''").get().n, 0);
+  assert.ok(db.prepare("SELECT COUNT(*) AS n FROM repair_parts WHERE part_numbers_json IS NOT NULL").get().n >= 30);
   const bytes = read("data/repair-index.json").length;
   assert.ok(bytes < 400000, "index JSON should stay small: " + bytes);
   assert.equal(repairIndex().size_budget.estimated_d1_bytes_per_part, 1400);
