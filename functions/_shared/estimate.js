@@ -61,6 +61,7 @@ export function priceBreakdown(input = {}) {
   const failureUsd = subtotal * (failurePct / 100);
   const raw = subtotal + failureUsd;
   // Regional multipliers are stored for later. They are not applied to the pilot estimate.
+  const minimumApplied = raw < pricing.minimum_usd;
   const mid = Math.max(pricing.minimum_usd, raw);
   const low = Math.max(pricing.minimum_usd, Math.round(raw * pricing.range_low));
   const high = Math.max(low, Math.ceil(raw * pricing.range_high - 1e-9));
@@ -70,6 +71,7 @@ export function priceBreakdown(input = {}) {
     high,
     mid: money(mid),
     raw: money(raw),
+    minimumApplied,
     breakdown: {
       material: {
         grams: Math.round(grams * 100) / 100,
@@ -99,6 +101,7 @@ export function priceBreakdown(input = {}) {
       platform_fee: { usd: null, status: pricing.platform_fee_status, pct: pricing.platform_fee_pct },
       shipping: { usd: null, status: pricing.shipping_status },
       mid_usd: money(mid),
+      minimum_applied: minimumApplied,
       range_usd: [low, high]
     }
   };
@@ -111,7 +114,10 @@ export function priceEstimate(input = {}) {
     low: priced.low,
     high: priced.high,
     mid: priced.mid,
-    text: "about $" + priced.low + "–" + priced.high,
+    minimumApplied: priced.minimumApplied,
+    text: priced.minimumApplied && priced.low === priced.high
+      ? "$" + priced.low + " (minimum job price)"
+      : "about $" + priced.low + "–" + priced.high,
     label: "Estimate, not a quote",
     breakdown: priced.breakdown
   };

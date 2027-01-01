@@ -91,10 +91,10 @@ test("maker form stores picked printers and builds the models text", async () =>
 });
 
 test("estimate formula", async () => {
-  assert.equal(priceEstimate({ slug: "drawer-shelf-clip" }).text, "about $8–8");
+  assert.equal(priceEstimate({ slug: "drawer-shelf-clip" }).text, "$8 (minimum job price)");
   assert.equal(priceEstimate({ slug: "small-gear-bracket" }).text, "about $8–10");
-  assert.equal(priceEstimate({ slug: "usb-lightning-cable-protector" }).text, "about $8–8");
-  assert.equal(priceEstimate({ size: [10, 25, 40] }).text, "about $8–8");
+  assert.equal(priceEstimate({ slug: "usb-lightning-cable-protector" }).text, "$8 (minimum job price)");
+  assert.equal(priceEstimate({ size: [10, 25, 40] }).text, "$8 (minimum job price)");
   assert.equal(priceEstimate({ slug: "drawer-shelf-clip", quantity: 2 }).text, "about $8–9");
   assert.equal(priceEstimate({ slug: "small-gear-bracket", material: "TPU" }).text, "about $8–11");
   assert.equal(priceEstimate({ slug: "small-gear-bracket", material: "Resin" }).text, "about $8–11");

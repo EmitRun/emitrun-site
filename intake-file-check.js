@@ -153,8 +153,9 @@
   }
 
   /* Volume uses signed tetrahedra. Walls: 0.8 mm (two 0.4 mm walls).
-     shell = min(volume, surface area * 0.8 mm); printed = shell + 20% of the rest.
-     grams = printed cm3 * 1.24 g/cm3 (PLA). Supports and purge material are excluded. */
+     shell = min(volume, surface area * 0.8 mm); printed = shell + 15% of the rest.
+     grams = printed cm3 * 1.24 g/cm3 (PLA). Supports and purge material are excluded.
+     Layer height 0.2 mm and gyroid infill are the quoted profile; grams use walls and infill only. */
   function measure(tris) {
     var vol6 = 0, area = 0, o = tris[0][0];
     for (var i = 0; i < tris.length; i++) {
@@ -171,7 +172,7 @@
       area += Math.hypot(uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx) / 2;
     }
     var volume = Math.abs(vol6) / 6, shell = Math.min(volume, area * 0.8);
-    var grams = (shell + 0.2 * (volume - shell)) / 1000 * 1.24;
+    var grams = (shell + 0.15 * (volume - shell)) / 1000 * 1.24;
     return { volume_cm3: volume / 1000, grams: Math.round(grams * 100) / 100 };
   }
 
@@ -196,7 +197,9 @@
     var raw = subtotal * (1 + failurePct / 100);
     var low = Math.max(p.minimum_usd, Math.round(raw * p.range_low));
     var high = Math.max(low, Math.ceil(raw * p.range_high - 1e-9));
-    return { low: low, high: high, mid: Math.round(Math.max(p.minimum_usd, raw) * 100) / 100, text: "about $" + low + "–" + high };
+    var minimumApplied = raw < p.minimum_usd;
+    var text = minimumApplied && low === high ? "$" + low + " (minimum job price)" : "about $" + low + "–" + high;
+    return { low: low, high: high, mid: Math.round(Math.max(p.minimum_usd, raw) * 100) / 100, minimumApplied: minimumApplied, text: text };
   }
 
   /* Same fit rule as maker matching: sorted dimensions allow the part to be rotated. */
@@ -258,7 +261,7 @@
     if (!res.checked || !res.mesh) { details.remove(); return Promise.resolve(); }
     var m = res.mesh, d = res.bounding_box_mm;
     line("Volume: " + n(m.volume_cm3, m.volume_cm3 < 1 ? 4 : 2) + " cm³", "ok");
-    line("Estimated material: " + n(m.grams, m.grams < 1 ? 4 : 2) + " g PLA (20% infill + walls)", "ok");
+    line("Estimated material: " + n(m.grams, m.grams < 1 ? 4 : 2) + " g PLA (15% infill + walls)", "ok");
     var price = meshPrice(m.grams);
     line("Price estimate for 1 part: " + price.text + " (non-binding)", "ok");
     if (!res.watertight || m.volume_cm3 <= 0 || (res.degenerate && res.degenerate === res.triangles)) {

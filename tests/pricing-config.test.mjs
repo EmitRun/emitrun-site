@@ -36,7 +36,17 @@ test("15 g PLA bracket is the $8 minimum and shows $8-9", () => {
   assert.equal(priced.mid, 8);
   assert.equal(priced.low, 8);
   assert.equal(priced.high, 9);
+  assert.equal(priced.minimumApplied, true);
   assert.equal(priceEstimate({ meshGrams: 15, material: "PLA" }).text, "about $8–9");
+});
+
+test("a collapsed range at the minimum is labeled as the minimum job price", () => {
+  const est = priceEstimate({ meshGrams: 6, material: "PLA" });
+  assert.equal(est.minimumApplied, true);
+  assert.equal(est.low, 8);
+  assert.equal(est.high, 8);
+  assert.equal(est.text, "$8 (minimum job price)");
+  assert.equal(est.breakdown.minimum_applied, true);
 });
 
 test("bears-on-the-block 51 g with supports is $13.32 and shows $11-17", () => {

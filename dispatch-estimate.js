@@ -5,13 +5,13 @@
   var PROFILE = {
     walls: 2,
     wall_thickness_mm: 0.8,
-    infill_pct: 20,
+    infill_pct: 15,
     nozzle_mm: 0.4,
     density_g_cm3: 1.24,
-    layer_height_mm: null,
-    layer_height_reason: "Layer height is not used by the gram heuristic.",
-    infill_pattern: null,
-    infill_pattern_reason: "The gram heuristic does not model an infill pattern."
+    layer_height_mm: 0.2,
+    layer_height_reason: "Quoted layer height. The gram heuristic uses wall thickness and infill, not layer height.",
+    infill_pattern: "gyroid",
+    infill_pattern_reason: "Quoted infill pattern. The gram heuristic uses the 15% infill share, not the pattern shape."
   };
 
   function slugOf(p) {
@@ -84,9 +84,11 @@
     };
   }
 
-  function feeBlock(cost) {
+  function feeBlock(cost, minimumApplied) {
     return {
       estimated_unit_cost_usd: cost,
+      minimum_applied: !!minimumApplied,
+      estimated_price_text: minimumApplied && cost && cost[0] === cost[1] ? "$" + cost[0] + " (minimum job price)" : null,
       platform_fee_pct: null,
       platform_fee_status: "not_set",
       shipping_estimate_usd: null,
@@ -139,7 +141,7 @@
       },
       material: {
         material: kind === "resin" ? "Resin" : "PLA",
-        layer_height_mm: null,
+        layer_height_mm: kind === "resin" ? null : PROFILE.layer_height_mm,
         infill_pct: kind === "resin" ? null : PROFILE.infill_pct,
         color_constraint: "any",
         color: null
@@ -171,7 +173,7 @@
         currency: "USD",
         breakdown: input.breakdown || null,
         printer_fit: fit ? { fdm: kind === "fdm" ? fit : fitGroup(dims, input.printers, "fdm"), resin: kind === "resin" ? fit : fitGroup(dims, input.printers, "resin") } : null
-      }, feeBlock(plan.cost || null)),
+      }, feeBlock(plan.cost || null, plan.minimumApplied)),
       note: "Early access pilot. Estimate, not a quote."
     };
     if (fine) {

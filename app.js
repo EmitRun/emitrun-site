@@ -650,12 +650,14 @@
     var supports = !!(dfm && dfm.overhangPct >= 15);
     if (!api || !plan) return plan;
     var price = api.meshPrice(plan.grams, "PLA", null, supports);
-    return Object.assign({}, plan, { cost: [price.low, price.high], makerPayout: [price.low, price.high], supportsLikely: supports });
+    return Object.assign({}, plan, { cost: [price.low, price.high], makerPayout: [price.low, price.high], supportsLikely: supports, minimumApplied: !!price.minimumApplied });
   }
 
   function renderUnifiedPrice(a, plan, mesh, dfm) {
     plan = priceForPlan(plan, dfm);
-    var priceText = formatMoneyRange(plan.cost[0], plan.cost[1]);
+    var priceText = plan.minimumApplied && plan.cost[0] === plan.cost[1]
+      ? formatMoney(plan.cost[0]) + " (minimum job price)"
+      : formatMoneyRange(plan.cost[0], plan.cost[1]);
     var printers = quotePrinters || [];
     var api = window.EmitRunIntakeFileCheck;
     var pricedMesh = meshSession && meshSession.repairedParsed ? meshSession.repairedMesh : mesh;
@@ -670,7 +672,7 @@
       sha256Reason: meshSession && meshSession.sha256Reason,
       breakdown: window.EmitRunEstimate ? (function () {
         var b = window.EmitRunEstimate.breakdown(plan.grams, "PLA", null, plan.supportsLikely);
-        return { material: b.material, machine_time: b.machine_time, setup_handling: b.setup_handling, failure_allowance: b.failure_allowance, computed_usd: b.raw, minimum_usd: 8, regional_multiplier: b.regional_multiplier, platform_fee: b.platform_fee, shipping: b.shipping, mid_usd: b.mid, range_usd: plan.cost };
+        return { material: b.material, machine_time: b.machine_time, setup_handling: b.setup_handling, failure_allowance: b.failure_allowance, computed_usd: b.raw, minimum_usd: 8, minimum_applied: !!b.minimumApplied, regional_multiplier: b.regional_multiplier, platform_fee: b.platform_fee, shipping: b.shipping, mid_usd: b.mid, range_usd: plan.cost };
       })() : null
     }) : null;
     if (meshSession && !meshSession.sha256 && !meshSession.sha256Pending && meshSession.buf && window.crypto && crypto.subtle) {
@@ -746,7 +748,7 @@
       row("Computed", "$" + b.raw.toFixed(2));
     if (b.mid > b.raw) html += row("Minimum job", "$8.00");
     html += row("Point estimate", "$" + b.mid.toFixed(2)) +
-      row("Displayed range", "$" + b.low + "–$" + b.high) +
+      row("Displayed range", b.minimumApplied && b.low === b.high ? "$" + b.low + " (minimum job price)" : "$" + b.low + "–$" + b.high) +
       row("Platform fee", "Not set") +
       row("Shipping", "Not quoted") +
       row("Regional multiplier", "1.0, not applied") +
@@ -2044,6 +2046,13 @@
       if (meshSession !== s) return;
       try {
         var rep = window.EmitRunRepair.repairStlMesh(s.originalParsed.rawTris);
+        if (rep && rep.refused) {
+          s.repairing = false;
+          s.repairError = rep.reason || "Repair stopped. The original file was kept.";
+          renderDfmView();
+          if ($("repairStatus")) $("repairStatus").textContent = s.repairError;
+          return;
+        }
         if (!rep || !rep.triangles) throw new Error("Empty mesh");
         var repDfm = fullMeshCheck(rep);
         s.repairedParsed = rep;
@@ -2232,6 +2241,8 @@
           ? num(s.repairedDfm.openEdges, 0) + " open edges remain"
           : "some mesh problems remain");
       }
+    } else if (s.repairError) {
+      statusText = s.repairError;
     } else if (canRepair && !needs) {
       statusText = "No repair needed";
     }
@@ -2258,7 +2269,7 @@
     if (parsed && parsed.triangles) rows.push(["Triangles", num(parsed.triangles, 0)]);
     if (mesh) {
       rows.push(["Volume", num(mesh.volume_cm3, mesh.volume_cm3 < 1 ? 4 : 2) + " cm³"]);
-      rows.push(["Plastic", num(pricedMesh.grams, pricedMesh.grams < 1 ? 4 : 2) + " g PLA (20% infill + walls)" + (s.repairedParsed ? ", fixed file" : "")]);
+      rows.push(["Plastic", num(pricedMesh.grams, pricedMesh.grams < 1 ? 4 : 2) + " g PLA (15% infill + walls)" + (s.repairedParsed ? ", fixed file" : "")]);
     }
     if (dfm) {
       rows.push(["Steep overhangs (over 45°)", num(dfm.overhangPct, 1) + "% of downward area" + (dfm.overhangSampled ? " (sampled)" : "")]);
@@ -2270,7 +2281,7 @@
       rec.repairNote = "Mesh repair: " + s.originalDfm.openEdges + " -> " + s.repairedDfm.openEdges + " open edges.";
       rows.push(["Repair", num(s.originalDfm.openEdges, 0) + " → " + num(s.repairedDfm.openEdges, 0) + " open edges · " + num(s.repairStats.addedFaces || 0, 0) + " faces added"]);
     }
-    rows.push(["Estimated price", formatMoneyRange(plan.cost[0], plan.cost[1]) + " USD"]);
+    rows.push(["Estimated price", (plan.minimumApplied && plan.cost[0] === plan.cost[1] ? formatMoney(plan.cost[0]) + " (minimum job price)" : formatMoneyRange(plan.cost[0], plan.cost[1])) + " USD"]);
     if (base.sampleKey) rec.notes.push("This is a sample model. Upload your own file to check your part.");
     rec.notes = rec.notes.concat(s.notes || []);
     rec.checks = rows.map(function (r) { return r[0] + ": " + r[1]; });

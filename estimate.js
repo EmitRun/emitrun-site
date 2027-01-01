@@ -22,11 +22,12 @@
     var failurePct = p.failure_allowance_pct[key] != null ? p.failure_allowance_pct[key] : p.failure_allowance_pct.default;
     var failureUsd = subtotal * (failurePct / 100);
     var raw = subtotal + failureUsd;
+    var minimumApplied = raw < p.minimum_usd;
     var mid = Math.max(p.minimum_usd, raw);
     var low = Math.max(p.minimum_usd, Math.round(raw * p.range_low));
     var high = Math.max(low, Math.ceil(raw * p.range_high - 1e-9));
     return {
-      low: low, high: high, mid: money(mid), raw: money(raw),
+      low: low, high: high, mid: money(mid), raw: money(raw), minimumApplied: minimumApplied,
       material: { grams: Math.round(g * 100) / 100, support_grams: Math.round(supportGrams * 100) / 100, usd_per_kg: usdPerKg, usd: money(materialUsd) },
       machine_time: { hours: Math.round(hours * 1000) / 1000, printer_class: cls, usd_per_hour: p.machine_usd_per_hour[cls], usd: money(machineUsd) },
       setup_handling: { flat_usd: p.setup_flat_usd, support_adder_usd: supportUsd, post_processing_adder_usd: p.post_processing_adder_usd, usd: money(setupUsd) },
@@ -34,12 +35,14 @@
       regional_multiplier: { value: p.regional_multipliers.default, applied: p.regional_multipliers_applied },
       platform_fee: { usd: null, status: p.platform_fee_status },
       shipping: { usd: null, status: p.shipping_status },
+      minimum_applied: minimumApplied,
       range_usd: [low, high]
     };
   }
   function estimate(slug) {
     var b = breakdown(grams(slug));
-    return { text: "about $" + b.low + "\u2013" + b.high, label: LABEL, breakdown: b };
+    var text = b.minimumApplied && b.low === b.high ? "$" + b.low + " (minimum job price)" : "about $" + b.low + "\u2013" + b.high;
+    return { text: text, label: LABEL, breakdown: b };
   }
   function html(slug) {
     var e = estimate(slug);
