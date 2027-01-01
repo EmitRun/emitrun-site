@@ -1,5 +1,6 @@
 // Maker online switch and Web Push subscription management (authenticated by signed maker token).
 import { verifyMakerToken, setMakerOnline, getMakerPresence } from "../_shared/jobs.js";
+import { makerFromSession } from "../_shared/maker-auth.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }
@@ -11,7 +12,7 @@ export async function onRequest(context) {
 
   if (context.request.method === "GET") {
     const url = new URL(context.request.url);
-    const v = await verifyMakerToken(env.JOB_LINK_SECRET, url.searchParams.get("t") || "");
+    const v = (await verifyMakerToken(env.JOB_LINK_SECRET, url.searchParams.get("t") || "")) || await makerFromSession(env, context.request);
     if (!v) return json({ ok: false, error: "Invalid link." }, 401);
     const p = await getMakerPresence(env.DB, v.makerId);
     const subs = await env.DB.prepare("SELECT COUNT(*) AS n FROM maker_push_subs WHERE maker_id = ?1").bind(v.makerId).first().catch(() => ({ n: 0 }));
@@ -21,7 +22,7 @@ export async function onRequest(context) {
   if (context.request.method !== "POST") return json({ ok: false, error: "Use GET or POST." }, 405);
   let body;
   try { body = await context.request.json(); } catch (e) { return json({ ok: false, error: "Invalid JSON." }, 400); }
-  const v = await verifyMakerToken(env.JOB_LINK_SECRET, body && body.t);
+  const v = (await verifyMakerToken(env.JOB_LINK_SECRET, body && body.t)) || await makerFromSession(env, context.request);
   if (!v) return json({ ok: false, error: "Invalid link." }, 401);
 
   const maker = await env.DB.prepare("SELECT id FROM submissions WHERE id = ?1 AND role = 'maker'").bind(v.makerId).first().catch(() => null);

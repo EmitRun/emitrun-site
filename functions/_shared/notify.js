@@ -38,8 +38,19 @@ async function reserve(db, confirmation) {
 
 export async function sendMail(env, confirmation, message) {
   try {
-    if (!(await reserve(env.DB, confirmation))) return;
-    await fetch("https://api.resend.com/emails", {
+    await sendMailNow(env, confirmation, message);
+  } catch (e) {
+    // The request is already saved. Do not log personal data or retry and risk duplicates.
+  }
+}
+
+// Same quota as sendMail, but reports whether Resend accepted the message.
+// Magic-link login fails closed when this returns false.
+export async function sendMailNow(env, confirmation, message) {
+  try {
+    if (!env || !env.RESEND_API_KEY || !env.DB) return false;
+    if (!(await reserve(env.DB, confirmation))) return false;
+    const res = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
         "Authorization": "Bearer " + env.RESEND_API_KEY,
@@ -52,8 +63,9 @@ export async function sendMail(env, confirmation, message) {
       }),
       signal: AbortSignal.timeout(5000)
     });
+    return Boolean(res && res.ok);
   } catch (e) {
-    // The request is already saved. Do not log personal data or retry and risk duplicates.
+    return false;
   }
 }
 

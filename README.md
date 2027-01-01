@@ -70,6 +70,9 @@ claude mcp add --transport http emitrun https://emitrun.com/mcp
 | `request_part` | Write | Sends a text-only request to nearby makers and returns a reference number. Ask the user first. |
 | `check_request_status` | Read-only | Checks a request by its reference number and returns its status and next steps. |
 | `cancel_request` | Write | Cancels a request by its reference number. Ask the user first. |
+| `discover_makers` | Read-only | Live. Coarse count and capability summary of approved makers near a city or postal area. |
+| `compare_options` | Read-only | Live. Illustrative USD material, process, price and time options. |
+| `create_request` | Write | Live. Returns an approval link. Makers are alerted only after a person opens it. |
 
 #### Example prompts
 - Use EmitRun to find a replacement wheel for my dishwasher rack.

@@ -318,12 +318,17 @@ await test("private Standard storage and ledger recording", async () => {
       assert.ok(text.indexOf("if (!(await reserveRead(env.DB, id))) return missing(429);") < text.indexOf("env.FILES.get"));
       assert.equal(text.split("env.FILES.get").length - 1, 1);
       assert.doesNotMatch(text, /FILES\s*\.\s*(head|list|createMultipartUpload)\b/);
+    } else if (f === "functions/p/[[path]].js") {
+      assert.ok(text.indexOf("allowPhotoRead") >= 0);
+      assert.ok(text.indexOf("allowPhotoRead") < text.indexOf("env.FILES.get"));
+      assert.equal(text.split("env.FILES.get").length - 1, 1);
+      assert.doesNotMatch(text, /FILES\s*\.\s*(head|list|createMultipartUpload|put)\b/);
     } else {
       assert.doesNotMatch(text, /FILES\s*\.\s*(get|head|list|createMultipartUpload)\b/, f);
     }
     writes += (text.match(/FILES\s*\.\s*put\s*\(/g) || []).length;
   }
-  assert.equal(writes, 1, "all uploads must go through the single guarded write");
+  assert.equal(writes, 2, "intake and maker passport photos are the only guarded R2 writes");
 });
 
 await test("failed writes retain operation counts and release storage only after deletion", async () => {

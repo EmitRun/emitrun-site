@@ -1468,9 +1468,17 @@
         printers: picked,
         materials: val(form, "materials"),
         region: region,
+        country: val(form, "country"),
         hourly_rate: val(form, "hourly_rate"),
         local_pickup: pickup === "yes",
+        delivery: !!(form.elements["delivery"] && form.elements["delivery"].checked),
         turnaround: turnaround,
+        nozzle_mm: val(form, "nozzle_mm"),
+        enclosed: !!(form.elements["enclosed"] && form.elements["enclosed"].checked),
+        tolerance_mm: val(form, "tolerance_mm"),
+        lead_time_days: val(form, "lead_time_days"),
+        material_colours: val(form, "material_colours"),
+        accepting_jobs: !(form.elements["accepting_jobs"] && !form.elements["accepting_jobs"].checked),
         webhook_api_opt_in: !!(webhook && webhook.checked)
       };
     } else {
@@ -1687,6 +1695,7 @@
           intakeConfirm.dataset.role = role;
           intakeConfirm.focus({ preventScroll: true });
           showBuyerLiveStatus(role, res.body);
+          if (role === "buyer") showMakersNearby(v.body && v.body.data);
           form.reset();
           if (role === "buyer") { clearBuyerPhoto(); clearBuyerCad(); }
           status.textContent = "";
@@ -2268,6 +2277,22 @@
         window.EmitRunLiveStatus.mount(live);
       } catch (e) {}
     }
+  }
+
+  function showMakersNearby(data) {
+    var panel = $("makersNearby");
+    if (!panel) return;
+    var area = data && data.region ? data.region : "";
+    if (!area) { panel.hidden = true; return; }
+    panel.hidden = false;
+    panel.textContent = "Checking makers in your area…";
+    var q = "/api/makers/discover?area=" + encodeURIComponent(area);
+    if (data.material) q += "&material=" + encodeURIComponent(data.material);
+    fetch(q, { headers: { Accept: "application/json" } }).then(function (r) { return r.json(); }).then(function (j) {
+      panel.textContent = (j && j.summary) || "No makers here yet. We'll alert makers nearby and tell you when one claims it.";
+    }).catch(function () {
+      panel.textContent = "No makers here yet. We'll alert makers nearby and tell you when one claims it.";
+    });
   }
 
 })();

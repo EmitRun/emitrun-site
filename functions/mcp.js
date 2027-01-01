@@ -1,6 +1,8 @@
 import { searchPrinters, PRINTER_SEARCH_SCHEMA } from "./api/printers.js";
 // Minimal stateless remote MCP server (JSON-RPC 2.0 over HTTP POST, Streamable HTTP style).
-import { createAgentRequest, getRequestStatus, jsonResponse, preflight, searchPartsResult, estimateForAgent, cancelAgentRequest } from "./_shared/agent.js";
+import { createAgentRequest, getRequestStatus, jsonResponse, preflight, searchPartsResult, estimateForAgent, cancelAgentRequest, compareOptions, createApprovalRequest } from "./_shared/agent.js";
+import { discoverMakers } from "./_shared/capabilities.js";
+import { parseSize, parseMaterial } from "./_shared/printers.js";
 import { loadProgress } from "./_shared/print-progress.js";
 import { logSearchMissLater } from "./_shared/search-miss.js";
 
@@ -70,6 +72,40 @@ const TOOLS = [
       required: ["reference"]
     },
     annotations: { title: "Check an EmitRun request status", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
+  },
+  {
+    name: "discover_makers",
+    title: "Discover nearby EmitRun makers",
+    description: "Live. Returns a coarse count and capability summary of approved makers near a city or postal area whose bed fits the part and who have the material. Never returns emails, street addresses or exact locations. If none match, says so honestly.",
+    inputSchema: { type: "object", properties: { area: { type: "string" }, material: { type: "string" }, size: { type: "string" }, country: { type: "string" }, dry_run: { type: "boolean" } }, required: ["area"] },
+    annotations: { title: "Discover nearby EmitRun makers", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
+  },
+  {
+    name: "compare_options",
+    title: "Compare EmitRun material and price options",
+    description: "Live. Returns illustrative USD material, process, price and time options from the estimator. During the pilot nothing is charged yet.",
+    inputSchema: { type: "object", properties: { part: { type: "string" }, size: { type: "string" }, quantity: { type: "integer" }, dry_run: { type: "boolean" } } },
+    annotations: { title: "Compare EmitRun material and price options", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
+  },
+  {
+    name: "create_request",
+    title: "Prepare an EmitRun request for human approval",
+    description: "Live. Validates a text-only request and returns an approval link. Nearby makers are not alerted until a person opens that link and approves. Supports dry_run and idempotency_key. During the pilot nothing is charged yet.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        part_description: { type: "string" },
+        area: { type: "string" },
+        contact: { type: "string" },
+        model_url: { type: "string" },
+        measurements_mm: { type: "string" },
+        quantity: { type: "integer" },
+        dry_run: { type: "boolean" },
+        idempotency_key: { type: "string" }
+      },
+      required: ["part_description", "area"]
+    },
+    annotations: { title: "Prepare an EmitRun request for human approval", readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true }
   }
 ];
 
@@ -115,7 +151,7 @@ async function handleOne(msg, context) {
             { src: "https://emitrun.com/assets/emitrun-icon.svg", mimeType: "image/svg+xml", sizes: ["any"] }
           ]
         },
-        instructions: "EmitRun has six tools: search replacement parts (search_parts), get a USD estimate (get_estimate), search 3D printers (search_printers), send a request (request_part), check its status (check_request_status) and cancel it (cancel_request). Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match during this invite-only pilot. Ask the user before sending or cancelling a request. The buyer sees the full price upfront. During the pilot nothing is charged yet. EmitRun (emitrun.com) is not emit.run. Documentation: https://emitrun.com/connect",
+        instructions: "Pilot: invite-only, opening to makers and buyers worldwide in waves. EmitRun tools: search_parts, get_estimate, search_printers, request_part, create_request, check_request_status, cancel_request, discover_makers and compare_options. Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match. create_request returns an approval link; makers are alerted only after a person approves. discover_makers returns coarse approved-maker counts only. Ask the user before sending or cancelling a request. During the pilot nothing is charged yet. EmitRun (emitrun.com) is not emit.run. Documentation: https://emitrun.com/connect",
       });
     }
     case "ping":
@@ -160,6 +196,25 @@ async function handleOne(msg, context) {
       if (params.name === "request_part") {
         const r = await createAgentRequest(context.env, context.request, { body: args }, Date.now(), context);
         return rpcResult(id, toolText(r.body, r.status >= 400 && r.body.code !== "home_print_only"));
+      }
+      if (params.name === "discover_makers") {
+        const area = typeof args.area === "string" ? args.area.slice(0, 120) : "";
+        const result = await discoverMakers(context.env && context.env.DB, {
+          area,
+          size: parseSize(typeof args.size === "string" ? args.size : ""),
+          material: parseMaterial(typeof args.material === "string" ? args.material : "") || (typeof args.material === "string" ? args.material : null),
+          country: typeof args.country === "string" ? args.country.slice(0, 2).toUpperCase() : null
+        });
+        result.makers = (result.makers || []).map((m) => ({
+          handle: m.handle, country: m.country, coarse_region: m.coarse_region, delivery_modes: m.delivery_modes,
+          printers: m.printers, materials: m.materials, lead_time_days: m.lead_time_days
+        }));
+        return rpcResult(id, toolText(result, false));
+      }
+      if (params.name === "compare_options") return rpcResult(id, toolText(compareOptions(args)));
+      if (params.name === "create_request") {
+        const r = await createApprovalRequest(context.env, context.request, args);
+        return rpcResult(id, toolText(r.body, r.status >= 400));
       }
       if (params.name === "check_request_status") {
         const r = await getRequestStatus(context.env, args.reference);
