@@ -2,10 +2,11 @@
 // No file uploads, no R2 writes, no raw IP addresses, no cookies.
 import { PARTS, findModel, publicPart, searchParts, findHomePrintOnly, homePrintOnlyResponse, homePrintOnlyPayload, printYourself } from "./parts-catalog.js";
 import { checkSafety, safetyResponse } from "./safety.js";
+import { sanitizeKitParts } from "./identify-parts.js";
 import { notifyLater } from "./notify.js";
 import { captureLocation, dispatchJobsLater } from "./jobs.js";
 
-export const AGENT_LIMITS = Object.freeze({ perVisitorPerDay: 5, globalPerDay: 500, maxBodyBytes: 4 * 1024 });
+export const AGENT_LIMITS = Object.freeze({ perVisitorPerDay: 5, globalPerDay: 500, maxBodyBytes: 8 * 1024 });
 
 export const PILOT_TERMS = Object.freeze({
   status: "Early access pilot",
@@ -119,6 +120,18 @@ export function validateAgentRequest(body) {
     const q = typeof body.quantity === "string" && /^\d{1,2}$/.test(body.quantity.trim()) ? Number(body.quantity.trim()) : body.quantity;
     if (!Number.isInteger(q) || q < 1 || q > 10) return { error: "quantity must be a whole number from 1 to 10." };
     out.quantity = q;
+  }
+  if (Array.isArray(body.parts) && body.parts.length) {
+    out.parts = sanitizeKitParts(body.parts);
+    out.split_allowed = body.split_allowed !== false;
+    const firstMat = out.parts.find((part) => part.material);
+    if (firstMat) out.material = firstMat.material;
+    out.maker_requirements = {
+      enclosure: out.parts.some((part) => part.maker_requirements && part.maker_requirements.enclosure),
+      hardened_nozzle: out.parts.some((part) => part.maker_requirements && part.maker_requirements.hardened_nozzle)
+    };
+    out.enclosed = out.maker_requirements.enclosure;
+    out.hardened_nozzle = out.maker_requirements.hardened_nozzle;
   }
   return { value: out };
 }
@@ -244,6 +257,10 @@ export async function createAgentRequest(env, request, parsed, now = Date.now(),
   if (parsed.body && parsed.body.channel === "print_link") payload.channel = "print_link";
   for (const key of ["model_url", "measurements_mm", "photo_description", "quantity", "needed_by"]) {
     if (d[key] !== undefined) payload[key] = d[key];
+  }
+  if (d.parts && d.parts.length) {
+    payload.parts = d.parts;
+    payload.split_allowed = d.split_allowed !== false;
   }
   captureLocation(payload, request, input && input.country);
   const model = d.model_url ? findModel(d.model_url) : null;

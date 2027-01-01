@@ -242,7 +242,7 @@
   backdrop.addEventListener("click", closeSheet);
   document.body.appendChild(backdrop);
 
-  var reopen = action("Show results", "hero-text-link buyer-reopen", function () {
+  var reopen = action("Your last snap", "hero-text-link buyer-reopen", function () {
     sheetClosed = false;
     showVisual();
   });
@@ -385,6 +385,7 @@
 
   window.EmitRunBuyerStage = {
     photo: function () { if (buyerMode !== "photo") openMode("photo"); },
+    reopen: function () { sheetClosed = false; openMode("photo"); },
     takeFileRequest: function () {
       if (buyerMode !== "file" || !fileRequest) return false;
       return true;
@@ -497,6 +498,14 @@
     }
   }, true);
   window.matchMedia("(min-width: 960px)").addEventListener("change", showVisual);
+  function reopenRestoredSnap() {
+    if (!results || !results.childNodes.length) return;
+    if (!/snap=/.test(location.hash) && !sessionStorage.getItem("emitrun-snap")) return;
+    sheetClosed = false;
+    openMode("photo");
+  }
+  window.addEventListener("emitrun-snap-restored", reopenRestoredSnap);
+  window.addEventListener("load", reopenRestoredSnap);
   showVisual();
 
   /* Keep the next section below the first desktop screen. */

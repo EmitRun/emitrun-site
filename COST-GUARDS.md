@@ -54,3 +54,9 @@ Notifications are sent through Resend only when `RESEND_API_KEY` is set. D1 migr
 | Confirmation emails per UTC day | Stop once 70 total emails have been attempted that day |
 
 Every attempted send is counted before sending, including failed sends. The alert is always sent first. The last 20 daily sends are reserved for alerts. If the quota cannot be checked (for example, the migration is missing), no email is sent, but the request is still saved. Do not reset the counters, raise these limits or enable paid Resend usage without the project owner's approval.
+
+## Photo vision ($0 target)
+
+Homepage Snap still uses the existing Cloudflare Workers AI model `@cf/mistralai/mistral-small-3.1-24b-instruct` plus the picture embedding. No new paid provider was added. The daily caps stay at 10 photos per visitor and 300 AI calls across the site.
+
+The vision reply is now a longer JSON parts list on that same call, so output tokens rose from 60 to at most 1400. `identify_parts` uses the same model and counts as one AI call toward the shared daily cap. If the free Workers AI allocation is exceeded, photo checks pause; they do not start paid usage from this code.

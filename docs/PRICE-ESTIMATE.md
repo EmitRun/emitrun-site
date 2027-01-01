@@ -34,6 +34,7 @@ Regional multipliers are stored at 1.0 for every region and are not applied yet.
 | ASA | $28/kg |
 | TPU | $35/kg |
 | Resin | $30/kg |
+| PA / Nylon, PA-CF | default material rate in pricing.config.json unless a named rate is added |
 | Compact bedslinger | $1.00/h |
 | Enclosed CoreXY | $1.25/h |
 | Large format | $2.00/h |
@@ -42,6 +43,7 @@ Regional multipliers are stored at 1.0 for every region and are not applied yet.
 | Supports | $1.50 per part + 10% filament |
 | Minimum job | $8 |
 | Displayed range | −20% / +25% of the computed point, before the $8 floor |
+| Size to grams | mesh grams when known; otherwise bounding box × 25% effective fill × 1.24 g/cm³; otherwise catalog dims |
 
 `grams_per_hour` is the planning rate that makes a 250 g PLA part on the default enclosed CoreXY class equal $27.56 after the 10% reprint allowance.
 

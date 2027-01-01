@@ -4,6 +4,7 @@
 import { changePrint, loadProgress, printControls } from "../_shared/print-progress.js";
 import { verifyToken, claimState, claimJob, roughArea, modelLinks, escapeHtml, page } from "../_shared/jobs.js";
 import { PAYMENT_METHODS, defaultPriceUsd, savePayment, loadPayment, formatPrice, methodLabels } from "../_shared/payments.js";
+import { materialSummary, logMaterialChange, MATERIALS } from "../_shared/materials.js";
 
 import { homePrintOnlyPayload, printYourself } from "../_shared/parts-catalog.js";
 const e = escapeHtml;
@@ -14,12 +15,26 @@ function summary(req) {
   let h = "<p><strong>Part:</strong> " + e(p.project || p.part_description || "Requested part") +
     "<br><strong>Rough area:</strong> " + e(roughArea(req.region)) + "<br><strong>Reference:</strong> " + e(req.id) + "</p>";
   if (p.mesh && Array.isArray(p.mesh.size_mm)) h += "<p><strong>Measured file:</strong> " + e(p.mesh.size_mm.join(" × ")) + " mm<br><strong>Estimated material:</strong> " + e(String(p.mesh.grams)) + " g PLA per part" + (p.mesh.watertight ? "" : "<br>The mesh may not be closed and may need repair.") + "</p>";
+  const mats = materialSummary(p);
+  if (mats.length) h += "<p><strong>Inferred material:</strong> " + e(mats.join("; ")) + "<br>Guidance, not a guarantee. Confirm this material or suggest another before printing. The estimate is not the final price.</p>";
   if (links.partPage) h += '<p><a href="' + e(links.partPage) + '">Part page</a></p>';
   if (links.printables) h += '<p><a href="' + e(links.printables) + '">Matched model on Printables</a>. On that page, pick the file and choose &ldquo;Open in Bambu Studio&rdquo; (Printables may ask you to log in), or download the file and open it in Bambu Studio.</p>';
   else if (links.otherModel) h += '<p><a href="' + e(links.otherModel) + '">Model link</a></p>';
   return h;
 }
 
+
+function materialChoiceHtml(req) {
+  const parts = req && req.payload && Array.isArray(req.payload.parts) ? req.payload.parts : [];
+  const current = (parts[0] && parts[0].material) || (req && req.payload && req.payload.material) || "";
+  if (!current) return "";
+  const options = Object.keys(MATERIALS).map((name) =>
+    '<option value="' + e(name) + '"' + (name === current ? " selected" : "") + ">" + e(name) + "</option>"
+  ).join("");
+  return '<p><label for="material"><strong>Material</strong></label><br>' +
+    '<select id="material" name="material">' + options + "</select></p>" +
+    '<p class="field-help">Confirm the inferred material, or suggest another before printing.</p>';
+}
 
 function priceForm(req, token, pay, error) {
   const price = pay ? (pay.price_cents / 100).toFixed(2) : defaultPriceUsd(req.payload).toFixed(2);
@@ -33,6 +48,7 @@ function priceForm(req, token, pay, error) {
     '<p><label for="price"><strong>Final price (USD)</strong></label><br>' +
     '<input id="price" name="price" inputmode="decimal" maxlength="8" value="' + e(price) + '" required /></p>' +
     '<p class="field-help">Prefilled from the estimate. Change it if you and the buyer agree a different price.</p>' +
+    materialChoiceHtml(req) +
     '<fieldset><legend>How the buyer can pay you</legend><div class="pill-checks">' + boxes + "</div></fieldset>" +
     '<p><label for="handle">Payment handle or note, shown only to this buyer</label><br>' +
     '<input id="handle" name="handle" maxlength="80" value="' + e(pay ? pay.handle : "") + '" placeholder="For example a Venmo or PayPal name" /></p>' +
@@ -59,6 +75,26 @@ function reserved(req, pay) {
   return "<p>You reserved this job! Thank you.</p>" + summary(req) +
     "<p>The buyer is still finishing their request. As soon as they submit, we will email you their contact so you can arrange Pickup or Delivery.</p>" +
     "<p>If they do not finish within 10 minutes, the request is cancelled automatically.</p>" + termsHtml(pay);
+}
+
+async function rememberMaterial(db, req, form, actor) {
+  if (!form || !req) return;
+  const chosen = String(form.get("material") || "");
+  if (!MATERIALS[chosen]) return;
+  const parts = req.payload && Array.isArray(req.payload.parts) ? req.payload.parts : [];
+  const first = parts[0] || {};
+  const inferred = first.material || (req.payload && req.payload.material) || "";
+  if (chosen === inferred) {
+    await logMaterialChange(db, {
+      request_id: req.id, part_label: first.label || "", inferred_material: inferred,
+      chosen_material: chosen, inference_source: first.material_recommendation && first.material_recommendation.inference_source, actor
+    });
+    return;
+  }
+  await logMaterialChange(db, {
+    request_id: req.id, part_label: first.label || "", inferred_material: inferred,
+    chosen_material: chosen, inference_source: first.material_recommendation && first.material_recommendation.inference_source, actor
+  });
 }
 
 const MESSAGES = {
@@ -116,6 +152,7 @@ async function handle(context) {
       if (!saved.ok) {
         return page("Take this job?", summary(r.req) + priceForm(r.req, t, null, saved.error), 400);
       }
+      await rememberMaterial(envDb, r.req, posted.form, "maker");
       r = await claimJob(env, v.requestId, v.makerId);
       if (r.state !== "won" && r.state !== "mine" && r.state !== "reserved") {
         try { await envDb.prepare("DELETE FROM job_payments WHERE request_id = ?1 AND maker_id = ?2").bind(v.requestId, v.makerId).run(); } catch (e) {}
@@ -128,6 +165,7 @@ async function handle(context) {
         handle: posted.form.get("handle")
       });
       if (!saved.ok) return page("Payment details", "<p>" + e(saved.error) + "</p>", 400);
+      await rememberMaterial(envDb, r.req, posted.form, "maker");
     }
   }
   const pay = (r.state === "won" || r.state === "mine" || r.state === "reserved") ? await loadPayment(envDb, v.requestId) : null;

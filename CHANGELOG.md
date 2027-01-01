@@ -2,11 +2,16 @@
 
 ## 2027-01-01
 
+- Homepage Snap a photo names a vacuum extension tube from the photo, ranks that object first, and keeps the last snap sheet after reload.
+- Homepage Snap a photo can list every visible part, with a route and next step for each part, and a printable parts kit marked Early access pilot / Estimate, not a quote.
+- Snap a photo infers material, risk and maker needs from the product and part. The buyer is not asked use questions. Guidance, not a guarantee.
+- Added the `identify_parts` MCP and OpenAPI tool. Photos are checked with the existing vision model and not stored.
 - Added a print facts strip on the request card and the 3D inspector: print time, parts, layer height, nozzle, material, weight, supports, and printer fit, labelled Estimate, not a quote.
 - Added the Repair Index v1: a public product-to-spare-part index at /repair, with search, filters, JSON/CSV download, API endpoints and the MCP tool search_repair_index. The index stores links, licence and metadata only.
 - Added verified OEM part numbers and designer material hints to the Repair Index. Search matches part numbers exactly after ignoring leading zeros, spaces and dashes.
 - Added indexable Repair Index pages for each part, part-number aliases, category hubs, sitemap entries and Product structured data.
 - Added an early-access fit check in the 3D inspector: a licensed reference board can be placed inside an uploaded case, with snap, 90-degree rotate, millimetre nudge, and an approximate clearance readout.
+- Added maker capabilities, dashboard, job dataset, and part passports.
 
 ## 2026-12-31
 

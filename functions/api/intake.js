@@ -10,12 +10,13 @@ import { cleanPrinterIds, printerById, printerLabel, requestNeeds, cleanMesh } f
 import { priceEstimate } from "../_shared/estimate.js";
 import { statusToken } from "../_shared/status-link.js";
 import { validateLearnedVector, knownPart, plausibleForPart, saveLearnedVector } from "../_shared/learned.js";
+import { sanitizeKitParts } from "../_shared/identify-parts.js";
 import { buildCapabilities, saveMakerProfile } from "../_shared/capabilities.js";
 import { recordRequestedJob } from "../_shared/fulfilment.js";
 import { looksLikeStreetAddress } from "../_shared/agent.js";
 import { hmacHex } from "../_shared/hash.js";
 
-const MAX_BYTES = 12 * 1024; // includes room for the carried photo fingerprint (about 2 KB)
+const MAX_BYTES = 16 * 1024; // includes room for the carried photo fingerprint and a parts kit
 const PILOT_TERMS_VERSION = "pilot-v0.4";
 const UPLOAD_UNVERIFIED = "We couldn't verify this upload (security check). Your request is saved without the file. Please try again from your browser, or describe the part.";
 
@@ -793,6 +794,18 @@ async function handleIntake(context, state) {
   // Carried photo fingerprint from the homepage photo check, only for a confirmed "Make this part" choice.
   let learnCandidate = null;
   if (role === "buyer" && typeof data.chosen_part === "string" && knownPart(data.chosen_part)) payload.chosen_part = data.chosen_part;
+  if (role === "buyer" && Array.isArray(data.parts) && data.parts.length) {
+    payload.parts = sanitizeKitParts(data.parts);
+    payload.split_allowed = data.split_allowed !== false;
+    const firstMat = payload.parts.find((part) => part.material);
+    if (firstMat) payload.material = firstMat.material;
+    payload.maker_requirements = {
+      enclosure: payload.parts.some((part) => part.maker_requirements && part.maker_requirements.enclosure),
+      hardened_nozzle: payload.parts.some((part) => part.maker_requirements && part.maker_requirements.hardened_nozzle)
+    };
+    payload.enclosed = payload.maker_requirements.enclosure;
+    payload.hardened_nozzle = payload.maker_requirements.hardened_nozzle;
+  }
   if (role === "buyer" && typeof data.chosen_part === "string" && knownPart(data.chosen_part)) {
     const vec = validateLearnedVector(data.learn_vec);
     if (vec && plausibleForPart(vec, data.chosen_part)) learnCandidate = { slug: data.chosen_part, vec };

@@ -1081,7 +1081,7 @@ export function parseSize(text) {
 
 const MATERIAL_WORDS = [
   ["Resin", /\bresin\b/], ["PETG", /\bpetg\b/], ["TPU", /\btpu\b/], ["ASA", /\basa\b/], ["ABS", /\babs\b/],
-  ["PLA", /\bpla\b/], ["Nylon", /\b(nylon|pa)\b/], ["PC", /\b(pc|polycarbonate)\b/]
+  ["PLA", /\bpla\b/], ["PA-CF", /\bpa-?cf|nylon.?cf|carbon fiber nylon\b/], ["Nylon", /\b(nylon|pa)\b/], ["PC", /\b(pc|polycarbonate)\b/]
 ];
 
 export function parseMaterial(...texts) {
@@ -1102,16 +1102,29 @@ export function makerCanMake(makerPayload, request) {
   const p = makerPayload || {};
   const ids = Array.isArray(p.printers) ? p.printers : [];
   const printers = ids.map(printerById).filter(Boolean);
-  if (!printers.length) return true;
   const size = request && request.size;
   const material = request && request.material;
-  if (!size && !material) return true;
+  const needEnclosure = !!(request && (request.enclosure || request.enclosed));
+  const needHardened = !!(request && request.hardened_nozzle);
+  // TODO: PR #21 stores printers[].enclosed. Add hardened_nozzle to that capability profile when it lands on main.
+  if (!printers.length) {
+    if (needHardened && p.hardened_nozzle !== true && p.hardened_nozzle !== "true") return false;
+    if (needEnclosure && p.enclosed !== true && p.enclosed !== "true") return false;
+    return true;
+  }
+  if (!size && !material && !needEnclosure && !needHardened) return true;
   const extra = String(p.materials || "").toLowerCase();
   return printers.some((pr) => {
     if (!fits(pr, size)) return false;
+    const enclosed = pr.enclosed === true || /\b(p1s|p2s|x1c|h2d|core one|k1|centauri)/i.test(pr.model);
+    if (needEnclosure && !enclosed && p.enclosed !== true && p.enclosed !== "true") return false;
+    if (needHardened && p.hardened_nozzle !== true && p.hardened_nozzle !== "true") return false;
     if (!material) return true;
     if (pr.materials.includes(material)) return true;
-    return extra.includes(material.toLowerCase());
+    if (material === "PA-CF" && extra.includes("pa-cf")) return true;
+    if ((material === "PA/Nylon" || material === "Nylon") && /\b(nylon|pa)\b/.test(extra)) return true;
+    if ((material === "standard resin" || material === "tough resin") && pr.materials.includes("Resin")) return true;
+    return extra.includes(String(material).toLowerCase());
   });
 }
 
@@ -1128,9 +1141,16 @@ export function cleanMesh(m) {
 export function requestNeeds(payload) {
   const p = payload || {};
   const mesh = cleanMesh(p.mesh);
+  const kitMaterial = Array.isArray(p.parts) && p.parts[0] && p.parts[0].material;
+  const reqs = p.maker_requirements && typeof p.maker_requirements === "object" ? p.maker_requirements : {};
+  const kitEnclosure = Array.isArray(p.parts) && p.parts.some((part) => part && part.maker_requirements && part.maker_requirements.enclosure);
+  const kitHardened = Array.isArray(p.parts) && p.parts.some((part) => part && part.maker_requirements && part.maker_requirements.hardened_nozzle);
   return {
     size: mesh ? mesh.size_mm.slice().sort((a, b) => a - b) : parseSize(p.measurements_mm) || parseSize(p.file_details) || parseSize(p.project),
-    material: parseMaterial(p.material, p.file_details, p.project, p.part_description, p.photo_description),
+    material: parseMaterial(p.material, kitMaterial, p.file_details, p.project, p.part_description, p.photo_description) || kitMaterial || null,
+    enclosure: reqs.enclosure === true || p.enclosed === true || kitEnclosure,
+    enclosed: reqs.enclosure === true || p.enclosed === true || kitEnclosure,
+    hardened_nozzle: reqs.hardened_nozzle === true || p.hardened_nozzle === true || kitHardened,
     ...(mesh ? { meshGrams: mesh.grams } : {})
   };
 }

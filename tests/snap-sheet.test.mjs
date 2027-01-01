@@ -1,0 +1,77 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { identifySnapObject, rankSnapMatches, catalogSizes } from "../functions/_shared/snap-object.js";
+import { matchKeywords } from "../functions/api/photo-match.js";
+import { linkProblem, catalogLinks } from "../scripts/check-outbound-links.mjs";
+import { priceEstimate } from "../functions/_shared/estimate.js";
+import "../mesh-orient.js";
+
+test("vacuum extension tube fixture does not lead with nozzle, handle or clip", () => {
+  // Crop from Wikimedia Commons File:Staubsauger Zubehoer.jpg by Markus Schweiss, CC BY-SA 3.0.
+  const fixture = readFileSync(new URL("./fixtures/vacuum-extension-tube.png", import.meta.url));
+  assert.ok(fixture.length > 10000, "fixture should be a real tube photo, not a generated bar");
+  assert.equal(fixture[0], 0x89);
+  const object = identifySnapObject("vacuum extension tube 32 mm", {
+    product: { name: "vacuum extension tube", confidence: 0.82 },
+    parts: [{ label: "extension tube" }]
+  });
+  assert.equal(object.label, "vacuum extension tube");
+  assert.equal(object.diameter_mm, 32);
+  const fromTubeParts = identifySnapObject("hair dryer", {
+    product: { name: "hair dryer", confidence: 0.8 },
+    parts: [{ label: "handle" }, { label: "metal tube" }]
+  });
+  assert.equal(fromTubeParts.label, "vacuum extension tube");
+  const fromHosePipe = identifySnapObject("vacuum cleaner hose", {
+    product: { name: "vacuum cleaner hose", confidence: 0.8 },
+    parts: [{ label: "hose" }, { label: "pipe" }]
+  });
+  assert.equal(fromHosePipe.label, "vacuum extension tube");
+  const ranked = rankSnapMatches(matchKeywords("vacuum extension tube"), object, "vacuum extension tube");
+  assert.equal(ranked[0].title, "No exact file yet");
+  assert.equal(ranked[0].route, "needs_designer");
+  const lead = ranked[0].title.toLowerCase();
+  assert.doesNotMatch(lead, /crevice|nozzle|handle|clip/);
+  for (const card of ranked.slice(1)) assert.equal(card.relation, "Related, not the same part");
+});
+
+test("every catalog part orients upright and matches listed dimensions within 5%", () => {
+  const orient = globalThis.EmitRunMeshOrient;
+  for (const row of catalogSizes()) {
+    const [x, y, z] = row.size_mm;
+    const box = [
+      [[0, 0, 0], [x, 0, 0], [x, y, 0]],
+      [[0, 0, z], [x, y, z], [0, y, z]]
+    ];
+    // Start on its side, then auto-orient.
+    const sideways = { rawTris: box.map((t) => t.map((p) => [p[2], p[0], p[1]])) };
+    const upright = orient.orientMesh(sideways);
+    assert.ok(upright.dims[2] > 0, row.slug);
+    assert.equal(Math.round(upright.min[2]), 0, row.slug);
+    assert.ok(orient.bboxMatches(upright.dims, row.size_mm, 0.05), row.slug + " " + upright.dims.join("x"));
+  }
+});
+
+test("outbound link check flags homepage and country redirects", () => {
+  assert.match(linkProblem("https://www.printables.com/model/663699-3d4u-by-miele-micro-handle-small-hose", "https://www.miele.com/", 200), /homepage|path/);
+  assert.match(linkProblem("https://www.miele.com/en/com/3d4u-3d-printing-instructions-6343.htm", "https://www.miele.com/en/com/", 200), /path|homepage/);
+  assert.equal(linkProblem("https://www.printables.com/model/115293-vacuum-crevice-tool-for-32mm-tube", "https://www.printables.com/model/115293-vacuum-crevice-tool-for-32mm-tube", 200), "");
+  const links = catalogLinks();
+  assert.ok(links.some((u) => u.includes("/model/663699-3d4u-by-miele-micro-handle-small-hose")));
+  assert.ok(links.every((u) => !/^https:\/\/www\.miele\.com\/?$/.test(u)));
+});
+
+test("geometry changes grams and the minimum job price is explicit", () => {
+  const small = priceEstimate({ size: [32, 32, 140] });
+  const tube = priceEstimate({ size: [32, 32, 450] });
+  assert.ok(tube.grams > small.grams);
+  if (small.minimumApplied) assert.match(small.text, /minimum job price/);
+  const photo = readFileSync(new URL("../photo-match.js", import.meta.url), "utf8");
+  assert.doesNotMatch(photo, /Shape preview/);
+  assert.doesNotMatch(photo, /Which is closest/);
+  assert.doesNotMatch(photo, /Is it this one\?/);
+  assert.match(photo, /Your last snap|persistSnap/);
+  assert.match(photo, /noopener noreferrer/);
+  assert.match(readFileSync(new URL("../hero-switch.js", import.meta.url), "utf8"), /Your last snap/);
+});

@@ -78,6 +78,7 @@ claude mcp add --transport http emitrun https://emitrun.com/mcp
 | `request_part` | Write | Sends a text-only request to nearby makers and returns a reference number. Ask the user first. |
 | `check_request_status` | Read-only | Checks a request by its reference number and returns its status and next steps. |
 | `cancel_request` | Write | Cancels a request by its reference number. Ask the user first. |
+| `identify_parts` | Read-only | Looks at one photo and returns the product, parts with a route, inferred material, risk, suggested files and confidence. Photos are not stored. |
 | `discover_makers` | Read-only | Live. Coarse count and capability summary of approved makers near a city or postal area. |
 | `compare_options` | Read-only | Live. Illustrative USD material, process, price and time options. |
 | `create_request` | Write | Live. Returns an approval link. Makers are alerted only after a person opens it. |
@@ -91,7 +92,7 @@ claude mcp add --transport http emitrun https://emitrun.com/mcp
 #### Good to know
 - Always ask the user before sending or cancelling a request.
 - Send a city or postal area only, never a street address.
-- The MCP server takes text only. To describe a photo, the agent can write what it sees.
+- `identify_parts` accepts a photo as base64 or an HTTPS image URL. Other MCP tools stay text-only. The photo is checked in memory and not stored.
 - Early access pilot. Nearby makers are alerted automatically and the team confirms the match. Prices are illustrative. The buyer sees the full price upfront. During the pilot nothing is charged yet.
 - Some models are for home printing only and cannot be requested from a maker.
 
@@ -114,7 +115,7 @@ The site runs within free hosting allowances. Hard daily limits can pause non-es
 
 | Area | Limit |
 | --- | --- |
-| Photo matching and voice | 10 photos and 10 voice descriptions per visitor per day; 300 AI calls per day shared across the site |
+| Photo matching and voice | 10 photos and 10 voice descriptions per visitor per day; 300 AI calls per day shared across the site. Snap now asks the same vision model for a parts list, so each photo uses more output tokens on that one call (up to 1400). |
 | Email and notifications | Daily caps per maker and across the site; at most 5 makers alerted per search step |
 | File uploads | 25 MB per file and 10 uploads per visitor per day |
 | R2 zero-cost guard | 8 GB of private stored data and 500,000 uploads per month; uploads stop if the quota cannot be checked |

@@ -4,15 +4,18 @@ import { checkPhotoSafety, stripUnsafeWord } from "../_shared/safety.js";
 import { PARTS, searchParts, printYourself, findHomePrintOnly, homePrintOnlyResponse } from "../_shared/parts-catalog.js";
 import { embedPhoto, rankByPictureDetailed, partCard, candidateSlugs } from "../_shared/picture-match.js";
 import { logPhotoMissLater } from "../_shared/wanted.js";
-import { notAPart, clarifyingQuestion } from "../_shared/match-quality.js";
+import { notAPart } from "../_shared/match-quality.js";
 import { logOutcomeLater } from "../_shared/match-outcomes.js";
 import { encodeInt16, loadLearnedVectors } from "../_shared/learned.js";
 import { turnstileConfig } from "../_shared/turnstile.js";
 import { isEmail, MAIL_LIMITS } from "../_shared/notify.js";
+import { IDENTIFY_PROMPT, IDENTIFY_MAX_TOKENS, parseIdentifyResult, keywordsFromIdentify, routeParts, publicIdentify, kitFromParts, PILOT_NOTE, SWARM_NOTE } from "../_shared/identify-parts.js";
+import { identifySnapObject, rankSnapMatches, listedSizeMm } from "../_shared/snap-object.js";
+import { priceEstimate } from "../_shared/estimate.js";
 
 export const PHOTO_LIMITS = Object.freeze({ visitorDaily: 10, aiDaily: 300, maxBytes: 3 * 1024 * 1024 });
 export const VISION_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct";
-const PROMPT = "Look at this photo of a broken or missing household part. Reply with 3 to 8 short English keywords naming the part, the object it belongs to and any visible brand, separated by commas. No sentences. If the main object carries mains wall electricity (such as a wall plug, mains socket or breaker — not low-voltage USB or phone charging cables), handles gas, heat, flame or pressure, or is for vehicle or child safety, medical use, climbing or lifting, weapons, or contact with hot food, begin your reply with the word unsafe followed by a comma.";
+const PROMPT = IDENTIFY_PROMPT;
 const FALLBACK = { ok: false, fallback: true, search_url: "/parts/search", message: "Photo matching is not available right now. Type what's broken instead." };
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -103,10 +106,14 @@ export async function describePhoto(ai, bytes, mime) {
       { type: "text", text: PROMPT },
       { type: "image_url", image_url: { url: "data:" + mime + ";base64," + toBase64(bytes) } }
     ] }],
-    max_tokens: 60
+    max_tokens: IDENTIFY_MAX_TOKENS
   });
   const text = result && result.choices && result.choices[0] && result.choices[0].message && result.choices[0].message.content;
-  return cleanKeywords(typeof text === "string" ? text : "");
+  const identify = parseIdentifyResult(typeof text === "string" ? text : "");
+  return {
+    keywords: cleanKeywords(identify.keywords || keywordsFromIdentify(identify) || (typeof text === "string" ? text : "")),
+    identify
+  };
 }
 
 async function reserveMail(db) {
@@ -188,11 +195,13 @@ export async function onRequest(context) {
   }
   let keywords = "";
   let photoVec = null;
+  let identify = null;
   const [kw, vec] = await Promise.all([
-    describePhoto(env.AI, bytes, mime).catch(() => ""),
+    describePhoto(env.AI, bytes, mime).catch(() => ({ keywords: "", identify: null })),
     embedPhoto(env.AI, bytes, mime)
   ]);
-  keywords = kw;
+  keywords = kw && typeof kw === "object" ? kw.keywords : kw;
+  identify = kw && typeof kw === "object" ? kw.identify : null;
   photoVec = vec;
   if (!keywords && !photoVec) return json(FALLBACK, 503);
   keywords = stripUnsafeWord(keywords);
@@ -235,7 +244,30 @@ export async function onRequest(context) {
     logPhotoMissLater(context, keywords);
     logOutcomeLater(context, "miss", "photo", keywords);
   }
-  const clarify = clarifyingQuestion((matches.length ? matches : closest).map((m) => ({ slug: m.slug, title: m.title, name: m.name, score: m.score })), { lowConfidence: pictureRanked && matches.length === 0 && closest.length > 1 });
+  const object = identifySnapObject(keywords, identify);
+  const rankedCards = rankSnapMatches(matches.length ? matches : closest, object, keywords);
+  matches = rankedCards.filter((card) => card.exact);
+  closest = rankedCards;
+  function decorate(card) {
+    const part = PARTS.find((p) => p.slug === card.slug);
+    const size = part ? listedSizeMm(part) : (object.type === "vacuum extension tube" ? [object.diameter_mm || 32, object.diameter_mm || 32, 450] : [40, 30, 20]);
+    const priced = priceEstimate({ slug: card.slug, size });
+    const nc = card.licence === "home-print-only" || (card.model && card.model.commercial_ok === false);
+    return {
+      ...card,
+      size_mm: size,
+      estimate: nc ? null : {
+        low: priced.low, high: priced.high, grams: priced.grams,
+        hours: priced.breakdown && priced.breakdown.machine_time && priced.breakdown.machine_time.hours,
+        minimumApplied: !!priced.minimumApplied,
+        text: priced.minimumApplied ? "$" + priced.low + " minimum job price" : priced.text,
+        label: "Estimate, not a quote"
+      },
+      price_label: nc ? "Free to print yourself" : null
+    };
+  }
+  matches = matches.map(decorate);
+  closest = closest.map(decorate);
   let note = "";
   if (/\b(cable|cord|wire|charger|lightning|usb|usb-c)\b/i.test(keywords)) {
     note = "The cable itself cannot be 3D printed, but a local maker can print a snap-on cable protector or strain relief sleeve.";
@@ -249,12 +281,21 @@ export async function onRequest(context) {
   if (typeof email === "string" && email.trim() && isEmail(email)) {
     emailed = await emailMatches(env, email.trim(), keywords, matches.length ? matches : closest);
   }
-  const body = { ok: true, description: keywords || "a part we could not describe", matches, closest: matches.length ? [] : closest, no_match: pictureRanked && matches.length === 0, request_url: requestUrl(keywords || "Photo request"), emailed };
-  if (note) body.note = note;
-  if (clarify) {
-    body.clarify = clarify;
-    logOutcomeLater(context, "clarify_asked", "photo", keywords);
+  const looks = object.label + (object.diameter_mm ? ", about " + object.diameter_mm + " mm diameter" : "");
+  const body = { ok: true, description: looks || keywords || "a part we could not describe", object, matches: matches.length ? matches : closest, closest: [], no_match: !matches.length, request_url: requestUrl(keywords || "Photo request"), emailed };
+  if (identify && identify.from_json && identify.parts && identify.parts.length) {
+    try {
+      const parts = await routeParts(identify);
+      body.identify = publicIdentify(identify, parts);
+      body.parts = parts;
+      body.kit = kitFromParts(parts, parts.filter((p) => p.printable && (p.broken || p.missing)).map((p) => p.id));
+      body.split_allowed = true;
+      body.swarm_note = SWARM_NOTE;
+      body.pilot = PILOT_NOTE;
+    } catch (e) {}
   }
+  if (note) body.note = note;
+  // Buyers are not asked "Which is closest". The best match is chosen automatically.
   // The photo's fingerprint goes back to the browser so a confirmed "Make this part" request can teach the matcher.
   if (photoVec && photoVec.length === 768) {
     try { body.learn_vec = encodeInt16(Array.from(photoVec, Number)); } catch (e) {}

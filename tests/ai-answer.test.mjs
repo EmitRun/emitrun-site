@@ -150,7 +150,7 @@ body = await (await rpc({ jsonrpc: "2.0", id: 1, method: "initialize", params: {
 assert.equal(body.result.protocolVersion, "2025-03-26");
 assert.ok(body.result.capabilities.tools);
 body = await (await rpc({ jsonrpc: "2.0", id: 2, method: "tools/list" })).json();
-assert.deepEqual(body.result.tools.map((t) => t.name), ["get_estimate", "cancel_request", "search_printers", "search_parts", "request_part", "check_request_status", "search_repair_index", "discover_makers", "compare_options", "create_request"]);
+assert.deepEqual(body.result.tools.map((t) => t.name), ["get_estimate", "cancel_request", "search_printers", "search_parts", "request_part", "check_request_status", "identify_parts", "search_repair_index", "discover_makers", "compare_options", "create_request"]);
 db = agentDb();
 res = await mcp({ request: post("/mcp", { jsonrpc: "2.0", id: 3, method: "tools/call", params: { name: "search_parts", arguments: { q: "battery cover" } } }), env: { DB: db } });
 body = await res.json();
