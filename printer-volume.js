@@ -171,8 +171,8 @@
     var faces = [];
     var hx = W / 2, hz = D / 2;
     var frame = "#8B95A8", dark = "#3D4658", bed = "#C5CEDB", accent = "#6E7C93";
-    var glass = "rgba(120, 168, 196, 0.22)";
-    var uv = "rgba(196, 92, 48, 0.28)";
+    var glass = "rgba(120, 168, 196, 0.10)";
+    var uv = "rgba(196, 92, 48, 0.14)";
     if (form === "enclosed_corexy" || form === "open_corexy") {
       var m = Math.max(18, Math.min(W, D) * 0.12);
       var baseH = Math.max(16, H * 0.08);
@@ -362,8 +362,6 @@
         edges.push([top[e],top[(e+1)%4]]);
         edges.push([bottom[e],top[e]]);
       }
-      edges.forEach(function(ed){line(ed[0],ed[1],"rgba(246,130,31,.42)",1);});
-
       if(model && canvas.dataset.part!=="too-large"){
         var rendered=drawGpu(model,canvas,w,h,yaw,pitch,lookY,dist,focal,radius,rotated);
         if(rendered)ctx.drawImage(rendered,0,0,w,h);
@@ -394,6 +392,8 @@
         }).sort(function (a, c) { return a.z - c.z; });
         glassFaces.forEach(function (item) { polygon(item.face.p, item.face.color); });
       }
+      // Draw the build volume after the translucent panels so the orange edges stay visible.
+      edges.forEach(function(ed){line(ed[0],ed[1],"rgba(246,130,31,.95)",1.8);});
       ctx.restore();
 
       var frontX=proj([0,0,hz])[2] >= proj([0,0,-hz])[2] ? hz : -hz;

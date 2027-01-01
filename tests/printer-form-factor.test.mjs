@@ -48,4 +48,8 @@ test("viewer builds each form factor without throwing", () => {
     assert.ok(model.faces.length > 8, p.id);
   }
   assert.throws(() => api.buildModel({ form_factor: "spaceship", build: [100, 100, 100] }));
+  const glassAt = src.indexOf("glassFaces.forEach");
+  const wireAt = src.indexOf("rgba(246,130,31,.95)");
+  assert.ok(glassAt > 0 && wireAt > glassAt, "build-volume wireframe is drawn after translucent panels");
+  assert.match(src, /rgba\(120, 168, 196, 0\.10\)/);
 });
