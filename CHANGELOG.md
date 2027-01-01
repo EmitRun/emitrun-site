@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01
+
+- Rejected CC BY-NC and unsure design licences on the buyer form and intake API.
+
 ## 2026-12-31
 
 - Added maker job alerts, one-time claims and job-email opt-out.

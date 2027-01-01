@@ -219,9 +219,7 @@ const ncLicense = await post({
     design_license: "cc-by-nc",
   },
 }, env);
-assert(ncLicense.status === 201 && ncLicense.json.ok, "CC BY-NC accepted and stored");
-const ncPayload = JSON.parse(env.DB.rows.find((r) => r.id === ncLicense.json.id).payload_json);
-assert(ncPayload.needs_designer_permission === true, "NC without permission marked needs_designer_permission");
+assert(ncLicense.status === 400, "CC BY-NC rejected");
 
 const unsureLicense = await post({
   role: "buyer",
@@ -236,9 +234,7 @@ const unsureLicense = await post({
     design_license: "unsure",
   },
 }, env);
-assert(unsureLicense.status === 201 && unsureLicense.json.ok, "unsure licence accepted and stored");
-const unsurePayload = JSON.parse(env.DB.rows.find((r) => r.id === unsureLicense.json.id).payload_json);
-assert(unsurePayload.needs_designer_permission === true, "unsure marked needs_designer_permission");
+assert(unsureLicense.status === 400, "unsure licence rejected");
 
 const claimedNc = await post({
   role: "buyer",
@@ -255,9 +251,7 @@ const claimedNc = await post({
     permission_note: "Designer emailed written OK on 1 Jan",
   },
 }, env);
-assert(claimedNc.status === 201 && claimedNc.json.ok, "NC with permission_claimed accepted");
-const claimedPayload = JSON.parse(env.DB.rows.find((r) => r.id === claimedNc.json.id).payload_json);
-assert(claimedPayload.permission_claimed === true && !claimedPayload.needs_designer_permission, "permission_claimed routes normally");
+assert(claimedNc.status === 400, "CC BY-NC rejected even if permission is claimed; use explicit permission instead");
 
 const okLicense = await post({
   role: "buyer",

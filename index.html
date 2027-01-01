@@ -28,7 +28,7 @@
 <meta name="twitter:title" content="EmitRun — Local Manufacturing, Dispatched by Your AI Agent" />
 <meta name="twitter:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Invite-only pilot, opening city by city. Nearby makers are alerted automatically." />
 <meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
-<link rel="stylesheet" href="/styles.css?v=20261231-steps" />
+<link rel="stylesheet" href="/styles.css?v=20270101-license" />
 <script src="/theme.js?v=20261230-23"></script>
 <script type="application/ld+json">
 {
@@ -123,7 +123,8 @@
       </div>
       <input type="file" id="photoMatchInput" accept="image/*" hidden />
     </div>
-    <p class="hero-photo-notice" id="heroPhotoNotice">AI checks your photo. It's only saved if you send a request, then deleted after 30 days. After you send a photo, nearby makers are alerted and the EmitRun team confirms the match. Location data is removed. Please keep faces and personal details out of the photo. <a href="/privacy">Privacy</a></p>
+    <p class="hero-photo-notice" id="heroPhotoNotice">AI checks your photo. It's only saved if you send a request, then deleted after 30 days. Location data is removed. Please keep faces and personal details out of the photo. <a href="/privacy">Privacy</a></p>
+    <p class="hero-photo-next">After you send a photo, a maker or the team checks the part and confirms measurements before quoting. EmitRun does not turn photos into 3D files automatically. Nearby makers are alerted, and the team confirms the match.</p>
     <p class="hero-alt-links">
       <button type="button" class="hero-text-link" id="heroDescribeToggle" aria-expanded="false" aria-controls="heroDescribeBox">No photo? Describe it</button>
       <button type="button" class="hero-text-link hero-phone-link" id="heroPhone" hidden aria-expanded="false" aria-controls="heroPhonePanel">Open on your phone</button>
@@ -415,26 +416,8 @@
             <option value="permission">Explicit permission from designer</option>
             <option value="unsure">Not sure</option>
           </select>
-          <p class="field-help" id="buyerDesignLicenseHelp">For a downloaded design, choose the licence. Non-commercial designs and Not sure need the designer&rsquo;s OK before a maker can print them for a fee.</p>
+          <p class="field-help" id="buyerDesignLicenseHelp">For a downloaded design, choose the licence. CC BY-NC and Not sure are not accepted. If you have the designer&rsquo;s OK, choose Explicit permission.</p>
           <p class="field-err" id="errBuyerDesignLicense" hidden></p>
-          <div id="buyerNcFlow" hidden>
-            <p class="field-help">Non-commercial designs need the designer's OK before a maker can print them for a fee. We'll ask the designer on your behalf and offer them a share of the fee. We only start once they say yes.</p>
-            <fieldset class="field">
-              <legend>Designer permission</legend>
-              <label class="pill-check"><input type="radio" name="nc_permission_choice" value="claimed" /><span>I already have the designer's permission (commercial licence or written OK)</span></label>
-              <label class="pill-check"><input type="radio" name="nc_permission_choice" value="ask" /><span>Ask the designer for me</span></label>
-            </fieldset>
-            <div class="field" id="buyerPermissionNoteWrap" hidden>
-              <label for="buyerPermissionNote">Where or how you have permission</label>
-              <input type="text" id="buyerPermissionNote" name="permission_note" maxlength="300" placeholder="Link or short note" />
-              <p class="field-err" id="errBuyerPermissionNote" hidden></p>
-            </div>
-            <div class="field" id="buyerDesignerAskWrap" hidden>
-              <label for="buyerDesignerAskUrl">Model page URL <span class="opt">(optional)</span></label>
-              <input type="url" id="buyerDesignerAskUrl" name="designer_ask_url" maxlength="300" placeholder="https://…" />
-            </div>
-            <p class="field-err" id="errBuyerNcChoice" hidden></p>
-          </div>
         </div>
 
         <div class="field field-full buyer-way">
@@ -774,7 +757,7 @@
 <script src="/mesh-repair.js?v=20261230-20" defer></script>
 <script src="/viewer3d.js?v=20261231-3dpreview" defer></script>
 <script src="/demo-kit.js?v=4" defer></script>
-<script src="/app.js?v=20261231-buyer3" defer></script>
+<script src="/app.js?v=20270101-license" defer></script>
 <script src="/estimate.js?v=2" defer></script>
 <script src="/job-status.js?v=3" defer></script>
 <script src="/part-shapes.js?v=20261231-3dpreview" defer></script>

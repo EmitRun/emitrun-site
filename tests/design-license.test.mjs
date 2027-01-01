@@ -49,39 +49,37 @@ function addMaker(env) {
 
 const jobMails = () => calls.filter((c) => /^New job near you/.test(c.subject));
 
-test("NC without permission is stored and not routed to makers", async () => {
-  const env = fresh();
-  addMaker(env);
-  calls = [];
-  const r = await post(env, { design_license: "cc-by-nc" });
-  assert.equal(r.status, 201);
-  const row = env.DB.rows.find((x) => x.id === r.json.id);
-  assert.equal(row.payload.needs_designer_permission, true);
-  assert.equal(jobMails().length, 0);
+test("CC BY-NC and unsure licences are rejected", async () => {
+  for (const license of ["cc-by-nc", "unsure"]) {
+    const env = fresh();
+    addMaker(env);
+    calls = [];
+    const r = await post(env, { design_license: license });
+    assert.equal(r.status, 400, license);
+    assert.match(r.json.error, /CC BY-NC and unsure/i);
+    assert.equal(env.DB.rows.filter((row) => row.role === "buyer").length, 0);
+    assert.equal(jobMails().length, 0);
+  }
 });
 
-test("NC with permission_claimed is routed to makers", async () => {
-  const env = fresh();
-  addMaker(env);
-  calls = [];
-  const r = await post(env, { design_license: "cc-by-nc", permission_claimed: true, permission_note: "Written OK from designer" });
-  assert.equal(r.status, 201);
-  const row = env.DB.rows.find((x) => x.id === r.json.id);
-  assert.equal(row.payload.permission_claimed, true);
-  assert.ok(!row.payload.needs_designer_permission);
-  assert.ok(jobMails().length >= 1);
-});
-
-for (const license of ["own", "cc0", "cc-by", "cc-by-sa"]) {
+for (const license of ["own", "cc0", "cc-by", "cc-by-sa", "permission"]) {
   test(license + " downloaded design is routed to makers", async () => {
     const env = fresh();
     addMaker(env);
     calls = [];
     const r = await post(env, { design_license: license });
-    assert.equal(r.status, 201);
+    assert.equal(r.status, 201, license + " " + JSON.stringify(r.json));
     const row = env.DB.rows.find((x) => x.id === r.json.id);
     assert.equal(row.payload.design_license, license);
-    assert.ok(!row.payload.needs_designer_permission);
     assert.ok(jobMails().length >= 1);
   });
 }
+
+test("buyer form lists rejected licence choices", () => {
+  const html = read("index.html");
+  const js = read("app.js");
+  assert.match(html, /value="cc-by-nc"/);
+  assert.match(html, /value="unsure"/);
+  assert.match(js, /cc-by-nc/);
+  assert.match(js, /unsure/);
+});
