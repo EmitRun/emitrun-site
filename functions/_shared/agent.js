@@ -11,7 +11,7 @@ export const PILOT_TERMS = Object.freeze({
   status: "invite-only pilot, opening city by city",
   paid: false,
   order_placed: false,
-  note: "EmitRun is an invite-only pilot, opening city by city. Nearby makers are alerted automatically when a request is sent, and the team confirms the match during the pilot. A request is not a confirmed order. The buyer sees the full price upfront. EmitRun takes a percentage platform fee; the rest goes to the maker. Payments (card via Stripe, Apple Pay, Google Pay, PayPal) open at launch. During the invite-only pilot nothing is charged yet.",
+  note: "EmitRun is a global, invite-only pilot, opening city by city. Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match. A request is not a confirmed order. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the independent maker. Card via Stripe, Apple Pay, Google Pay and PayPal open at launch. During the pilot nothing is charged yet.",
   terms_url: "https://emitrun.com/terms"
 });
 
@@ -411,7 +411,7 @@ export function estimateForAgent(args = {}) {
     size_mm: size,
     area: typeof args.area === "string" ? args.area.slice(0, 120) : (typeof args.postal === "string" ? args.postal.slice(0, 120) : null),
     country: typeof args.country === "string" ? args.country.slice(0, 40) : null,
-    estimate: { low: est.low, high: est.high, text: est.text, currency: "USD", label: "Illustrative estimate. The buyer sees the full price upfront. EmitRun takes a percentage platform fee; the rest goes to the maker. Payments open at launch. During the invite-only pilot nothing is charged yet." },
+    estimate: { low: est.low, high: est.high, text: est.text, currency: "USD", label: "Illustrative estimate. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. During the invite-only pilot nothing is charged yet." },
     note: "Postal area and country do not change the estimate. They are used later to match a nearby maker."
   };
 }

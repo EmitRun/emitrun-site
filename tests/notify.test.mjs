@@ -20,7 +20,7 @@ function fresh({ mail = true, key = true } = {}) {
 
 const buyer = (contact = "buyer+test@example.com") => ({
   role: "buyer", contact, pilot_terms_accepted: true,
-  data: { project: "Broken knob", quantity: 1, process: "3D Print", region: "Berlin, DE", fulfillment: "Local pickup", design_license: "own" }
+  data: { project: "Broken knob", quantity: 1, process: "3D Print", region: "Berlin, DE", fulfillment: "Local pickup" }
 });
 const maker = (contact = "maker@example.com") => ({
   role: "maker", contact, pilot_terms_accepted: true,
@@ -43,7 +43,7 @@ async function submit(env, path = "intake", body = buyer(), form = null, useWait
   const pending = [];
   let request;
   if (form === "urlencoded" || form === "multipart") {
-    const fields = { role: body.role, contact: body.contact, pilot_terms_accepted: "true", ...body.data };
+    const fields = { role: body.role, contact: body.contact, pilot_terms_accepted: "true", ...body.data, ...(body.upload ? { design_license: "own" } : {}) };
     let data;
     if (form === "multipart") {
       data = new FormData();

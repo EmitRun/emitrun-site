@@ -192,6 +192,88 @@ const badType = await post({
 }, env);
 assert(badType.status === 400, "AI agent buyer type rejected");
 
+const missingLicense = await post({
+  role: "buyer",
+  contact: "buyer-license@example.com",
+  pilot_terms_accepted: true,
+  data: {
+    project: "Downloaded clip",
+    region: "Austin 78701",
+    needed_within: "24h",
+    fulfillment: "Local pickup",
+    file_details: "https://www.printables.com/model/123-clip",
+  },
+}, env);
+assert(missingLicense.status === 400, "downloaded design without licence rejected");
+
+const ncLicense = await post({
+  role: "buyer",
+  contact: "buyer-nc@example.com",
+  pilot_terms_accepted: true,
+  data: {
+    project: "Downloaded clip",
+    region: "Austin 78701",
+    needed_within: "24h",
+    fulfillment: "Local pickup",
+    file_details: "https://www.printables.com/model/123-clip",
+    design_license: "cc-by-nc",
+  },
+}, env);
+assert(ncLicense.status === 201 && ncLicense.json.ok, "CC BY-NC accepted and stored");
+const ncPayload = JSON.parse(env.DB.rows.find((r) => r.id === ncLicense.json.id).payload_json);
+assert(ncPayload.needs_designer_permission === true, "NC without permission marked needs_designer_permission");
+
+const unsureLicense = await post({
+  role: "buyer",
+  contact: "buyer-unsure@example.com",
+  pilot_terms_accepted: true,
+  data: {
+    project: "Downloaded clip",
+    region: "Austin 78701",
+    needed_within: "24h",
+    fulfillment: "Local pickup",
+    file_details: "clip.stl",
+    design_license: "unsure",
+  },
+}, env);
+assert(unsureLicense.status === 201 && unsureLicense.json.ok, "unsure licence accepted and stored");
+const unsurePayload = JSON.parse(env.DB.rows.find((r) => r.id === unsureLicense.json.id).payload_json);
+assert(unsurePayload.needs_designer_permission === true, "unsure marked needs_designer_permission");
+
+const claimedNc = await post({
+  role: "buyer",
+  contact: "buyer-claimed@example.com",
+  pilot_terms_accepted: true,
+  data: {
+    project: "Downloaded clip",
+    region: "Austin 78701",
+    needed_within: "24h",
+    fulfillment: "Local pickup",
+    file_details: "https://www.printables.com/model/123-clip",
+    design_license: "cc-by-nc",
+    permission_claimed: true,
+    permission_note: "Designer emailed written OK on 1 Jan",
+  },
+}, env);
+assert(claimedNc.status === 201 && claimedNc.json.ok, "NC with permission_claimed accepted");
+const claimedPayload = JSON.parse(env.DB.rows.find((r) => r.id === claimedNc.json.id).payload_json);
+assert(claimedPayload.permission_claimed === true && !claimedPayload.needs_designer_permission, "permission_claimed routes normally");
+
+const okLicense = await post({
+  role: "buyer",
+  contact: "buyer-ok@example.com",
+  pilot_terms_accepted: true,
+  data: {
+    project: "Downloaded clip",
+    region: "Austin 78701",
+    needed_within: "24h",
+    fulfillment: "Local pickup",
+    file_details: "https://www.printables.com/model/123-clip",
+    design_license: "cc-by",
+  },
+}, env);
+assert(okLicense.status === 201 && okLicense.json.ok, "CC BY downloaded design accepted");
+
 const photoBytes = await post({
   role: "buyer",
   contact: "buyer7@example.com",

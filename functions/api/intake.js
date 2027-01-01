@@ -28,8 +28,42 @@ const SUPPLIER_WAIT = ["same_day", "1-3_days", "1-2_weeks", "3+_weeks", "discont
 const BUYER_TYPES = ["business", "homeowner", "hobby"];
 const CURRENCIES = ["USD", "EUR", "GBP"];
 const PHOTO_META_KEYS = ["name", "type", "size_bytes", "width", "height", "stored"];
-const ALLOWED_DESIGN_LICENSES = ["own", "cc0", "cc-by", "cc-by-sa", "permission"];
-const REJECTED_DESIGN_LICENSES = ["cc-by-nc", "cc-by-nc-sa", "cc-by-nc-nd", "unsure"];
+const ALLOWED_DESIGN_LICENSES = ["own", "cc0", "cc-by", "cc-by-sa", "cc-by-nc", "permission", "unsure"];
+const PERMISSION_NEEDED_LICENSES = ["cc-by-nc", "unsure"];
+
+function downloadedDesign(data, upload) {
+  if (upload && !upload.photo) return true;
+  const details = clean(data && data.file_details, 1000);
+  if (!details) return false;
+  return /https?:\/\//i.test(details) || /\.(stl|3mf|step|stp)\b/i.test(details);
+}
+
+function checkDesignLicense(raw) {
+  const value = clean(raw, 40).toLowerCase();
+  if (!value) return { ok: false, error: "Say whether this is your own design, or choose the licence of the downloaded design." };
+  if (!ALLOWED_DESIGN_LICENSES.includes(value)) {
+    return { ok: false, error: "Choose Own design, CC0, CC BY, CC BY-SA, CC BY-NC (or other non-commercial), explicit permission from designer, or Not sure." };
+  }
+  return { ok: true, value };
+}
+
+function applyDesignLicense(data, payload) {
+  const license = checkDesignLicense(data.design_license);
+  if (!license.ok) return license;
+  payload.design_license = license.value;
+  if (!PERMISSION_NEEDED_LICENSES.includes(license.value)) return { ok: true };
+  if (asBool(data.permission_claimed)) {
+    const note = clean(data.permission_note, 300);
+    if (note.length < 3) return { ok: false, error: "Say where or how you have the designer's permission (a link or a short note)." };
+    payload.permission_claimed = true;
+    payload.permission_note = note;
+    return { ok: true };
+  }
+  payload.needs_designer_permission = true;
+  const askUrl = clean(data.designer_ask_url, 300);
+  if (askUrl) payload.designer_ask_url = askUrl;
+  return { ok: true };
+}
 
 // Optional 3D file upload (STL / 3MF / STEP, max 25 MB), stored privately in R2 through the FILES binding.
 // If FILES is not bound, the submission is still saved and only the file metadata is recorded.
@@ -272,34 +306,6 @@ function photoMeta(raw) {
   };
 }
 
-function normalizeDesignLicense(v) {
-  return clean(v, 40).toLowerCase().replace(/[_\s]+/g, "-");
-}
-
-function needsDesignLicense(data, upload) {
-  if (upload && !upload.photo) return true;
-  const details = String((data && data.file_details) || "");
-  return /https?:\/\//i.test(details) || /\.(stl|3mf|step|stp)\b/i.test(details);
-}
-
-export function checkDesignLicense(data, upload) {
-  const value = normalizeDesignLicense(data && data.design_license);
-  if (REJECTED_DESIGN_LICENSES.includes(value) || /^cc-by-nc/.test(value)) {
-    return { ok: false, error: "CC BY-NC and unsure licences cannot be used. Choose Own design, CC0, CC BY, CC BY-SA, or explicit permission." };
-  }
-  if (!needsDesignLicense(data, upload)) {
-    if (!value) return { ok: true, value: null };
-    if (!ALLOWED_DESIGN_LICENSES.includes(value)) {
-      return { ok: false, error: "Choose the design licence: Own design, CC0, CC BY, CC BY-SA, or explicit permission." };
-    }
-    return { ok: true, value };
-  }
-  if (!ALLOWED_DESIGN_LICENSES.includes(value)) {
-    return { ok: false, error: "Choose the design licence: Own design, CC0, CC BY, CC BY-SA, or explicit permission." };
-  }
-  return { ok: true, value };
-}
-
 function moneyAmount(v) {
   if (v == null || v === "") return { ok: true, value: null };
   const n = Number(v);
@@ -327,7 +333,8 @@ const MAKER_FORM_FIELDS = ["models", "materials", "region", "hourly_rate", "loca
 const BUYER_FORM_FIELDS = [
   "project", "quantity", "process", "region", "timeline", "needed_within", "file_details",
   "part_number", "fulfillment", "supplier_quote_amount", "supplier_quote_currency",
-  "supplier_wait", "max_pay_amount", "max_pay_currency", "buyer_type", "design_license"
+  "supplier_wait", "max_pay_amount", "max_pay_currency", "buyer_type", "design_license",
+  "permission_claimed", "permission_note", "designer_ask_url"
 ];
 
 function hasUploadedContent(value) {
@@ -363,6 +370,7 @@ function plainFormBody(form) {
       data.webhook_api_opt_in = asBool(data.webhook_api_opt_in);
     } else {
       if (!data.timeline && data.needed_within) data.timeline = data.needed_within;
+      if (data.permission_claimed != null && data.permission_claimed !== "") data.permission_claimed = asBool(data.permission_claimed);
       const file = form.get("file");
       if (typeof file === "string" && file !== "") return invalid;
       if (hasUploadedContent(file) && !(data.file_details || "").trim()) {
@@ -713,9 +721,6 @@ async function handleIntake(context, state) {
     payload.region = region;
     payload.timeline = clean(data.timeline, 80) || neededWithin;
     payload.file_details = fileDetails;
-    const license = checkDesignLicense(data, upload);
-    if (!license.ok) return json({ ok: false, error: license.error }, 400);
-    if (license.value) payload.design_license = license.value;
     const fulfillment = clean(data.fulfillment, 40);
     if (fulfillment) {
       if (!BUYER_FULFILLMENT.includes(fulfillment)) return json({ ok: false, error: "Choose local pickup or local shipping." }, 400);
@@ -752,6 +757,10 @@ async function handleIntake(context, state) {
       payload.max_pay_currency = maxCur.value;
     }
     if (photo.value) payload.photo = photo.value;
+    if (downloadedDesign(data, upload) || data.design_license) {
+      const license = applyDesignLicense(data, payload);
+      if (!license.ok) return json({ ok: false, error: license.error }, 400);
+    }
     if (data.mesh != null) {
       const mesh = cleanMesh(data.mesh);
       if (!mesh) return json({ ok: false, error: "The 3D file measurements are not valid. Choose the file again and retry." }, 400);
@@ -866,7 +875,7 @@ async function handleIntake(context, state) {
         }
       }
       notifyLater(context, { id, role, createdAt, payload, area: region, contact });
-      if (role === "buyer") {
+      if (role === "buyer" && !payload.needs_designer_permission) {
         const photoArg = upload && upload.photo ? { bytes: upload.photo.bytes, ext: upload.photo.ext } : null;
         if (draftId) {
           const fin = finalizeDraft(env, { id, payload, area: region, contact, photo: photoArg }).catch(() => {});

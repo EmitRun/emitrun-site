@@ -25,14 +25,22 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node for tests
+      - name: Set up Node for intake tests
         uses: actions/setup-node@v4
         with:
           node-version: 24
 
-      - name: Run the full test suite
+      - name: Run all tests
         run: |
-          for f in tests/*.test.mjs; do
+          set -euo pipefail
+          shopt -s nullglob
+          files=(tests/*.test.mjs)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No tests found"
+            exit 1
+          fi
+          for f in "${files[@]}"; do
+            echo "Running $f"
             node "$f"
           done
 

@@ -69,7 +69,9 @@ async function notify(env, { id, role, createdAt, payload, area, contact }) {
        ["hourly_rate", "Hourly rate"], ["local_pickup", "Local pickup"], ["turnaround", "Turnaround"]]
     : [["project", "Part"], ["part_number", "Part number"], ["model_number", "Model number"],
        ["quantity", "Quantity"], ["model_url", "Model link"], ["model_license", "Model license"],
-       ["design_license", "Design licence"],
+       ["design_license", "Design licence"], ["needs_designer_permission", "Needs designer permission"],
+       ["permission_claimed", "Permission claimed"], ["permission_note", "Permission note"],
+       ["designer_ask_url", "Designer page"],
        ["measurements_mm", "Measurements (mm)"], ["photo_description", "Photo description"], ["needed_by", "Needed by"],
        ["process", "Process"], ["timeline", "Timeline"],
        ["fulfillment", "Fulfilment"], ["buyer_type", "Buyer type"], ["file_details", "File details"]];
@@ -82,9 +84,8 @@ async function notify(env, { id, role, createdAt, payload, area, contact }) {
       line(p.file.format) + "; stored: " + (p.file.stored === "r2" ? "yes" : "no"));
   }
   if (p.photo) {
-    const photoStored = p.file && p.file.stored === "r2" ? "yes" : "no";
     lines.push("Photo: " + line(p.photo.name) + "; size: " + p.photo.size_bytes + " bytes; format: " +
-      line(p.photo.type) + "; stored: " + photoStored);
+      line(p.photo.type) + "; stored: no");
   }
   lines.push("Contact: " + (contact ? line(contact) : "none provided"));
 

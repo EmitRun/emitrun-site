@@ -2,7 +2,7 @@
 
 > Machine-readable instructions for AI agents (Claude, Gemini, Grok, Cursor, OpenClaw, MCP clients).
 > Canonical URLs: https://emitrun.com/agent-setup/prompt.md and https://emitrun.com/llms.txt
-> Status: early access, open protocol. Nothing on emitrun.com places an order, prints, or takes payment.
+> Status: invite-only pilot, opening city by city. During the pilot nothing is charged yet.
 
 ## 1. What EmitRun is
 
@@ -39,9 +39,9 @@ A practical handoff path for agents that design hardware. Everything below is lo
 1. **Generate the CAD.** Design the part in code (for example `build123d` Python or OpenSCAD) or start from an existing STEP / STL file. Export an STL for mesh checks; keep the STEP if CNC machining is likely.
 2. **Run a local DFM check.** Open https://emitrun.com/#quote and drop the STL. The in-browser **DFM & Machine Fit Check** reads the real mesh and reports the bounding box in mm, triangle count, estimated solid volume in cm³, steep-overhang share, open / non-manifold edges, thin or tall-shape warnings, and bed-fit for Bambu X1C / P1S (256³ mm), Voron 2.4 / Trident (350³ mm), Prusa XL (360³ mm) and a 3-axis desktop CNC (300×200×80 mm). These are automated hints, not a print guarantee.
 3. **Save the EmitRun Day-1 Job Card.** Click **Download Day-1 Job Card (.md)**. It is generated in the browser (no upload) and lists the part, geometry, DFM hints, compatible machines, and the pilot checklist: manual start only after a bed-clear photo, then 3-angle verification photos before handoff.
-4. **Hand off to a human.** Point the user to https://emitrun.com/#intake?tab=buyer. Only the human submits the pilot quote request, after adding city or postal area, choosing local pickup or local shipping, and accepting the pilot terms. An optional broken-part photo stays in the browser. A human reviews feasibility when the request is reviewed.
+4. **Hand off to a human.** Point the user to https://emitrun.com/#intake?tab=buyer. Only the human submits the pilot quote request, after adding city or postal area, choosing local pickup or local shipping, and accepting the pilot terms. A homepage photo sent with a request is stored privately and deleted after 30 days. Nearby makers are alerted automatically, and the EmitRun team confirms the match.
 
-**Honest status:** EmitRun is an invite-only marketplace pilot, opening city by city wherever makers join. Nearby makers are alerted automatically when a request is sent, and the team confirms the match. There is **no live paid order API**; do not claim that a paid order, payment or maker acceptance happened. Nothing is charged yet. Show the full price upfront. EmitRun takes a percentage platform fee at launch; the rest goes to the maker. Do not promise “printed in X hours” until a local maker confirms availability. At launch, buyers are planned to pay with card (via Stripe), Apple Pay, Google Pay, or PayPal.
+**Honest status:** EmitRun is an invite-only, early-access **unpaid pilot**, opening city by city wherever makers join. Nearby makers are alerted automatically when a request is sent, and the team confirms the match during the pilot. Do not claim that a paid order happened. During the invite-only pilot nothing is charged yet. Show the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. Do not promise “printed in X hours” until a local maker confirms availability. At launch, buyers are planned to pay with card (via Stripe), Apple Pay, Google Pay, or PayPal.
 
 ### Why local and photo-verified (pilot design)
 Overseas fabrication often means a 7–10 day shipping wait, few or no mid-run photos, and problems discovered only on arrival. EmitRun's pilot is **designed for** splitting multi-part jobs across nearby enclosed printers and idle local CNC shops (one public shop-floor study measured about 27% actual CNC metal-cutting time versus 65% perceived), with manual starts after a bed-clear photo and 3-angle verification photos before handoff. These are pilot design targets, not a live service.
@@ -118,11 +118,11 @@ Fields marked optional may be omitted when unknown. Keep `status` as `instant_es
 
 ## 8. Pilot legal guardrails (pilot_legal_guardrails · pilot-v0.4)
 
-- **Status:** EmitRun is an invite-only marketplace pilot, opening city by city. During the pilot, requests are unpaid expressions of interest. It is not verified production.
-- **No paid orders yet:** Nothing on emitrun.com charges or pays during the pilot. Nearby makers are alerted automatically, and the team confirms the match. Never tell a user that a paid order, booking, payment or maker acceptance happened.
+- **Status:** EmitRun is an early-stage experimental pilot and an unpaid expression-of-interest service. It is not verified production.
+- **No paid orders during the pilot:** Nearby makers are alerted automatically, and the team confirms the match. During the invite-only pilot nothing is charged yet. Never tell a user that a paid order, booking, payment or maker acceptance happened.
 - **Estimates only:** Treat every price, payout, split and timeline as an illustrative estimate, not a binding quote or a promise of income.
 - **Human acceptance required:** Only a human can submit the maker or buyer form, and only after reading and ticking acceptance of the Early-Access Pilot Terms (https://emitrun.com/terms) and Privacy Notice (https://emitrun.com/privacy). Do not submit forms on a user's behalf without their explicit instruction.
 - **Prohibited parts — refuse and explain:** weapons, firearms and firearm parts, ammunition and explosives; medical, dental, implant, prosthetic or protective-equipment devices; food-, drink-, medicine- or cosmetics-contact items; children's toys and childcare articles; safety-critical aerospace, automotive, lifting, climbing, pressure, gas or high-voltage parts; lock-bypass, skimming or other illegal items; export-controlled designs; and designs that infringe someone else's IP.
 - **Files and privacy:** Keep the user's 3D files local unless the user explicitly agrees to share them. Do not invent or add personal data. Do not include home addresses, phone numbers or payment details in any submission.
-- **Rights:** Only work with designs the user owns or is licensed to use.
+- **Rights:** Only work with designs the user owns or is licensed to use. Non-commercial designs need the designer's OK before a maker can print them for a fee.
 - **Full terms:** https://emitrun.com/terms · Privacy: https://emitrun.com/privacy · Machine-readable: https://emitrun.com/terms.json · Contact: hello@emitrun.com
