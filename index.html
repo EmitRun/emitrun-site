@@ -28,7 +28,7 @@
 <meta name="twitter:title" content="EmitRun — Local Manufacturing, Dispatched by Your AI Agent" />
 <meta name="twitter:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Pilot: invite-only, opening to makers and buyers worldwide in waves. Nearby makers are alerted automatically." />
 <meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
-<link rel="stylesheet" href="/styles.css?v=20261231-steps" />
+<link rel="stylesheet" href="/styles.css?v=20270101-audit" />
 <script src="/theme.js?v=20261230-23"></script>
 <script type="application/ld+json">
 {
@@ -80,8 +80,8 @@
   </style></noscript>
 <link rel="stylesheet" href="/site-announcement.css?v=2" />
 <link rel="stylesheet" href="/job-status.css?v=3" />
-<link rel="stylesheet" href="/demo-kit.css?v=4" />
-<link rel="stylesheet" href="/hero-switch.css?v=20270101-copy" />
+<link rel="stylesheet" href="/demo-kit.css?v=20270101-sim" />
+<link rel="stylesheet" href="/hero-switch.css?v=20270101-printer" />
 </head>
 <body>
 <a class="skip" href="#quote">Skip to quote</a>
@@ -260,12 +260,20 @@
       <form class="intake-form" id="formMaker" role="tabpanel" aria-labelledby="tabMaker" data-role="maker" action="/api/intake" method="post" enctype="multipart/form-data" novalidate>
         <input type="hidden" name="role" value="maker" />
         <noscript><h3 class="field-full">Register a machine</h3></noscript>
+        <div class="signup-next field-full">
+          <p class="signup-next-title">What happens after you sign up</p>
+          <ol>
+            <li>You send this unpaid pilot form. Nothing is charged.</li>
+            <li>Nearby buyer requests can alert you. The EmitRun team confirms the match during the pilot.</li>
+            <li>Paid jobs open later. Pilot: invite-only, opening to makers and buyers worldwide in waves.</li>
+          </ol>
+        </div>
         <fieldset class="field field-full">
           <legend>Machine category <span class="req" aria-hidden="true">*</span></legend>
           <div class="pill-checks" id="makerCategories">
             <label class="pill-check"><input type="checkbox" name="categories" value="Home 3D Printer (FDM/SLA/SLS)" /><span>Home 3D Printer (FDM/SLA/SLS)</span></label>
             <label class="pill-check"><input type="checkbox" name="categories" value="Small CNC Mill (3-Axis/5-Axis)" /><span>Small CNC Mill (3-Axis/5-Axis)</span></label>
-            <label class="pill-check"><input type="checkbox" name="categories" value="Laser / Sheet Metal" /><span>Laser / Sheet Metal</span></label>
+            <label class="pill-check"><input type="checkbox" name="categories" value="Laser / Sheet Metal" /><span>Laser / Sheet Metal (coming later)</span></label>
           </div>
           <p class="field-err" id="errMakerCategories" hidden></p>
         </fieldset>
@@ -378,6 +386,14 @@
       <form class="intake-form hidden" id="formBuyer" role="tabpanel" aria-labelledby="tabBuyer" data-role="buyer" action="/api/intake" method="post" enctype="multipart/form-data" novalidate>
         <input type="hidden" name="role" value="buyer" />
         <noscript><h3 class="field-full">Make a part</h3></noscript>
+        <div class="signup-next field-full">
+          <p class="signup-next-title">What happens after you sign up</p>
+          <ol>
+            <li>You send this unpaid pilot request. Nothing is charged.</li>
+            <li>Nearby makers are alerted, and the EmitRun team confirms the match.</li>
+            <li>You see the full price upfront when a maker can take it. Pilot: invite-only, opening to makers and buyers worldwide in waves.</li>
+          </ol>
+        </div>
         <p class="intake-value field-full">Two ways in: upload a ready-made 3D file or paste a link, or send a photo or part number. We check whether a maker nearby can make it. This is not automatic photo-to-3D.</p>
         <p class="intake-eoi field-full"><strong>Invite-only pilot.</strong> A request is not a binding order. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the independent maker. Card via Stripe, Apple Pay, Google Pay and PayPal open at launch; during the pilot nothing is charged yet. Some parts are never accepted — see the <a href="/terms#prohibited">Prohibited &amp; Excluded Parts</a> list.</p>
 
@@ -386,7 +402,7 @@
           <label for="buyerCad">Upload a 3D file <span class="opt">(STL / 3MF / STEP)</span></label>
           <input type="file" id="buyerCad" name="file" accept=".stl,.3mf,.step,.stp" aria-describedby="buyerCadHelp" />
           <div id="buyerUploadVerification" hidden></div>
-          <p class="field-help" id="buyerCadHelp">STL (.stl), 3MF (.3mf) or STEP (.step, .stp): one file, up to 25 MB per file. If file storage is available, the file is stored privately with your unpaid request; otherwise only the file name is stored.</p>
+          <p class="field-help" id="buyerCadHelp">STL (.stl), 3MF (.3mf) or STEP (.step, .stp): one file, up to 25 MB per file. Quote preview: your file stays in your browser and is never uploaded. Sending a request: the file is uploaded only if you choose to attach it here, stored privately, and deleted after 30 days. If storage is unavailable, only the file name is stored.</p>
           <div class="cad-check hidden" id="buyerCadCheck" hidden aria-live="polite">
             <canvas id="buyerCadPreview" class="cad-check-canvas" width="240" height="180" aria-label="Preview of the selected 3D file" hidden></canvas>
             <ul class="cad-check-list" id="buyerCadCheckList"></ul>
@@ -681,16 +697,51 @@
           </div>
         </details>
         <div class="dz-note">Supported: <b>.stl</b> (3D preview and repair) · .3mf · .step / .stp — one file, up to 25 MB per file.</div>
+        <p class="inspect-note">Full inspection and mesh repair work on STL today. 3MF gets a size check when the mesh can be read. STEP gets an approximate size check; preview and mesh repair need an STL.</p>
+        <div class="file-states">
+          <p><strong>Quote preview:</strong> your file stays in your browser and is never uploaded.</p>
+          <p><strong>Sending a request:</strong> the file is uploaded only if you choose to attach it, stored privately, and deleted after 30 days.</p>
+          <p><strong>Printer and part photos:</strong> checked in your browser, and location data is removed. A part photo is kept only if you send a request, then deleted after 30 days. A printer photo is not stored. Daily limits keep only a hashed visitor code and request counts.</p>
+        </div>
       </div>
+    </div>
+  </section>
+
+  <section class="section buyer-faq" id="faq">
+    <div class="section-head">
+      <p class="eyebrow">For buyers</p>
+      <h2>Questions before you request a part</h2>
+    </div>
+    <div class="faq-list">
+      <details>
+        <summary>Can you make my part?</summary>
+        <p>Often, if a nearby maker has a printer that fits it. Send a photo, a part number, or a 3D file. This is not automatic photo-to-3D. Some parts are never accepted; see the <a href="/terms#prohibited">prohibited list</a>.</p>
+      </details>
+      <details>
+        <summary>How much?</summary>
+        <p>You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. During the invite-only pilot nothing is charged yet.</p>
+      </details>
+      <details>
+        <summary>How fast?</summary>
+        <p>You can ask for 4 hours, 24 hours, 48 hours, or no rush. A nearby maker confirms whether that timing works. The pilot is invite-only.</p>
+      </details>
+      <details>
+        <summary>Who makes it?</summary>
+        <p>An independent nearby maker. EmitRun routes the request. Nearby makers are alerted automatically, and the EmitRun team confirms the match.</p>
+      </details>
+      <details>
+        <summary>What if it doesn't fit?</summary>
+        <p>If the part does not fit as specified, and you gave the correct dimensions or photo, the maker reprints it free when you report the fit problem within 14 days with photos. See the <a href="/terms#reprint">Pilot Terms</a>.</p>
+      </details>
     </div>
   </section>
 
   <section class="section" id="stage">
     <div class="section-head">
-      <p class="eyebrow">Demo</p>
+      <p class="eyebrow">Demo <span class="sim-badge">Simulation</span></p>
       <h2>A multi-part job, split across nearby printers</h2>
     </div>
-    <div class="swarm-stage-card demo-card" id="kitDemo">
+    <div class="swarm-stage-card demo-card" id="kitDemo" aria-label="Simulation of a multi-part job">
       <div class="demo-kits" role="tablist" aria-label="Choose a demo kit">
         <button type="button" class="demo-kit-tab active" role="tab" data-kit="philips" aria-selected="true">Philips Fixables kit · 5 parts</button>
         <button type="button" class="demo-kit-tab" role="tab" data-kit="screw" aria-selected="false">Screw organizer kit · 4 parts</button>
@@ -780,8 +831,8 @@
 <script src="/photo-match.js?v=20261231-3dpreview" defer></script>
 <script src="/hero-inputs.js?v=20261231-buyer3" defer></script>
 <script src="/voice-describe.js?v=20261231-buyer3" defer></script>
-<script src="/printer-volume.js?v=20261231-volume1" defer></script>
-<script src="/printer-snap.js?v=20261231-3dpreview" defer></script>
+<script src="/printer-volume.js?v=20270101-printer" defer></script>
+<script src="/printer-snap.js?v=20270101-printer" defer></script>
 <script src="/android-photo.js?v=20261231-android" defer></script>
 <script src="/hero-switch.js?v=20270101-copy" defer></script>
 </body>

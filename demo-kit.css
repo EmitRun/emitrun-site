@@ -19,6 +19,7 @@
 .demo-time{margin:0;font-weight:700}
 .demo-note{margin:0;font-size:.85rem;color:var(--muted,inherit)}
 .demo-example-label{margin:0;display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--line,rgba(128,128,128,.35));font-size:.78rem;font-weight:700;letter-spacing:.02em;color:var(--muted,#8b93a7);opacity:.85}
+.sim-badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;border:1px solid var(--line,rgba(128,128,128,.35));font-size:11px;letter-spacing:.04em;text-transform:uppercase}
 .demo-example-price{opacity:.72;color:var(--muted,inherit)}
 .demo-card{opacity:.96}
 .demo-maker-links{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0}
