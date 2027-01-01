@@ -43,7 +43,7 @@ for (const p of brandPages) {
     const listed = p;
     assert.ok(listed && listed.models.some((m) => m.url === link[0]), p.slug + " no invented model URLs");
   }
-  assert.ok(html.includes("25 MB per file") && /invite-only, unpaid/.test(html), p.slug + " honest wording");
+  assert.ok(html.includes("25 MB per file") && /Early access pilot/.test(html), p.slug + " honest wording");
   assert.ok(html.includes('href="/#intake-buyer"'));
 }
 const index = read("parts/index.html");

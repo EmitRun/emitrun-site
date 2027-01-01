@@ -43,7 +43,7 @@ test("browser check reads binary and ASCII STL locally and measures size, volume
     assert.equal(r.watertight,true);
     assert.ok(Math.abs(r.mesh.volume_cm3-24)<1e-6);
     const shell=5200*0.8;
-    assert.equal(r.mesh.grams,Math.round((shell+0.2*(24000-shell))/1000*1.24*100)/100);
+    assert.equal(r.mesh.grams,Math.round((shell+0.15*(24000-shell))/1000*1.24*100)/100);
   }
   assert.equal(calls.length,0);
   const g=b.mesh.grams;

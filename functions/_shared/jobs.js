@@ -718,7 +718,7 @@ async function sendClaimEmails(env, requestId, req, maker) {
       text: ["You accepted this EmitRun job. Thank you!", "", "Reference: " + requestId, "Part: " + part,
         "Buyer area: " + line(req.region),
         "Buyer contact: " + (buyerContact || "none provided; email hello@emitrun.com with the reference"),
-        "", "Please contact the buyer to arrange Pickup or Delivery. You see the full price upfront. EmitRun takes a platform fee and the rest goes to you. During the invite-only pilot nothing is charged yet.", "", "EmitRun"].join("\n")
+        "", "Please contact the buyer to arrange Pickup or Delivery. You see the full price upfront. EmitRun takes a platform fee and the rest goes to you. Early access pilot. Nothing is charged yet.", "", "EmitRun"].join("\n")
     });
   }
   const pay = env.DB ? await loadPayment(env.DB, requestId) : null;
@@ -729,7 +729,7 @@ async function sendClaimEmails(env, requestId, req, maker) {
       subject: "A nearby maker took your EmitRun request " + requestId,
       text: ["Good news: a nearby maker has accepted your request " + requestId + " (" + part + ").",
         "The maker will contact you from or through the email you gave, to arrange Pickup or Delivery.",
-        ...(payText.length ? payText : ["The maker will confirm the final price. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. During the invite-only pilot nothing is charged yet."]),
+        ...(payText.length ? payText : ["The maker will confirm the final price. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. Early access pilot. Nothing is charged yet."]),
         "Questions: reply to this email or write to hello@emitrun.com with your reference.", "", "EmitRun"].join("\n\n")
     });
   }

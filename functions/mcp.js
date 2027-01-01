@@ -12,7 +12,7 @@ const TOOLS = [
   {
     name: "get_estimate",
     title: "Estimate an EmitRun part",
-    description: "Returns an illustrative USD estimate for a part from its name, material and size. Postal area or country can be included but do not change the price. The buyer sees the full price upfront. At launch, payment goes through EmitRun; EmitRun takes a platform fee and the rest goes to the maker. During the invite-only pilot nothing is charged yet.",
+    description: "Returns an illustrative USD estimate for a part from its name, material and size, using emitrun.dispatch.v0.1-draft fields. Unknown platform fee and shipping are null, not zero. Postal area or country can be included but do not change the price. The buyer sees the full price upfront. At launch, payment goes through EmitRun; EmitRun takes a platform fee and the rest goes to the maker. Early access pilot. Nothing is charged yet.",
     inputSchema: { type: "object", properties: { part: { type: "string" }, material: { type: "string" }, size: { type: "string", description: "Size in mm, for example 40 x 25 x 10 mm." }, area: { type: "string", description: "Postal area, no street address." }, country: { type: "string" }, quantity: { type: "integer", minimum: 1, maximum: 100 } } },
     annotations: { title: "Estimate an EmitRun part", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
   },
@@ -43,7 +43,7 @@ const TOOLS = [
   {
     name: "request_part",
     title: "Request a part from EmitRun",
-    description: "Creates a text-only request for a replacement part. Nearby makers are alerted automatically, and a reference number is returned. Only use it after the user approves. If an email address is provided, EmitRun sends a confirmation email. Pilot: invite-only, opening to makers and buyers worldwide in waves; the EmitRun team confirms the match. A request is not a confirmed order. The buyer sees the full price upfront. During the pilot nothing is charged yet.",
+    description: "Creates a text-only request for a replacement part. Nearby makers are alerted automatically, and a reference number is returned. Only use it after the user approves. If an email address is provided, EmitRun sends a confirmation email. Early access pilot. The EmitRun team confirms the match. A request is not a confirmed order. The buyer sees the full price upfront. During the pilot nothing is charged yet.",
     inputSchema: {
       type: "object",
       properties: {
@@ -135,7 +135,7 @@ async function handleOne(msg, context) {
             { src: "https://emitrun.com/assets/emitrun-icon.svg", mimeType: "image/svg+xml", sizes: ["any"] }
           ]
         },
-        instructions: "EmitRun has seven tools: search replacement parts (search_parts), search the Repair Index (search_repair_index), get a USD estimate (get_estimate), search 3D printers (search_printers), send a request (request_part), check its status (check_request_status) and cancel it (cancel_request). Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match during this invite-only pilot. Ask the user before sending or cancelling a request. The buyer sees the full price upfront. During the pilot nothing is charged yet. EmitRun (emitrun.com) is not emit.run. Documentation: https://emitrun.com/connect",
+        instructions: "EmitRun has seven tools: search replacement parts (search_parts), search the Repair Index (search_repair_index), get a USD estimate (get_estimate), search 3D printers (search_printers), send a request (request_part), check its status (check_request_status) and cancel it (cancel_request). Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match during the Early access pilot. Ask the user before sending or cancelling a request. The buyer sees the full price upfront. During the pilot nothing is charged yet. EmitRun (emitrun.com) is not emit.run. Documentation: https://emitrun.com/connect",
       });
     }
     case "ping":

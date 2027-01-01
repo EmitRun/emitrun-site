@@ -6,7 +6,7 @@ import vm from "node:vm";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const read = (name) => readFileSync(root + name, "utf8");
-const PILOT = "Pilot: invite-only, opening to makers and buyers worldwide in waves.";
+const PILOT = "Early access pilot";
 
 function htmlFiles(dir = "") {
   const base = root + dir;
@@ -89,9 +89,12 @@ test("pilot scope uses one worldwide waves line and drops city-by-city wording",
   assert.doesNotMatch(terms, /city by city/i);
   assert.doesNotMatch(llms, /city by city/i);
   assert.doesNotMatch(home, /Global marketplace/);
-  assert.equal([...home.matchAll(/Pilot: invite-only, opening to makers and buyers worldwide in waves\./g)].length >= 1, true);
+  assert.equal([...home.matchAll(/Early access pilot/g)].length >= 1, true);
   const footer = home.slice(home.indexOf('<footer class="footer">'));
-  assert.equal([...footer.matchAll(/Pilot: invite-only, opening to makers and buyers worldwide in waves\./g)].length, 1);
+  assert.equal([...footer.matchAll(/Early access pilot/g)].length, 1);
+  assert.match(home, /Estimate, not a quote/);
+  assert.doesNotMatch(home, /invite-only/i);
+  assert.doesNotMatch(home, /Example, not live/);
   assert.match(read("hero-switch.css"), /#photoMatch \.hero-kicker\{display:block;height:auto;[^}]*white-space:normal/);
   assert.doesNotMatch(read("printers.html"), /city by city/i);
   assert.doesNotMatch(read("functions/_shared/parts-catalog.js"), /city by city/i);

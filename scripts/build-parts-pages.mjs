@@ -58,7 +58,7 @@ const footer = `<footer class="footer">
   <div>
     <strong>EmitRun</strong>
     <p>Local, on-demand manufacturing network. Early access.</p>
-    <p class="footer-notice"><strong>Early-Stage Pilot Notice:</strong> EmitRun is an invite-only, unpaid early-access pilot. All estimates are illustrative and non-binding; no orders or payments are processed yet.</p>
+    <p class="footer-notice"><strong>Early access pilot.</strong> Estimate, not a quote. Prices are shown. Nothing is charged yet.</p>
   </div>
   <div class="footer-links">
     <a href="/">Home</a>
@@ -123,7 +123,7 @@ function faqHtml(faqs) {
   return faqs.map(([q, a]) => `    <h3>${esc(q)}</h3>\n    <p>${esc(a)}</p>`).join("\n");
 }
 
-const COST = "Any price shown on EmitRun is an illustrative, non-binding estimate. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the independent maker. Card via Stripe, Apple Pay, Google Pay and PayPal open at launch. The pilot is invite-only and unpaid, so nothing is charged yet and no order is placed.";
+const COST = "Estimate, not a quote. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the independent maker. Card via Stripe, Apple Pay, Google Pay and PayPal open at launch. Early access pilot: nothing is charged yet and no order is placed.";
 const FILE = "You do not need a 3D file. A photo and the model number are enough to start. If you do have a 3D file, you can attach one STL, 3MF or STEP file, up to 25 MB per file.";
 
 const publicModelsHtml = (p) => (p.models && p.models.length) ? [
@@ -141,12 +141,12 @@ mkdirSync("parts", { recursive: true });
 for (const p of PARTS) {
   const canonical = "https://emitrun.com/parts/" + p.slug;
   const title = `${p.title} — EmitRun Local Manufacturing`;
-  let description = `${p.title}? EmitRun local manufacturing: yes, this can usually be made nearby, same day where available. Send a photo and model number, no 3D file needed. Invite-only unpaid pilot.`;
+  let description = `${p.title}? EmitRun local manufacturing: yes, this can usually be made nearby, same day where available. Send a photo and model number, no 3D file needed. Early access pilot.`;
   let faqs = [
     [`Can a ${p.name.toLowerCase()} be 3D printed?`, `Yes, this can usually be made nearby, same day where a local maker confirms availability. ${p.fit} ${PILOT_NOTE}`],
     [`What do I need to send for a ${p.name.toLowerCase()}?`, p.send + " " + FILE],
     [`What does a replacement ${p.name.toLowerCase()} cost?`, COST],
-    ["Do I need a 3D file?", "No. A photo or the manufacturer part or model number is enough to start a request. EmitRun does not promise automatic photo-to-3D. Nearby makers are alerted automatically, and the EmitRun team confirms the match during the invite-only pilot."]
+    ["Do I need a 3D file?", "No. A photo or the manufacturer part or model number is enough to start a request. EmitRun does not promise automatic photo-to-3D. Nearby makers are alerted automatically, and the EmitRun team confirms the match during the Early access pilot."]
   ];
   const diy = printYourself(p);
   const diyLabel = p.brand === "Philips" ? "Print it yourself, free from Philips" : "Print it yourself";

@@ -8,10 +8,10 @@ import { captureLocation, dispatchJobsLater } from "./jobs.js";
 export const AGENT_LIMITS = Object.freeze({ perVisitorPerDay: 5, globalPerDay: 500, maxBodyBytes: 4 * 1024 });
 
 export const PILOT_TERMS = Object.freeze({
-  status: "Pilot: invite-only, opening to makers and buyers worldwide in waves.",
+  status: "Early access pilot",
   paid: false,
   order_placed: false,
-  note: "Pilot: invite-only, opening to makers and buyers worldwide in waves. Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match. A request is not a confirmed order. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the independent maker. Card via Stripe, Apple Pay, Google Pay and PayPal open at launch. During the pilot nothing is charged yet.",
+  note: "Early access pilot. Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match. A request is not a confirmed order. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the independent maker. Card via Stripe, Apple Pay, Google Pay and PayPal open at launch. During the pilot nothing is charged yet.",
   terms_url: "https://emitrun.com/terms"
 });
 
@@ -407,11 +407,41 @@ export function estimateForAgent(args = {}) {
   return {
     ok: true,
     part: part || null,
-    material: material || null,
-    size_mm: size,
+    size_mm: size ? { x: size[0], y: size[1], z: size[2], axes_note: "Parsed size is sorted smallest to largest, so x/y/z here are not the original file axes." } : null,
     area: typeof args.area === "string" ? args.area.slice(0, 120) : (typeof args.postal === "string" ? args.postal.slice(0, 120) : null),
     country: typeof args.country === "string" ? args.country.slice(0, 40) : null,
-    estimate: { low: est.low, high: est.high, text: est.text, currency: "USD", label: "Illustrative estimate. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. During the invite-only pilot nothing is charged yet." },
+    protocol: "emitrun.dispatch.v0.1-draft",
+    accepts: ["emitrun.dispatch.v0-draft", "emitrun.dispatch.v0.1-draft"],
+    estimate_method: "heuristic",
+    material: {
+      material: parseMaterial(material) || material || "PLA",
+      layer_height_mm: 0.2,
+      infill_pct: 15,
+      color_constraint: "any",
+      color: null
+    },
+    print_profile: {
+      layer_height_mm: 0.2,
+      layer_height_reason: "Quoted layer height. The gram heuristic uses wall thickness and infill, not layer height.",
+      walls: 2,
+      wall_thickness_mm: 0.8,
+      infill_pct: 15,
+      infill_pattern: "gyroid",
+      infill_pattern_reason: "Quoted infill pattern. The gram heuristic uses the 15% infill share, not the pattern shape.",
+      nozzle_mm: 0.4,
+      density_g_cm3: 1.24
+    },
+    estimated_grams: Math.round(est.grams),
+    estimate: { low: est.low, high: est.high, text: est.text, currency: "USD", label: "Illustrative estimate. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. Early access pilot. Nothing is charged yet." },
+    estimated_unit_cost_usd: [est.low, est.high],
+    minimum_applied: !!est.minimumApplied,
+    estimated_price_text: est.minimumApplied && est.low === est.high ? est.text : null,
+    platform_fee_pct: null,
+    platform_fee_status: "not_set",
+    shipping_estimate_usd: null,
+    shipping_status: "not_quoted",
+    estimated_maker_payout_usd: [est.low, est.high],
+    estimated_maker_payout_note: "Equal to the estimated unit cost because the platform fee is not set.",
     note: "Postal area and country do not change the estimate. They are used later to match a nearby maker."
   };
 }

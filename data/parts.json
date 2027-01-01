@@ -1,6 +1,6 @@
 {
   "name": "EmitRun parts catalog",
-  "description": "Common broken small plastic parts that can often be made nearby through EmitRun local manufacturing. Pilot: invite-only, opening to makers and buyers worldwide in waves. EmitRun is an invite-only, unpaid early-access pilot. Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match. A request is not a confirmed order. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the independent maker. During the pilot nothing is charged yet.",
+  "description": "Common broken small plastic parts that can often be made nearby through EmitRun local manufacturing. Early access pilot. Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match. A request is not a confirmed order. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the independent maker. During the pilot nothing is charged yet.",
   "parts": [
     {
       "slug": "appliance-knob",
