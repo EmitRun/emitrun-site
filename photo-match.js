@@ -426,6 +426,7 @@
       dispose();
       matchIndex = (next + list.length) % list.length;
       render();
+      persistSnap(data);
     }
     function render() {
       slide.innerHTML = "";
@@ -691,6 +692,9 @@
       photoUrl = saved.photoUrl || photoUrl;
       matchIndex = Number(hash.get("card") || saved.card || 0) || 0;
       show(saved.data, true);
+      if (window.EmitRunBuyerStage && window.EmitRunBuyerStage.reopen) window.EmitRunBuyerStage.reopen();
+      else if (window.EmitRunBuyerStage) window.EmitRunBuyerStage.photo();
+      window.dispatchEvent(new Event("emitrun-snap-restored"));
     } catch (e) {}
   }
 
@@ -1010,6 +1014,7 @@
     var field = document.getElementById("buyerProject");
     if (part && field && !field.value) field.value = part.slice(0, 160);
   } catch (e) {}
-  restoreSnap();
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", restoreSnap);
+  else restoreSnap();
   window.addEventListener("hashchange", restoreSnap);
 })();
