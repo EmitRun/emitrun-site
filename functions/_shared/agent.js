@@ -18,7 +18,7 @@ export const PILOT_TERMS = Object.freeze({
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id",
+  "Access-Control-Allow-Headers": "Content-Type, Accept, MCP-Protocol-Version, Mcp-Session-Id, Idempotency-Key, X-EmitRun-Dry-Run, X-Sandbox",
   "Access-Control-Max-Age": "86400"
 };
 
@@ -175,6 +175,16 @@ async function readBody(request) {
 export async function createAgentRequest(env, request, parsed, now = Date.now(), context = null) {
   if (parsed.error) return { status: 400, body: { ok: false, error: parsed.error } };
   const input = parsed.body;
+  const { readIdempotencyKey, isDryRun, payloadHash, lookupIdempotency, storeIdempotency } = await import("./idempotency.js");
+  const dry = isDryRun(input, request);
+  const idemKey = readIdempotencyKey(request, input);
+  if (idemKey === null) return { status: 400, body: { ok: false, error: "idempotency_key is too long." } };
+  const idemHash = await payloadHash(input && typeof input === "object" ? { ...input, idempotency_key: undefined, dry_run: undefined, sandbox: undefined } : {});
+  if (idemKey && env && env.DB && !dry) {
+    const hit = await lookupIdempotency(env.DB, "agent_request", idemKey, idemHash, now);
+    if (hit && hit.conflict) return { status: 409, body: { ok: false, error: "This Idempotency-Key was already used with a different payload." } };
+    if (hit && hit.replay) return { status: hit.status, body: hit.body };
+  }
   if (input && typeof input === "object" && !Array.isArray(input)) {
     const restricted = homePrintOnlyPayload(input);
     if (restricted) return { status: 422, body: homePrintOnlyResponse(restricted) };
@@ -183,6 +193,20 @@ export async function createAgentRequest(env, request, parsed, now = Date.now(),
   }
   const checked = validateAgentRequest(parsed.body);
   if (checked.error) return { status: 400, body: { ok: false, error: checked.error } };
+  if (dry) {
+    return {
+      status: 200,
+      body: {
+        ok: true,
+        dry_run: true,
+        would_create: true,
+        part_description: checked.value.part_description,
+        area: checked.value.area,
+        makers_alerted: false,
+        note: "Dry run: nothing was written and no makers were alerted. During the pilot nothing is charged yet."
+      }
+    };
+  }
   const db = env && env.DB;
   if (!db) return UNAVAILABLE;
   const day = dayOf(now);
@@ -236,9 +260,11 @@ export async function createAgentRequest(env, request, parsed, now = Date.now(),
       ).bind(id, "agent", JSON.stringify(payload), d.contact || "", d.area, createdAt).run();
       if (context) notifyLater(context, { id, role: "agent", createdAt, payload, area: d.area, contact: d.contact });
       if (context) dispatchJobsLater(context, { id, payload, area: d.area, contact: d.contact, photo: null });
-      return {
-        status: 201,
-        body: {
+      try {
+        const { recordRequestedJob } = await import("./fulfilment.js");
+        await recordRequestedJob(env, { requestId: id, payload, contact: d.contact, region: d.area, createdAt });
+      } catch (e) {}
+      const body = {
           ok: true,
           reference: id,
           message: "Request received. Keep the reference. " + PILOT_TERMS.note,
@@ -247,8 +273,9 @@ export async function createAgentRequest(env, request, parsed, now = Date.now(),
           next_steps: NEXT_STEPS,
           ...(d.model_url && !payload.model_commercial_ok ? { model_license_note: LICENSE_NOTE } : {}),
           pilot: PILOT_TERMS
-        }
-      };
+        };
+      if (idemKey) await storeIdempotency(db, "agent_request", idemKey, idemHash, 201, body, now);
+      return { status: 201, body };
     } catch (e) {
       if (!/UNIQUE|PRIMARY KEY/i.test(String(e && e.message))) break;
     }
@@ -444,6 +471,67 @@ export function estimateForAgent(args = {}) {
     estimated_maker_payout_note: "Equal to the estimated unit cost because the platform fee is not set.",
     note: "Postal area and country do not change the estimate. They are used later to match a nearby maker."
   };
+}
+
+export function compareOptions(args = {}) {
+  const part = typeof args.part === "string" ? args.part.slice(0, 200) : "";
+  const size = parseSize(typeof args.size === "string" ? args.size : "");
+  const qty = Number(args.quantity);
+  const quantity = Number.isInteger(qty) && qty >= 1 && qty <= 100 ? qty : 1;
+  const materials = ["PLA", "PETG", "TPU", "ASA"];
+  const options = materials.map((material) => {
+    const est = priceEstimate({ slug: part, size, material, quantity });
+    const hours = Math.max(1, Math.round((est.grams / 30) * 10) / 10);
+    return {
+      material,
+      process: material === "TPU" ? "fdm" : "fdm",
+      estimate_usd: { low: est.low, high: est.high, text: est.text },
+      typical_time: hours + " h print time, plus maker lead time",
+      note: "Illustrative estimate. During the pilot nothing is charged yet."
+    };
+  });
+  return { ok: true, part: part || null, size_mm: size, quantity, currency: "USD", options, live: true };
+}
+
+export async function createApprovalRequest(env, request, args, now = Date.now()) {
+  const { isDryRun, readIdempotencyKey, payloadHash, lookupIdempotency, storeIdempotency } = await import("./idempotency.js");
+  const { randomToken, sha256Hex } = await import("./hash.js");
+  const dry = isDryRun(args, request);
+  const checked = validateAgentRequest(args || {});
+  if (checked.error) return { status: 400, body: { ok: false, error: checked.error } };
+  const unsafe = checkSafety(checked.value.part_description, checked.value.photo_description, checked.value.model_number, checked.value.measurements_mm, checked.value.model_url);
+  if (unsafe) return { status: 400, body: safetyResponse(unsafe) };
+  if (dry) {
+    return { status: 200, body: { ok: true, dry_run: true, would_create_approval: true, makers_alerted: false, payload: checked.value } };
+  }
+  if (!env || !env.DB) return UNAVAILABLE;
+  const idemKey = readIdempotencyKey(request, args);
+  const hash = await payloadHash(checked.value);
+  if (idemKey) {
+    const hit = await lookupIdempotency(env.DB, "create_request", idemKey, hash, now);
+    if (hit && hit.conflict) return { status: 409, body: { ok: false, error: "This Idempotency-Key was already used with a different payload." } };
+    if (hit && hit.replay) return { status: hit.status, body: hit.body };
+  }
+  const approvalId = "ER-APPR-" + randomToken(6).replace(/[^A-Za-z0-9]/g, "").slice(0, 8).toUpperCase();
+  const token = randomToken(24);
+  const origin = request ? new URL(request.url).origin : "https://emitrun.com";
+  try {
+    await env.DB.prepare(
+      "INSERT INTO request_approvals (approval_id, token_hash, payload_json, payload_hash, created_at, expires_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)"
+    ).bind(approvalId, await sha256Hex(token), JSON.stringify(checked.value), hash, new Date(now).toISOString(), new Date(now + 24 * 3600000).toISOString()).run();
+  } catch (e) {
+    return { status: 503, body: { ok: false, error: "Approval is not available until the fulfilment migration is applied." } };
+  }
+  const body = {
+    ok: true,
+    approval_required: true,
+    approval_url: origin + "/approve?id=" + encodeURIComponent(approvalId) + "&t=" + encodeURIComponent(token),
+    makers_alerted: false,
+    message: "A person must open the approval link before this request is sent to makers. During the pilot nothing is charged yet.",
+    pilot: PILOT_TERMS
+  };
+  if (idemKey) await storeIdempotency(env.DB, "create_request", idemKey, hash, 200, body, now);
+  return { status: 200, body };
 }
 
 export async function cancelAgentRequest(env, reference) {

@@ -8,7 +8,7 @@ const read = f => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 test("the upload panel combines viewer, repair, one price and collapsed details", () => {
   const html = read("index.html"), app = read("app.js");
   const quote = html.slice(html.indexOf('<section class="section" id="quote">'), html.indexOf('<section class="section" id="stage">'));
-  const order = ['id="viewerStage"', 'id="repairMeshBtn"', 'id="quoteChips"', 'id="planBody"', '<details class="dfm-card hidden" id="dfmCard"'];
+  const order = ['id="viewerStage"', 'id="repairMeshBtn"', 'id="quoteChips"', 'id="printFactsInspector"', 'id="planBody"', '<details class="dfm-card hidden" id="dfmCard"'];
   let last = -1;
   for (const item of order) {
     const at = quote.indexOf(item);

@@ -719,6 +719,7 @@
       ((warnings.length || repairHtml) ? '<div class="uq-warnings">' + warnings.map(function (w) { return '<p>' + esc(w) + '</p>'; }).join("") + repairHtml + '</div>' : '') +
       '<div class="uq-price-row"><div class="uq-price"><span>Estimated price</span><strong id="quotePrice">' + esc(priceText) + '</strong><small>' + esc(overview) + ' Early access pilot.</small></div>' +
       '<div class="plan-actions"><a class="btn-primary" id="sendPlanBtn" href="#intake-buyer">Request this part</a></div></div>' +
+      (window.EmitRunPrintFacts && currentDispatch && currentDispatch.print_facts ? window.EmitRunPrintFacts.html(currentDispatch.print_facts) : "") +
       priceBreakdownHtml(plan) +
       '<p class="plan-disclaimer">Estimate, not a quote</p>';
     lastPlanSummary = { line: planSummaryLine(a, plan), name: a.name, process: processFromPlan(plan) };
@@ -727,6 +728,7 @@
     if (heroFix) heroFix.addEventListener("click", function (e) { e.preventDefault(); runInBrowserRepair(); });
     var heroDownload = $("heroDownloadRepairedBtn");
     if (heroDownload) heroDownload.addEventListener("click", function (e) { e.preventDefault(); downloadRepairedStl(); });
+    if (window.EmitRunPrintFacts) window.EmitRunPrintFacts.render($("printFactsInspector"), currentDispatch && currentDispatch.print_facts);
   }
 
   function priceBreakdownHtml(plan) {
@@ -795,7 +797,7 @@
 
   function showPlanError(msg) {
     if (dfmCard) dfmCard.classList.add("hidden");
-    ["viewerRepair", "quoteChips"].forEach(function (id) { if ($(id)) $(id).classList.add("hidden"); });
+    ["viewerRepair", "quoteChips", "printFactsInspector"].forEach(function (id) { if ($(id)) $(id).classList.add("hidden"); });
     meshSession = null;
     currentDispatch = null;
     lastRendered = null;
@@ -1601,9 +1603,17 @@
         printers: picked,
         materials: val(form, "materials"),
         region: region,
+        country: val(form, "country"),
         hourly_rate: val(form, "hourly_rate"),
         local_pickup: pickup === "yes",
+        delivery: !!(form.elements["delivery"] && form.elements["delivery"].checked),
         turnaround: turnaround,
+        nozzle_mm: val(form, "nozzle_mm"),
+        enclosed: !!(form.elements["enclosed"] && form.elements["enclosed"].checked),
+        tolerance_mm: val(form, "tolerance_mm"),
+        lead_time_days: val(form, "lead_time_days"),
+        material_colours: val(form, "material_colours"),
+        accepting_jobs: !(form.elements["accepting_jobs"] && !form.elements["accepting_jobs"].checked),
         webhook_api_opt_in: !!(webhook && webhook.checked)
       };
     } else {
@@ -1663,6 +1673,8 @@
       } else if (!cadFile && transferredQuoteMesh && fileDetails === transferredQuoteLine) {
         payload.mesh = transferredQuoteMesh;
       }
+      var designSha = (meshSession && meshSession.sha256) || (window.EmitRunSharedFile && window.EmitRunSharedFile.sha256) || "";
+      if (/^[a-f0-9]{64}$/.test(designSha)) payload.sha256 = designSha;
       var supplierQuote = val(form, "supplier_quote_amount");
       if (supplierQuote) {
         payload.supplier_quote_amount = Number(supplierQuote);
@@ -1821,6 +1833,7 @@
           intakeConfirm.dataset.role = role;
           intakeConfirm.focus({ preventScroll: true });
           showBuyerLiveStatus(role, res.body);
+          if (role === "buyer") showMakersNearby(v.body && v.body.data);
           form.reset();
           if (role === "buyer") { clearBuyerPhoto(); clearBuyerCad(); }
           status.textContent = "";
@@ -2250,6 +2263,7 @@
     status.className = "uq-status" + (fixedDone ? (s.repairedMesh.watertight ? " uq-status-ok" : " uq-status-warn") : "");
 
     renderUnifiedPrice(a, plan, mesh, dfm);
+    if (window.EmitRunPrintFacts) window.EmitRunPrintFacts.render($("printFactsInspector"), currentDispatch && currentDispatch.print_facts);
 
     var rec = {
       name: base.name,
@@ -2454,6 +2468,22 @@
         window.EmitRunLiveStatus.mount(live);
       } catch (e) {}
     }
+  }
+
+  function showMakersNearby(data) {
+    var panel = $("makersNearby");
+    if (!panel) return;
+    var area = data && data.region ? data.region : "";
+    if (!area) { panel.hidden = true; return; }
+    panel.hidden = false;
+    panel.textContent = "Checking makers in your area…";
+    var q = "/api/makers/discover?area=" + encodeURIComponent(area);
+    if (data.material) q += "&material=" + encodeURIComponent(data.material);
+    fetch(q, { headers: { Accept: "application/json" } }).then(function (r) { return r.json(); }).then(function (j) {
+      panel.textContent = (j && j.summary) || "No makers here yet. We'll alert makers nearby and tell you when one claims it.";
+    }).catch(function () {
+      panel.textContent = "No makers here yet. We'll alert makers nearby and tell you when one claims it.";
+    });
   }
 
 })();

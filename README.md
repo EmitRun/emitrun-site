@@ -73,11 +73,14 @@ claude mcp add --transport http emitrun https://emitrun.com/mcp
 | --- | --- | --- |
 | `search_parts` | Read-only | Searches the catalog for a part and returns part pages and public 3D model links, with each model's designer and licence. Returns 10 by default; set `limit` for up to 25. |
 | `search_repair_index` | Read-only | Searches the Repair Index of Annex II products and spare parts, including OEM part numbers. Returns buy, print, maker-proof and safety answers, plus indexed file links and licences. |
-| `get_estimate` | Read-only | Returns an illustrative USD price estimate for a part. |
+| `get_estimate` | Read-only | Returns an illustrative USD price estimate for a part, with emitrun.dispatch.v0.1-draft fields. Unknown fee and shipping are null. |
 | `search_printers` | Read-only | Lists or searches 3D printers and their build volume, materials and features. Returns 10 by default; set `limit` for up to 25. |
 | `request_part` | Write | Sends a text-only request to nearby makers and returns a reference number. Ask the user first. |
 | `check_request_status` | Read-only | Checks a request by its reference number and returns its status and next steps. |
 | `cancel_request` | Write | Cancels a request by its reference number. Ask the user first. |
+| `discover_makers` | Read-only | Live. Coarse count and capability summary of approved makers near a city or postal area. |
+| `compare_options` | Read-only | Live. Illustrative USD material, process, price and time options. |
+| `create_request` | Write | Live. Returns an approval link. Makers are alerted only after a person opens it. |
 
 #### Example prompts
 - Use EmitRun to find a replacement wheel for my dishwasher rack.

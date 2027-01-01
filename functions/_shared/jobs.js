@@ -564,6 +564,9 @@ export async function dispatchStep(env, { id, payload, area, contact, photo, sta
       const msg = jobEmail({ id, payload, area, claimUrl, stopUrl, makerUrl, photo });
       await sendMail(env, true, { to: [m.contact.trim()], reply_to: "hello@emitrun.com", ...msg });
       sent.push(m.id);
+      try {
+        await db.prepare("INSERT OR IGNORE INTO job_offers_dash (request_id, maker_id, offered_at) VALUES (?1, ?2, ?3)").bind(id, m.id, nowIso).run();
+      } catch (err) {}
     }
   } catch (e) {
     // Missing migration or D1 error: send nothing extra.
@@ -791,6 +794,10 @@ export async function claimJob(env, requestId, makerId, now = Date.now()) {
   if (after.state === "reserved") return after;
 
   await sendClaimEmails(env, requestId, after.req, after.maker);
+  try {
+    const { markAccepted } = await import("./fulfilment.js");
+    await markAccepted(env, requestId, makerId, null);
+  } catch (e) {}
   return { state: "won", req: after.req, maker: after.maker };
 }
 

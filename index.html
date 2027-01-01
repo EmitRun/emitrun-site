@@ -83,6 +83,7 @@
 <link rel="stylesheet" href="/demo-kit.css?v=20270101-sim" />
 <link rel="stylesheet" href="/hero-switch.css?v=20270101-together" />
 <link rel="stylesheet" href="/fit-check.css?v=20270101-fit" />
+<link rel="stylesheet" href="/print-facts.css?v=20270101-facts2" />
 </head>
 <body>
 <a class="skip" href="#quote">Skip to quote</a>
@@ -305,9 +306,15 @@
         </fieldset>
 
         <div class="field">
+          <label for="makerCountry">Country <span class="req" aria-hidden="true">*</span></label>
+          <input type="text" id="makerCountry" name="country" maxlength="2" placeholder="NL" required autocomplete="country" />
+          <p class="field-help">Two-letter country code, for example NL or US.</p>
+        </div>
+
+        <div class="field">
           <label for="makerRegion">City / postal area <span class="req" aria-hidden="true">*</span></label>
           <input type="text" id="makerRegion" name="region" maxlength="120" placeholder="Austin 78701 · Berlin 10115" required aria-describedby="makerRegionHelp errMakerRegion" autocomplete="postal-code" />
-          <p class="field-help" id="makerRegionHelp">Used to plan nearby matching. Please do not include a street address.</p>
+          <p class="field-help" id="makerRegionHelp">City or area only. Never a street address.</p>
           <p class="field-help" id="makerJobMailHelp">If you sign up with an email address, we email you when a buyer near you requests a part. Every job email has a &ldquo;Stop job emails&rdquo; link.</p>
           <p class="field-err" id="errMakerRegion" hidden></p>
         </div>
@@ -320,6 +327,37 @@
           </div>
           <p class="field-err" id="errMakerPickup" hidden></p>
         </fieldset>
+
+        <fieldset class="field field-full">
+          <legend>Delivery</legend>
+          <div class="pill-checks">
+            <label class="pill-check"><input type="checkbox" name="delivery" value="yes" /><span>I can deliver locally</span></label>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="makerNozzle">Nozzle (mm)</label>
+          <input type="text" id="makerNozzle" name="nozzle_mm" maxlength="8" placeholder="0.4" inputmode="decimal" />
+        </div>
+        <div class="field">
+          <label class="terms-check" for="makerEnclosed"><input type="checkbox" id="makerEnclosed" name="enclosed" value="true" /><span>Enclosed printer</span></label>
+        </div>
+        <div class="field">
+          <label for="makerTolerance">Declared tolerance (mm)</label>
+          <input type="text" id="makerTolerance" name="tolerance_mm" maxlength="8" placeholder="0.3" inputmode="decimal" />
+          <p class="field-help">Self-reported. EmitRun does not mark this as verified.</p>
+        </div>
+        <div class="field">
+          <label for="makerLead">Lead time (days)</label>
+          <input type="text" id="makerLead" name="lead_time_days" maxlength="4" placeholder="2" inputmode="numeric" />
+        </div>
+        <div class="field">
+          <label for="makerColours">Material colours in stock</label>
+          <input type="text" id="makerColours" name="material_colours" maxlength="120" placeholder="black, white, grey" />
+        </div>
+        <div class="field">
+          <label class="terms-check" for="makerAccepting"><input type="checkbox" id="makerAccepting" name="accepting_jobs" value="true" checked /><span>I am accepting jobs</span></label>
+        </div>
 
         <fieldset class="field field-full">
           <legend>Typical turnaround window <span class="req" aria-hidden="true">*</span></legend>
@@ -610,6 +648,7 @@
         <h3 id="confirmTitle">You are on the early-access list</h3>
         <p id="confirmText">Thanks. We will reply to the contact you shared.</p>
         <p id="confirmCityNote">We'll let you know when makers near you can take jobs.</p>
+        <div id="makersNearby" class="maker-panel" hidden></div>
         <p class="confirm-ref">Reference ID: <strong id="confirmId"></strong></p>
         <p class="confirm-invite" id="confirmInvite">Know someone with a 3D printer? Share <a href="/#intake-maker">emitrun.com/#intake-maker</a></p>
         <div class="confirm-actions">
@@ -742,6 +781,7 @@
           <p class="fit-check-legal">Reference model, check against your real part. <a href="/credits">Credits and licences</a>. If a made part does not fit as specified, see <a href="/terms#reprint">Free reprint if it doesn't fit</a>.</p>
         </div>
         <div class="uq-chips hidden" id="quoteChips" aria-label="Summary of your file"></div>
+        <div class="print-facts-host hidden" id="printFactsInspector"></div>
         <div class="plan-card" id="planCard">
           <div class="plan-empty" id="planEmpty">
             <p class="plan-empty-text">Drop a file to see an instant price. Estimates are not orders.</p>
@@ -901,12 +941,13 @@
 <script src="/pricing-config.js?v=20270101-cal" defer></script>
 <script src="/estimate.js?v=20270101-min" defer></script>
 <script src="/intake-file-check.js?v=20270101-min" defer></script>
-<script src="/dispatch-estimate.js?v=20270101-min" defer></script>
+<script src="/dispatch-estimate.js?v=20270101-facts" defer></script>
+<script src="/print-facts.js?v=20270101-facts" defer></script>
 <script src="/mesh-repair.js?v=20270101-guard" defer></script>
 <script src="/viewer3d.js?v=20261231-3dpreview" defer></script>
 <script src="/fit-check.js?v=20270101-fit" defer></script>
 <script src="/demo-kit.js?v=5" defer></script>
-<script src="/app.js?v=20270101-min" defer></script>
+<script src="/app.js?v=20270101-fulfil3" defer></script>
 <script src="/job-status.js?v=3" defer></script>
 <script src="/part-shapes.js?v=20261231-3dpreview" defer></script>
 <script src="/photo-match.js?v=20261231-3dpreview" defer></script>

@@ -108,7 +108,7 @@ Fields marked optional may be omitted when unknown. Keep `status` as `instant_es
 - **Gemini / Grok:** paste this prompt into the system or conversation instructions.
 - **Cursor:** save this file as a rule or reference it from your agent instructions.
 - **OpenClaw and other autonomous agents:** load this file at start-up and follow section 3.
-- **MCP clients:** an EmitRun MCP server is planned. Until it is live, use this prompt plus the website's production plan.
+- **MCP clients:** the live MCP server is https://emitrun.com/mcp. Tools: search_parts, search_repair_index, get_estimate, search_printers, request_part, create_request, check_request_status, cancel_request, discover_makers, compare_options. Prefer create_request: it returns an approval link and does not alert makers until a person approves. Use dry_run to validate without writing. Use Idempotency-Key so retries do not create duplicates.
 
 ## 7. Contact and updates
 
