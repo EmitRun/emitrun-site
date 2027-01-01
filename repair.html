@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Repair Index — EmitRun Local Manufacturing</title>
+<meta name="description" content="EmitRun Repair Index: search Annex II products, spare parts and what you can do. Early access pilot for local manufacturing. Estimate, not a quote." />
+<meta property="og:title" content="Repair Index — EmitRun Local Manufacturing" />
+<meta property="og:description" content="EmitRun Repair Index: search Annex II products, spare parts and what you can do. Early access pilot for local manufacturing. Estimate, not a quote." />
+<meta property="og:url" content="https://emitrun.com/repair" />
+<meta property="og:type" content="website" />
+<meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Repair Index — EmitRun Local Manufacturing" />
+<meta name="twitter:description" content="EmitRun Repair Index: search Annex II products, spare parts and what you can do. Early access pilot for local manufacturing. Estimate, not a quote." />
+<meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#06060E" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261230-20" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261230-20" />
+<link rel="canonical" href="https://emitrun.com/repair" />
+<link rel="alternate" type="text/markdown" href="/llms.txt" title="EmitRun for AI agents" />
+<link rel="service-desc" type="application/openapi+json" href="/openapi.json" />
+<link rel="stylesheet" href="/styles.css?v=20261230-23" />
+<link rel="stylesheet" href="/repair.css?v=1" />
+<script src="/theme.js?v=20261230-23"></script>
+<link rel="stylesheet" href="/site-announcement.css?v=2" />
+</head>
+<body>
+<a class="skip" href="#repairMain">Skip to Repair Index</a>
+<aside class="site-announcement" aria-label="Announcement"><div class="site-announcement-message"><span class="site-announcement-new">New</span><span class="site-announcement-long">Use EmitRun inside Grok and Claude</span><span class="site-announcement-short">EmitRun in Grok &amp; Claude</span></div><div class="site-announcement-actions"><a href="/connect/grok">Add to Grok</a><a href="/connect/claude">Add to Claude</a></div></aside>
+<header class="header">
+  <a class="brand" href="/" aria-label="EmitRun home">
+    <img src="/logo-mark.png?v=20261230-20" alt="" width="32" height="32" class="brand-mark" />
+    <span>EmitRun</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="/parts/">Parts</a>
+    <a href="/repair">Repair Index</a>
+    <a href="/designers">For designers</a>
+    <a href="/agents">Agents</a>
+  </nav>
+  <div class="header-actions">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">&#9728;</span><span class="theme-label">Light</span></button>
+  </div>
+</header>
+<main id="repairMain" class="repair-page">
+  <p class="repair-kicker">Early access pilot</p>
+  <h1>Repair Index</h1>
+  <p>A public index mapping product → spare part → what you can do. EmitRun stores links, licence, short metadata and file hashes only. Third-party model files stay on their original sites.</p>
+  <p class="repair-note">Estimate, not a quote. Nearby printing is an invite-only unpaid pilot. A request is not a confirmed order.</p>
+  <form class="repair-search" id="repairForm" action="/repair" method="get">
+    <label>Search
+      <input type="search" name="q" id="repairQ" maxlength="200" placeholder="Brand, model, part name or category" />
+    </label>
+    <label>Brand
+      <input type="text" name="brand" id="repairBrand" maxlength="80" />
+    </label>
+    <label>Model
+      <input type="text" name="model" id="repairModel" maxlength="80" />
+    </label>
+    <label>Category
+      <select name="category" id="repairCategory">
+        <option value="">All Annex II categories in this index</option>
+        <option value="household_dishwasher">Household dishwashers</option>
+        <option value="household_washing_machine">Household washing machines</option>
+        <option value="refrigerating_appliance">Refrigerating appliances</option>
+        <option value="vacuum_cleaner">Vacuum cleaners</option>
+        <option value="mobile_phone_or_tablet">Mobile phones and tablets</option>
+        <option value="household_tumble_dryer">Household tumble dryers</option>
+        <option value="electronic_display">Electronic displays</option>
+      </select>
+    </label>
+    <label>Route
+      <select name="route" id="repairRoute">
+        <option value="">Any route</option>
+        <option value="printable_file_found">Printable file found</option>
+        <option value="buy_off_the_shelf">Buy off the shelf</option>
+        <option value="needs_designer">Needs a designer</option>
+        <option value="not_printable">Not printable</option>
+      </select>
+    </label>
+    <label>Safety
+      <select name="safety" id="repairSafety">
+        <option value="">Any safety class</option>
+        <option value="printable">Printable</option>
+        <option value="caution">Caution</option>
+        <option value="not_printable">Not printable</option>
+      </select>
+    </label>
+    <label>Licence
+      <select name="commercial_ok" id="repairLicence">
+        <option value="">Any licence</option>
+        <option value="true">Commercial use OK</option>
+        <option value="false">Personal use only</option>
+      </select>
+    </label>
+    <button class="btn-primary" type="submit">Search the index</button>
+  </form>
+  <p class="repair-status" id="repairStatus" role="status">Loading the index…</p>
+  <div class="repair-results" id="repairResults"></div>
+  <section class="repair-legal" aria-labelledby="repairLegalTitle">
+    <h2 id="repairLegalTitle">Information, not legal advice</h2>
+    <p>Directive (EU) 2024/1799 on common rules promoting the repair of goods was adopted on 13 June 2024 and applies from 31 July 2026. Article 5(6) bars manufacturers from using contractual, hardware or software techniques that impede repair of Annex II goods, and in particular from impeding original, second-hand, compatible or 3D-printed spare parts used by independent repairers when those parts conform to Union or national law, including product safety. Intellectual property can justify limits. This page is information, not legal advice.</p>
+    <p>Annex II, as updated by Commission Delegated Directive (EU) 2026/74, lists: household washing machines and washer-dryers; household dishwashers; refrigerating appliances; electronic displays; welding equipment; vacuum cleaners; servers and data storage products; mobile phones, cordless phones and slate tablets; household tumble dryers; goods incorporating light means of transport batteries; and domestic local space heaters. Sources: <a href="https://commission.europa.eu/law/law-topic/consumer-protection-law/directive-repair-goods_en">European Commission</a> and <a href="https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32024L1799">EUR-Lex</a>.</p>
+    <p>EmitRun metadata in this index is licensed <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Linked files keep their own licences. Download the index as <a href="/data/repair-index.json">JSON</a> or <a href="/data/repair-index.csv">CSV</a>.</p>
+  </section>
+</main>
+<footer class="footer">
+  <div>
+    <strong>EmitRun</strong>
+    <p>Local, on-demand manufacturing network. Early access.</p>
+    <p class="footer-notice"><strong>Early-Stage Pilot Notice:</strong> EmitRun is an invite-only, unpaid early-access pilot. All estimates are illustrative and non-binding; no orders or payments are processed yet.</p>
+  </div>
+  <div class="footer-links">
+    <a href="/">Home</a>
+    <a href="/parts/">Parts</a>
+    <a href="/repair">Repair Index</a>
+    <a href="/terms">Pilot Terms</a>
+    <a href="/privacy">Privacy Notice</a>
+    <a href="/llms.txt">llms.txt</a>
+  </div>
+</footer>
+<script src="/repair.js?v=1" defer></script>
+</body>
+</html>

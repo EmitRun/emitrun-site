@@ -38,6 +38,13 @@ After sending a request, the buyer gets a personal link to a live status page. I
 
 The homepage also has a 3D workbench that inspects and repairs mesh files entirely in the browser. [Designers](https://emitrun.com/designers) can link their public models, which are shown with the designer's name and licence.
 
+### Repair Index
+
+- **[/repair](https://emitrun.com/repair):** early-access index of Annex II products, spare parts and what you can do. Search by brand, model, part name or category. Each card answers whether you can buy it, print it, whether makers have proven it, and whether it is safe.
+- The index stores links, licence, short metadata and file sha256 only. It does not warehouse third-party model files.
+- Dataset metadata is CC BY 4.0. Linked files keep their own licences. Download [JSON](https://emitrun.com/data/repair-index.json) or [CSV](https://emitrun.com/data/repair-index.csv).
+- Apply `migrations/0017_repair_index.sql` and `scripts/seed-repair-index.sql` to D1 `emitrun-intake` only when the owner asks. The public page and API work from the bundled seed before that.
+
 ### AI agents and MCP
 
 The public EmitRun MCP server is **https://emitrun.com/mcp**. It uses Streamable HTTP and needs no API key or sign-in.
@@ -65,6 +72,7 @@ claude mcp add --transport http emitrun https://emitrun.com/mcp
 | Tool | Access | What it does |
 | --- | --- | --- |
 | `search_parts` | Read-only | Searches the catalog for a part and returns part pages and public 3D model links, with each model's designer and licence. Returns 10 by default; set `limit` for up to 25. |
+| `search_repair_index` | Read-only | Searches the Repair Index of Annex II products and spare parts. Returns buy, print, maker-proof and safety answers, plus indexed file links and licences. |
 | `get_estimate` | Read-only | Returns an illustrative USD price estimate for a part. |
 | `search_printers` | Read-only | Lists or searches 3D printers and their build volume, materials and features. Returns 10 by default; set `limit` for up to 25. |
 | `request_part` | Write | Sends a text-only request to nearby makers and returns a reference number. Ask the user first. |

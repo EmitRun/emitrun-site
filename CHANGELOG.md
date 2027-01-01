@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-01
+
+- Added the Repair Index v1: a public product-to-spare-part index at /repair, with search, filters, JSON/CSV download, API endpoints and the MCP tool search_repair_index. The index stores links, licence and metadata only.
+
 ## 2026-12-31
 
 - Added maker job alerts, one-time claims and job-email opt-out.

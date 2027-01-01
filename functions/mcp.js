@@ -3,6 +3,7 @@ import { searchPrinters, PRINTER_SEARCH_SCHEMA } from "./api/printers.js";
 import { createAgentRequest, getRequestStatus, jsonResponse, preflight, searchPartsResult, estimateForAgent, cancelAgentRequest } from "./_shared/agent.js";
 import { loadProgress } from "./_shared/print-progress.js";
 import { logSearchMissLater } from "./_shared/search-miss.js";
+import { searchRepairIndex } from "./_shared/repair-index.js";
 
 const PROTOCOL_VERSIONS = ["2025-06-18", "2025-03-26", "2024-11-05", "2025-11-25"];
 const LIMIT_SCHEMA = { type: "integer", minimum: 1, maximum: 25, default: 10, description: "Maximum number of results. Default 10, maximum 25." };
@@ -70,6 +71,25 @@ const TOOLS = [
       required: ["reference"]
     },
     annotations: { title: "Check an EmitRun request status", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
+  },
+  {
+    name: "search_repair_index",
+    title: "Search the EmitRun Repair Index",
+    description: "Searches the public Repair Index of Annex II products, spare parts, OEM listings and verified printable-file links. Returns the four answers for each part: buy, print, maker proof and safety. Early access pilot. Estimate, not a quote. Information, not legal advice. Linked files keep their own licences. EmitRun metadata is CC BY 4.0.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        q: { type: "string", description: "Brand, model, part name or category." },
+        brand: { type: "string" },
+        model: { type: "string" },
+        category: { type: "string", description: "household_dishwasher, household_washing_machine, refrigerating_appliance, vacuum_cleaner, mobile_phone_or_tablet, household_tumble_dryer or electronic_display." },
+        route: { type: "string", description: "printable_file_found, buy_off_the_shelf, needs_designer or not_printable." },
+        safety: { type: "string", description: "printable, caution or not_printable." },
+        commercial_ok: { type: "boolean", description: "If true, only parts with a commercially usable indexed file." },
+        limit: LIMIT_SCHEMA
+      }
+    },
+    annotations: { title: "Search the EmitRun Repair Index", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
   }
 ];
 
@@ -115,7 +135,7 @@ async function handleOne(msg, context) {
             { src: "https://emitrun.com/assets/emitrun-icon.svg", mimeType: "image/svg+xml", sizes: ["any"] }
           ]
         },
-        instructions: "EmitRun has six tools: search replacement parts (search_parts), get a USD estimate (get_estimate), search 3D printers (search_printers), send a request (request_part), check its status (check_request_status) and cancel it (cancel_request). Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match during this invite-only pilot. Ask the user before sending or cancelling a request. The buyer sees the full price upfront. During the pilot nothing is charged yet. EmitRun (emitrun.com) is not emit.run. Documentation: https://emitrun.com/connect",
+        instructions: "EmitRun has seven tools: search replacement parts (search_parts), search the Repair Index (search_repair_index), get a USD estimate (get_estimate), search 3D printers (search_printers), send a request (request_part), check its status (check_request_status) and cancel it (cancel_request). Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match during this invite-only pilot. Ask the user before sending or cancelling a request. The buyer sees the full price upfront. During the pilot nothing is charged yet. EmitRun (emitrun.com) is not emit.run. Documentation: https://emitrun.com/connect",
       });
     }
     case "ping":
@@ -125,7 +145,7 @@ async function handleOne(msg, context) {
     case "tools/call": {
       const params = msg.params && typeof msg.params === "object" ? msg.params : {};
       const args = params.arguments && typeof params.arguments === "object" && !Array.isArray(params.arguments) ? params.arguments : {};
-      const isSearch = params.name === "search_printers" || params.name === "search_parts";
+      const isSearch = params.name === "search_printers" || params.name === "search_parts" || params.name === "search_repair_index";
       const limit = args.limit === undefined ? 10 : args.limit;
       if (isSearch && (!Number.isInteger(limit) || limit < 1 || limit > 25)) {
         return rpcResult(id, toolText({ ok: false, error: "limit must be a whole number from 1 to 25." }, true));
@@ -143,6 +163,19 @@ async function handleOne(msg, context) {
       if (params.name === "cancel_request") {
         const r = await cancelAgentRequest(context.env, args.reference);
         return rpcResult(id, toolText(r.body, r.status >= 400));
+      }
+      if (params.name === "search_repair_index") {
+        const result = searchRepairIndex({
+          q: typeof args.q === "string" ? args.q : "",
+          brand: typeof args.brand === "string" ? args.brand : "",
+          model: typeof args.model === "string" ? args.model : "",
+          category: typeof args.category === "string" ? args.category : "",
+          route: typeof args.route === "string" ? args.route : "",
+          safety: typeof args.safety === "string" ? args.safety : "",
+          commercial_ok: args.commercial_ok,
+          limit
+        });
+        return rpcResult(id, compactText(result));
       }
       if (params.name === "search_parts") {
         const q = typeof args.q === "string" ? args.q : "";
