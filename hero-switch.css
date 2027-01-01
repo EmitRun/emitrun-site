@@ -52,7 +52,7 @@
  #photoMatch .hero-visual{display:block;position:relative;align-self:stretch}
  #photoMatch .hero-visual>*{position:absolute;inset:0}
  #photoMatch .hero-panel:not([hidden]){display:flex;flex-direction:column}
- #photoMatch .hero-kicker{height:20px;white-space:nowrap}
+ #photoMatch .hero-kicker{height:auto;white-space:normal;overflow-wrap:anywhere}
  #photoMatch #heroTitle,#photoMatch #makerSnapTitle{flex:0 0 auto;min-height:calc(3 * 1.05em)}
  #photoMatch .hero-photo-notice{height:60px;max-width:none}
  #photoMatch .hero-alt-links{height:44px;flex-wrap:nowrap;gap:16px}
@@ -324,7 +324,7 @@ html[data-theme="light"] .buyer-shape-label,html[data-theme="light"] .buyer-prev
 /* Matching mobile structure for Need a part and Have a printer. */
 @media(max-width:959px){
  #photoMatch .hero-main>.hero-panel{padding:0;margin:0;border:0;min-width:0;box-sizing:border-box}
- #photoMatch .hero-kicker{display:block;height:20px;margin:0 0 8px;font-size:12.5px;line-height:20px;white-space:nowrap}
+ #photoMatch .hero-kicker{display:block;height:auto;margin:0 0 8px;font-size:12.5px;line-height:20px;white-space:normal;overflow-wrap:anywhere}
  #photoMatch #heroTitle,#photoMatch #makerSnapTitle{display:block;width:100%;max-width:none;margin:0;padding:0;font-size:clamp(28px,8.2vw,34px);line-height:1.05;font-weight:700;letter-spacing:-.035em;text-wrap:balance;height:calc(3 * 1.05em);min-height:calc(3 * 1.05em);box-sizing:border-box}
  #photoMatch .hero-main>.hero-panel>.hero-snap{margin:24px 0 0;padding:0}
  #photoMatch .hero-main>.hero-panel>.hero-photo-notice{margin:16px 0 0;height:80px;max-width:none;font-size:13px;line-height:20px;box-sizing:border-box}
