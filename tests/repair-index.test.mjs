@@ -59,6 +59,7 @@ test("search, part JSON and downloads work without D1", async () => {
   const found = searchRepairIndex({ q: "Bosch rack wheel", limit: 10 });
   assert.ok(found.total >= 1);
   assert.ok(found.matches[0].answers.can_you_buy_it);
+  assert.match(found.matches[0].answers.is_it_safe, /^(Printable|Caution|Not printable): /);
   const one = getRepairPart("bosch-top-rack-wheel-clip");
   assert.equal(one.id, "bosch-top-rack-wheel-clip");
   const search = await searchApi({ request: new Request("https://emitrun.com/api/repair/search?q=sim+tray&limit=5") });

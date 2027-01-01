@@ -83,6 +83,15 @@
 /viewer3d.js
   Cache-Control: public, max-age=300, must-revalidate
 
+/fit-check.js
+  Cache-Control: public, max-age=300, must-revalidate
+
+/fit-check.css
+  Cache-Control: public, max-age=300, must-revalidate
+
+/credits
+  Cache-Control: public, max-age=0, must-revalidate
+
 /hero-inputs.js
   Cache-Control: public, max-age=300, must-revalidate
 

@@ -135,7 +135,7 @@
               can_you_buy_it: "See the part record.",
               can_you_print_it: part.printable_files && part.printable_files.length ? "A file is indexed." : "No file indexed.",
               proven_by_makers: "No maker fit confirmations yet.",
-              is_it_safe: part.safety_class + ": " + part.safety_reason
+              is_it_safe: safetyLabel(part.safety_class) + ": " + part.safety_reason
             },
             printable_files: part.printable_files,
             sources: part.sources,

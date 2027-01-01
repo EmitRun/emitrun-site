@@ -12,6 +12,16 @@ export const REPAIR_ROUTES = Object.freeze({
 export const DATASET_LICENCE = "CC BY 4.0";
 export const LICENCE_NOTE = REPAIR_INDEX.licence_note;
 
+const SAFETY_LABELS = Object.freeze({
+  printable: "Printable",
+  caution: "Caution",
+  not_printable: "Not printable"
+});
+
+function safetyLabel(value) {
+  return SAFETY_LABELS[value] || value;
+}
+
 const productsById = Object.fromEntries(REPAIR_INDEX.products.map((p) => [p.id, p]));
 
 export function repairIndex() {
@@ -52,7 +62,7 @@ export function publicPart(part) {
       can_you_buy_it: buyAnswer(part),
       can_you_print_it: printAnswer(part),
       proven_by_makers: "No maker fit confirmations yet. Part Passport links are empty in this pilot.",
-      is_it_safe: part.safety_class + ": " + part.safety_reason
+      is_it_safe: safetyLabel(part.safety_class) + ": " + part.safety_reason
     },
     availability: part.availability,
     printable_files: part.printable_files,

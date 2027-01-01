@@ -82,6 +82,7 @@
 <link rel="stylesheet" href="/job-status.css?v=3" />
 <link rel="stylesheet" href="/demo-kit.css?v=20270101-sim" />
 <link rel="stylesheet" href="/hero-switch.css?v=20270101-together" />
+<link rel="stylesheet" href="/fit-check.css?v=20270101-fit" />
 </head>
 <body>
 <a class="skip" href="#quote">Skip to quote</a>
@@ -686,6 +687,60 @@
           </div>
           <span class="uq-status" id="repairStatus" role="status" aria-live="polite"></span>
         </div>
+        <div class="fit-check-launch">
+          <button type="button" class="btn-ghost" id="fitCheckOpen">Fit check</button>
+          <span class="fit-check-note">Place a reference board inside the uploaded case. Reference model, check against your real part.</span>
+        </div>
+        <div class="fit-check-panel" id="fitCheckPanel" hidden>
+          <div class="fit-check-head">
+            <div>
+              <h3>Fit check</h3>
+              <p class="fit-check-note">Early access pilot. Search a board or connector, then snap, rotate, and nudge it inside the case. Reference model, check against your real part.</p>
+            </div>
+            <button type="button" id="fitCheckClose">Close</button>
+          </div>
+          <div class="fit-check-tools">
+            <button type="button" id="fitCheckUseFile">Use inspector STL</button>
+            <button type="button" id="fitCheckSample">Load sample tray</button>
+          </div>
+          <label class="sr-only" for="fitCheckSearch">Search reference parts</label>
+          <input class="fit-check-search" id="fitCheckSearch" type="search" maxlength="80" placeholder="Search Arduino UNO, Pico, M5Stack, ESP32, USB-C…" autocomplete="off" />
+          <div class="fit-check-list" id="fitCheckList" role="listbox" aria-label="Reference parts"></div>
+          <div class="fit-check-stage" id="fitCheckStage" hidden>
+            <canvas id="fitCheckCanvas" width="760" height="280" aria-label="Fit check view of the case and reference part"></canvas>
+          </div>
+          <div class="fit-check-tools" role="group" aria-label="Snap to case faces">
+            <button type="button" data-snap="x-">Snap −X</button>
+            <button type="button" data-snap="x+">Snap +X</button>
+            <button type="button" data-snap="y-">Snap −Y</button>
+            <button type="button" data-snap="y+">Snap +Y</button>
+            <button type="button" data-snap="z-">Snap −Z</button>
+            <button type="button" data-snap="z+">Snap +Z</button>
+          </div>
+          <div class="fit-check-tools" role="group" aria-label="Rotate in 90 degree steps">
+            <button type="button" data-rot="x">Rotate X 90°</button>
+            <button type="button" data-rot="y">Rotate Y 90°</button>
+            <button type="button" data-rot="z">Rotate Z 90°</button>
+          </div>
+          <div class="fit-check-tools" role="group" aria-label="Nudge in millimetres">
+            <button type="button" data-nudge="x:-1:0.1">−X 0.1</button>
+            <button type="button" data-nudge="x:1:0.1">+X 0.1</button>
+            <button type="button" data-nudge="y:-1:0.1">−Y 0.1</button>
+            <button type="button" data-nudge="y:1:0.1">+Y 0.1</button>
+            <button type="button" data-nudge="z:-1:0.1">−Z 0.1</button>
+            <button type="button" data-nudge="z:1:0.1">+Z 0.1</button>
+            <button type="button" data-nudge="x:-1:1">−X 1</button>
+            <button type="button" data-nudge="x:1:1">+X 1</button>
+            <button type="button" data-nudge="y:-1:1">−Y 1</button>
+            <button type="button" data-nudge="y:1:1">+Y 1</button>
+            <button type="button" data-nudge="z:-1:1">−Z 1</button>
+            <button type="button" data-nudge="z:1:1">+Z 1</button>
+          </div>
+          <p class="fit-check-clearance" id="fitCheckClearance">Load a case and a reference part to measure clearance.</p>
+          <p class="fit-check-status" id="fitCheckStatus" role="status" aria-live="polite"></p>
+          <p class="fit-check-credit" id="fitCheckCredit">電子部品 3Dライブラリ / sin1's studio / CC BY 4.0 / https://github.com/sin1n24/electronic-parts-3d</p>
+          <p class="fit-check-legal">Reference model, check against your real part. <a href="/credits">Credits and licences</a>. If a made part does not fit as specified, see <a href="/terms#reprint">Free reprint if it doesn't fit</a>.</p>
+        </div>
         <div class="uq-chips hidden" id="quoteChips" aria-label="Summary of your file"></div>
         <div class="plan-card" id="planCard">
           <div class="plan-empty" id="planEmpty">
@@ -833,6 +888,7 @@
     <a href="https://github.com/EmitRun/protocol" target="_blank" rel="noopener">GitHub (EmitRun/protocol)</a>
     <a href="/terms">Pilot Terms</a>
     <a href="/privacy">Privacy Notice</a>
+    <a href="/credits">Fit check credits</a>
     <a href="#intake-maker" data-intake-tab="maker">Register a machine</a>
     <a href="#intake-buyer" data-intake-tab="buyer">Request a pilot quote</a>
     <a href="https://x.com/EmitRun" target="_blank" rel="noopener">X (@EmitRun)</a>
@@ -848,6 +904,7 @@
 <script src="/dispatch-estimate.js?v=20270101-min" defer></script>
 <script src="/mesh-repair.js?v=20270101-guard" defer></script>
 <script src="/viewer3d.js?v=20261231-3dpreview" defer></script>
+<script src="/fit-check.js?v=20270101-fit" defer></script>
 <script src="/demo-kit.js?v=5" defer></script>
 <script src="/app.js?v=20270101-min" defer></script>
 <script src="/job-status.js?v=3" defer></script>
