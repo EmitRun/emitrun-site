@@ -40,3 +40,32 @@ test("buyer FAQ has five collapsible questions", () => {
   assert.match(home, /worldwide in waves/);
   assert.doesNotMatch(home, /city by city/);
 });
+
+test("MCP estimate, OpenAPI tools, and agent prompt match Terms and privacy states", () => {
+  const mcp = read("functions/mcp.js");
+  const openapi = JSON.parse(read("openapi.json"));
+  const discovery = JSON.parse(read(".well-known/mcp.json"));
+  const prompt = read("agent-setup/prompt.md");
+  const terms = read("terms.html");
+  assert.match(terms, /full price upfront/);
+  assert.match(terms, /nothing is charged yet/);
+  assert.doesNotMatch(mcp, /pays the maker directly/);
+  assert.match(mcp, /full price upfront/);
+  assert.match(mcp, /payment goes through EmitRun/);
+  assert.match(mcp, /nothing is charged yet/);
+  const listed = openapi.paths["/mcp"].post.description;
+  for (const name of discovery.tools) assert.match(listed, new RegExp(name));
+  assert.equal(discovery.tools.length, 6);
+  assert.match(listed, /six tools/);
+  assert.doesNotMatch(listed, /tools search_parts, request_part and check_request_status/);
+  for (const text of [
+    "Quote preview",
+    "never uploaded",
+    "only if the user chooses to attach",
+    "deleted after 30 days",
+    "location data is removed",
+    "printer photo is not stored"
+  ]) assert.ok(prompt.toLowerCase().includes(text.toLowerCase()), text);
+  assert.match(prompt, /pilot-v0\.4/);
+});
+
