@@ -9,10 +9,11 @@ import { logOutcomeLater } from "../_shared/match-outcomes.js";
 import { encodeInt16, loadLearnedVectors } from "../_shared/learned.js";
 import { turnstileConfig } from "../_shared/turnstile.js";
 import { isEmail, MAIL_LIMITS } from "../_shared/notify.js";
+import { IDENTIFY_PROMPT, IDENTIFY_MAX_TOKENS, parseIdentifyResult, keywordsFromIdentify, routeParts, publicIdentify, kitFromParts, PILOT_NOTE, SWARM_NOTE } from "../_shared/identify-parts.js";
 
 export const PHOTO_LIMITS = Object.freeze({ visitorDaily: 10, aiDaily: 300, maxBytes: 3 * 1024 * 1024 });
 export const VISION_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct";
-const PROMPT = "Look at this photo of a broken or missing household part. Reply with 3 to 8 short English keywords naming the part, the object it belongs to and any visible brand, separated by commas. No sentences. If the main object carries mains wall electricity (such as a wall plug, mains socket or breaker — not low-voltage USB or phone charging cables), handles gas, heat, flame or pressure, or is for vehicle or child safety, medical use, climbing or lifting, weapons, or contact with hot food, begin your reply with the word unsafe followed by a comma.";
+const PROMPT = IDENTIFY_PROMPT;
 const FALLBACK = { ok: false, fallback: true, search_url: "/parts/search", message: "Photo matching is not available right now. Type what's broken instead." };
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -103,10 +104,14 @@ export async function describePhoto(ai, bytes, mime) {
       { type: "text", text: PROMPT },
       { type: "image_url", image_url: { url: "data:" + mime + ";base64," + toBase64(bytes) } }
     ] }],
-    max_tokens: 60
+    max_tokens: IDENTIFY_MAX_TOKENS
   });
   const text = result && result.choices && result.choices[0] && result.choices[0].message && result.choices[0].message.content;
-  return cleanKeywords(typeof text === "string" ? text : "");
+  const identify = parseIdentifyResult(typeof text === "string" ? text : "");
+  return {
+    keywords: cleanKeywords(identify.keywords || keywordsFromIdentify(identify) || (typeof text === "string" ? text : "")),
+    identify
+  };
 }
 
 async function reserveMail(db) {
@@ -188,11 +193,13 @@ export async function onRequest(context) {
   }
   let keywords = "";
   let photoVec = null;
+  let identify = null;
   const [kw, vec] = await Promise.all([
-    describePhoto(env.AI, bytes, mime).catch(() => ""),
+    describePhoto(env.AI, bytes, mime).catch(() => ({ keywords: "", identify: null })),
     embedPhoto(env.AI, bytes, mime)
   ]);
-  keywords = kw;
+  keywords = kw && typeof kw === "object" ? kw.keywords : kw;
+  identify = kw && typeof kw === "object" ? kw.identify : null;
   photoVec = vec;
   if (!keywords && !photoVec) return json(FALLBACK, 503);
   keywords = stripUnsafeWord(keywords);
@@ -250,6 +257,17 @@ export async function onRequest(context) {
     emailed = await emailMatches(env, email.trim(), keywords, matches.length ? matches : closest);
   }
   const body = { ok: true, description: keywords || "a part we could not describe", matches, closest: matches.length ? [] : closest, no_match: pictureRanked && matches.length === 0, request_url: requestUrl(keywords || "Photo request"), emailed };
+  if (identify && identify.from_json && identify.parts && identify.parts.length) {
+    try {
+      const parts = await routeParts(identify);
+      body.identify = publicIdentify(identify, parts);
+      body.parts = parts;
+      body.kit = kitFromParts(parts, parts.filter((p) => p.printable && (p.broken || p.missing)).map((p) => p.id));
+      body.split_allowed = true;
+      body.swarm_note = SWARM_NOTE;
+      body.pilot = PILOT_NOTE;
+    } catch (e) {}
+  }
   if (note) body.note = note;
   if (clarify) {
     body.clarify = clarify;

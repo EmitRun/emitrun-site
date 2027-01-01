@@ -1,0 +1,182 @@
+/* Parts breakdown after a homepage snap: numbered outlines, routes, and a printable parts kit. */
+(function () {
+  var kitState = { parts: [], selected: {}, data: null };
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
+  function kitPayload() {
+    if (!kitState.data || !kitState.parts.length) return null;
+    var ids = Object.keys(kitState.selected).filter(function (id) { return kitState.selected[id]; }).map(Number);
+    if (!ids.length) return null;
+    var lines = [];
+    var low = 0, high = 0;
+    kitState.parts.forEach(function (p) {
+      if (ids.indexOf(p.id) < 0 || !p.printable) return;
+      var estimate = p.estimate || null;
+      if (estimate) { low += estimate.low || 0; high += estimate.high || 0; }
+      lines.push({
+        id: p.id,
+        label: p.label,
+        route: p.route,
+        file_ref: p.file && p.file.url ? p.file.url : null,
+        material: p.material || "PLA",
+        estimate: estimate,
+        license: p.file && p.file.license ? p.file.license : null,
+        needs_designer_permission: !!(p.file && p.file.needs_designer_permission)
+      });
+    });
+    if (!lines.length) return null;
+    return {
+      parts: lines,
+      split_allowed: true,
+      kit_total: { low: low, high: high, text: "about $" + low + "–" + high, label: "Early access pilot / Estimate, not a quote" }
+    };
+  }
+
+  function renderKit(box) {
+    box.innerHTML = "";
+    var kit = kitPayload();
+    box.appendChild(el("p", "sp-kicker", "Parts kit"));
+    if (!kit) {
+      box.appendChild(el("p", "photo-match-note", "Select printable parts to build a kit."));
+      return;
+    }
+    kit.parts.forEach(function (line) {
+      var row = el("p", "sp-kit-line");
+      row.appendChild(el("strong", null, line.label));
+      row.appendChild(document.createTextNode(" · " + (line.estimate ? line.estimate.text : "Estimate, not a quote")));
+      box.appendChild(row);
+    });
+    box.appendChild(el("p", "sp-kit-total", "Kit total: " + kit.kit_total.text));
+    box.appendChild(el("p", "photo-match-note", "Early access pilot / Estimate, not a quote"));
+    box.appendChild(el("p", "sp-swarm", "May be printed by several makers near you"));
+  }
+
+  function routeClass(route) {
+    return "sp-route sp-route-" + String(route || "").replace(/_/g, "-");
+  }
+
+  function mount(container, data, photoUrl) {
+    if (!container || !data || !Array.isArray(data.parts) || !data.parts.length) return;
+    kitState = { parts: data.parts, selected: {}, data: data };
+    data.parts.forEach(function (p) {
+      if (p.printable && (p.broken || p.missing)) kitState.selected[p.id] = true;
+    });
+
+    var wrap = el("section", "sp-wrap");
+    wrap.setAttribute("aria-label", "Parts in this photo");
+    wrap.appendChild(el("p", "sp-kicker", "Early access pilot"));
+    wrap.appendChild(el("h2", "sp-title", "Which part do you need?"));
+    var product = data.identify && data.identify.summary ? data.identify.summary : (data.product ? "We think this is " + [data.product.brand, data.product.model, data.product.name].filter(Boolean).join(" ") + "." : "");
+    if (product) wrap.appendChild(el("p", "sp-guess", product));
+    if (data.identify && typeof data.identify.confidence === "number") {
+      wrap.appendChild(el("p", "photo-match-note", "Confidence: " + Math.round(data.identify.confidence * 100) + "%"));
+    }
+
+    var stage = el("div", "sp-stage");
+    if (photoUrl) {
+      var frame = el("div", "sp-photo");
+      var img = el("img");
+      img.src = photoUrl;
+      img.alt = "Your photo with numbered parts";
+      frame.appendChild(img);
+      data.parts.forEach(function (p) {
+        if (!p.box || p.hidden) return;
+        var mark = el("button", "sp-box");
+        mark.type = "button";
+        mark.style.left = (p.box.x * 100) + "%";
+        mark.style.top = (p.box.y * 100) + "%";
+        mark.style.width = (p.box.w * 100) + "%";
+        mark.style.height = (p.box.h * 100) + "%";
+        mark.setAttribute("aria-label", "Part " + p.id + ": " + p.label);
+        mark.appendChild(el("span", "sp-num", String(p.id)));
+        mark.addEventListener("click", function () {
+          var row = wrap.querySelector('[data-part-id="' + p.id + '"]');
+          if (row) row.scrollIntoView({ block: "nearest" });
+          if (p.printable) {
+            kitState.selected[p.id] = !kitState.selected[p.id];
+            var kitBox = wrap.querySelector(".sp-kit");
+            if (kitBox) renderKit(kitBox);
+            var check = wrap.querySelector('[data-kit-id="' + p.id + '"]');
+            if (check) check.checked = !!kitState.selected[p.id];
+          }
+        });
+        frame.appendChild(mark);
+      });
+      stage.appendChild(frame);
+    }
+    wrap.appendChild(stage);
+
+    wrap.appendChild(el("p", "photo-match-note", data.scale_note || (data.identify && data.identify.scale_note) || "For a rough size, put a coin or ruler in the photo."));
+    if (data.hidden_note || (data.identify && data.identify.hidden_note)) {
+      wrap.appendChild(el("p", "photo-match-note", data.hidden_note || data.identify.hidden_note));
+    }
+
+    var list = el("ol", "sp-list");
+    data.parts.forEach(function (p) {
+      var li = el("li", "sp-item");
+      li.dataset.partId = String(p.id);
+      var head = el("div", "sp-item-head");
+      head.appendChild(el("span", "sp-num", String(p.id)));
+      head.appendChild(el("strong", null, p.label));
+      if (p.broken) head.appendChild(el("span", "sp-flag", "Looks broken"));
+      if (p.missing) head.appendChild(el("span", "sp-flag", "Looks missing"));
+      li.appendChild(head);
+      if (p.hidden) li.appendChild(el("p", "photo-match-note", p.note || "Hidden internal part — cannot be seen in this photo"));
+      if (p.approx_size) {
+        li.appendChild(el("p", "photo-match-note", "About " + p.approx_size.width_mm + " × " + p.approx_size.height_mm + " mm, approximate, from photo. Not exact."));
+      }
+      var tag = el("p", routeClass(p.route), p.route_label || p.route);
+      li.appendChild(tag);
+      if (p.route_reason) li.appendChild(el("p", "photo-match-note", p.route_reason));
+      if (p.spec && p.route === "buy_off_the_shelf") li.appendChild(el("p", "sp-spec", "Spec: " + p.spec));
+      if (p.file && p.file.license) {
+        li.appendChild(el("p", "sp-license", "Licence: " + p.file.license + (p.file.needs_designer_permission ? " (personal use only — designer permission needed)" : "")));
+      }
+      if (p.route_link) {
+        var a = el("a", "sp-next", p.route === "needs_designer" ? "Start a design request" : p.route_label);
+        a.href = p.route_link;
+        a.target = p.route_link.indexOf("https://emitrun.com") === 0 || p.route_link.charAt(0) === "/" ? "_self" : "_blank";
+        a.rel = "noopener";
+        li.appendChild(a);
+      }
+      if (p.printable) {
+        var lab = el("label", "sp-kit-check");
+        var cb = el("input");
+        cb.type = "checkbox";
+        cb.dataset.kitId = String(p.id);
+        cb.checked = !!kitState.selected[p.id];
+        cb.addEventListener("change", function () {
+          kitState.selected[p.id] = cb.checked;
+          var kitBox = wrap.querySelector(".sp-kit");
+          if (kitBox) renderKit(kitBox);
+        });
+        lab.appendChild(cb);
+        lab.appendChild(document.createTextNode(" Add to parts kit"));
+        li.appendChild(lab);
+        if (p.estimate) li.appendChild(el("p", "photo-match-note", p.estimate.text + " · Estimate, not a quote"));
+      }
+      if (p.route === "needs_designer") {
+        li.appendChild(el("p", "photo-match-note", "No file yet: a designer can model it"));
+      }
+      list.appendChild(li);
+    });
+    wrap.appendChild(list);
+
+    var kitBox = el("div", "sp-kit");
+    renderKit(kitBox);
+    wrap.appendChild(kitBox);
+    wrap.appendChild(el("p", "photo-match-note", "AI checks your photo. It's only saved if you send a request, then deleted after 30 days. Location data is removed."));
+
+    var first = container.firstChild;
+    if (first) container.insertBefore(wrap, first);
+    else container.appendChild(wrap);
+  }
+
+  window.EmitRunSnapParts = { mount: mount, kitPayload: kitPayload };
+})();

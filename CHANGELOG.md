@@ -1,5 +1,10 @@
 # Changelog
 
+## 2027-01-01
+
+- Homepage Snap a photo can list every visible part, with a route and next step for each part, and a printable parts kit marked Early access pilot / Estimate, not a quote.
+- Added the `identify_parts` MCP and OpenAPI tool. Photos are checked with the existing vision model and not stored.
+
 ## 2026-12-31
 
 - Added maker job alerts, one-time claims and job-email opt-out.

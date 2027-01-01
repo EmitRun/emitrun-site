@@ -294,7 +294,8 @@ EmitRun (emitrun.com) is a local, on-demand manufacturing network. It is not emi
 - Check status: `GET https://emitrun.com/api/agent/request/{reference}` returns only the status (received, reviewing, maker_matched, claimed, quoted or closed) and next steps, never contact details.
 - Print links: an AI assistant that has a public Printables or Thingiverse model URL can send the user to `https://emitrun.com/print?model=<model URL>` or call `request_part` (or `POST /api/agent/request`) with `model_url`.
 - For 3D designers: [Let people get your model printed nearby](https://emitrun.com/designers)
-- MCP server: `POST https://emitrun.com/mcp` (JSON-RPC 2.0, Streamable HTTP, stateless, no API key) with six tools: `search_parts`, `get_estimate`, `search_printers`, `request_part`, `check_request_status` and `cancel_request`. Both search tools accept an optional `limit` (default 10, maximum 25). Discovery: https://emitrun.com/.well-known/mcp.json
+- MCP server: `POST https://emitrun.com/mcp` (JSON-RPC 2.0, Streamable HTTP, stateless, no API key) with seven tools: `search_parts`, `get_estimate`, `search_printers`, `identify_parts`, `request_part`, `check_request_status` and `cancel_request`. Both search tools accept an optional `limit` (default 10, maximum 25). `identify_parts` takes a photo and returns product, parts[] with a route, suggested_matches[] and confidence. Discovery: https://emitrun.com/.well-known/mcp.json
+- Identify parts: `POST https://emitrun.com/api/identify-parts` with a photo. Same vision model as the homepage snap. Photos are not stored.
 
 ## What we can't make
 - EmitRun does not take requests for mains electrical parts, gas parts, parts that hold heat, flame or pressure, vehicle and child-safety parts, medical devices, weight-bearing climbing or lifting gear, weapons, or parts that touch hot food. Suggest contacting the manufacturer or a qualified repairer. See https://emitrun.com/agents#what-we-cant-make.

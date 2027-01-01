@@ -653,6 +653,7 @@
       results.appendChild(el("p", "photo-match-note", data.voice ? "A local maker can model this from your description." : "A local maker can model this from your photo."));
     }
     if (data.emailed) results.appendChild(el("p", "photo-match-note", "We also emailed these matches to you."));
+    if (photoUrl && data.parts && window.EmitRunSnapParts) window.EmitRunSnapParts.mount(results, data, photoUrl);
   }
 
   /* Steps 3-5: inline final step */
@@ -828,6 +829,13 @@
       if (draftState.id && draftState.token) {
         payload.data.draft_id = draftState.id;
         payload.data.draft_token = draftState.token;
+      }
+      if (window.EmitRunSnapParts && window.EmitRunSnapParts.kitPayload) {
+        var kit = window.EmitRunSnapParts.kitPayload();
+        if (kit) {
+          payload.data.parts = kit.parts;
+          payload.data.split_allowed = true;
+        }
       }
       submit.disabled = true;
       msg.textContent = "Sending your request\u2026";
