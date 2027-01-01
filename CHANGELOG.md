@@ -3,6 +3,7 @@
 ## 2027-01-01
 
 - Added the Repair Index v1: a public product-to-spare-part index at /repair, with search, filters, JSON/CSV download, API endpoints and the MCP tool search_repair_index. The index stores links, licence and metadata only.
+- Added verified OEM part numbers and designer material hints to the Repair Index. Search matches part numbers exactly after ignoring leading zeros, spaces and dashes.
 - Added an early-access fit check in the 3D inspector: a licensed reference board can be placed inside an uploaded case, with snap, 90-degree rotate, millimetre nudge, and an approximate clearance readout.
 
 ## 2026-12-31

@@ -11,7 +11,7 @@
       "get": {
         "operationId": "searchRepairIndex",
         "summary": "Search the Repair Index",
-        "description": "Searches the public Repair Index by brand, model, part name or category. Filters: route, safety, commercial_ok. Early access pilot. Estimate, not a quote. Information, not legal advice. Dataset metadata is CC BY 4.0; linked files keep their own licences.",
+        "description": "Searches the public Repair Index by brand, model, part name, OEM part number or category. Part numbers match exactly after ignoring leading zeros, spaces and dashes. Filters: route, safety, commercial_ok. Early access pilot. Estimate, not a quote. Information, not legal advice. Dataset metadata is CC BY 4.0; linked files keep their own licences.",
         "parameters": [
           { "name": "q", "in": "query", "schema": { "type": "string", "maxLength": 200 } },
           { "name": "brand", "in": "query", "schema": { "type": "string" } },
