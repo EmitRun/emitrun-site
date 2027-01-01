@@ -28,8 +28,8 @@ const SUPPLIER_WAIT = ["same_day", "1-3_days", "1-2_weeks", "3+_weeks", "discont
 const BUYER_TYPES = ["business", "homeowner", "hobby"];
 const CURRENCIES = ["USD", "EUR", "GBP"];
 const PHOTO_META_KEYS = ["name", "type", "size_bytes", "width", "height", "stored"];
-const ALLOWED_DESIGN_LICENSES = ["own", "cc0", "cc-by", "cc-by-sa", "cc-by-nc", "permission", "unsure"];
-const PERMISSION_NEEDED_LICENSES = ["cc-by-nc", "unsure"];
+const ALLOWED_DESIGN_LICENSES = ["own", "cc0", "cc-by", "cc-by-sa", "permission"];
+const REJECTED_DESIGN_LICENSES = ["cc-by-nc", "unsure"];
 
 function downloadedDesign(data, upload) {
   if (upload && !upload.photo) return true;
@@ -41,8 +41,11 @@ function downloadedDesign(data, upload) {
 function checkDesignLicense(raw) {
   const value = clean(raw, 40).toLowerCase();
   if (!value) return { ok: false, error: "Say whether this is your own design, or choose the licence of the downloaded design." };
+  if (REJECTED_DESIGN_LICENSES.includes(value) || /^cc-by-nc/.test(value)) {
+    return { ok: false, error: "CC BY-NC and unsure licences cannot be used. Choose Own design, CC0, CC BY, CC BY-SA, or explicit permission." };
+  }
   if (!ALLOWED_DESIGN_LICENSES.includes(value)) {
-    return { ok: false, error: "Choose Own design, CC0, CC BY, CC BY-SA, CC BY-NC (or other non-commercial), explicit permission from designer, or Not sure." };
+    return { ok: false, error: "Choose Own design, CC0, CC BY, CC BY-SA, or explicit permission." };
   }
   return { ok: true, value };
 }
@@ -51,17 +54,6 @@ function applyDesignLicense(data, payload) {
   const license = checkDesignLicense(data.design_license);
   if (!license.ok) return license;
   payload.design_license = license.value;
-  if (!PERMISSION_NEEDED_LICENSES.includes(license.value)) return { ok: true };
-  if (asBool(data.permission_claimed)) {
-    const note = clean(data.permission_note, 300);
-    if (note.length < 3) return { ok: false, error: "Say where or how you have the designer's permission (a link or a short note)." };
-    payload.permission_claimed = true;
-    payload.permission_note = note;
-    return { ok: true };
-  }
-  payload.needs_designer_permission = true;
-  const askUrl = clean(data.designer_ask_url, 300);
-  if (askUrl) payload.designer_ask_url = askUrl;
   return { ok: true };
 }
 
