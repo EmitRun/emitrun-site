@@ -701,7 +701,7 @@
     planBody.innerHTML =
       (warnings.length ? '<div class="uq-warnings">' + warnings.map(function (w) { return '<p>' + esc(w) + '</p>'; }).join("") + '</div>' : '') +
       '<div class="uq-price-row"><div class="uq-price"><span>Estimated price</span><strong id="quotePrice">' + esc(priceText) + '</strong><small>' + esc(overview) + ' Full price upfront. During the pilot nothing is charged yet.</small></div>' +
-      '<div class="plan-actions"><a class="btn-primary" id="sendPlanBtn" href="#intake?tab=buyer">Request this part</a></div></div>' +
+      '<div class="plan-actions"><a class="btn-primary" id="sendPlanBtn" href="#intake-buyer">Request this part</a></div></div>' +
       '<p class="plan-disclaimer">Prices in USD. This is an estimate, not a binding quote or an order.</p>';
     lastPlanSummary = { line: planSummaryLine(a, plan), name: a.name, process: processFromPlan(plan) };
     $("sendPlanBtn").addEventListener("click", function (e) { e.preventDefault(); sendPlanToIntake(); });
@@ -1051,7 +1051,7 @@
     setIntakeTab(role, false);
     var sec = $("intake");
     if (sec) sec.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "start" });
-    try { history.replaceState(null, "", "#intake"); } catch (e) {}
+    try { history.replaceState(null, "", role === "maker" ? "#intake-maker" : "#intake-buyer"); } catch (e) {}
   }
   intakeTabs.forEach(function (t, idx) {
     t.addEventListener("click", function () { setIntakeTab(t.dataset.tab, false); });
@@ -1070,13 +1070,22 @@
     });
   });
   if (location.hash === "#join") setIntakeTab("maker", false);
-  function applyHashTab(isInitialLoad) {
+  function requestedIntakeTab() {
+    var q = "";
+    try { q = new URLSearchParams(location.search).get("tab") || ""; } catch (e) {}
+    if (q === "buyer" || q === "maker") return q;
     var h = location.hash || "";
     var m = h.match(/^#intake\?(?:.*&)?tab=(buyer|maker)(?:&.*)?$/);
-    if (m) setIntakeTab(m[1], false);
-    else if (h === "#intake-buyer") setIntakeTab("buyer", false);
-    else if (h === "#intake-maker" || h === "#join") setIntakeTab("maker", false);
-    if (/^#intake(\?|-buyer$|-maker$|$)/.test(h)) scrollHashToIntake(isInitialLoad === true);
+    if (m) return m[1];
+    if (h === "#intake-buyer") return "buyer";
+    if (h === "#intake-maker" || h === "#join") return "maker";
+    return "";
+  }
+  function applyHashTab(isInitialLoad) {
+    var h = location.hash || "";
+    var tab = requestedIntakeTab();
+    if (tab) setIntakeTab(tab, false);
+    if (tab || /^#intake(\?|-buyer$|-maker$|$)/.test(h)) scrollHashToIntake(isInitialLoad === true);
   }
   function scrollHashToIntake(initial) {
     var sec = $("intake");
@@ -1131,7 +1140,7 @@
       return;
     }
     scrollToIntake("buyer");
-    try { history.replaceState(null, "", "#intake?tab=buyer"); } catch (e) {}
+    try { history.replaceState(null, "", "#intake-buyer"); } catch (e) {}
     var region = $("buyerRegion");
     setTimeout(function () { (region || fileEl).focus({ preventScroll: true }); }, reducedMotion ? 0 : 650);
   }
@@ -1444,7 +1453,7 @@
       if (!region) errors.push($("makerRegion"));
       var pickup = checkedValue(form, "local_pickup");
       var pickupFs = $("makerPickup");
-      setFieldError(null, $("errMakerPickup"), pickup ? "" : "Say whether you offer local pickup.");
+      setFieldError(null, $("errMakerPickup"), pickup ? "" : "Say whether you offer pickup.");
       if (pickupFs) pickupFs.classList.toggle("fieldset-invalid", !pickup);
       if (!pickup) errors.push(pickupFs);
       var turnaround = checkedValue(form, "turnaround");
@@ -1494,7 +1503,7 @@
       if (!bregion) errors.push($("buyerRegion"));
       var fulfillment = checkedValue(form, "fulfillment");
       var fulFs = $("buyerFulfillment");
-      setFieldError(null, $("errBuyerFulfillment"), fulfillment ? "" : "Choose local pickup or local shipping.");
+      setFieldError(null, $("errBuyerFulfillment"), fulfillment ? "" : "Choose Pickup or Delivery.");
       if (fulFs) fulFs.classList.toggle("fieldset-invalid", !fulfillment);
       if (!fulfillment) errors.push(fulFs);
       if (photoFile && !buyerPhotoState.meta) {
@@ -1670,7 +1679,7 @@
                 " Your request has been saved without the file. You do not need to send it again.";
           }
           var cityNote = $("confirmCityNote");
-          if (cityNote) cityNote.textContent = "We'll let you know when makers in your city are live.";
+          if (cityNote) cityNote.textContent = "We'll let you know when makers near you can take jobs.";
           $("confirmId").textContent = res.body.id;
           formMaker.classList.add("hidden");
           formBuyer.classList.add("hidden");
@@ -1698,15 +1707,15 @@
   });
   var confirmShare = $("confirmShare");
   if (confirmShare) confirmShare.addEventListener("click", function () {
-    var url = "https://emitrun.com/#intake?tab=maker";
-    var text = "Know someone with a 3D printer? Share emitrun.com/#intake?tab=maker";
+    var url = "https://emitrun.com/#intake-maker";
+    var text = "Know someone with a 3D printer? Share emitrun.com/#intake-maker";
     if (navigator.share) {
       navigator.share({ title: "EmitRun", text: text, url: url }).catch(function () {});
       return;
     }
     copyText(url).then(
       function () { showToast("Maker invite link copied."); },
-      function () { showToast("Copy emitrun.com/#intake?tab=maker"); }
+      function () { showToast("Copy emitrun.com/#intake-maker"); }
     );
   });
   var confirmReset = $("confirmReset");

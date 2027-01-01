@@ -36,7 +36,7 @@ const FOOTER = `<footer class="footer">
     <a href="/terms">Pilot Terms</a>
     <a href="/privacy">Privacy Notice</a>
     <a href="/llms.txt">llms.txt</a>
-    <a href="mailto:hello@emitrun.com">hello@emitrun.com</a>
+    <!--email_off--><a href="mailto:hello@emitrun.com">hello@emitrun.com</a><!--/email_off-->
   </div>
 </footer>`;
 
@@ -113,7 +113,7 @@ function formPage(modelUrl, values = {}, error = "") {
   const desc = values.part_description ?? ("Print of " + (m ? m.title : modelUrl));
   return layout(`<h1>Get this model printed nearby</h1>
   ${modelBlock(modelUrl)}
-  <p>Send an unpaid request and a person at EmitRun will review it, match a verified local maker by hand and reply by email from hello@emitrun.com with a quote. Nothing is charged online during the pilot.</p>
+  <p>Send an unpaid request and a person at EmitRun will review it, match a verified local maker by hand and reply by email from <!--email_off-->hello@emitrun.com<!--/email_off--> with a quote. Nothing is charged online during the pilot.</p>
   ${error ? `<div class="legal-banner" role="alert">${esc(error)}</div>` : ""}
   <form class="print-form" method="post" action="/print" data-print-form>
     <input type="hidden" name="model_url" value="${esc(modelUrl)}" />

@@ -8,10 +8,10 @@ import { captureLocation, dispatchJobsLater } from "./jobs.js";
 export const AGENT_LIMITS = Object.freeze({ perVisitorPerDay: 5, globalPerDay: 500, maxBodyBytes: 4 * 1024 });
 
 export const PILOT_TERMS = Object.freeze({
-  status: "invite-only pilot, opening city by city",
+  status: "Pilot: invite-only, opening to makers and buyers worldwide in waves.",
   paid: false,
   order_placed: false,
-  note: "EmitRun is a global, invite-only pilot, opening city by city. Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match. A request is not a confirmed order. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the independent maker. Card via Stripe, Apple Pay, Google Pay and PayPal open at launch. During the pilot nothing is charged yet.",
+  note: "Pilot: invite-only, opening to makers and buyers worldwide in waves. Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match. A request is not a confirmed order. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the independent maker. Card via Stripe, Apple Pay, Google Pay and PayPal open at launch. During the pilot nothing is charged yet.",
   terms_url: "https://emitrun.com/terms"
 });
 
@@ -76,7 +76,7 @@ export function searchPartsResult(query) {
       ? restricted.message + " Print it yourself: " + restricted.print_yourself_url
       : matches.length
       ? "Open a page_url for details, or send a text-only request with POST https://emitrun.com/api/agent/request."
-      : "No catalog match. Other small parts can still be requested: describe the part in POST https://emitrun.com/api/agent/request or at https://emitrun.com/#intake?tab=buyer.",
+      : "No catalog match. Other small parts can still be requested: describe the part in POST https://emitrun.com/api/agent/request or at https://emitrun.com/#intake-buyer.",
     pilot: PILOT_TERMS
   };
 }
@@ -84,7 +84,7 @@ export function searchPartsResult(query) {
 export function validateAgentRequest(body) {
   if (!body || typeof body !== "object" || Array.isArray(body)) return { error: "Send a JSON object." };
   for (const key of ["file", "files", "upload", "photo", "attachment"]) {
-    if (body[key] != null) return { error: "Agent requests are text only. Use the form at https://emitrun.com/#intake?tab=buyer to attach a file." };
+    if (body[key] != null) return { error: "Agent requests are text only. Use the form at https://emitrun.com/#intake-buyer to attach a file." };
   }
   const limits = { part_description: 500, model_number: 120, area: 120, contact: 160 };
   const out = {};
@@ -147,7 +147,7 @@ function refId() {
 }
 
 const dayOf = (now) => new Date(now).toISOString().slice(0, 10);
-const UNAVAILABLE = { status: 503, body: { ok: false, error: "Agent requests are not available right now. Please use the form at https://emitrun.com/#intake?tab=buyer." } };
+const UNAVAILABLE = { status: 503, body: { ok: false, error: "Agent requests are not available right now. Please use the form at https://emitrun.com/#intake-buyer." } };
 
 async function visitorHash(db, request, day) {
   const random = Array.from(crypto.getRandomValues(new Uint8Array(32)), (b) => b.toString(16).padStart(2, "0")).join("");
@@ -193,14 +193,14 @@ export async function createAgentRequest(env, request, parsed, now = Date.now(),
       "INSERT INTO agent_request_daily (day, requests) VALUES (?1, 1) ON CONFLICT(day) DO UPDATE SET requests = requests + 1 WHERE requests < ?2"
     ).bind(day, AGENT_LIMITS.globalPerDay).run();
     if (!g || !g.meta || Number(g.meta.changes) < 1) {
-      return { status: 429, body: { ok: false, error: "The daily limit for agent requests has been reached. Please try again tomorrow or use https://emitrun.com/#intake?tab=buyer." } };
+      return { status: 429, body: { ok: false, error: "The daily limit for agent requests has been reached. Please try again tomorrow or use https://emitrun.com/#intake-buyer." } };
     }
     const v = await db.prepare(
       "INSERT INTO agent_request_visitors (day, visitor_hash, requests) VALUES (?1, ?2, 1) ON CONFLICT(day, visitor_hash) DO UPDATE SET requests = requests + 1 WHERE requests < ?3"
     ).bind(day, hash, AGENT_LIMITS.perVisitorPerDay).run();
     if (!v || !v.meta || Number(v.meta.changes) < 1) {
       await db.prepare("UPDATE agent_request_daily SET requests = requests - 1 WHERE day = ?1 AND requests > 0").bind(day).run();
-      return { status: 429, body: { ok: false, error: "Too many agent requests today. Please try again tomorrow or use https://emitrun.com/#intake?tab=buyer." } };
+      return { status: 429, body: { ok: false, error: "Too many agent requests today. Please try again tomorrow or use https://emitrun.com/#intake-buyer." } };
     }
     await db.prepare("DELETE FROM agent_request_visitors WHERE day < ?1").bind(day).run();
     await db.prepare("DELETE FROM agent_salts WHERE day < ?1").bind(day).run();
@@ -253,7 +253,7 @@ export async function createAgentRequest(env, request, parsed, now = Date.now(),
       if (!/UNIQUE|PRIMARY KEY/i.test(String(e && e.message))) break;
     }
   }
-  return { status: 503, body: { ok: false, error: "Could not save the request right now. Please try again later or use https://emitrun.com/#intake?tab=buyer." } };
+  return { status: 503, body: { ok: false, error: "Could not save the request right now. Please try again later or use https://emitrun.com/#intake-buyer." } };
 }
 
 export async function handleAgentRequestPost(context) {
@@ -314,7 +314,7 @@ const STATUS_NEXT = {
   received: NEXT_STEPS,
   reviewing: ["EmitRun is looking for a nearby maker.", "A quote arrives by email from hello@emitrun.com.", "Nothing is charged online during the pilot."],
   maker_matched: ["A local maker has been matched.", "A quote arrives by email from hello@emitrun.com.", "Nothing is charged online during the pilot."],
-  claimed: ["A nearby maker accepted this request and will contact you by email to arrange pickup or delivery.", "Nothing is charged online during the pilot."],
+  claimed: ["A nearby maker accepted this request and will contact you by email to arrange Pickup or Delivery.", "Nothing is charged online during the pilot."],
   quoted: ["A quote was sent by email from hello@emitrun.com. Check the inbox and spam folder of the contact email, or email hello@emitrun.com with the reference.", "Nothing is charged online during the pilot."],
   closed: ["This request is closed. Questions: email hello@emitrun.com with the reference."]
 };
@@ -360,7 +360,7 @@ export async function getRequestStatus(env, reference) {
       }
     } catch (e) {}
   }
-  return { status: 200, body: { ok: true, reference: ref, status, updated_at: updated, next_steps: STATUS_NEXT[status], payment, pickup, handover: status === "claimed" ? "The maker contacts the buyer to arrange pickup or delivery. Payment is made to the maker at handover." : null, pilot: PILOT_TERMS } };
+  return { status: 200, body: { ok: true, reference: ref, status, updated_at: updated, next_steps: STATUS_NEXT[status], payment, pickup, handover: status === "claimed" ? "The maker contacts the buyer to arrange Pickup or Delivery. Payment is made to the maker at handover." : null, pilot: PILOT_TERMS } };
 }
 
 // Light per-isolate limit for status reads (best effort; never blocks on error).

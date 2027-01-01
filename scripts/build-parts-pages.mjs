@@ -43,14 +43,14 @@ const header = `<header class="header">
   </a>
   <nav class="nav-links" aria-label="Primary">
     <a href="/parts/">Parts</a>
-    <a href="/#intake?tab=buyer">Request a part</a>
+    <a href="/#intake-buyer">Request a part</a>
     <a href="/terms">Pilot Terms</a>
     <a href="/privacy">Privacy Notice</a>
     <a href="/agents">Agents</a>
   </nav>
   <div class="header-actions">
     <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">&#9728;</span><span class="theme-label">Light</span></button>
-    <a class="nav-cta" href="/#intake?tab=buyer">Request a part</a>
+    <a class="nav-cta" href="/#intake-buyer">Request a part</a>
   </div>
 </header>`;
 
@@ -69,7 +69,7 @@ const footer = `<footer class="footer">
     <a href="/privacy">Privacy Notice</a>
     <a href="/llms.txt">llms.txt</a>
     <a href="/openapi.json">openapi.json</a>
-    <a href="mailto:hello@emitrun.com">hello@emitrun.com</a>
+    <!--email_off--><a href="mailto:hello@emitrun.com">hello@emitrun.com</a><!--/email_off-->
   </div>
 </footer>`;
 
@@ -131,7 +131,7 @@ const publicModelsHtml = (p) => (p.models && p.models.length) ? [
   '  <ul class="public-models">',
   ...p.models.map((m) => '    <li><a href="' + esc(m.url) + '" target="_blank" rel="nofollow noopener">' + esc(m.title) + '</a> by ' + esc(m.designer) + " &middot; " + esc(m.license) + (m.commercial_ok ? "" : " (personal use only)") + " on " + esc(m.source) + "</li>"),
   "  </ul>",
-  "  <p class=\"public-models-note\">Links to public models on other sites. EmitRun doesn't host or sell these files; each file's license applies. Designers: ask us to remove a link via hello@emitrun.com.</p>",
+  "  <p class=\"public-models-note\">Links to public models on other sites. EmitRun doesn't host or sell these files; each file's license applies. Designers: ask us to remove a link via <!--email_off-->hello@emitrun.com<!--/email_off-->.</p>",
   "  "
 ].join("\n") : "";
 
@@ -182,7 +182,7 @@ for (const p of PARTS) {
 
   <h2>Request this part</h2>
   <p>${esc(PILOT_NOTE)}</p>
-  <p><a class="btn-primary" href="/#intake?tab=buyer">Request a ${esc(p.name.toLowerCase())}</a></p>
+  <p><a class="btn-primary" href="/#intake-buyer">Request a ${esc(p.name.toLowerCase())}</a></p>
 
   <h2>Questions</h2>
 ${faqHtml(faqs)}
@@ -204,8 +204,8 @@ ${footer}
     const before = html.slice(0, html.indexOf('<main class="legal" id="main">'));
     const after = html.slice(html.indexOf("</main>") + "</main>".length);
     const pageHeader = header
-      .split('<a href="/#intake?tab=buyer">Request a part</a>').join('<a ' + link + '>' + diyLabel + '</a>')
-      .split('<a class="nav-cta" href="/#intake?tab=buyer">Request a part</a>').join('<a class="nav-cta" ' + link + '>' + diyLabel + '</a>');
+      .split('<a href="/#intake-buyer">Request a part</a>').join('<a ' + link + '>' + diyLabel + '</a>')
+      .split('<a class="nav-cta" href="/#intake-buyer">Request a part</a>').join('<a class="nav-cta" ' + link + '>' + diyLabel + '</a>');
     const main = [
       '<main class="legal" id="main">',
       '  <p class="eyebrow parts-list"><a href="/parts/">Parts</a> &middot; Print it yourself</p>',
@@ -268,7 +268,7 @@ ${BRAND.map(listItem).join("\n")}
   </ul>
   <h2>Your part is not listed?</h2>
   <p>You can still describe it. ${esc(FILE)}</p>
-  <p><a class="btn-primary" href="/#intake?tab=buyer">Request a part</a></p>
+  <p><a class="btn-primary" href="/#intake-buyer">Request a part</a></p>
   <p>Prefer email? Send a description and a photo of the broken part to <a href="mailto:parts@emitrun.com">parts@emitrun.com</a>. You get an automatic reply with the closest matching parts, and a person may follow up.</p>
   <p>${esc(PILOT_NOTE)}</p>
 

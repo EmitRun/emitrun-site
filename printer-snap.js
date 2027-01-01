@@ -407,7 +407,7 @@
         if (confirmButton) confirmButton.textContent = "Join as a maker";
       } else if (data.status === "not_printer") {
         var join = el("a", "btn-ghost", "Join as a maker");
-        join.href = "#intake?tab=maker";
+        join.href = "#intake-maker";
         join.addEventListener("click", function (e) { e.preventDefault(); openMaker(null); });
         card.querySelector(".printer-actions").appendChild(join);
       } else {

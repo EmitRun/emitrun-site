@@ -49,7 +49,7 @@ ${extra.clarify.options.map((o) => `      <li><a href="/parts/search?q=${qParam}
     body = `<div class="legal-banner" role="note">
     <strong>${esc(NO_MATCH_TEXT)}.</strong> No part page matches &ldquo;${esc(shown)}&rdquo; yet. You can still describe the part: a photo and the model number are enough, no 3D file needed.
   </div>
-  <p><a class="btn-primary" href="/#intake?tab=buyer">Tell us what you need</a></p>
+  <p><a class="btn-primary" href="/#intake-buyer">Tell us what you need</a></p>
   <p><a href="/parts/">See all parts</a></p>`;
   }
   return `<!doctype html>
@@ -90,14 +90,14 @@ ${extra.clarify.options.map((o) => `      <li><a href="/parts/search?q=${qParam}
   </a>
   <nav class="nav-links" aria-label="Primary">
     <a href="/parts/">Parts</a>
-    <a href="/#intake?tab=buyer">Request a part</a>
+    <a href="/#intake-buyer">Request a part</a>
     <a href="/terms">Pilot Terms</a>
     <a href="/privacy">Privacy Notice</a>
     <a href="/agents">Agents</a>
   </nav>
   <div class="header-actions">
     <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">&#9728;</span><span class="theme-label">Light</span></button>
-    <a class="nav-cta" href="/#intake?tab=buyer">Request a part</a>
+    <a class="nav-cta" href="/#intake-buyer">Request a part</a>
   </div>
 </header>
 
@@ -132,7 +132,7 @@ ${extra.clarify.options.map((o) => `      <li><a href="/parts/search?q=${qParam}
     <a href="/privacy">Privacy Notice</a>
     <a href="/llms.txt">llms.txt</a>
     <a href="/openapi.json">openapi.json</a>
-    <a href="mailto:hello@emitrun.com">hello@emitrun.com</a>
+    <!--email_off--><a href="mailto:hello@emitrun.com">hello@emitrun.com</a><!--/email_off-->
   </div>
 </footer>
 

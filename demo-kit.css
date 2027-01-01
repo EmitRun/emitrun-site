@@ -18,6 +18,9 @@
 .demo-count{font-size:.9rem;opacity:.8}
 .demo-time{margin:0;font-weight:700}
 .demo-note{margin:0;font-size:.85rem;color:var(--muted,inherit)}
+.demo-example-label{margin:0;display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--line,rgba(128,128,128,.35));font-size:.78rem;font-weight:700;letter-spacing:.02em;color:var(--muted,#8b93a7);opacity:.85}
+.demo-example-price{opacity:.72;color:var(--muted,inherit)}
+.demo-card{opacity:.96}
 .demo-maker-links{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0}
 .demo-maker-links a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:#F6821F}
 .demo-sheet{position:absolute;left:10px;right:10px;bottom:10px;padding:14px 44px 14px 16px;border-radius:14px;border:1px solid var(--line,rgba(128,128,128,.35));background:var(--card,#0F121D);color:var(--ink,inherit);box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:left}

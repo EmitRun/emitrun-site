@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>EmitRun — Local Manufacturing, Dispatched by Your AI Agent</title>
-<meta name="description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Invite-only pilot, opening city by city. Nearby makers are alerted automatically." />
+<meta name="description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Pilot: invite-only, opening to makers and buyers worldwide in waves. Nearby makers are alerted automatically." />
 <meta name="color-scheme" content="dark light" />
 <meta name="theme-color" content="#06060E" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261230-20" />
@@ -18,7 +18,7 @@
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="EmitRun for AI agents" />
 <link rel="service-desc" type="application/openapi+json" href="/openapi.json" />
 <meta property="og:title" content="EmitRun — Local Manufacturing, Dispatched by Your AI Agent" />
-<meta property="og:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Invite-only pilot, opening city by city. Nearby makers are alerted automatically." />
+<meta property="og:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Pilot: invite-only, opening to makers and buyers worldwide in waves. Nearby makers are alerted automatically." />
 <meta property="og:url" content="https://emitrun.com/" />
 <meta property="og:type" content="website" />
 <meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
@@ -26,7 +26,7 @@
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="EmitRun — Local Manufacturing, Dispatched by Your AI Agent" />
-<meta name="twitter:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Invite-only pilot, opening city by city. Nearby makers are alerted automatically." />
+<meta name="twitter:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Pilot: invite-only, opening to makers and buyers worldwide in waves. Nearby makers are alerted automatically." />
 <meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
 <link rel="stylesheet" href="/styles.css?v=20261231-steps" />
 <script src="/theme.js?v=20261230-23"></script>
@@ -39,7 +39,7 @@
       "@id": "https://emitrun.com/#organization",
       "name": "EmitRun",
       "url": "https://emitrun.com/",
-      "description": "EmitRun is a global, invite-only network for local, on-demand manufacturing, opening city by city. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
+      "description": "EmitRun is a global, invite-only network for local, on-demand manufacturing. Pilot: invite-only, opening to makers and buyers worldwide in waves. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
       "logo": {
         "@type": "ImageObject",
         "url": "https://emitrun.com/apple-touch-icon.png",
@@ -56,7 +56,7 @@
       "@id": "https://emitrun.com/#website",
       "name": "EmitRun",
       "url": "https://emitrun.com/",
-      "description": "EmitRun is a global, invite-only network for local, on-demand manufacturing, opening city by city. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
+      "description": "EmitRun is a global, invite-only network for local, on-demand manufacturing. Pilot: invite-only, opening to makers and buyers worldwide in waves. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
       "inLanguage": "en",
       "publisher": {
         "@id": "https://emitrun.com/#organization"
@@ -80,7 +80,7 @@
   </style></noscript>
 <link rel="stylesheet" href="/site-announcement.css?v=2" />
 <link rel="stylesheet" href="/job-status.css?v=3" />
-<link rel="stylesheet" href="/demo-kit.css?v=3" />
+<link rel="stylesheet" href="/demo-kit.css?v=4" />
 <link rel="stylesheet" href="/hero-switch.css?v=20261231-3dpreview" />
 </head>
 <body>
@@ -94,9 +94,7 @@
   </a>
   <nav class="nav-links" aria-label="Primary">
     <a href="#bits-to-atoms">How it works</a>
-    <a href="#quote">Quote</a>
-    <a href="/#intake?tab=maker">Makers</a>
-    <a href="#intake" data-intake-tab="buyer">Early access</a>
+    <a href="#intake-maker" data-intake-tab="maker">Join as a maker</a>
     <a href="/agents">Agents</a>
   </nav>
   <div class="header-actions">
@@ -114,7 +112,7 @@
       <button type="button" class="hero-side-tab" role="tab" id="sideMaker" aria-controls="makerSnap" aria-selected="false" tabindex="-1">Have a printer</button>
     </div>
     <div class="hero-panel" id="heroPartPanel" role="tabpanel" aria-labelledby="sidePart">
-    <p class="hero-kicker">Invite-only · opening city by city</p>
+    <p class="hero-kicker">Pilot: invite-only, opening to makers and buyers worldwide in waves.</p>
     <h1 id="heroTitle">Broken? Snap it. <br class="hero-mobile-break">Get the part <br class="hero-mobile-break">made nearby.</h1>
     <div class="hero-snap">
       <p class="hero-snap-prompt" id="heroSnapPrompt" hidden>Take a photo of the broken part or upload one from your phone.</p>
@@ -145,7 +143,7 @@
     </div>
 
     <div id="voiceDescribe" data-voice hidden></div>
-    <noscript><p class="hero-describe"><a href="#intake" data-intake-tab="buyer">No JavaScript? Use the request form instead</a></p></noscript>
+    <noscript><p class="hero-describe"><a href="#intake-buyer" data-intake-tab="buyer">No JavaScript? Use the request form instead</a></p></noscript>
     <p class="photo-match-status" id="photoMatchStatus" role="status" aria-live="polite"></p>
     <div class="photo-match-results" id="photoMatchResults" aria-live="polite"></div>
     <p class="pay-note">You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. During this invite-only pilot nothing is charged yet.</p>
@@ -162,7 +160,7 @@
     <p class="hero-photo-notice">AI checks your printer photo. It is not saved. Location data is removed. <a href="/privacy">Privacy</a></p>
     <p class="hero-alt-links">
       <a class="hero-text-link" id="makerPickList" href="/printers">Pick it from a list instead</a>
-      <a class="hero-text-link" href="#intake" data-intake-tab="maker">Join as a maker</a>
+      <a class="hero-text-link" href="#intake-maker" data-intake-tab="maker">Join as a maker</a>
     </p>
     <p class="pay-note maker-pay-note">The buyer sees the full price upfront. EmitRun takes a platform fee and the rest goes to you. During this invite-only pilot nothing is charged yet.</p>
     <div id="makerSnapTurnstile"></div>
@@ -180,7 +178,7 @@
           <li data-vstep="3">Printing 75%</li>
           <li data-vstep="4">Ready for pickup</li>
         </ol>
-        <p class="hero-visual-caption" id="heroVisualCaption">Photo of the broken part</p>
+        <p class="hero-visual-caption" id="heroVisualCaption">Broken part</p>
         <p class="hero-visual-credit">Screw organizer drawer by Ivan Marchand · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></p>
       </div>
       <div class="hero-visual-result" id="heroVisualResult" hidden></div>
@@ -201,7 +199,7 @@
       <input type="email" id="photoMatchEmail" class="photo-match-email" maxlength="254" placeholder="Email me the matches (optional)" aria-label="Email me the matches (optional)" autocomplete="email" />
       <div id="photoMatchTurnstile"></div>
     </div>
-    <p class="hero-lead">Broken knob, clip, bracket, gear, or housing. Pickup or delivery. Opening city by city wherever makers join.</p>
+    <p class="hero-lead">Broken knob, clip, bracket, gear, or housing. Pickup or Delivery. Pilot: invite-only, opening to makers and buyers worldwide in waves.</p>
   </div>
 
   <section class="section" id="bits-to-atoms">
@@ -214,11 +212,9 @@
         <span class="how-icon" aria-hidden="true">📷</span>
         <div class="how-text"><h3>Snap it</h3><p>Photo, voice, text or 3D file.</p></div>
       </li>
-      <li class="how-step how-step-link">
-        <a class="how-link" href="#quote" aria-label="Fix the mesh: optional auto-repair for holes. Go to the 3D file panel.">
+      <li class="how-step">
         <span class="how-icon" aria-hidden="true">🧩</span>
         <div class="how-text"><h3>Fix the mesh</h3><p>Optional auto-repair for holes.</p></div>
-        </a>
       </li>
       <li class="how-step">
         <span class="how-icon" aria-hidden="true">💲</span>
@@ -234,15 +230,17 @@
       </li>
     </ol>
     <div class="section-cta dual-cta">
-      <a class="btn-primary" href="#quote">Get an instant quote</a>
-      <a class="btn-ghost" href="#intake" data-intake-tab="maker">Join as a maker</a>
+      <a class="btn-primary" href="#quote">Get a quote</a>
+      <a class="btn-ghost" href="#intake-maker" data-intake-tab="maker">Join as a maker</a>
     </div>
   </section>
 
   <section class="section intake" id="intake">
     <span id="join" class="anchor-alias" aria-hidden="true"></span>
+    <span id="intake-maker" class="anchor-alias" aria-hidden="true"></span>
+    <span id="intake-buyer" class="anchor-alias" aria-hidden="true"></span>
     <div class="section-head">
-      <p class="eyebrow">Invite-only · opening city by city</p>
+      <p class="eyebrow">Pilot: invite-only, opening to makers and buyers worldwide in waves.</p>
       <h2>Join the first EmitRun runs</h2>
       <p class="intake-lead">Join as a maker or request a part. Nearby makers are alerted automatically, and the EmitRun team confirms the match. During the pilot nothing is charged yet.</p>
     </div>
@@ -290,10 +288,10 @@
         </div>
 
         <fieldset class="field field-full">
-          <legend>Local pickup <span class="req" aria-hidden="true">*</span></legend>
+          <legend>Pickup <span class="req" aria-hidden="true">*</span></legend>
           <div class="pill-checks" id="makerPickup">
-            <label class="pill-check"><input type="radio" name="local_pickup" value="yes" /><span>I offer local pickup</span></label>
-            <label class="pill-check"><input type="radio" name="local_pickup" value="no" /><span>No local pickup</span></label>
+            <label class="pill-check"><input type="radio" name="local_pickup" value="yes" /><span>I offer pickup</span></label>
+            <label class="pill-check"><input type="radio" name="local_pickup" value="no" /><span>No pickup</span></label>
           </div>
           <p class="field-err" id="errMakerPickup" hidden></p>
         </fieldset>
@@ -483,10 +481,10 @@
         <fieldset class="field">
           <legend>Handover preference <span class="req" aria-hidden="true">*</span></legend>
           <div class="pill-checks" id="buyerFulfillment">
-            <label class="pill-check"><input type="radio" name="fulfillment" value="Local pickup" /><span>Local pickup</span></label>
-            <label class="pill-check"><input type="radio" name="fulfillment" value="Local shipping" /><span>Local shipping</span></label>
+            <label class="pill-check"><input type="radio" name="fulfillment" value="Local pickup" /><span>Pickup</span></label>
+            <label class="pill-check"><input type="radio" name="fulfillment" value="Local shipping" /><span>Delivery</span></label>
           </div>
-          <p class="field-help">Local shipping means nearby delivery in your city or postal area.</p>
+          <p class="field-help">Delivery means nearby handover in your city or postal area.</p>
           <p class="field-err" id="errBuyerFulfillment" hidden></p>
         </fieldset>
 
@@ -554,7 +552,7 @@
           <p class="field-err" id="errBuyerTerms" hidden></p>
         </div>
 
-        <p class="trust-line field-full">Material and fit noted per part. Free reprint if it doesn't fit. Not for safety-critical parts (brakes, gas, electrical safety, medical, etc.). Invite-only pilot, opening city by city. During the pilot nothing is charged yet.</p>
+        <p class="trust-line field-full">Material and fit noted per part. Free reprint if it doesn't fit. Not for safety-critical parts (brakes, gas, electrical safety, medical, etc.). Pilot: invite-only, opening to makers and buyers worldwide in waves. During the pilot nothing is charged yet.</p>
 
         <div class="hp" hidden aria-hidden="true">
           <label for="buyerWebsite">Website</label>
@@ -573,9 +571,9 @@
         </div>
         <h3 id="confirmTitle">You are on the early-access list</h3>
         <p id="confirmText">Thanks. We will reply to the contact you shared.</p>
-        <p id="confirmCityNote">We'll let you know when makers in your city are live.</p>
-        <p class="confirm-ref">Reference ID: <strong id="confirmId">ER-&hellip;</strong></p>
-        <p class="confirm-invite" id="confirmInvite">Know someone with a 3D printer? Share <a href="/#intake?tab=maker">emitrun.com/#intake?tab=maker</a></p>
+        <p id="confirmCityNote">We'll let you know when makers near you can take jobs.</p>
+        <p class="confirm-ref">Reference ID: <strong id="confirmId"></strong></p>
+        <p class="confirm-invite" id="confirmInvite">Know someone with a 3D printer? Share <a href="/#intake-maker">emitrun.com/#intake-maker</a></p>
         <div class="confirm-actions">
           <button type="button" class="btn-ghost" id="confirmShare">Share invite</button>
           <button type="button" class="btn-ghost" id="confirmReset">Send another</button>
@@ -588,7 +586,7 @@
     <div class="section-head">
       <p class="eyebrow">Instant estimate · private in your browser</p>
       <h2>Drop a 3D file for a local price</h2>
-      <p class="intake-lead">No 3D file yet? <a href="#intake" data-intake-tab="buyer">Request a part with a photo</a>.</p>
+      <p class="intake-lead">No 3D file yet? <a href="#intake-buyer" data-intake-tab="buyer">Request a part with a photo</a>.</p>
     </div>
 
     <div class="quote-grid">
@@ -716,6 +714,7 @@
         <button type="button" class="btn-primary demo-next" id="demoNext">Next →</button>
       </div>
       <p class="demo-time" id="demoTime"></p>
+      <p class="demo-example-label">Example, not live</p>
       <p class="demo-note">Demo only. The shapes are simple stand-ins labelled with the real Philips part names; the catalog links go to the real parts. Philips Fixables files are published by Philips; EmitRun does not host them.</p>
       <p class="demo-maker-links">
         <a href="#makerSnap">Got a 3D printer? Snap it →</a>
@@ -738,7 +737,7 @@
         <a class="btn-ghost" href="/agent-setup/prompt.md" target="_blank" rel="noopener">prompt.md</a>
         <a class="btn-ghost" href="/llms.txt" target="_blank" rel="noopener">llms.txt</a>
       </div>
-      <p class="agent-note">Early access — estimates are non-binding. During the invite-only pilot nothing is charged yet. A human submits <a href="#intake?tab=buyer" data-intake-tab="buyer">/#intake?tab=buyer</a> after adding city or postal area and choosing local pickup or local shipping.</p>
+      <p class="agent-note">Early access — estimates are non-binding. During the invite-only pilot nothing is charged yet. A human submits <a href="#intake-buyer" data-intake-tab="buyer">/#intake-buyer</a> after adding city or postal area and choosing Pickup or Delivery.</p>
     </div>
   </section>
 </main>
@@ -746,8 +745,8 @@
 <footer class="footer">
   <div>
     <strong>EmitRun</strong>
-    <p>Global marketplace for nearby home 3D printers and print farms. Opening city by city wherever makers join.</p>
-    <p class="footer-notice"><strong>Invite-only pilot:</strong> EmitRun is opening city by city. Quotes are non-binding estimates, and a request is not a confirmed order. Nearby makers are alerted automatically, and the team confirms the match. You see the full price upfront. During the pilot nothing is charged yet. Hours appear only after a local maker confirms availability. See the <a href="/terms">Early-Access Pilot Terms</a> and <a href="/privacy">Privacy Notice</a>.</p>
+    <p>Pilot: invite-only, opening to makers and buyers worldwide in waves.</p>
+    <p class="footer-notice"><strong>Pilot: invite-only, opening to makers and buyers worldwide in waves.</strong> Quotes are non-binding estimates, and a request is not a confirmed order. Nearby makers are alerted automatically, and the team confirms the match. You see the full price upfront. During the pilot nothing is charged yet. Hours appear only after a local maker confirms availability. See the <a href="/terms">Early-Access Pilot Terms</a> and <a href="/privacy">Privacy Notice</a>.</p>
   </div>
   <div class="footer-links">
     <a href="#stage">Print demo</a>
@@ -761,10 +760,10 @@
     <a href="https://github.com/EmitRun/protocol" target="_blank" rel="noopener">GitHub (EmitRun/protocol)</a>
     <a href="/terms">Pilot Terms</a>
     <a href="/privacy">Privacy Notice</a>
-    <a href="#intake" data-intake-tab="maker">Register a machine</a>
-    <a href="#intake" data-intake-tab="buyer">Request a pilot quote</a>
+    <a href="#intake-maker" data-intake-tab="maker">Register a machine</a>
+    <a href="#intake-buyer" data-intake-tab="buyer">Request a pilot quote</a>
     <a href="https://x.com/EmitRun" target="_blank" rel="noopener">X (@EmitRun)</a>
-    <a href="mailto:hello@emitrun.com">hello@emitrun.com</a>
+    <!--email_off--><a href="mailto:hello@emitrun.com">hello@emitrun.com</a><!--/email_off-->
   </div>
 </footer>
 
@@ -773,8 +772,8 @@
 <script src="/intake-file-check.js?v=20261231-unified" defer></script>
 <script src="/mesh-repair.js?v=20261230-20" defer></script>
 <script src="/viewer3d.js?v=20261231-3dpreview" defer></script>
-<script src="/demo-kit.js?v=4" defer></script>
-<script src="/app.js?v=20261231-buyer3" defer></script>
+<script src="/demo-kit.js?v=5" defer></script>
+<script src="/app.js?v=20270101-copy" defer></script>
 <script src="/estimate.js?v=2" defer></script>
 <script src="/job-status.js?v=3" defer></script>
 <script src="/part-shapes.js?v=20261231-3dpreview" defer></script>
@@ -784,6 +783,6 @@
 <script src="/printer-volume.js?v=20261231-volume1" defer></script>
 <script src="/printer-snap.js?v=20261231-3dpreview" defer></script>
 <script src="/android-photo.js?v=20261231-android" defer></script>
-<script src="/hero-switch.js?v=20261231-3dpreview" defer></script>
+<script src="/hero-switch.js?v=20270101-copy" defer></script>
 </body>
 </html>

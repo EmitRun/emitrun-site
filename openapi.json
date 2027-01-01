@@ -26,7 +26,7 @@
           "201": { "description": "Saved. Returns a reference id and the pilot terms.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/AgentRequestResult" } } } },
           "400": { "description": "Invalid input" },
           "429": { "description": "Daily limit reached" },
-          "503": { "description": "Agent requests unavailable; use the form at https://emitrun.com/#intake?tab=buyer" }
+          "503": { "description": "Agent requests unavailable; use the form at https://emitrun.com/#intake-buyer" }
         }
       }
     },

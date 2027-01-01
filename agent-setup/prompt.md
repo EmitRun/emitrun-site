@@ -2,7 +2,7 @@
 
 > Machine-readable instructions for AI agents (Claude, Gemini, Grok, Cursor, OpenClaw, MCP clients).
 > Canonical URLs: https://emitrun.com/agent-setup/prompt.md and https://emitrun.com/llms.txt
-> Status: invite-only pilot, opening city by city. During the pilot nothing is charged yet.
+> Status: Pilot: invite-only, opening to makers and buyers worldwide in waves. During the pilot nothing is charged yet.
 
 ## 1. What EmitRun is
 
@@ -39,9 +39,9 @@ A practical handoff path for agents that design hardware. Everything below is lo
 1. **Generate the CAD.** Design the part in code (for example `build123d` Python or OpenSCAD) or start from an existing STEP / STL file. Export an STL for mesh checks; keep the STEP if CNC machining is likely.
 2. **Run a local DFM check.** Open https://emitrun.com/#quote and drop the STL. The in-browser **DFM & Machine Fit Check** reads the real mesh and reports the bounding box in mm, triangle count, estimated solid volume in cm³, steep-overhang share, open / non-manifold edges, thin or tall-shape warnings, and bed-fit for Bambu X1C / P1S (256³ mm), Voron 2.4 / Trident (350³ mm), Prusa XL (360³ mm) and a 3-axis desktop CNC (300×200×80 mm). These are automated hints, not a print guarantee.
 3. **Save the EmitRun Day-1 Job Card.** Click **Download Day-1 Job Card (.md)**. It is generated in the browser (no upload) and lists the part, geometry, DFM hints, compatible machines, and the pilot checklist: manual start only after a bed-clear photo, then 3-angle verification photos before handoff.
-4. **Hand off to a human.** Point the user to https://emitrun.com/#intake?tab=buyer. Only the human submits the pilot quote request, after adding city or postal area, choosing local pickup or local shipping, and accepting the pilot terms. A homepage photo sent with a request is stored privately and deleted after 30 days. Nearby makers are alerted automatically, and the EmitRun team confirms the match.
+4. **Hand off to a human.** Point the user to https://emitrun.com/#intake-buyer. Only the human submits the pilot quote request, after adding city or postal area, choosing Pickup or Delivery, and accepting the pilot terms. A homepage photo sent with a request is stored privately and deleted after 30 days. Nearby makers are alerted automatically, and the EmitRun team confirms the match.
 
-**Honest status:** EmitRun is an invite-only, early-access **unpaid pilot**, opening city by city wherever makers join. Nearby makers are alerted automatically when a request is sent, and the team confirms the match during the pilot. Do not claim that a paid order happened. During the invite-only pilot nothing is charged yet. Show the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. Do not promise “printed in X hours” until a local maker confirms availability. At launch, buyers are planned to pay with card (via Stripe), Apple Pay, Google Pay, or PayPal.
+**Honest status:** Pilot: invite-only, opening to makers and buyers worldwide in waves. Nearby makers are alerted automatically when a request is sent, and the team confirms the match during the pilot. Do not claim that a paid order happened. During the invite-only pilot nothing is charged yet. Show the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. Do not promise “printed in X hours” until a local maker confirms availability. At launch, buyers are planned to pay with card (via Stripe), Apple Pay, Google Pay, or PayPal.
 
 ### Why local and photo-verified (pilot design)
 Overseas fabrication often means a 7–10 day shipping wait, few or no mid-run photos, and problems discovered only on arrival. EmitRun's pilot is **designed for** splitting multi-part jobs across nearby enclosed printers and idle local CNC shops (one public shop-floor study measured about 27% actual CNC metal-cutting time versus 65% perceived), with manual starts after a bed-clear photo and 3-angle verification photos before handoff. These are pilot design targets, not a live service.

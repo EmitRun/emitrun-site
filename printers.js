@@ -33,7 +33,7 @@
       document.getElementById("printer-selection-text").textContent = ids.length + " selected";
       var p = new URLSearchParams();
       ids.forEach(function (id) { p.append("printer", id); });
-      document.getElementById("printer-selection-go").href = "/?" + p.toString() + "#intake?tab=maker";
+      document.getElementById("printer-selection-go").href = "/?" + p.toString() + "#intake-maker";
     });
   });
   filter();

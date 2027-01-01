@@ -42,7 +42,7 @@ const TOOLS = [
   {
     name: "request_part",
     title: "Request a part from EmitRun",
-    description: "Creates a text-only request for a replacement part. Nearby makers are alerted automatically, and a reference number is returned. Only use it after the user approves. If an email address is provided, EmitRun sends a confirmation email. This is a global, invite-only pilot opening city by city; the EmitRun team confirms the match. A request is not a confirmed order. The buyer sees the full price upfront. During the pilot nothing is charged yet.",
+    description: "Creates a text-only request for a replacement part. Nearby makers are alerted automatically, and a reference number is returned. Only use it after the user approves. If an email address is provided, EmitRun sends a confirmation email. Pilot: invite-only, opening to makers and buyers worldwide in waves; the EmitRun team confirms the match. A request is not a confirmed order. The buyer sees the full price upfront. During the pilot nothing is charged yet.",
     inputSchema: {
       type: "object",
       properties: {
