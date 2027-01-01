@@ -66,7 +66,7 @@ async function notify(env, { id, role, createdAt, payload, area, contact }) {
   ];
   const fields = role === "maker"
     ? [["categories", "Machine categories"], ["models", "Machines"], ["materials", "Materials"],
-       ["hourly_rate", "Hourly rate"], ["local_pickup", "Local pickup"], ["turnaround", "Turnaround"]]
+       ["hourly_rate", "Hourly rate"], ["local_pickup", "Pickup"], ["turnaround", "Turnaround"]]
     : [["project", "Part"], ["part_number", "Part number"], ["model_number", "Model number"],
        ["quantity", "Quantity"], ["model_url", "Model link"], ["model_license", "Model license"],
        ["design_license", "Design licence"], ["needs_designer_permission", "Needs designer permission"],

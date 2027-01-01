@@ -34,7 +34,7 @@ for (const p of brandPages) {
   assert.equal(JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1])["@type"], "FAQPage");
   if (p.brand) assert.ok(html.includes(`not affiliated with ${p.brand}; brand names only describe compatibility`), p.slug + " affiliation");
   if (p.licence === "home-print-only") {
-    assert.ok(!html.includes('href="/#intake?tab=buyer"'), p.slug + " no request CTA");
+    assert.ok(!html.includes('href="/#intake-buyer"'), p.slug + " no request CTA");
     assert.ok(html.includes(p.official_url) && html.includes("Print it yourself"), p.slug + " print yourself");
     continue;
   }
@@ -44,7 +44,7 @@ for (const p of brandPages) {
     assert.ok(listed && listed.models.some((m) => m.url === link[0]), p.slug + " no invented model URLs");
   }
   assert.ok(html.includes("25 MB per file") && /invite-only, unpaid/.test(html), p.slug + " honest wording");
-  assert.ok(html.includes('href="/#intake?tab=buyer"'));
+  assert.ok(html.includes('href="/#intake-buyer"'));
 }
 const index = read("parts/index.html");
 assert.ok(index.includes('<form class="field parts-search" action="/parts/search" method="get" role="search"'));
@@ -80,7 +80,7 @@ assert.equal(rows(db).length, 0, "matches are not logged");
 res = await searchPage({ request: new Request("https://emitrun.com/parts/search?q=zzzz"), env: { DB: db } });
 html = await res.text();
 assert.equal(res.status, 200);
-assert.ok(html.includes(NO_MATCH_TEXT) && html.includes('href="/#intake?tab=buyer"'));
+assert.ok(html.includes(NO_MATCH_TEXT) && html.includes('href="/#intake-buyer"'));
 assert.ok(!html.includes("<script>alert"), "escaped");
 assert.deepEqual(rows(db).map((r) => [r.query, r.source, r.count]), [["zzzz", "web", 1]]);
 await searchPage({ request: new Request("https://emitrun.com/parts/search?q=ZZZZ"), env: { DB: db } });

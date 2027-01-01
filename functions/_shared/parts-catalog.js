@@ -1,7 +1,7 @@
 // EmitRun parts catalog: the single source for /parts/ pages and GET /api/agent/parts.
 // data/parts.json is generated from this file (see tests/ai-answer.test.mjs).
 export const PILOT_NOTE =
-  "EmitRun is a global, invite-only, unpaid early-access pilot, opening city by city. Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match. A request is not a confirmed order. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the independent maker. During the pilot nothing is charged yet.";
+  "Pilot: invite-only, opening to makers and buyers worldwide in waves. EmitRun is an invite-only, unpaid early-access pilot. Nearby makers are alerted automatically when a request is sent, and the EmitRun team confirms the match. A request is not a confirmed order. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the independent maker. During the pilot nothing is charged yet.";
 
 import { EXTRA_PARTS } from "./parts-catalog-extra.js";
 import { OFFICIAL_PARTS } from "./parts-catalog-official.js";
@@ -2328,7 +2328,7 @@ export function publicPart(part) {
     model_search_url: modelSearchUrl(part),
     models: part.models || [],
     ...(part.official ? { official: true, official_label: part.official_label, official_url: part.official_url, license_note: part.license_note } : {}),
-    request_url: "https://emitrun.com/#intake?tab=buyer",
+    request_url: "https://emitrun.com/#intake-buyer",
     ...(part.licence === "home-print-only" ? {
       ...printYourself(part),
       what_to_send: printYourself(part).message,

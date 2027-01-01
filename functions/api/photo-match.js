@@ -88,7 +88,7 @@ export function matchKeywords(keywords, limit = 3) {
 }
 
 export function requestUrl(keywords) {
-  return "https://emitrun.com/?part=" + encodeURIComponent(keywords.slice(0, 150)) + "#intake?tab=buyer";
+  return "https://emitrun.com/?part=" + encodeURIComponent(keywords.slice(0, 150)) + "#intake-buyer";
 }
 
 function toBase64(bytes) {

@@ -2,7 +2,7 @@
 
 Source for [https://emitrun.com](https://emitrun.com). EmitRun connects people who need a broken or missing part with local makers who have 3D printers.
 
-EmitRun is a global, invite-only pilot, opening city by city. Nearby makers are alerted automatically when a request is sent, and the team confirms the match. A request is not a confirmed order. The buyer sees the full price upfront. During the pilot nothing is charged yet. The site opens in dark mode and has a light mode switch.
+Pilot: invite-only, opening to makers and buyers worldwide in waves. Nearby makers are alerted automatically when a request is sent, and the team confirms the match. A request is not a confirmed order. The buyer sees the full price upfront. During the pilot nothing is charged yet. The site opens in dark mode and has a light mode switch.
 
 ## What is live
 
@@ -20,7 +20,7 @@ EmitRun is a global, invite-only pilot, opening city by city. Nearby makers are 
 
 1. The buyer picks a match, requests a part that was not matched, or uses the request form to send a 3D file, a link, a photo or a part number.
 2. EmitRun shows a **non-binding price estimate in US dollars**. See [docs/PRICE-ESTIMATE.md](docs/PRICE-ESTIMATE.md).
-3. The buyer gives a city or postal area, chooses pickup or delivery, and adds contact details.
+3. The buyer gives a city or postal area, chooses Pickup or Delivery, and adds contact details.
 4. Nearby makers are alerted. If the homepage search starts a draft before the form is finished, the draft is cancelled automatically after 10 minutes unless the buyer submits it.
 
 ### For makers
@@ -42,7 +42,7 @@ The homepage also has a 3D workbench that inspects and repairs mesh files entire
 
 The public EmitRun MCP server is **https://emitrun.com/mcp**. It uses Streamable HTTP and needs no API key or sign-in.
 
-Find replacement parts for broken household items, get a USD price estimate, and send a request to nearby makers. Invite-only pilot, opening city by city; no API key needed. Nearby makers are alerted automatically and the team confirms the match. During the pilot nothing is charged yet.
+Find replacement parts for broken household items, get a USD price estimate, and send a request to nearby makers. Pilot: invite-only, opening to makers and buyers worldwide in waves; no API key needed. Nearby makers are alerted automatically and the team confirms the match. During the pilot nothing is charged yet.
 
 Add it to an MCP client. Clients differ slightly; if one asks for a transport, choose Streamable HTTP.
 
@@ -81,7 +81,7 @@ claude mcp add --transport http emitrun https://emitrun.com/mcp
 - Always ask the user before sending or cancelling a request.
 - Send a city or postal area only, never a street address.
 - The MCP server takes text only. To describe a photo, the agent can write what it sees.
-- This is a global, invite-only pilot, opening city by city. Nearby makers are alerted automatically and the team confirms the match. Prices are illustrative. The buyer sees the full price upfront. During the pilot nothing is charged yet.
+- Pilot: invite-only, opening to makers and buyers worldwide in waves. Nearby makers are alerted automatically and the team confirms the match. Prices are illustrative. The buyer sees the full price upfront. During the pilot nothing is charged yet.
 - Some models are for home printing only and cannot be requested from a maker.
 
 See [connection guide](https://emitrun.com/connect), [llms.txt](https://emitrun.com/llms.txt), the [EmitRun protocol](https://github.com/EmitRun/protocol) (MIT) and the [Privacy Notice](https://emitrun.com/privacy). Contact: hello@emitrun.com.

@@ -73,7 +73,7 @@
       var link = document.createElement("p");
       var cta = document.createElement("a");
       cta.className = "btn-primary";
-      cta.href = "/#intake?tab=buyer";
+      cta.href = "/#intake-buyer";
       cta.textContent = "Tell us what you need";
       link.appendChild(cta);
       out.appendChild(box);

@@ -22,6 +22,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": true,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Not recorded",
       "url": "https://emitrun.com/printers#bambu-a1-mini"
@@ -45,6 +47,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": true,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Not recorded",
       "url": "https://emitrun.com/printers#bambu-a1"
@@ -70,6 +74,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": true,
+      "form_factor": "enclosed_corexy",
+      "ams_top": true,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#bambu-p1s"
@@ -95,6 +101,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": false,
+      "form_factor": "enclosed_corexy",
+      "ams_top": true,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#bambu-p2s"
@@ -120,6 +128,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": true,
+      "form_factor": "enclosed_corexy",
+      "ams_top": true,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#bambu-x1c"
@@ -145,6 +155,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": true,
+      "form_factor": "enclosed_corexy",
+      "ams_top": true,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#bambu-h2d"
@@ -168,6 +180,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": true,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Not recorded",
       "url": "https://emitrun.com/printers#prusa-mk4s"
@@ -193,6 +207,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": true,
+      "form_factor": "enclosed_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#prusa-core-one"
@@ -216,6 +232,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": true,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Not recorded",
       "url": "https://emitrun.com/printers#prusa-mini"
@@ -239,6 +257,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": true,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#creality-ender3"
@@ -262,6 +282,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": true,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Not recorded",
       "url": "https://emitrun.com/printers#creality-ender3-v3"
@@ -287,6 +309,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": true,
+      "form_factor": "enclosed_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#creality-k1"
@@ -312,6 +336,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": true,
+      "form_factor": "enclosed_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Not recorded",
       "url": "https://emitrun.com/printers#creality-k2-plus"
@@ -335,6 +361,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": true,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Not recorded",
       "url": "https://emitrun.com/printers#elegoo-neptune-4-pro"
@@ -360,6 +388,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": true,
+      "form_factor": "enclosed_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#elegoo-centauri-carbon"
@@ -381,6 +411,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": true,
+      "form_factor": "resin_msla",
+      "ams_top": false,
       "process": "Resin",
       "enclosure": "Not recorded",
       "url": "https://emitrun.com/printers#elegoo-mars-5-ultra"
@@ -404,6 +436,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": true,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Not recorded",
       "url": "https://emitrun.com/printers#anycubic-kobra-3"
@@ -425,6 +459,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "resin_msla",
+      "ams_top": false,
       "process": "Resin",
       "enclosure": "Not recorded",
       "url": "https://emitrun.com/printers#anycubic-photon-mono-4"
@@ -442,6 +478,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": true,
+      "form_factor": "resin_msla",
+      "ams_top": false,
       "process": "Resin",
       "enclosure": "Not recorded",
       "url": "https://emitrun.com/printers#resin-other"
@@ -465,6 +503,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "open_corexy",
+      "ams_top": true,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#bambu-p1p"
@@ -490,6 +530,8 @@
       "enclosed": true,
       "multicolor": "AMS",
       "verified": false,
+      "form_factor": "enclosed_corexy",
+      "ams_top": true,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#bambu-x1e"
@@ -515,6 +557,8 @@
       "enclosed": true,
       "multicolor": "AMS",
       "verified": false,
+      "form_factor": "enclosed_corexy",
+      "ams_top": true,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#bambu-h2s"
@@ -540,6 +584,8 @@
       "enclosed": true,
       "multicolor": "AMS",
       "verified": false,
+      "form_factor": "enclosed_corexy",
+      "ams_top": true,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#bambu-x1"
@@ -563,6 +609,8 @@
       "enclosed": false,
       "multicolor": "MMU",
       "verified": false,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#prusa-mk4"
@@ -586,6 +634,8 @@
       "enclosed": false,
       "multicolor": "MMU",
       "verified": false,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#prusa-mk3s"
@@ -611,6 +661,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "open_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#prusa-xl"
@@ -634,6 +686,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#creality-ender3-v3-se"
@@ -657,6 +711,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#creality-ender3-v3-ke"
@@ -680,6 +736,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#creality-ender3-s1"
@@ -703,6 +761,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#creality-ender3-v2"
@@ -728,6 +788,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": false,
+      "form_factor": "enclosed_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#creality-k1-max"
@@ -753,6 +815,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": false,
+      "form_factor": "enclosed_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#creality-k1c"
@@ -776,6 +840,8 @@
       "enclosed": false,
       "multicolor": "CFS",
       "verified": false,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#creality-hi"
@@ -799,6 +865,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "open_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#creality-ender5-s1"
@@ -822,6 +890,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#creality-cr10-se"
@@ -845,6 +915,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#elegoo-neptune-4"
@@ -868,6 +940,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#elegoo-neptune-4-max"
@@ -891,6 +965,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#elegoo-neptune-3-pro"
@@ -912,6 +988,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": false,
+      "form_factor": "resin_msla",
+      "ams_top": false,
       "process": "Resin",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#elegoo-saturn-4-ultra"
@@ -933,6 +1011,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": false,
+      "form_factor": "resin_msla",
+      "ams_top": false,
       "process": "Resin",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#elegoo-mars-4"
@@ -956,6 +1036,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#anycubic-kobra-2"
@@ -981,6 +1063,8 @@
       "enclosed": true,
       "multicolor": "ACE",
       "verified": false,
+      "form_factor": "enclosed_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#anycubic-kobra-s1"
@@ -1004,6 +1088,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#anycubic-kobra-3-max"
@@ -1025,6 +1111,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": false,
+      "form_factor": "resin_msla",
+      "ams_top": false,
       "process": "Resin",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#anycubic-photon-mono-m5s"
@@ -1046,6 +1134,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": false,
+      "form_factor": "resin_msla",
+      "ams_top": false,
       "process": "Resin",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#anycubic-photon-mono-2"
@@ -1069,6 +1159,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#sovol-sv06"
@@ -1092,6 +1184,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#sovol-sv06-plus"
@@ -1115,6 +1209,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "bedslinger",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#sovol-sv07"
@@ -1140,6 +1236,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "open_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#sovol-sv08"
@@ -1165,6 +1263,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": false,
+      "form_factor": "enclosed_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#qidi-q1-pro"
@@ -1190,6 +1290,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": false,
+      "form_factor": "enclosed_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#qidi-plus-4"
@@ -1215,6 +1317,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": false,
+      "form_factor": "enclosed_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#qidi-x-plus-3"
@@ -1240,6 +1344,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": false,
+      "form_factor": "enclosed_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#qidi-x-max-3"
@@ -1263,6 +1369,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "open_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#flashforge-adventurer-5m"
@@ -1288,6 +1396,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": false,
+      "form_factor": "enclosed_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#flashforge-adventurer-5m-pro"
@@ -1311,6 +1421,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": false,
+      "form_factor": "open_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#flashforge-ad5x"
@@ -1332,6 +1444,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": false,
+      "form_factor": "resin_msla",
+      "ams_top": false,
       "process": "Resin",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#formlabs-form-4"
@@ -1353,6 +1467,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": false,
+      "form_factor": "resin_msla",
+      "ams_top": false,
       "process": "Resin",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#formlabs-form-3"
@@ -1374,6 +1490,8 @@
       "enclosed": true,
       "multicolor": null,
       "verified": false,
+      "form_factor": "resin_msla",
+      "ams_top": false,
       "process": "Resin",
       "enclosure": "Enclosed",
       "url": "https://emitrun.com/printers#formlabs-form-4l"
@@ -1399,6 +1517,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "open_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#ultimaker-s5"
@@ -1422,6 +1542,8 @@
       "enclosed": false,
       "multicolor": null,
       "verified": false,
+      "form_factor": "open_corexy",
+      "ams_top": false,
       "process": "FDM",
       "enclosure": "Open frame",
       "url": "https://emitrun.com/printers#ultimaker-s3"

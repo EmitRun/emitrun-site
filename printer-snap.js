@@ -232,7 +232,7 @@
     var hasBuild = Array.isArray(printer.build) && printer.build.length === 3 && printer.build.every(function (v) { return Number(v) > 0; });
     canvas.tabIndex = 0;
     canvas.setAttribute("role", "img");
-    canvas.setAttribute("aria-label", hasBuild ? "3D build volume of " + printer.label + ": " + printer.build.join(" × ") + " mm. Drag or use the left and right arrow keys to rotate." : "Build volume not listed");
+    canvas.setAttribute("aria-label", hasBuild ? "3D model of " + printer.label + ", build volume " + printer.build.join(" × ") + " mm. Drag or use the left and right arrow keys to rotate." : "Build volume not listed");
     scene.appendChild(canvas);
     if (!hasBuild) scene.appendChild(el("p", "pv-empty", "Build volume depends on the printer."));
     if (preview) scene.appendChild(photo("pv-photo"));
@@ -407,7 +407,7 @@
         if (confirmButton) confirmButton.textContent = "Join as a maker";
       } else if (data.status === "not_printer") {
         var join = el("a", "btn-ghost", "Join as a maker");
-        join.href = "#intake?tab=maker";
+        join.href = "#intake-maker";
         join.addEventListener("click", function (e) { e.preventDefault(); openMaker(null); });
         card.querySelector(".printer-actions").appendChild(join);
       } else {

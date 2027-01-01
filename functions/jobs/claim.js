@@ -52,12 +52,12 @@ function termsHtml(pay) {
 function won(req, pay) {
   return "<p>You took this job. Thank you!</p>" + summary(req) +
     "<p><strong>Buyer area:</strong> " + e(req.region || "") + "<br><strong>Buyer contact:</strong> " + e(req.contact || "none provided") + "</p>" +
-    "<p>Please contact the buyer to arrange pickup or delivery.</p>" + termsHtml(pay);
+    "<p>Please contact the buyer to arrange Pickup or Delivery.</p>" + termsHtml(pay);
 }
 
 function reserved(req, pay) {
   return "<p>You reserved this job! Thank you.</p>" + summary(req) +
-    "<p>The buyer is still finishing their request. As soon as they submit, we will email you their contact so you can arrange pickup or delivery.</p>" +
+    "<p>The buyer is still finishing their request. As soon as they submit, we will email you their contact so you can arrange Pickup or Delivery.</p>" +
     "<p>If they do not finish within 10 minutes, the request is cancelled automatically.</p>" + termsHtml(pay);
 }
 
@@ -140,7 +140,7 @@ async function handle(context) {
   if (r.state === "reserved") return page("Job reserved", reserved(r.req, pay));
   if (r.state === "open") {
     return page("Take this job?", summary(r.req) +
-      "<p>The first maker to accept gets the job. After you accept (and the buyer finishes submitting), you receive the buyer's contact to arrange pickup or delivery.</p>" +
+      "<p>The first maker to accept gets the job. After you accept (and the buyer finishes submitting), you receive the buyer's contact to arrange Pickup or Delivery.</p>" +
       priceForm(r.req, t, null, ""));
   }
   const m = MESSAGES[r.state] || MESSAGES.missing;

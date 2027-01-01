@@ -43,7 +43,7 @@ const cards = printers.map((p) => {
     '<dt>Multi-colour</dt><dd>' + esc(p.multicolor || "Not recorded") + '</dd>' +
     '<dt>Enclosure</dt><dd>' + esc(p.enclosure) + '</dd></dl>' +
     '<p class="printer-verified ' + (p.verified ? "is-verified" : "") + '">' + (p.verified ? "Verified specs" : "Unverified specs") + '</p>' +
-    '<div class="printer-catalog-actions"><a class="btn-primary" href="/?printer=' + encodeURIComponent(p.id) + '#intake?tab=maker">Use this printer</a>' +
+    '<div class="printer-catalog-actions"><a class="btn-primary" href="/?printer=' + encodeURIComponent(p.id) + '#intake-maker">Use this printer</a>' +
     '<label class="printer-catalog-select"><input type="checkbox" value="' + esc(p.id) + '" data-select-printer />Select several</label></div></article>';
 }).join("\n");
 
@@ -65,10 +65,10 @@ const page = '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8" /
 '<div class="printer-filters" role="search"><div class="field"><label for="printer-q"><strong>Search printers</strong></label><input type="search" id="printer-q" placeholder="For example: Prusa, resin, PETG" autocomplete="off" /></div>' +
 '<div class="field"><label for="printer-process"><strong>Process</strong></label><select id="printer-process"><option value="">All printers</option><option value="fdm">FDM</option><option value="resin">Resin</option></select></div></div>\n' +
 '<p id="printer-count" role="status" aria-live="polite">' + printers.length + ' printers</p>\n' +
-'<div id="printer-selection" class="printer-selection" hidden><span id="printer-selection-text"></span> <a class="btn-primary" id="printer-selection-go" href="/#intake?tab=maker">Continue with selected printers</a></div>\n' +
+'<div id="printer-selection" class="printer-selection" hidden><span id="printer-selection-text"></span> <a class="btn-primary" id="printer-selection-go" href="/#intake-maker">Continue with selected printers</a></div>\n' +
 '<div class="printer-catalog-grid">\n' + cards + '\n</div>\n' +
-'<p id="printer-empty" hidden>No printer matches your search. <a href="/#intake?tab=maker">Join as a maker and type your printer model</a>.</p>\n' +
-'<section class="section" id="shop"><h2>We are a shop or repair cafe</h2><p>Hardware stores, repair cafes, phone repair shops, print shops, libraries and makerspaces can join as makers. Add the business name, type, opening hours and whether walk-in pickup is offered. Use a public business name and a city or postal area only. No street address is published.</p><p><a class="btn-primary" href="/#makerShop">Join as a shop or repair cafe</a></p></section>\n' + (makerBlock ? makerBlock.replace('href="#intake" data-intake-tab="maker"', 'href="/#intake?tab=maker"') : (read("printers.html").match(/<section class="section" id="makers">[\s\S]*?<\/section>/) || [""])[0]) +
+'<p id="printer-empty" hidden>No printer matches your search. <a href="/#intake-maker">Join as a maker and type your printer model</a>.</p>\n' +
+'<section class="section" id="shop"><h2>We are a shop or repair cafe</h2><p>Hardware stores, repair cafes, phone repair shops, print shops, libraries and makerspaces can join as makers. Add the business name, type, opening hours and whether walk-in pickup is offered. Use a public business name and a city or postal area only. No street address is published.</p><p><a class="btn-primary" href="/#makerShop">Join as a shop or repair cafe</a></p></section>\n' + (makerBlock ? makerBlock.replace('href="#intake" data-intake-tab="maker"', 'href="/#intake-maker"') : (read("printers.html").match(/<section class="section" id="makers">[\s\S]*?<\/section>/) || [""])[0]) +
 '\n</main>\n' + footer.replace('<a href="/parts/">Parts</a>', '<a href="/parts/">Parts</a>\n    <a href="/printers">Printers</a>') +
 '\n<script src="/printers.js?v=20261231-printers" defer></script>\n</body>\n</html>\n';
 write("printers.html", page.replace("</head>", () => ['<meta name="twitter:card" content="summary_large_image" />', '<meta name="twitter:title" content="' + title + '" />', '<meta name="twitter:description" content="' + desc + '" />', "</head>"].join(String.fromCharCode(10))));

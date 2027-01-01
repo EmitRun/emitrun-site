@@ -31,7 +31,7 @@ test("home-print-only Miele and Philips pages offer only the official print-your
     const brandMessage = p.brand + " allows these files for home printing only, so EmitRun makers can't sell them.";
     assert.ok(html.includes('class="btn-primary" style="background:#F6821F;color:#06060E" href="' + p.official_url + '" target="_blank" rel="noopener">' + label + '</a>'), p.slug);
     assert.ok(html.includes(brandMessage), p.slug);
-    assert.ok(!html.includes("#intake?tab=buyer"), p.slug);
+    assert.ok(!html.includes("#intake-buyer") && !html.includes("#intake?tab=buyer"), p.slug);
     assert.equal(publicPart(p).request_url, p.official_url);
   }
   const philipsParts = PARTS.filter((p) => p.brand === "Philips" && p.official);

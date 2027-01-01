@@ -983,7 +983,82 @@ const MORE_PRINTERS = [
 ];
 
 
-export const PRINTERS = Object.freeze(BASE_PRINTERS.concat(MORE_PRINTERS.map((p) => Object.freeze(p))));
+// Visual form used by the homepage printer preview. Checked against each maker's
+// public product or spec page. resin-other has no fixed machine, so it uses the resin shape.
+export const FORM_FACTORS = Object.freeze([
+  "enclosed_corexy", "open_corexy", "bedslinger", "delta", "resin_msla", "cnc_router"
+]);
+const FORM_FACTOR_BY_ID = Object.freeze({
+  "bambu-a1-mini": "bedslinger",
+  "bambu-a1": "bedslinger",
+  "bambu-p1s": "enclosed_corexy",
+  "bambu-p2s": "enclosed_corexy",
+  "bambu-x1c": "enclosed_corexy",
+  "bambu-h2d": "enclosed_corexy",
+  "prusa-mk4s": "bedslinger",
+  "prusa-core-one": "enclosed_corexy",
+  "prusa-mini": "bedslinger",
+  "creality-ender3": "bedslinger",
+  "creality-ender3-v3": "bedslinger",
+  "creality-k1": "enclosed_corexy",
+  "creality-k2-plus": "enclosed_corexy",
+  "elegoo-neptune-4-pro": "bedslinger",
+  "elegoo-centauri-carbon": "enclosed_corexy",
+  "elegoo-mars-5-ultra": "resin_msla",
+  "anycubic-kobra-3": "bedslinger",
+  "anycubic-photon-mono-4": "resin_msla",
+  "resin-other": "resin_msla",
+  "bambu-p1p": "open_corexy",
+  "bambu-x1e": "enclosed_corexy",
+  "bambu-h2s": "enclosed_corexy",
+  "bambu-x1": "enclosed_corexy",
+  "prusa-mk4": "bedslinger",
+  "prusa-mk3s": "bedslinger",
+  "prusa-xl": "open_corexy",
+  "creality-ender3-v3-se": "bedslinger",
+  "creality-ender3-v3-ke": "bedslinger",
+  "creality-ender3-s1": "bedslinger",
+  "creality-ender3-v2": "bedslinger",
+  "creality-k1-max": "enclosed_corexy",
+  "creality-k1c": "enclosed_corexy",
+  "creality-hi": "bedslinger",
+  "creality-ender5-s1": "open_corexy",
+  "creality-cr10-se": "bedslinger",
+  "elegoo-neptune-4": "bedslinger",
+  "elegoo-neptune-4-max": "bedslinger",
+  "elegoo-neptune-3-pro": "bedslinger",
+  "elegoo-saturn-4-ultra": "resin_msla",
+  "elegoo-mars-4": "resin_msla",
+  "anycubic-kobra-2": "bedslinger",
+  "anycubic-kobra-s1": "enclosed_corexy",
+  "anycubic-kobra-3-max": "bedslinger",
+  "anycubic-photon-mono-m5s": "resin_msla",
+  "anycubic-photon-mono-2": "resin_msla",
+  "sovol-sv06": "bedslinger",
+  "sovol-sv06-plus": "bedslinger",
+  "sovol-sv07": "bedslinger",
+  "sovol-sv08": "open_corexy",
+  "qidi-q1-pro": "enclosed_corexy",
+  "qidi-plus-4": "enclosed_corexy",
+  "qidi-x-plus-3": "enclosed_corexy",
+  "qidi-x-max-3": "enclosed_corexy",
+  "flashforge-adventurer-5m": "open_corexy",
+  "flashforge-adventurer-5m-pro": "enclosed_corexy",
+  "flashforge-ad5x": "open_corexy",
+  "formlabs-form-4": "resin_msla",
+  "formlabs-form-3": "resin_msla",
+  "formlabs-form-4l": "resin_msla",
+  "ultimaker-s5": "open_corexy",
+  "ultimaker-s3": "open_corexy"
+});
+// AMS-style spool box on top. A1 and A1 mini use a side AMS lite, so they are omitted.
+const AMS_TOP = new Set(["bambu-p1s", "bambu-p2s", "bambu-x1c", "bambu-h2d", "bambu-p1p", "bambu-x1e", "bambu-h2s", "bambu-x1"]);
+
+export const PRINTERS = Object.freeze(BASE_PRINTERS.concat(MORE_PRINTERS.map((p) => Object.freeze(p))).map((p) => {
+  const form_factor = FORM_FACTOR_BY_ID[p.id];
+  if (!FORM_FACTORS.includes(form_factor)) throw new Error("Missing form_factor for " + p.id);
+  return Object.freeze({ ...p, form_factor, ams_top: AMS_TOP.has(p.id) });
+}));
 
 export const PRINTER_IDS = new Set(PRINTERS.map((p) => p.id));
 export const printerById = (id) => PRINTERS.find((p) => p.id === id) || null;
@@ -1072,7 +1147,9 @@ export function printerCard(p) {
     materials: p.materials,
     enclosed: p.enclosed === true || /\b(p1s|p2s|x1c|h2d|core one|k1|centauri)/i.test(p.model),
     multicolor: p.multicolor || null,
-    verified: p.verified !== false
+    verified: p.verified !== false,
+    form_factor: p.form_factor,
+    ams_top: p.ams_top === true
   };
 }
 

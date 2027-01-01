@@ -288,7 +288,7 @@
       });
       output.appendChild(list);
       var request = el("a", "voice-request", "Request this part");
-      request.href = "/?part=" + encodeURIComponent((data.transcript || "").slice(0, 150)) + "#intake?tab=buyer";
+      request.href = "/?part=" + encodeURIComponent((data.transcript || "").slice(0, 150)) + "#intake-buyer";
       output.appendChild(request);
     }
     idleControls();

@@ -10,7 +10,7 @@ async function handle(context) {
     t = form ? String(form.get("t") || "") : "";
   }
   const v = env.DB ? await verifyToken(env.JOB_LINK_SECRET, t, "stop") : null;
-  if (!v) return page("Link not valid", "<p>This link is not valid. Email hello@emitrun.com to stop job emails.</p>", 400);
+  if (!v) return page("Link not valid", "<p>This link is not valid. Email <!--email_off-->hello@emitrun.com<!--/email_off--> to stop job emails.</p>", 400);
   if (context.request.method === "GET") {
     return page("Stop job emails?", '<p>Stop receiving &ldquo;New job near you&rdquo; emails from EmitRun?</p>' +
       '<form method="post" action="/jobs/stop?t=' + encodeURIComponent(t) + '"><button type="submit" class="btn-primary">Stop job emails</button></form>');
@@ -18,7 +18,7 @@ async function handle(context) {
   const ok = await stopJobEmails(env, v.makerId);
   return ok
     ? page("Job emails stopped", "<p>You will not receive job emails from EmitRun anymore.</p>")
-    : page("Not available", "<p>Could not save this right now. Please try again later or email hello@emitrun.com.</p>", 503);
+    : page("Not available", "<p>Could not save this right now. Please try again later or email <!--email_off-->hello@emitrun.com<!--/email_off-->.</p>", 503);
 }
 
 export const onRequestGet = handle;

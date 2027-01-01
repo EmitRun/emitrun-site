@@ -24,7 +24,7 @@ test("MCP searches default to 10 compact results and enforce a maximum of 25", a
   assert.ok(p.matches[0].models[0].designer);
 });
 
-test("MCP discovery files and descriptions agree with the invite-only city-by-city pilot", async () => {
+test("MCP discovery files and descriptions agree with the invite-only worldwide pilot", async () => {
   const init = await rpc("initialize", { protocolVersion: "2025-11-25" });
   assert.equal(init.protocolVersion, "2025-11-25");
   assert.ok(init.serverInfo.title && init.serverInfo.description && init.serverInfo.websiteUrl);

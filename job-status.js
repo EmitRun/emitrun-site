@@ -105,7 +105,7 @@
       host.classList.add("jl-claimed");
       host.querySelector(".jl-printer-wrap").hidden = false;
       title.textContent = printer ? "A maker with a " + printer + " in your area took your part" : "A maker in your area took your part";
-      var bits = ["The maker will email you to arrange pickup or delivery. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. During the invite-only pilot nothing is charged yet."];
+      var bits = ["The maker will email you to arrange Pickup or Delivery. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. During the invite-only pilot nothing is charged yet."];
       if (pickup) bits.unshift(pickup + ".");
       if (payment && payment.price) {
         bits.push("Final price: " + payment.price + ".");

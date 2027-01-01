@@ -19,7 +19,7 @@
     "The Philips Fixables kit: 5 real parts from our catalog. Tap a part to see details.",
     "Split it: each part can be printed on its own.",
     "Made nearby: each part goes to a printer nearby, so they print at the same time.",
-    "It comes back together. Checked ✓"
+    "It comes back together."
   ];
   var ASSEMBLED = [[-1.5, 0.62, 0], [-0.75, 0.62, 0], [0, 0.62, 0], [0.75, 0.62, 0], [0, -0.62, 0]];
   var SPLIT = [[-1.7, 0.75, 0.2], [-0.85, -0.8, -0.2], [0.05, 0.85, 0.3], [0.95, -0.75, -0.3], [1.75, 0.7, 0.1]];
@@ -71,7 +71,7 @@
         "The screw organizer: a cabinet and 3 drawers, from real 3D files by Ivan Marchand (CC BY 4.0). Tap a part to see details.",
         "Split it: each part can be printed on its own.",
         "Made nearby: each part goes to a printer nearby, so they print at the same time.",
-        "It comes back together. Checked ✓"
+        "It comes back together."
       ] }
   };
   var kit = KITS.philips;
@@ -378,7 +378,7 @@
         '<p class="demo-standin">Shown as a simple stand-in shape, not the Philips file.</p>';
     } else {
       html += '<p><strong>Size:</strong> ' + (p.size ? esc(p.size.join(" × ")) + " mm" : "loading…") + '</p>' +
-        '<p><strong>Estimated price:</strong> ' + esc(priceFor(p.grams)) + ' <small>Estimate from our price formula' + (p.grams ? ", about " + p.grams + " g per part" : "") + '.</small></p>' +
+        '<p class="demo-example-price"><strong>Estimated price:</strong> ' + esc(priceFor(p.grams)) + ' <small>Example, not live. Estimate from our price formula' + (p.grams ? ", about " + p.grams + " g per part" : "") + '.</small></p>' +
         '<p><a class="btn-primary demo-sheet-link" href="' + SOURCE + '" target="_blank" rel="noopener">Open the source files</a></p>' +
         '<p class="demo-sheet-printers"><strong>Printers that fit</strong> (PLA): <span>loading…</span></p>' +
         '<p class="demo-standin">Design by Ivan Marchand · CC BY 4.0 · <a href="' + SOURCE + '" target="_blank" rel="noopener">GitHub</a>. Real file, shown unmodified in shape (converted to binary STL only).</p>';
@@ -427,7 +427,7 @@
       timeEl.hidden = false;
       var grams = PARTS.reduce(function (sum, p) { return sum + (p.grams || 20); }, 0);
       var longest = Math.max.apply(null, PARTS.map(function (p) { return p.grams || 20; }));
-      timeEl.textContent = "Print time from our estimate formula: 1 printer: ~" + hours(grams / 30) + " · split across " + n + " nearby: ~" + hours(longest / 30);
+      timeEl.textContent = "Example, not live. Print time from our estimate formula: 1 printer: ~" + hours(grams / 30) + " · split across " + n + " nearby: ~" + hours(longest / 30);
       noteEl.innerHTML = 'Demo only. Real 3D files: Parametric Screw Organizer by Ivan Marchand, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>, from <a href="' + SOURCE + '" target="_blank" rel="noopener">GitHub</a>. See <a href="/demo-models/CREDITS.txt">credits</a>.';
     }
   }

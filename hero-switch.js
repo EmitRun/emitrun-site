@@ -109,7 +109,7 @@
   var caption = document.getElementById("heroVisualCaption");
   var steps = document.getElementById("heroVisualSteps");
   var viewer = null;
-  var captions = ["Photo of the broken part", "Part found", "Maker nearby", "Printing 75%", "Ready for pickup"];
+  var captions = ["Broken part", "Part found", "Maker nearby", "Printing 75%", "Ready for pickup"];
   var desktop = window.matchMedia("(min-width: 960px)");
 
   function parseStl(buf) {

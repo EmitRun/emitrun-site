@@ -401,10 +401,10 @@ function plainFormBody(form) {
     };
     if (!body.website_url.trim()) {
       if (role === "maker") {
-        if (data.local_pickup === "") return { error: "Say whether you offer local pickup." };
+        if (data.local_pickup === "") return { error: "Say whether you offer pickup." };
         if (!data.turnaround) return { error: "Choose a valid turnaround window." };
       } else if (!data.fulfillment) {
-        return { error: "Choose local pickup or local shipping." };
+        return { error: "Choose Pickup or Delivery." };
       }
     }
     const text = JSON.stringify(body);
@@ -723,7 +723,7 @@ async function handleIntake(context, state) {
     payload.file_details = fileDetails;
     const fulfillment = clean(data.fulfillment, 40);
     if (fulfillment) {
-      if (!BUYER_FULFILLMENT.includes(fulfillment)) return json({ ok: false, error: "Choose local pickup or local shipping." }, 400);
+      if (!BUYER_FULFILLMENT.includes(fulfillment)) return json({ ok: false, error: "Choose Pickup or Delivery." }, 400);
       payload.fulfillment = fulfillment;
     }
     if (neededWithin && !payload.needed_within) {
