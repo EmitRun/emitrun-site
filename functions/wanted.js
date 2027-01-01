@@ -14,6 +14,15 @@ export function renderWanted(items) {
 '<meta charset="utf-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />\n' +
 '<title>Wanted Parts: What People Are Looking For — EmitRun Local Manufacturing</title>\n' +
 '<meta name="description" content="Wanted parts on EmitRun local manufacturing: the replacement parts people looked for but could not find yet, counted anonymously. Designers can help fill the list." />\n' +
+'<meta property="og:title" content="Wanted Parts: What People Are Looking For — EmitRun Local Manufacturing" />\n' +
+'<meta property="og:description" content="Wanted parts on EmitRun local manufacturing: the replacement parts people looked for but could not find yet, counted anonymously. Designers can help fill the list." />\n' +
+'<meta property="og:url" content="https://emitrun.com/wanted" />\n' +
+'<meta property="og:type" content="website" />\n' +
+'<meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />\n' +
+'<meta name="twitter:card" content="summary_large_image" />\n' +
+'<meta name="twitter:title" content="Wanted Parts: What People Are Looking For — EmitRun Local Manufacturing" />\n' +
+'<meta name="twitter:description" content="Wanted parts on EmitRun local manufacturing: the replacement parts people looked for but could not find yet, counted anonymously. Designers can help fill the list." />\n' +
+'<meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />\n' +
 '<link rel="canonical" href="https://emitrun.com/wanted" />\n<meta name="color-scheme" content="dark light" />\n' +
 '<link rel="icon" href="/favicon.ico" sizes="any" />\n<link rel="stylesheet" href="/styles.css?v=20261230-24" />\n<link rel="stylesheet" href="/site-announcement.css?v=2" />\n' +
 '<script src="/theme.js?v=20261230-23"><\/script>\n<style>\n' +

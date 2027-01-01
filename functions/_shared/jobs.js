@@ -576,6 +576,7 @@ export async function dispatchJobs(env, { id, payload, area, contact, photo, dra
     if (!env || !env.DB || !env.JOB_LINK_SECRET) return [];
     if (!/^ER-(BUY|AGT)-[A-Z0-9]{8}$/.test(id || "")) return [];
     if (requestUnsafe(payload) || homePrintOnlyPayload(payload)) return [];
+    if (payload && payload.needs_designer_permission) return [];
     area = routingArea(area, payload);
     if (!hasRoutingArea(area)) return [];
     const faster = await hasFasterTables(env.DB);
@@ -717,7 +718,7 @@ async function sendClaimEmails(env, requestId, req, maker) {
       text: ["You accepted this EmitRun job. Thank you!", "", "Reference: " + requestId, "Part: " + part,
         "Buyer area: " + line(req.region),
         "Buyer contact: " + (buyerContact || "none provided; email hello@emitrun.com with the reference"),
-        "", "Please contact the buyer to arrange pickup or delivery. The buyer pays you directly at handover. EmitRun does not take payment.", "", "EmitRun"].join("\n")
+        "", "Please contact the buyer to arrange pickup or delivery. You see the full price upfront. EmitRun takes a platform fee and the rest goes to you. During the invite-only pilot nothing is charged yet.", "", "EmitRun"].join("\n")
     });
   }
   const pay = env.DB ? await loadPayment(env.DB, requestId) : null;
@@ -728,7 +729,7 @@ async function sendClaimEmails(env, requestId, req, maker) {
       subject: "A nearby maker took your EmitRun request " + requestId,
       text: ["Good news: a nearby maker has accepted your request " + requestId + " (" + part + ").",
         "The maker will contact you from or through the email you gave, to arrange pickup or delivery.",
-        ...(payText.length ? payText : ["The maker will confirm the final price and how they accept payment. You pay the maker directly at handover. EmitRun does not take payment."]),
+        ...(payText.length ? payText : ["The maker will confirm the final price. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. During the invite-only pilot nothing is charged yet."]),
         "Questions: reply to this email or write to hello@emitrun.com with your reference.", "", "EmitRun"].join("\n\n")
     });
   }

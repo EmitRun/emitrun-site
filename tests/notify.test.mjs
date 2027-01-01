@@ -43,7 +43,7 @@ async function submit(env, path = "intake", body = buyer(), form = null, useWait
   const pending = [];
   let request;
   if (form === "urlencoded" || form === "multipart") {
-    const fields = { role: body.role, contact: body.contact, pilot_terms_accepted: "true", ...body.data };
+    const fields = { role: body.role, contact: body.contact, pilot_terms_accepted: "true", ...body.data, ...(body.upload ? { design_license: "own" } : {}) };
     let data;
     if (form === "multipart") {
       data = new FormData();
@@ -112,7 +112,7 @@ try {
       assert.equal(calls[0].init.headers.Authorization, "Bearer test-key");
       assert.equal(alert.from, "EmitRun <hello@emitrun.com>");
       assert.equal(alert.reply_to, "hello@emitrun.com");
-      assert.deepEqual(alert.to, ["helloemitrun@proton.me"]);
+      assert.deepEqual(alert.to, ["hello@emitrun.com"]);
       assert.equal(alert.subject, "New EmitRun request " + ref + " (" + r.saved.role + ")");
       assert.ok(alert.text.includes(r.saved.created_at));
       assert.ok(alert.text.includes("Berlin, DE"));
@@ -152,7 +152,7 @@ try {
     r = await submit(env, "intake", buyer(contact));
     assert.equal(r.status, 201, contact);
     assert.equal(calls.length, 1, "no confirmation for " + JSON.stringify(contact));
-    assert.deepEqual(calls[0].body.to, ["helloemitrun@proton.me"]);
+    assert.deepEqual(calls[0].body.to, ["hello@emitrun.com"]);
   }
 
   env = fresh();

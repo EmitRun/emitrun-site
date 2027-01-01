@@ -6,7 +6,7 @@ const read = (f) => readFileSync(new URL("../" + f, import.meta.url), "utf8");
 
 test("homepage demo uses the real Philips Fixables kit and plain words", () => {
   const home = read("index.html");
-  const stage = home.slice(home.indexOf('id="stage"'), home.indexOf('id="intake"'));
+  const stage = home.slice(home.indexOf('id="stage"'), home.indexOf('id="agents"'));
   assert.match(stage, /<p class="eyebrow">Demo<\/p>/);
   assert.match(stage, /Philips Fixables kit · 5 parts/);
   for (const s of ["The object", "It splits into parts", "Each part goes to a printer nearby", "It comes back together"]) assert.ok(stage.includes(s), s);

@@ -45,7 +45,7 @@ function termsHtml(pay) {
   let h = "<p><strong>Final price:</strong> " + e(formatPrice(pay.price_cents, pay.currency)) +
     "<br><strong>Payment:</strong> " + e(methodLabels(pay.methods).join(", ") || "not set") + "</p>";
   if (pay.handle) h += "<p><strong>Your payment details for this buyer:</strong> " + e(pay.handle) + "</p>";
-  h += "<p>The buyer pays you directly at handover. EmitRun does not take payment.</p>";
+  h += "<p>The buyer sees the full price upfront. EmitRun takes a platform fee and the rest goes to you. During the invite-only pilot nothing is charged yet.</p>";
   return h;
 }
 
