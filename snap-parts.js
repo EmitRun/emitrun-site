@@ -55,6 +55,9 @@
     box.appendChild(el("p", "sp-kit-total", "Kit total: " + kit.kit_total.text));
     box.appendChild(el("p", "photo-match-note", "Early access pilot / Estimate, not a quote"));
     box.appendChild(el("p", "sp-swarm", "May be printed by several makers near you"));
+    if (kit.parts.some(function (line) { return line.needs_designer_permission; })) {
+      box.appendChild(el("p", "photo-match-note", "One or more kit files are non-commercial. Designer permission is needed before a maker can print those for a fee."));
+    }
   }
 
   function routeClass(route) {
@@ -113,9 +116,9 @@
     wrap.appendChild(stage);
 
     wrap.appendChild(el("p", "photo-match-note", data.scale_note || (data.identify && data.identify.scale_note) || "For a rough size, put a coin or ruler in the photo."));
-    if (data.hidden_note || (data.identify && data.identify.hidden_note)) {
-      wrap.appendChild(el("p", "photo-match-note", data.hidden_note || data.identify.hidden_note));
-    }
+    var kitBox = el("div", "sp-kit");
+    renderKit(kitBox);
+    wrap.appendChild(kitBox);
 
     var list = el("ol", "sp-list");
     data.parts.forEach(function (p) {
@@ -139,7 +142,8 @@
         li.appendChild(el("p", "sp-license", "Licence: " + p.file.license + (p.file.needs_designer_permission ? " (personal use only — designer permission needed)" : "")));
       }
       if (p.route_link) {
-        var a = el("a", "sp-next", p.route === "needs_designer" ? "Start a design request" : p.route_label);
+        var linkText = p.route === "needs_designer" ? "Start a design request" : p.route === "buy_off_the_shelf" ? "Search for this spec" : p.route === "not_printable" ? "Why we can't print this" : "Open file";
+        var a = el("a", "sp-next", linkText);
         a.href = p.route_link;
         a.target = p.route_link.indexOf("https://emitrun.com") === 0 || p.route_link.charAt(0) === "/" ? "_self" : "_blank";
         a.rel = "noopener";
@@ -161,16 +165,9 @@
         li.appendChild(lab);
         if (p.estimate) li.appendChild(el("p", "photo-match-note", p.estimate.text + " · Estimate, not a quote"));
       }
-      if (p.route === "needs_designer") {
-        li.appendChild(el("p", "photo-match-note", "No file yet: a designer can model it"));
-      }
       list.appendChild(li);
     });
     wrap.appendChild(list);
-
-    var kitBox = el("div", "sp-kit");
-    renderKit(kitBox);
-    wrap.appendChild(kitBox);
     wrap.appendChild(el("p", "photo-match-note", "AI checks your photo. It's only saved if you send a request, then deleted after 30 days. Location data is removed."));
 
     var first = container.firstChild;
