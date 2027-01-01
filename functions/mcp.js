@@ -75,7 +75,7 @@ const TOOLS = [
   {
     name: "search_repair_index",
     title: "Search the EmitRun Repair Index",
-    description: "Searches the public Repair Index of Annex II products, spare parts, OEM part numbers, OEM listings and verified printable-file links. Part-number search ignores leading zeros, spaces and dashes. Returns the four answers for each part: buy, print, maker proof and safety. Early access pilot. Estimate, not a quote. Information, not legal advice. Linked files keep their own licences. EmitRun metadata is CC BY 4.0.",
+    description: "Searches the public Repair Index of Annex II products, spare parts, OEM part numbers, OEM listings and verified printable-file links. Part-number lookup: pass q=00611475, or open https://emitrun.com/repair/pn/00611475. Part-number search ignores leading zeros, spaces and dashes. Returns the four answers for each part: buy, print, maker proof and safety, plus the canonical page https://emitrun.com/repair/{part-slug}. Early access pilot. Estimate, not a quote. Information, not legal advice. Linked files keep their own licences. EmitRun metadata is CC BY 4.0.",
     inputSchema: {
       type: "object",
       properties: {

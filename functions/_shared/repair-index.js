@@ -106,7 +106,7 @@ export function publicPart(part) {
     proofs: part.proofs,
     sources: part.sources,
     cta,
-    page_url: "https://emitrun.com/repair#" + part.id,
+    page_url: "https://emitrun.com/repair/" + part.id,
     json_url: "https://emitrun.com/api/repair/parts/" + part.id + ".json",
     licence: DATASET_LICENCE,
     licence_note: LICENCE_NOTE,

@@ -33,6 +33,10 @@
   Content-Type: text/csv; charset=utf-8
   Access-Control-Allow-Origin: *
 
+/repair/og/*
+  Content-Type: image/svg+xml; charset=utf-8
+  Access-Control-Allow-Origin: *
+
 /.well-known/mcp.json
   Content-Type: application/json; charset=utf-8
   Access-Control-Allow-Origin: *
