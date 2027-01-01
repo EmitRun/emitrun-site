@@ -55,9 +55,15 @@ test("keyword fallback still works when vision returns the old comma list", () =
 test("route assignment covers all four next steps", () => {
   const printable = assignRoute(
     { label: "dishwasher rack wheel" },
-    [{ title: "Bosch Dishwasher Wheel", url: "https://www.printables.com/model/509143-bosch-dishwasher-wheel", license: "CC BY-NC", commercial_ok: false, needs_designer_permission: true }],
+    [{ title: "Bosch dishwasher rack wheel", url: "https://www.printables.com/model/509143-bosch-dishwasher-wheel", license: "CC BY-NC", commercial_ok: false, needs_designer_permission: true }],
     { name: "dishwasher" }
   );
+  const loose = assignRoute(
+    { label: "cup" },
+    [{ title: "Metric set screws, M3 x 6 mm cup point", url: "https://www.step.parts/parts/cup", license: "MIT" }],
+    {}
+  );
+  assert.equal(loose.route, "needs_designer");
   assert.equal(printable.route, "printable_file_found");
   assert.equal(printable.route_label, ROUTES.printable_file_found);
   assert.equal(printable.file.needs_designer_permission, true);

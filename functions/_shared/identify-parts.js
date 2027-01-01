@@ -313,16 +313,18 @@ function labelTokens(text) {
 }
 
 function relatedMatch(part, match) {
-  const tokens = labelTokens(part && part.label);
-  const specific = tokens.filter((w) => !MATCH_GENERIC.has(w));
-  const want = specific.length ? specific : tokens;
+  const want = labelTokens(part && part.label);
   if (!want.length) return false;
   const have = new Set(labelTokens((match && match.title) || ""));
-  return want.some((w) => have.has(w));
+  return want.every((w) => have.has(w));
 }
 
 function fileMatch(matches, part) {
-  return (matches || []).find((m) => m && !m.search_link && relatedMatch(part, m) && m.url && /printables\.com\/model\/|thingiverse\.com\/thing:|step\.parts\/|\/parts\/.+\.(?:stl|step|stp)|media\.githubusercontent\.com/i.test(m.url + " " + (m.step_url || "")));
+  return (matches || []).find((m) => {
+    if (!m || m.search_link || !relatedMatch(part, m) || !m.url) return false;
+    if ((m.source === "step.parts" || /step\.parts/i.test(m.url)) && !hardwareQuery((part && part.label) + " " + (part && part.spec || ""))) return false;
+    return /printables\.com\/model\/|thingiverse\.com\/thing:|step\.parts\/|\/parts\/.+\.(?:stl|step|stp)|media\.githubusercontent\.com/i.test(m.url + " " + (m.step_url || ""));
+  });
 }
 
 function catalogFileMatches(query, limit = 4) {
@@ -390,10 +392,14 @@ export async function searchStepParts(query, fetchImpl = fetch) {
   }
 }
 
+function hardwareQuery(query) {
+  return /\b(?:screws?|bolts?|nuts?|washers?|bearings?|springs?|pcb|batter(?:y|ies)|standoffs?|dowels?)\b/i.test(query);
+}
+
 export async function suggestedMatches(query, brand, fetchImpl = fetch) {
   const q = cleanText(query, 120) || "replacement part";
   const catalog = catalogFileMatches(q);
-  const step = await searchStepParts(q, fetchImpl);
+  const step = hardwareQuery(q) ? await searchStepParts(q, fetchImpl) : [];
   const seen = new Set();
   const out = [];
   for (const item of [...catalog, ...step, ...searchLinks(q, brand)]) {
@@ -676,7 +682,8 @@ export async function identifyPhoto(env, bytes, mime, options = {}) {
     matches: [],
     material: "PLA"
   })) : await routeParts(identify, options.fetchImpl);
-  const kit = kitFromParts(parts, parts.filter((p) => p.printable && (p.broken || p.missing)).map((p) => p.id));
+  const marked = parts.filter((p) => p.printable && (p.broken || p.missing)).map((p) => p.id);
+  const kit = kitFromParts(parts, marked.length ? marked : parts.filter((p) => p.printable).map((p) => p.id));
   return {
     ok: true,
     stored: false,
