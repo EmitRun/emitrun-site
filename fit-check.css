@@ -1,0 +1,33 @@
+.fit-check-launch{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.fit-check-panel{
+  display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:16px;background:var(--soft);
+}
+.fit-check-panel[hidden],.fit-check-stage[hidden]{display:none!important}
+.fit-check-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:flex-start}
+.fit-check-head h3{margin:0;font-size:16px}
+.fit-check-note,.fit-check-credit,.fit-check-legal{margin:0;font-size:13px;color:var(--muted);line-height:1.45}
+.fit-check-search{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit}
+.fit-check-list{display:grid;gap:6px;max-height:180px;overflow:auto}
+.fit-check-item{
+  display:grid;gap:2px;width:100%;text-align:left;padding:10px 12px;border:1px solid var(--line);border-radius:10px;
+  background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:56px;overflow:visible;line-height:1.35;
+}
+.fit-check-item strong,.fit-check-item span{display:block}
+.fit-check-item span{font-size:12px;color:var(--muted)}
+.fit-check-stage{position:relative;height:280px;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0B0E17}
+html[data-theme="light"] .fit-check-stage{background:#F4F6FA}
+.fit-check-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.fit-check-tools{display:flex;flex-wrap:wrap;gap:6px}
+.fit-check-tools button,.fit-check-launch button,.fit-check-head button{
+  min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-weight:600;cursor:pointer;
+}
+.fit-check-clearance{margin:0;font-weight:700}
+.fit-check-clearance.is-hit{color:#EF4444}
+.fit-check-status{margin:0;font-size:13px;color:var(--muted)}
+@media (max-width:639px){
+  .fit-check-stage{height:240px}
+  .fit-check-list{max-height:150px}
+}
+@media (prefers-reduced-motion:reduce){
+  .fit-check-stage canvas{cursor:default}
+}

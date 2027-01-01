@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>EmitRun — Local Manufacturing Fit Check Credits</title>
+<meta name="description" content="Credits and licences for EmitRun local manufacturing fit-check reference models used when a printed case is checked against a real board." />
+<meta property="og:title" content="EmitRun — Local Manufacturing Fit Check Credits" />
+<meta property="og:description" content="Credits and licences for EmitRun local manufacturing fit-check reference models used when a printed case is checked against a real board." />
+<meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="EmitRun — Local Manufacturing Fit Check Credits" />
+<meta name="twitter:description" content="Credits and licences for EmitRun local manufacturing fit-check reference models used when a printed case is checked against a real board." />
+<meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
+<meta name="color-scheme" content="dark light" />
+<meta name="theme-color" content="#06060E" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261230-20" />
+<link rel="icon" href="/favicon.ico" sizes="any" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=20261230-20" />
+<link rel="canonical" href="https://emitrun.com/credits" />
+<link rel="stylesheet" href="/styles.css?v=20270101-audit" />
+<script src="/theme.js?v=20261230-23"></script>
+<link rel="stylesheet" href="/site-announcement.css?v=2" />
+<link rel="stylesheet" href="/fit-check.css?v=20270101-fit" />
+</head>
+<body>
+<a class="skip" href="#legal">Skip to content</a>
+<aside class="site-announcement" aria-label="Announcement"><div class="site-announcement-message"><span class="site-announcement-new">New</span><span class="site-announcement-long">Use EmitRun inside Grok and Claude</span><span class="site-announcement-short">EmitRun in Grok &amp; Claude</span></div><div class="site-announcement-actions"><a href="/connect/grok">Add to Grok</a><a href="/connect/claude">Add to Claude</a></div></aside>
+
+<header class="header">
+  <a class="brand" href="/" aria-label="EmitRun home">
+    <img src="/logo-mark.png?v=20261230-20" alt="" width="32" height="32" class="brand-mark" />
+    <span>EmitRun</span>
+  </a>
+  <nav class="nav-links" aria-label="Primary">
+    <a href="/">&larr; Back to EmitRun</a>
+    <a href="/#quote">3D inspector</a>
+    <a href="/terms">Pilot Terms</a>
+    <a href="/privacy">Privacy Notice</a>
+    <a href="/agents">Agents</a>
+  </nav>
+  <div class="header-actions">
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">&#9728;</span><span class="theme-label">Light</span></button>
+    <a class="nav-cta" href="/">&larr; Back to home</a>
+  </div>
+</header>
+
+<main class="legal" id="legal">
+  <p class="eyebrow">Credits · Early-access pilot</p>
+  <h1>Fit check reference models</h1>
+  <p class="legal-meta">Early access pilot. Reference models only. Check against your real part.</p>
+
+  <div class="legal-banner" role="note">
+    <strong>Reference model, check against your real part.</strong> The fit check places a semi-transparent board or connector inside the STL in the 3D inspector. Clearance is an approximate measurement, not a quote and not a guarantee that a printed case will fit.
+  </div>
+
+  <section>
+    <h2>電子部品 3Dライブラリ</h2>
+    <p>電子部品 3Dライブラリ / sin1's studio / CC BY 4.0 / <a href="https://github.com/sin1n24/electronic-parts-3d">https://github.com/sin1n24/electronic-parts-3d</a></p>
+    <p>Datasheet parts in this set are used under CC BY 4.0. EmitRun converted them to compact binary STL and, where the source mesh was large, decimated the triangles for the browser viewer. The geometry is a reference, not a manufacturing master.</p>
+    <p>Licence text: <a href="/fit-check/licenses/electronic-parts-3d-CC-BY-4.0.txt">CC BY 4.0 notice from the source library</a>.</p>
+  </section>
+
+  <section>
+    <h2>Vendor folders</h2>
+    <ul>
+      <li><strong>M5Stack</strong> — MIT License, Copyright (c) 2021 M5Stack. Source folder <code>M5Stack/</code>. Notice: <a href="/fit-check/licenses/M5Stack-MIT.txt">M5Stack MIT</a>.</li>
+      <li><strong>Adafruit</strong> — MIT License, Copyright (c) 2016 Adafruit Industries. Source folder <code>Adafruit/</code>. Notice: <a href="/fit-check/licenses/Adafruit-MIT.txt">Adafruit MIT</a>.</li>
+      <li><strong>Waveshare</strong> — Apache License 2.0, Copyright 2026 Waveshare. Source folder <code>Waveshare/</code>. The source library already converted STEP to meshes, re-oriented the boards, and simplified tiny parts. EmitRun further stored compact STL files and decimated large meshes. Licence: <a href="/fit-check/licenses/Waveshare-Apache-2.0.txt">Apache-2.0</a>.</li>
+      <li><strong>LILYGO</strong> — MIT License. T-Display Copyright (c) 2020 Xinyuan-LilyGO; T-Display-S3 Copyright (c) 2022 Xinyuan-LilyGO. Notice: <a href="/fit-check/licenses/LILYGO-MIT.txt">LILYGO MIT</a>.</li>
+      <li><strong>NodeMCU DevKit v1.0</strong> — drawn from the MIT board drawings, Copyright (c) 2014 NODE MCU TEAM, Vowstar. Notice: <a href="/fit-check/licenses/NodeMCU-MIT.txt">NodeMCU MIT</a>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Not included in this version</h2>
+    <p>CC BY-SA 4.0 folders are not bundled in v1: Arduino official STEP conversions, Espressif modules, KiCad library parts, and Arduino Mega 2560. TODO: add those later under their ShareAlike terms.</p>
+  </section>
+
+  <section>
+    <h2>Viewer libraries</h2>
+    <p>three.js r188 is MIT, self-hosted under <code>/vendor/three</code>. three-mesh-bvh is MIT, Copyright (c) 2018 Garrett Johnson, self-hosted under <code>/vendor/three-mesh-bvh</code>.</p>
+  </section>
+
+  <section>
+    <h2>Fit and reprint</h2>
+    <p>If a made part does not fit as specified, and you gave the correct dimensions or photo, the maker reprints it free when you report the fit problem within 14 days with photos. See the <a href="/terms#reprint">Pilot Terms</a>.</p>
+    <p>Estimates on EmitRun are illustrative. Early access pilot: invite-only, opening to makers and buyers worldwide in waves. During the pilot nothing is charged yet.</p>
+  </section>
+</main>
+
+<footer class="footer">
+  <div>
+    <strong>EmitRun</strong>
+    <p>Pilot: invite-only, opening to makers and buyers worldwide in waves.</p>
+  </div>
+  <div class="footer-links">
+    <a href="/">Home</a>
+    <a href="/terms">Pilot Terms</a>
+    <a href="/privacy">Privacy Notice</a>
+    <a href="/credits">Fit check credits</a>
+  </div>
+</footer>
+</body>
+</html>
