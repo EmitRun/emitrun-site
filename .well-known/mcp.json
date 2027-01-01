@@ -11,7 +11,8 @@
     "search_printers",
     "request_part",
     "check_request_status",
-    "cancel_request"
+    "cancel_request",
+    "search_repair_index"
   ],
   "server_card": "https://emitrun.com/mcp/server-card"
 }
