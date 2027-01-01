@@ -34,7 +34,18 @@
 #heroVisualResult>.hero-visual-caption:last-child{padding-bottom:16px}
 
 .hero-visual-maker{display:flex;flex-direction:column;justify-content:center;height:100%;min-height:0;padding:24px;box-sizing:border-box}
-.hero-maker-idle{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px}
+.hero-maker-idle{display:flex;flex-direction:column;align-items:stretch;justify-content:stretch;gap:0;height:100%;min-height:0}
+.pv-idle-scene{height:100%;min-height:280px}
+.pv-idle-scene .pv-canvas{transition:opacity .28s ease}
+.pv-idle-overlay{position:absolute;left:12px;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:12px;background:rgba(11,14,23,.78);color:#F8FAFC;text-align:center}
+.pv-idle-overlay p{margin:0;font-size:14px;line-height:20px;font-weight:700}
+.pv-idle-actions{display:flex;gap:8px}
+.pv-idle-actions>*{flex:1 1 auto;min-height:44px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.maker-idle-mobile{display:none;margin-top:16px;height:240px}
+@media (max-width:959px){
+ #makerSnap:not([hidden]) .maker-idle-mobile:not([hidden]){display:block}
+}
+@media (prefers-reduced-motion:reduce){.pv-idle-scene .pv-canvas{transition:none}}
 .hero-scan{position:relative;width:240px;height:240px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .hero-scan svg{width:120px;height:120px}
 .hero-scan span{position:absolute;width:32px;height:32px;border:4px solid #F6821F;box-sizing:border-box}

@@ -224,7 +224,7 @@
       addBox(faces, -hx - 22, -28, -hz - 18, hx + 22, 0, hz + 28, dark);
       addBox(faces, -hx - 8, 0, -hz - 6, hx + 8, 10, hz + 6, "#7E8B78");
       addBox(faces,  -10, 10, -hz - 8, 10, H + 24, -hz + 8, frame);
-      addBox(faces, -hx * 0.7, H * 0.42, -hz * 0.45, hx * 0.7, H * 0.42 + 6, hz * 0.45, bed);
+      addBox(faces, -hx * 0.7, H * 0.78, -hz * 0.45, hx * 0.7, H * 0.78 + 6, hz * 0.45, bed);
       addBox(faces, -hx - 16, 8, -hz - 12, hx + 16, H + 36, hz + 18, uv, true);
     } else if (form === "cnc_router") {
       addBox(faces, -hx - 20, -16, -hz - 16, hx + 20, 0, hz + 16, dark);
@@ -238,7 +238,38 @@
       f.p.forEach(function (p) { acc[0] = Math.min(acc[0], p[1]); acc[1] = Math.max(acc[1], p[1]); });
       return acc;
     }, [0, H]);
-    return { form_factor: form, build: [W, D, H], faces: faces, y0: ys[0], y1: ys[1] };
+    return { form_factor: form, build: [W, D, H], faces: faces, y0: ys[0], y1: ys[1], platformY: form === "resin_msla" ? H * 0.78 : 0 };
+  }
+
+  var SAMPLE = [182.8, 119, 31.2];
+  function fitScale(dims, build) {
+    var w = Number(dims[0]), d = Number(dims[1]), h = Number(dims[2]);
+    var W = Number(build[0]), D = Number(build[1]), H = Number(build[2]);
+    function scaleFor(a, b) {
+      return Math.min(1, (W * 0.92) / a, (D * 0.92) / b, (H * 0.92) / h);
+    }
+    var direct = scaleFor(w, d);
+    var turned = scaleFor(d, w);
+    return Math.max(direct, turned);
+  }
+  function orientSample(model, build, resin, platformY) {
+    var scale = fitScale(model.dims, build);
+    var turned = false;
+    var W = Number(build[0]), D = Number(build[1]);
+    if (!(model.dims[0] * scale <= W && model.dims[1] * scale <= D) && model.dims[1] * scale <= W && model.dims[0] * scale <= D) turned = true;
+    var tris = model.tris.map(function (t) {
+      return {
+        color: t.color,
+        p: t.p.map(function (p) {
+          var x = (turned ? p[2] : p[0]) * scale;
+          var y = p[1] * scale;
+          var z = (turned ? -p[0] : p[2]) * scale;
+          if (resin) y = platformY - y;
+          return [x, y, z];
+        })
+      };
+    });
+    return { dims: model.dims.map(function (v) { return v * scale; }), tris: tris, scale: scale, turned: turned, resin: !!resin };
   }
 
   function create(canvas, printer) {
@@ -253,54 +284,67 @@
     var machine = null;
     try { machine = buildModel(printer); } catch (e) { machine = null; }
     var model = null, rotated = false;
-    function fits(w, d) { return w <= W && d <= D && (!model || model.dims[2] <= H); }
+    var idle = !!printer.idle;
+    var resin = printer.kind === "resin" || printer.form_factor === "resin_msla";
     var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     var yaw = .62, pitch = .46, drag = null, last = 0, started = 0, seen = false;
     var hx = W/2, hz = D/2;
     var lookY = machine ? (machine.y0 + machine.y1) / 2 : H / 2;
     var spanY = machine ? (machine.y1 - machine.y0) : H;
+    canvas._pvGen = (canvas._pvGen || 0) + 1;
+    var gen = canvas._pvGen;
 
     canvas.style.touchAction = "pan-y";
+    if (!canvas.dataset.pvBound) {
+    canvas.dataset.pvBound = "1";
     canvas.addEventListener("pointerdown", function (e) {
-      drag = { x: e.clientX, y: e.clientY };
+      canvas._pvDrag = { x: e.clientX, y: e.clientY };
       canvas.setPointerCapture(e.pointerId);
     });
     canvas.addEventListener("pointermove", function (e) {
-      if (!drag) return;
-      yaw += (e.clientX - drag.x) * .01;
-      if (e.pointerType !== "touch") pitch = Math.max(.18, Math.min(1.05, pitch + (e.clientY - drag.y) * .008));
-      drag.x = e.clientX; drag.y = e.clientY;
+      if (!canvas._pvDrag) return;
+      canvas._pvYaw = (canvas._pvYaw || 0) + (e.clientX - canvas._pvDrag.x) * .01;
+      if (e.pointerType !== "touch") canvas._pvPitch = Math.max(.18, Math.min(1.05, (canvas._pvPitch || .46) + (e.clientY - canvas._pvDrag.y) * .008));
+      canvas._pvDrag.x = e.clientX; canvas._pvDrag.y = e.clientY;
     });
-    function end() { drag = null; }
+    function end() { canvas._pvDrag = null; }
     canvas.addEventListener("pointerup", end);
     canvas.addEventListener("pointercancel", end);
     canvas.addEventListener("keydown", function (e) {
       if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
         e.preventDefault();
-        yaw += e.key === "ArrowLeft" ? -.15 : .15;
+        canvas._pvYaw = (canvas._pvYaw || 0) + (e.key === "ArrowLeft" ? -.15 : .15);
       }
     });
+    } else {
+      yaw = canvas._pvYaw || yaw;
+      pitch = canvas._pvPitch || pitch;
+    }
 
-    loadModel().then(function (m) {
-      model = m;
-      if (!fits(m.dims[0], m.dims[1]) && fits(m.dims[1], m.dims[0])) rotated = true;
-      if (!fits(m.dims[0], m.dims[1]) && !rotated) {
-        canvas.dataset.part = "too-large";
-      } else canvas.dataset.part = m.dims.map(Math.round).join("x");
+    if (!idle) loadModel().then(function (m) {
+      model = orientSample(m, [W, D, H], resin, machine && machine.platformY ? machine.platformY : H * 0.78);
+      canvas.dataset.part = model.dims.map(Math.round).join("x");
+      canvas.dataset.sampleScale = String(Math.round(model.scale * 1000) / 1000);
+      canvas.dataset.hanging = resin ? "1" : "0";
     }).catch(function () {});
 
     function draw(now) {
+      if (canvas._pvGen !== gen) return;
       if (canvas.isConnected) seen = true;
       else if (seen) return;
       requestAnimationFrame(draw);
+      canvas._pvYaw = yaw;
+      canvas._pvPitch = pitch;
       if (!canvas.isConnected) return;
       var rect = canvas.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
       if (!started) started = now;
       var dt = last ? Math.min(80, now-last) : 16;
-      if (last && now-last < 30 && !drag) return;
+      if (last && now-last < 30 && !canvas._pvDrag) return;
       last = now;
-      if (!reduced && !drag) yaw += dt * .00018;
+      yaw = canvas._pvYaw == null ? yaw : canvas._pvYaw;
+      pitch = canvas._pvPitch == null ? pitch : canvas._pvPitch;
+      if (!reduced && !canvas._pvDrag) yaw += dt * .00018;
       var appear = reduced ? 1 : Math.min(1, (now - started) / 420);
 
       var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -362,8 +406,8 @@
         edges.push([top[e],top[(e+1)%4]]);
         edges.push([bottom[e],top[e]]);
       }
-      if(model && canvas.dataset.part!=="too-large"){
-        var rendered=drawGpu(model,canvas,w,h,yaw,pitch,lookY,dist,focal,radius,rotated);
+      if(model){
+        var rendered=drawGpu(model,canvas,w,h,yaw,pitch,lookY,dist,focal,radius,false);
         if(rendered)ctx.drawImage(rendered,0,0,w,h);
         else {
           var partFaces=[];
@@ -371,7 +415,7 @@
             var tr=model.tris[t], q=[];
             for(var k=0;k<3;k++){
               var p=tr.p[k];
-              q.push(proj(rotated ? [p[2],p[1],-p[0]] : p));
+              q.push(proj(p));
             }
             partFaces.push({q:q,z:(q[0][2]+q[1][2]+q[2][2])/3,color:tr.color});
           }
@@ -416,14 +460,42 @@
         ctx.fill();
         ctx.fillStyle="#F8FAFC";ctx.fillText(text,mx,my);
       }
-      label(W+" mm",widthEdge[0],widthEdge[1],false);
-      label(D+" mm",depthEdge[0],depthEdge[1],false);
-      var leftIndex=0, minLeft=Infinity;
-      bottom.forEach(function(p,i){var x=proj(p)[0];if(x<minLeft){minLeft=x;leftIndex=i;}});
-      label(H+" mm",bottom[leftIndex],top[leftIndex],true);
+      if (!idle) {
+        label(W+" mm",widthEdge[0],widthEdge[1],false);
+        label(D+" mm",depthEdge[0],depthEdge[1],false);
+        var leftIndex=0, minLeft=Infinity;
+        bottom.forEach(function(p,i){var x=proj(p)[0];if(x<minLeft){minLeft=x;leftIndex=i;}});
+        label(H+" mm",bottom[leftIndex],top[leftIndex],true);
+      }
     }
     requestAnimationFrame(draw);
     return { build: [W,D,H], form_factor: machine ? machine.form_factor : null };
   }
-  window.EmitRunPrinterVolume={create:create,buildModel:buildModel,forms:FORMS.slice()};
+
+  var IDLE = [
+    { form_factor: "enclosed_corexy", build: [256, 256, 256], kind: "fdm", idle: true },
+    { form_factor: "bedslinger", build: [220, 220, 250], kind: "fdm", idle: true },
+    { form_factor: "resin_msla", build: [145, 145, 185], kind: "resin", idle: true }
+  ];
+  function createIdle(canvas) {
+    var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    var index = 0;
+    var timer = null;
+    function show() {
+      create(canvas, IDLE[index]);
+    }
+    show();
+    if (!reduced) timer = setInterval(function () {
+      if (!canvas.isConnected) { clearInterval(timer); return; }
+      canvas.style.opacity = "0";
+      setTimeout(function () {
+        if (!canvas.isConnected) return;
+        index = (index + 1) % IDLE.length;
+        show();
+        canvas.style.opacity = "1";
+      }, 280);
+    }, 4000);
+    return { stop: function () { if (timer) clearInterval(timer); } };
+  }
+  window.EmitRunPrinterVolume={create:create,createIdle:createIdle,buildModel:buildModel,fitScale:fitScale,sample:SAMPLE.slice(),forms:FORMS.slice()};
 })();

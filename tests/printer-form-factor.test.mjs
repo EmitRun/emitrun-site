@@ -52,4 +52,14 @@ test("viewer builds each form factor without throwing", () => {
   const wireAt = src.indexOf("rgba(246,130,31,.95)");
   assert.ok(glassAt > 0 && wireAt > glassAt, "build-volume wireframe is drawn after translucent panels");
   assert.match(src, /rgba\(120, 168, 196, 0\.10\)/);
+  const form3 = api.fitScale(api.sample, [145, 145, 185]);
+  assert.ok(form3 < 1, "Form 3 scales the sample drawer down");
+  assert.ok(api.sample[0] * form3 <= 145 && api.sample[2] * form3 <= 185);
+  assert.equal(api.fitScale(api.sample, [305, 305, 280]), 1);
+  const home = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(home, /Pick your printer or snap a photo/);
+  assert.match(home, /Pick from the list/);
+  assert.match(home, /id="makerIdleCanvas"/);
+  assert.match(readFileSync(new URL("../printer-snap.js", import.meta.url), "utf8"), /shown scaled down so it fits/);
+  assert.doesNotMatch(readFileSync(new URL("../printer-snap.js", import.meta.url), "utf8"), /drawer is too large/);
 });
