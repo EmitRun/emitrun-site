@@ -135,7 +135,7 @@ async function emailMatches(env, to, keywords, matches) {
   }
   else lines.push("No close match in our parts list yet. See all parts: https://emitrun.com/parts/");
   lines.push("", "To request this part: " + requestUrl(keywords), "",
-    "EmitRun is an invite-only, unpaid early-access pilot. Nothing is ordered and nothing is charged.", "", "EmitRun");
+    "EmitRun is an Early access pilot. Nothing is ordered and nothing is charged.", "", "EmitRun");
   try {
     const res = await fetch("https://api.resend.com/emails", {
       method: "POST",

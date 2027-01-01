@@ -106,7 +106,7 @@
     {
       "id": "creality-k1",
       "file": "creality-k1.json",
-      "name": "Creality K1 / K1C",
+      "name": "Creality K1",
       "kind": "fdm",
       "verge_supported": true,
       "build_dimensions_verified": true,

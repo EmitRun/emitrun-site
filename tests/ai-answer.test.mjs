@@ -51,11 +51,11 @@ for (const page of pages) {
   if (diyPart) {
     assert.ok(!html.includes('href="/#intake-buyer"'), page + " no request CTA");
     assert.ok(html.includes(diyPart.official_url), page + " official CTA");
-    assert.match(html, /invite-only and unpaid|invite-only, unpaid/, page + " pilot honesty");
+    assert.match(html, /Early access pilot/, page + " pilot honesty");
     continue;
   }
   assert.ok(html.includes('href="/#intake-buyer"'), page + " CTA");
-  assert.match(html, /invite-only and unpaid|invite-only, unpaid/, page + " pilot honesty");
+  assert.match(html, /Early access pilot/, page + " pilot honesty");
   for (const link of html.matchAll(/https:[/][/](?:www[.])?(?:printables[.]com[/]model[/]|thingiverse[.]com[/]thing:)[^<>"']+/g)) {
     const listed = PARTS.find((o) => page === "parts/" + o.slug + ".html");
     assert.ok(listed && listed.models.some((m) => m.url === link[0]), page + " no invented model URLs");

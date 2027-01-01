@@ -176,11 +176,27 @@
   }
 
   /* Same price formula as functions/_shared/estimate.js, for one PLA part. */
-  function meshPrice(grams) {
-    var mid = grams * 0.03 + 0.25 * 27 + (grams / 30) * 3 + 2;
-    var low = Math.max(5, Math.floor(mid * 0.85 + 1e-9));
-    var high = Math.max(low, Math.ceil(mid * 1.25 - 1e-9));
-    return { low: low, high: high, text: "about $" + low + "–" + high };
+  function meshPrice(grams, material, printerClass, supportsLikely) {
+    var p = (typeof window !== "undefined" && window.EmitRunPricing) || {
+      material_usd_per_kg: { default: 22, PLA: 22, PETG: 22, ABS: 23, ASA: 28, TPU: 35, Resin: 30 },
+      grams_per_hour: 21.470955652717056,
+      machine_usd_per_hour: { desktop_fdm_compact: 1, desktop_fdm: 1.25, desktop_fdm_large: 2, desktop_resin_compact: 1.5, desktop_resin: 1.5 },
+      default_printer_class: "desktop_fdm", setup_flat_usd: 5, support_part_adder_usd: 1.5, support_material_pct: 10,
+      post_processing_adder_usd: 0, failure_allowance_pct: { default: 10, PLA: 10, PETG: 10, ABS: 15, ASA: 15, TPU: 15, Resin: 15 },
+      range_low: 0.8, range_high: 1.25, minimum_usd: 8
+    };
+    var key = material && p.material_usd_per_kg[material] != null ? material : "default";
+    var usdPerKg = p.material_usd_per_kg[key];
+    var cls = printerClass && p.machine_usd_per_hour[printerClass] != null ? printerClass : p.default_printer_class;
+    var supports = !!supportsLikely;
+    var billed = grams * (supports ? 1 + p.support_material_pct / 100 : 1);
+    var hours = grams / p.grams_per_hour;
+    var subtotal = billed * (usdPerKg / 1000) + hours * p.machine_usd_per_hour[cls] + p.setup_flat_usd + (supports ? p.support_part_adder_usd : 0) + p.post_processing_adder_usd;
+    var failurePct = p.failure_allowance_pct[key] != null ? p.failure_allowance_pct[key] : p.failure_allowance_pct.default;
+    var raw = subtotal * (1 + failurePct / 100);
+    var low = Math.max(p.minimum_usd, Math.round(raw * p.range_low));
+    var high = Math.max(low, Math.ceil(raw * p.range_high - 1e-9));
+    return { low: low, high: high, mid: Math.round(Math.max(p.minimum_usd, raw) * 100) / 100, text: "about $" + low + "–" + high };
   }
 
   /* Same fit rule as maker matching: sorted dimensions allow the part to be rotated. */

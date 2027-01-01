@@ -1598,6 +1598,12 @@ html:not([data-theme="light"]) .legal a:is(.btn-primary,.btn-primary:hover,.btn-
 .uq-price>span{font-size:13px;color:var(--muted)}
 .uq-price strong{font-size:30px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
 .uq-price small{font-size:13px;color:var(--muted)}
+.price-breakdown{margin:8px 0 0;font-size:13px}
+.price-breakdown summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.price-breakdown dl{margin:0;display:grid;gap:4px}
+.price-breakdown dl>div{display:grid;grid-template-columns:minmax(110px,140px) minmax(0,1fr);gap:8px}
+.price-breakdown dt{color:var(--muted)}
+.price-breakdown dd{margin:0}
 .uq-warnings{margin:0 0 10px;font-size:13px;color:#FCD34D}
 .uq-warnings p{margin:3px 0}
 .uq-hero-repair{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:8px}
