@@ -39,6 +39,7 @@ export const IDENTIFY_PROMPT = [
   "- spec: standard hardware size if obvious, for example M4x12 screw, 608ZZ bearing, AA battery.",
   "- material_hint: plastic, metal, glass, rubber, electronics, or empty.",
   "- keywords: 3 to 8 English words naming the object and damaged part, comma separated.",
+  "- If the photo shows a rigid vacuum wand, extension tube or pipe, set product.name to vacuum extension tube. Do not call that object a hose, handle, hair dryer or toothbrush.",
   "- If the main object carries mains wall electricity (wall plug, mains socket or breaker — not low-voltage USB or phone charging cables), handles gas, heat, flame or pressure, or is for vehicle or child safety, medical use, climbing or lifting, weapons, or contact with hot food, set unsafe true and begin keywords with unsafe followed by a comma."
 ].join(" ");
 

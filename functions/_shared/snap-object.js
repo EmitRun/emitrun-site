@@ -2,18 +2,21 @@
 import { PARTS } from "./parts-catalog.js";
 import { partCard } from "./picture-match.js";
 
-const TUBE = /\b(?:vacuum\s+)?(?:extension\s+)?(?:tube|wand|extension)\b/i;
+const TUBE = /\b(?:vacuum\s+)?(?:extension\s+)?(?:tube|wand|pipe|extension)\b/i;
+const WAND = /\b(?:extension\s+tube|vacuum\s+(?:extension\s+)?(?:tube|wand|pipe)|(?:metal|plastic)\s+tube|wand)\b/i;
 const DIAMETER = /\b(32|35)\s*mm\b/i;
 
 export function identifySnapObject(text, identify) {
   const bits = [
     text,
     identify && identify.product && [identify.product.brand, identify.product.model, identify.product.name].filter(Boolean).join(" "),
-    identify && identify.parts && identify.parts.map((p) => p.label).join(" ")
+    identify && identify.parts && identify.parts.map((p) => p.label).join(" "),
+    identify && identify.keywords
   ].filter(Boolean).join(" ");
   const diameter = DIAMETER.exec(bits);
-  const vacuum = /\b(vacuum|hoover|dyson|miele|henry)\b/i.test(bits);
-  if (TUBE.test(bits) && (vacuum || /\b(extension|wand|tube)\b/i.test(bits))) {
+  const vacuum = /\b(vacuum|hoover|dyson|miele|henry|cleaner)\b/i.test(bits);
+  const hoseWand = vacuum && /\bhose\b/i.test(bits) && /\b(pipe|wand|tube|extension)\b/i.test(bits);
+  if (WAND.test(bits) || hoseWand || (TUBE.test(bits) && (vacuum || /\b(extension|wand|tube|pipe)\b/i.test(bits)))) {
     return {
       type: "vacuum extension tube",
       label: "vacuum extension tube",

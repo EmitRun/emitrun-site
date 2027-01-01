@@ -2,6 +2,7 @@
 
 ## 2027-01-01
 
+- Homepage Snap a photo names a vacuum extension tube from the photo, ranks that object first, and keeps the last snap sheet after reload.
 - Homepage Snap a photo can list every visible part, with a route and next step for each part, and a printable parts kit marked Early access pilot / Estimate, not a quote.
 - Snap a photo infers material, risk and maker needs from the product and part. The buyer is not asked use questions. Guidance, not a guarantee.
 - Added the `identify_parts` MCP and OpenAPI tool. Photos are checked with the existing vision model and not stored.

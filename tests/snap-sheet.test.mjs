@@ -1,64 +1,33 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { deflateSync } from "node:zlib";
+import { readFileSync } from "node:fs";
 import { identifySnapObject, rankSnapMatches, catalogSizes } from "../functions/_shared/snap-object.js";
 import { matchKeywords } from "../functions/api/photo-match.js";
 import { linkProblem, catalogLinks } from "../scripts/check-outbound-links.mjs";
 import { priceEstimate } from "../functions/_shared/estimate.js";
 import "../mesh-orient.js";
 
-function crc32(buf) {
-  let c = ~0;
-  for (const b of buf) {
-    c ^= b;
-    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
-  }
-  return ~c >>> 0;
-}
-function chunk(type, data) {
-  const out = Buffer.alloc(8 + data.length + 4);
-  out.writeUInt32BE(data.length, 0);
-  out.write(type, 4);
-  data.copy(out, 8);
-  out.writeUInt32BE(crc32(Buffer.concat([Buffer.from(type), data])), 8 + data.length);
-  return out;
-}
-function tubePng() {
-  const w = 320, h = 180;
-  const raw = Buffer.alloc((w * 3 + 1) * h);
-  for (let y = 0; y < h; y++) {
-    raw[y * (w * 3 + 1)] = 0;
-    for (let x = 0; x < w; x++) {
-      const tube = y > 70 && y < 110 && x > 24 && x < 296;
-      const i = y * (w * 3 + 1) + 1 + x * 3;
-      raw[i] = tube ? 90 : 230;
-      raw[i + 1] = tube ? 90 : 230;
-      raw[i + 2] = tube ? 96 : 230;
-    }
-  }
-  const ihdr = Buffer.alloc(13);
-  ihdr.writeUInt32BE(w, 0); ihdr.writeUInt32BE(h, 4);
-  ihdr[8] = 8; ihdr[9] = 2;
-  return Buffer.concat([
-    Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
-    chunk("IHDR", ihdr),
-    chunk("IDAT", deflateSync(raw)),
-    chunk("IEND", Buffer.alloc(0))
-  ]);
-}
-
 test("vacuum extension tube fixture does not lead with nozzle, handle or clip", () => {
-  mkdirSync(new URL("./fixtures/", import.meta.url), { recursive: true });
-  const png = tubePng();
-  writeFileSync(new URL("./fixtures/vacuum-extension-tube.png", import.meta.url), png);
-  assert.ok(png.length > 100);
+  // Crop from Wikimedia Commons File:Staubsauger Zubehoer.jpg by Markus Schweiss, CC BY-SA 3.0.
+  const fixture = readFileSync(new URL("./fixtures/vacuum-extension-tube.png", import.meta.url));
+  assert.ok(fixture.length > 10000, "fixture should be a real tube photo, not a generated bar");
+  assert.equal(fixture[0], 0x89);
   const object = identifySnapObject("vacuum extension tube 32 mm", {
     product: { name: "vacuum extension tube", confidence: 0.82 },
     parts: [{ label: "extension tube" }]
   });
   assert.equal(object.label, "vacuum extension tube");
   assert.equal(object.diameter_mm, 32);
+  const fromTubeParts = identifySnapObject("hair dryer", {
+    product: { name: "hair dryer", confidence: 0.8 },
+    parts: [{ label: "handle" }, { label: "metal tube" }]
+  });
+  assert.equal(fromTubeParts.label, "vacuum extension tube");
+  const fromHosePipe = identifySnapObject("vacuum cleaner hose", {
+    product: { name: "vacuum cleaner hose", confidence: 0.8 },
+    parts: [{ label: "hose" }, { label: "pipe" }]
+  });
+  assert.equal(fromHosePipe.label, "vacuum extension tube");
   const ranked = rankSnapMatches(matchKeywords("vacuum extension tube"), object, "vacuum extension tube");
   assert.equal(ranked[0].title, "No exact file yet");
   assert.equal(ranked[0].route, "needs_designer");
