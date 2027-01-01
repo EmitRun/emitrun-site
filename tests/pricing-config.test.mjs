@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { priceEstimate, priceBreakdown } from "../functions/_shared/estimate.js";
+import serverPricing from "../functions/_shared/pricing-data.js";
 
 const pricing = JSON.parse(readFileSync(new URL("../pricing.config.json", import.meta.url), "utf8"));
 
@@ -27,6 +28,7 @@ test("browser pricing config matches pricing.config.json", () => {
   assert.equal(JSON.stringify(window.EmitRunPricing.regional_multipliers), JSON.stringify(pricing.regional_multipliers));
   assert.equal(pricing.regional_multipliers.default, 1);
   assert.equal(pricing.regional_multipliers_applied, false);
+  assert.equal(JSON.stringify(serverPricing), JSON.stringify(pricing));
 });
 
 test("15 g PLA bracket is the $8 minimum and shows $8-9", () => {

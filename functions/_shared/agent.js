@@ -407,7 +407,6 @@ export function estimateForAgent(args = {}) {
   return {
     ok: true,
     part: part || null,
-    material: material || null,
     size_mm: size ? { x: size[0], y: size[1], z: size[2], axes_note: "Parsed size is sorted smallest to largest, so x/y/z here are not the original file axes." } : null,
     area: typeof args.area === "string" ? args.area.slice(0, 120) : (typeof args.postal === "string" ? args.postal.slice(0, 120) : null),
     country: typeof args.country === "string" ? args.country.slice(0, 40) : null,

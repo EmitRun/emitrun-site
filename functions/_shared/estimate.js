@@ -1,5 +1,5 @@
 // Non-binding price estimate in US dollars. Rates live in pricing.config.json.
-import pricing from "../../pricing.config.json" with { type: "json" };
+import pricing from "./pricing-data.js";
 
 export const ESTIMATE = Object.freeze({
   ratePerHour: 27,
