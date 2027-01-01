@@ -29,3 +29,16 @@ test("repair updates the shared estimate inputs", () => {
   assert.ok(repairAt > 0 && renderAt > repairAt && offerAt > renderAt);
   assert.match(app, /s\.repairedMesh/);
 });
+
+test("hero warning offers a free in-browser mesh repair", () => {
+  const app = read("app.js");
+  assert.match(app, /Fix the mesh, free/);
+  assert.match(app, /Free tool/);
+  assert.match(app, /Download repaired STL \(free\)/);
+  assert.match(app, /Repair and download run in your browser\. Nothing is uploaded\./);
+  assert.match(app, /function repairOutcomeLine\(/);
+  assert.match(app, /s\.originalDfm\.openEdges/);
+  assert.match(app, /The mesh is still not fully closed/);
+  assert.match(app, /\$\("repairMeshBtn"\)/);
+  assert.match(read("index.html"), /id="repairMeshBtn"/);
+});

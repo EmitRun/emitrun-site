@@ -696,15 +696,57 @@
     var overview = plan.basis === "measured file"
       ? "For 1 part in PLA" + (meshSession && meshSession.repairedParsed ? ", using the fixed file" : "") + "."
       : "Rough estimate: the weight could not be measured from this file.";
+    var repairHtml = heroRepairBlock(a);
     planEmpty.classList.add("hidden");
     planBody.classList.remove("hidden");
     planBody.innerHTML =
-      (warnings.length ? '<div class="uq-warnings">' + warnings.map(function (w) { return '<p>' + esc(w) + '</p>'; }).join("") + '</div>' : '') +
+      ((warnings.length || repairHtml) ? '<div class="uq-warnings">' + warnings.map(function (w) { return '<p>' + esc(w) + '</p>'; }).join("") + repairHtml + '</div>' : '') +
       '<div class="uq-price-row"><div class="uq-price"><span>Estimated price</span><strong id="quotePrice">' + esc(priceText) + '</strong><small>' + esc(overview) + ' Full price upfront. During the pilot nothing is charged yet.</small></div>' +
       '<div class="plan-actions"><a class="btn-primary" id="sendPlanBtn" href="#intake-buyer">Request this part</a></div></div>' +
       '<p class="plan-disclaimer">Prices in USD. This is an estimate, not a binding quote or an order.</p>';
     lastPlanSummary = { line: planSummaryLine(a, plan), name: a.name, process: processFromPlan(plan) };
     $("sendPlanBtn").addEventListener("click", function (e) { e.preventDefault(); sendPlanToIntake(); });
+    var heroFix = $("heroRepairMeshBtn");
+    if (heroFix) heroFix.addEventListener("click", function (e) { e.preventDefault(); runInBrowserRepair(); });
+    var heroDownload = $("heroDownloadRepairedBtn");
+    if (heroDownload) heroDownload.addEventListener("click", function (e) { e.preventDefault(); downloadRepairedStl(); });
+  }
+
+  function edgeLabel(n) {
+    n = Number(n) || 0;
+    return num(n, 0) + (n === 1 ? " open edge" : " open edges");
+  }
+
+  function repairOutcomeLine(s) {
+    var before = s.originalDfm ? s.originalDfm.openEdges : 0;
+    var after = s.repairedDfm ? s.repairedDfm.openEdges : 0;
+    var line = edgeLabel(before) + " -> " + num(after, 0);
+    if (s.repairedMesh && s.repairedMesh.watertight) return line + ", watertight";
+    var bits = [];
+    if (after) bits.push(edgeLabel(after) + " remain");
+    if (s.repairedDfm && s.repairedDfm.nonManifold) bits.push(num(s.repairedDfm.nonManifold, 0) + (s.repairedDfm.nonManifold === 1 ? " edge is" : " edges are") + " still shared by more than two faces");
+    return line + ". " + (bits.length ? bits.join(". ") + ". " : "") + "The mesh is still not fully closed.";
+  }
+
+  function heroRepairBlock(a) {
+    var s = meshSession;
+    if (!s || a.ext !== "stl" || !s.originalParsed || !s.originalParsed.triangles || !window.EmitRunRepair) return "";
+    var needs = s.originalMesh && (!s.originalMesh.watertight || (s.originalDfm && s.originalDfm.nonManifold > 0));
+    if (s.repairedParsed) {
+      return '<div class="uq-hero-repair">' +
+        '<span class="uq-free-tag">Free tool</span>' +
+        '<p class="uq-repair-outcome">' + esc(repairOutcomeLine(s)) + '</p>' +
+        '<button type="button" class="btn-primary" id="heroDownloadRepairedBtn">Download repaired STL (free)</button>' +
+        '<p class="uq-repair-local">Repair and download run in your browser. Nothing is uploaded.</p>' +
+        '</div>';
+    }
+    if (!needs) return "";
+    return '<div class="uq-hero-repair">' +
+      '<span class="uq-free-tag">Free tool</span>' +
+      '<button type="button" class="btn-primary" id="heroRepairMeshBtn"' + (s.repairing ? " disabled" : "") + ">" + (s.repairing ? "Fixing…" : "Fix the mesh, free") + "</button>" +
+      (s.repairError ? '<p class="uq-repair-outcome">' + esc(s.repairError) + "</p>" : "") +
+      '<p class="uq-repair-local">Repair and download run in your browser. Nothing is uploaded.</p>' +
+      '</div>';
   }
 
   function showPlanError(msg) {
@@ -1951,8 +1993,11 @@
     if (!s || s.a.ext !== "stl" || !s.originalParsed || !s.originalParsed.triangles || !window.EmitRunRepair) return;
     if (s.repairedParsed || s.repairing) return;
     var btn = $("repairMeshBtn");
+    var heroBtn = $("heroRepairMeshBtn");
     s.repairing = true;
+    s.repairError = "";
     if (btn) { btn.disabled = true; btn.textContent = "Fixing…"; }
+    if (heroBtn) { heroBtn.disabled = true; heroBtn.textContent = "Fixing…"; }
     setTimeout(function () {
       if (meshSession !== s) return;
       try {
@@ -1972,8 +2017,9 @@
         offerRepairedAttachment(s);
       } catch (err) {
         s.repairing = false;
+        s.repairError = "Could not fix this mesh. Try another file or ask a maker to review it.";
         renderDfmView();
-        $("repairStatus").textContent = "Could not fix this mesh. Try another file or ask a maker to review it.";
+        $("repairStatus").textContent = s.repairError;
       }
     }, 30);
   }

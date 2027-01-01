@@ -1600,6 +1600,12 @@ html:not([data-theme="light"]) .legal a:is(.btn-primary,.btn-primary:hover,.btn-
 .uq-price small{font-size:13px;color:var(--muted)}
 .uq-warnings{margin:0 0 10px;font-size:13px;color:#FCD34D}
 .uq-warnings p{margin:3px 0}
+.uq-hero-repair{display:flex;flex-direction:column;align-items:stretch;gap:8px;margin-top:8px}
+.uq-free-tag{align-self:flex-start;display:inline-flex;align-items:center;padding:1px 8px;border-radius:999px;background:rgba(246,130,31,.16);color:#F6A05A;font-size:11px;font-weight:700;line-height:18px}
+.uq-hero-repair .btn-primary{min-height:44px;width:100%}
+.uq-repair-outcome{margin:0;font-weight:700;color:var(--ink)}
+.uq-repair-local{margin:0;font-size:12px;line-height:16px;font-weight:500;color:var(--muted)}
+html[data-theme="light"] .uq-free-tag{color:#9A4700;background:#FFEDD5}
 #quote details.dfm-card{margin:0;padding:0 12px;border-radius:12px;background:transparent;min-width:0}
 #quote details.dfm-card>summary{cursor:pointer;min-height:44px;padding:10px 0;box-sizing:border-box;font-weight:700;font-size:14px;color:var(--ink)}
 #quote details.dfm-card[open]{padding-bottom:12px}
