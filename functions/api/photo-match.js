@@ -262,8 +262,7 @@ export async function onRequest(context) {
       const parts = await routeParts(identify);
       body.identify = publicIdentify(identify, parts);
       body.parts = parts;
-      const marked = parts.filter((p) => p.printable && (p.broken || p.missing)).map((p) => p.id);
-      body.kit = kitFromParts(parts, marked.length ? marked : parts.filter((p) => p.printable).map((p) => p.id));
+      body.kit = kitFromParts(parts, parts.filter((p) => p.printable && (p.broken || p.missing)).map((p) => p.id));
       body.split_allowed = true;
       body.swarm_note = SWARM_NOTE;
       body.pilot = PILOT_NOTE;

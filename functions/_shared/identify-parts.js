@@ -682,8 +682,7 @@ export async function identifyPhoto(env, bytes, mime, options = {}) {
     matches: [],
     material: "PLA"
   })) : await routeParts(identify, options.fetchImpl);
-  const marked = parts.filter((p) => p.printable && (p.broken || p.missing)).map((p) => p.id);
-  const kit = kitFromParts(parts, marked.length ? marked : parts.filter((p) => p.printable).map((p) => p.id));
+  const kit = kitFromParts(parts, parts.filter((p) => p.printable && (p.broken || p.missing)).map((p) => p.id));
   return {
     ok: true,
     stored: false,

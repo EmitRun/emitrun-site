@@ -67,9 +67,8 @@
   function mount(container, data, photoUrl) {
     if (!container || !data || !Array.isArray(data.parts) || !data.parts.length) return;
     kitState = { parts: data.parts, selected: {}, data: data };
-    var marked = data.parts.some(function (p) { return p.printable && (p.broken || p.missing); });
     data.parts.forEach(function (p) {
-      if (p.printable && (marked ? (p.broken || p.missing) : true)) kitState.selected[p.id] = true;
+      if (p.printable && (p.broken || p.missing)) kitState.selected[p.id] = true;
     });
 
     var wrap = el("section", "sp-wrap");
