@@ -5,6 +5,7 @@
 import { checkPhotoSafety, checkSafety, stripUnsafeWord } from "./safety.js";
 import { searchParts, withLicenseFlags } from "./parts-catalog.js";
 import { priceEstimate } from "./estimate.js";
+import { applyMaterialAdvice, kitMakerRequirements, GUIDANCE_NOTE } from "./materials.js";
 
 export const VISION_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 export const IDENTIFY_MAX_TOKENS = 1400;
@@ -508,10 +509,30 @@ export function sanitizeKitParts(raw) {
       label: cleanText(item.label, 80),
       route,
       file_ref: typeof item.file_ref === "string" ? item.file_ref.slice(0, 300) : null,
-      material: cleanText(item.material, 20) || "PLA",
+      material: cleanText(item.material, 20) || "PETG",
       estimate,
       license: cleanText(item.license, 40) || null,
-      needs_designer_permission: item.needs_designer_permission === true
+      needs_designer_permission: item.needs_designer_permission === true,
+      material_recommendation: item.material_recommendation && typeof item.material_recommendation === "object" ? {
+        recommended: cleanText(item.material_recommendation.recommended, 20),
+        reason: cleanText(item.material_recommendation.reason, 200),
+        alternatives: Array.isArray(item.material_recommendation.alternatives) ? item.material_recommendation.alternatives.map((x) => cleanText(x, 20)).slice(0, 4) : [],
+        avoid: Array.isArray(item.material_recommendation.avoid) ? item.material_recommendation.avoid.map((x) => cleanText(x, 20)).slice(0, 4) : [],
+        inferred_conditions: Array.isArray(item.material_recommendation.inferred_conditions) ? item.material_recommendation.inferred_conditions.slice(0, 8).map((c) => ({
+          condition: cleanText(c && c.condition || c, 80),
+          source: cleanText(c && c.source, 100)
+        })) : [],
+        inference_source: cleanText(item.material_recommendation.inference_source, 100),
+        confidence: Number(item.material_recommendation.confidence) || 0
+      } : null,
+      risk: item.risk && typeof item.risk === "object" ? {
+        level: ["green", "amber", "red"].includes(item.risk.level) ? item.risk.level : "amber",
+        reasons: Array.isArray(item.risk.reasons) ? item.risk.reasons.map((x) => cleanText(x, 160)).slice(0, 4) : []
+      } : null,
+      maker_requirements: item.maker_requirements && typeof item.maker_requirements === "object" ? {
+        enclosure: item.maker_requirements.enclosure === true,
+        hardened_nozzle: item.maker_requirements.hardened_nozzle === true
+      } : null
     });
   }
   return out;
@@ -528,9 +549,12 @@ export function kitFromParts(parts, selectedIds) {
     file_ref: p.file ? p.file.url : null,
     license: p.file ? p.file.license : null,
     needs_designer_permission: !!(p.file && p.file.needs_designer_permission),
-    material: p.material || "PLA",
+    material: p.material || "PETG",
     estimate: p.estimate || estimateForPart(p, p.file && p.file.slug),
-    hidden: !!p.hidden
+    hidden: !!p.hidden,
+    material_recommendation: p.material_recommendation || null,
+    risk: p.risk || null,
+    maker_requirements: p.maker_requirements || null
   }));
   const low = lines.reduce((n, line) => n + (line.estimate && line.estimate.low || 0), 0);
   const high = lines.reduce((n, line) => n + (line.estimate && line.estimate.high || 0), 0);
@@ -545,8 +569,19 @@ export function kitFromParts(parts, selectedIds) {
       currency: "USD",
       label: "Early access pilot / Estimate, not a quote"
     },
+    maker_requirements: kitMakerRequirements(lines),
+    enclosed: kitMakerRequirements(lines).enclosure,
+    hardened_nozzle: kitMakerRequirements(lines).hardened_nozzle,
+    guidance: GUIDANCE_NOTE,
     pilot: "Early access pilot / Estimate, not a quote"
   };
+}
+
+function withAdvice(part, product, slug) {
+  const next = { ...part, ...applyMaterialAdvice(part, product) };
+  if (next.printable) next.estimate = estimateForPart(next, slug);
+  else next.estimate = null;
+  return next;
 }
 
 export async function routeParts(identify, fetchImpl = fetch) {
@@ -557,13 +592,11 @@ export async function routeParts(identify, fetchImpl = fetch) {
     const query = [product.brand, product.model, part.label].filter(Boolean).join(" ");
     const matches = await suggestedMatches(query || part.label, brand, fetchImpl);
     const route = assignRoute(part, matches, product);
-    const next = {
+    const next = withAdvice({
       ...part,
       ...route,
-      matches,
-      material: "PLA"
-    };
-    if (next.printable) next.estimate = estimateForPart(next, matches[0] && matches[0].slug);
+      matches
+    }, product, matches[0] && matches[0].slug);
     routed.push(next);
   }
   return routed;
@@ -587,38 +620,37 @@ export function publicIdentify(identify, parts) {
 }
 
 export function dryRunIdentify() {
+  const product = { brand: "Example", model: "Demo", name: "dishwasher rack", confidence: 0.5 };
   const parts = [
-    {
+    withAdvice({
       id: 1, label: "rack wheel", visible: true, hidden: false, broken: true, missing: false,
       box: { x: 0.2, y: 0.4, w: 0.15, h: 0.15 }, note: "",
       route: "printable_file_found", route_label: ROUTES.printable_file_found,
       route_link: "https://www.printables.com/model/509143-bosch-dishwasher-wheel",
       route_reason: "A file was found, but the licence is non-commercial or unknown. Designer permission is needed before a maker can print it for a fee.",
       file: { title: "Bosch Dishwasher Wheel", url: "https://www.printables.com/model/509143-bosch-dishwasher-wheel", license: "CC BY-NC", commercial_ok: false, needs_designer_permission: true },
-      printable: true, material: "PLA",
-      estimate: estimateForPart({ label: "rack wheel" }, "dishwasher-rack-wheel")
-    },
-    {
+      printable: true
+    }, product, "dishwasher-rack-wheel"),
+    withAdvice({
       id: 2, label: "M4x12 screw", spec: "M4x12 screw", visible: true, hidden: false, broken: false, missing: false,
       box: { x: 0.5, y: 0.5, w: 0.08, h: 0.08 }, note: "",
       route: "buy_off_the_shelf", route_label: ROUTES.buy_off_the_shelf,
       route_link: "https://duckduckgo.com/?q=M4x12%20screw%20buy",
       route_reason: "This looks like standard hardware or electronics. EmitRun does not sell these. Buy the matching spec locally or online.",
       file: null, printable: false
-    },
-    {
+    }, product),
+    withAdvice({
       id: 3, label: "internal axle", visible: false, hidden: true, broken: false, missing: false, box: null, note: HIDDEN_LABEL,
       route: "needs_designer", route_label: ROUTES.needs_designer,
       route_link: "https://emitrun.com/?part=internal%20axle#intake-buyer",
       route_reason: "No file yet: a designer can model it.",
-      file: null, printable: true, material: "PLA",
-      estimate: estimateForPart({ label: "internal axle" })
-    }
+      file: null, printable: true
+    }, product)
   ];
   return {
     ok: true,
     dry_run: true,
-    product: { brand: "Example", model: "Demo", name: "dishwasher rack", confidence: 0.5 },
+    product,
     parts,
     suggested_matches: [],
     confidence: 0.5,
@@ -676,12 +708,11 @@ export async function identifyPhoto(env, bytes, mime, options = {}) {
   const brand = identify.product && identify.product.brand;
   const query = options.part_query || (identify.damaged && (identify.parts.find((p) => p.id === identify.damaged.part_id) || {}).label) || keywords;
   const matches = unsafe ? [] : await suggestedMatches(query, brand, options.fetchImpl);
-  const parts = unsafe ? (identify.parts || []).map((p) => ({
+  const parts = unsafe ? (identify.parts || []).map((p) => withAdvice({
     ...p,
     ...assignRoute(p, [], identify.product),
-    matches: [],
-    material: "PLA"
-  })) : await routeParts(identify, options.fetchImpl);
+    matches: []
+  }, identify.product)) : await routeParts(identify, options.fetchImpl);
   const kit = kitFromParts(parts, parts.filter((p) => p.printable && (p.broken || p.missing)).map((p) => p.id));
   return {
     ok: true,

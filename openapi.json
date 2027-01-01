@@ -48,7 +48,7 @@
       "post": {
         "operationId": "identifyParts",
         "summary": "Identify parts in a photo",
-        "description": "Uses the existing snap vision model. Returns product, parts with a route per part, suggested_matches and confidence. Photos are not stored. dry_run returns sample JSON. idempotency_key repeats the same result. Early access pilot. Estimate, not a quote.",
+        "description": "Uses the existing snap vision model. Returns product, parts with a route, inferred material_recommendation (including inferred_conditions, inference_source and confidence), risk and maker_requirements. Photos are not stored. dry_run returns sample JSON. idempotency_key repeats the same result. Early access pilot. Estimate, not a quote. Guidance, not a guarantee.",
         "requestBody": { "required": true, "content": { "application/json": { "schema": { "type": "object", "properties": { "image_base64": { "type": "string" }, "image_url": { "type": "string" }, "dry_run": { "type": "boolean" }, "idempotency_key": { "type": "string" }, "selected_ids": { "type": "array", "items": { "type": "integer" } } } } } } },
         "responses": { "200": { "description": "product, parts[], suggested_matches[], confidence" } }
       }

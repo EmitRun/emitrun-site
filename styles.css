@@ -1512,7 +1512,13 @@ html:not([data-theme="light"]) .legal a:is(.btn-primary,.btn-primary:hover,.btn-
 .sp-kit-total{font-weight:700}
 .sp-swarm{margin:4px 0 0;font-size:14px}
 .sp-kit-check{display:flex;align-items:center;gap:8px;margin-top:8px}
-.sp-license,.sp-spec{margin:4px 0 0;font-size:14px}
+.sp-license,.sp-spec,.sp-material{margin:4px 0 0;font-size:14px}
+.sp-risk{display:inline-block;margin:6px 8px 0 0;padding:2px 8px;border-radius:999px;font-size:12px;font-weight:700}
+.sp-risk-green{background:#1f6b3a;color:#fff}
+.sp-risk-amber{background:#7a4b12;color:#fff}
+.sp-risk-red{background:#6b2a2a;color:#fff}
+.sp-change{margin:8px 0 0}
+.sp-change select{margin-left:6px}
 
 /* Maker printer snap: same layout language as the hero */
 .maker-snap{padding-top:48px}

@@ -124,6 +124,14 @@ export function validateAgentRequest(body) {
   if (Array.isArray(body.parts) && body.parts.length) {
     out.parts = sanitizeKitParts(body.parts);
     out.split_allowed = body.split_allowed !== false;
+    const firstMat = out.parts.find((part) => part.material);
+    if (firstMat) out.material = firstMat.material;
+    out.maker_requirements = {
+      enclosure: out.parts.some((part) => part.maker_requirements && part.maker_requirements.enclosure),
+      hardened_nozzle: out.parts.some((part) => part.maker_requirements && part.maker_requirements.hardened_nozzle)
+    };
+    out.enclosed = out.maker_requirements.enclosure;
+    out.hardened_nozzle = out.maker_requirements.hardened_nozzle;
   }
   return { value: out };
 }

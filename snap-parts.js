@@ -1,6 +1,7 @@
-/* Parts breakdown after a homepage snap: numbered outlines, routes, and a printable parts kit. */
+/* Parts breakdown after a homepage snap: numbered outlines, routes, inferred material, and a printable parts kit. */
 (function () {
   var kitState = { parts: [], selected: {}, data: null };
+  var MATERIALS = ["PLA", "PETG", "ABS", "ASA", "TPU", "PA/Nylon", "PA-CF", "standard resin", "tough resin"];
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -24,16 +25,23 @@
         label: p.label,
         route: p.route,
         file_ref: p.file && p.file.url ? p.file.url : null,
-        material: p.material || "PLA",
+        material: p.material || "PETG",
         estimate: estimate,
         license: p.file && p.file.license ? p.file.license : null,
-        needs_designer_permission: !!(p.file && p.file.needs_designer_permission)
+        needs_designer_permission: !!(p.file && p.file.needs_designer_permission),
+        material_recommendation: p.material_recommendation || null,
+        risk: p.risk || null,
+        maker_requirements: p.maker_requirements || null
       });
     });
     if (!lines.length) return null;
     return {
       parts: lines,
       split_allowed: true,
+      maker_requirements: {
+        enclosure: lines.some(function (line) { return line.maker_requirements && line.maker_requirements.enclosure; }),
+        hardened_nozzle: lines.some(function (line) { return line.maker_requirements && line.maker_requirements.hardened_nozzle; })
+      },
       kit_total: { low: low, high: high, text: "about $" + low + "–" + high, label: "Early access pilot / Estimate, not a quote" }
     };
   }
@@ -49,11 +57,12 @@
     kit.parts.forEach(function (line) {
       var row = el("p", "sp-kit-line");
       row.appendChild(el("strong", null, line.label));
-      row.appendChild(document.createTextNode(" · " + (line.estimate ? line.estimate.text : "Estimate, not a quote")));
+      row.appendChild(document.createTextNode(" · " + (line.material || "") + " · " + (line.estimate ? line.estimate.text : "Estimate, not a quote")));
       box.appendChild(row);
     });
     box.appendChild(el("p", "sp-kit-total", "Kit total: " + kit.kit_total.text));
     box.appendChild(el("p", "photo-match-note", "Early access pilot / Estimate, not a quote"));
+    box.appendChild(el("p", "photo-match-note", "Guidance, not a guarantee"));
     box.appendChild(el("p", "sp-swarm", "May be printed by several makers near you"));
     if (kit.parts.some(function (line) { return line.needs_designer_permission; })) {
       box.appendChild(el("p", "photo-match-note", "One or more kit files are non-commercial. Designer permission is needed before a maker can print those for a fee."));
@@ -62,6 +71,47 @@
 
   function routeClass(route) {
     return "sp-route sp-route-" + String(route || "").replace(/_/g, "-");
+  }
+
+  function riskClass(level) {
+    return "sp-risk sp-risk-" + String(level || "amber");
+  }
+
+  function refreshKit(wrap) {
+    var kitBox = wrap.querySelector(".sp-kit");
+    if (kitBox) renderKit(kitBox);
+  }
+
+  function applyChoice(wrap, part, material) {
+    var product = (kitState.data && (kitState.data.product || (kitState.data.identify && kitState.data.identify.product))) || {};
+    fetch("/api/material-guide", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        label: part.label,
+        spec: part.spec || "",
+        material_hint: part.material_hint || "",
+        route: part.route,
+        route_reason: part.route_reason || "",
+        printable: part.printable,
+        product: product,
+        material: material,
+        slug: part.file && part.file.slug
+      })
+    }).then(function (r) { return r.json(); }).then(function (d) {
+      if (!d || !d.ok) return;
+      part.material = d.material;
+      part.estimate = d.estimate || part.estimate;
+      part.maker_requirements = d.maker_requirements || part.maker_requirements;
+      var item = wrap.querySelector('[data-part-id="' + part.id + '"]');
+      if (item) {
+        var mat = item.querySelector(".sp-material");
+        if (mat) mat.textContent = "Material: " + part.material;
+        var est = item.querySelector(".sp-estimate");
+        if (est && part.estimate) est.textContent = part.estimate.text + " · Estimate, not a quote";
+      }
+      refreshKit(wrap);
+    }).catch(function () {});
   }
 
   function mount(container, data, photoUrl) {
@@ -103,8 +153,7 @@
           if (row) row.scrollIntoView({ block: "nearest" });
           if (p.printable) {
             kitState.selected[p.id] = !kitState.selected[p.id];
-            var kitBox = wrap.querySelector(".sp-kit");
-            if (kitBox) renderKit(kitBox);
+            refreshKit(wrap);
             var check = wrap.querySelector('[data-kit-id="' + p.id + '"]');
             if (check) check.checked = !!kitState.selected[p.id];
           }
@@ -136,7 +185,35 @@
       }
       var tag = el("p", routeClass(p.route), p.route_label || p.route);
       li.appendChild(tag);
+      if (p.risk && p.risk.level) {
+        li.appendChild(el("p", riskClass(p.risk.level), (p.risk.label || p.risk.level) + (p.risk.reasons && p.risk.reasons[0] ? ": " + p.risk.reasons[0] : "")));
+      }
       if (p.route_reason) li.appendChild(el("p", "photo-match-note", p.route_reason));
+      if (p.material && p.printable) {
+        li.appendChild(el("p", "sp-material", "Material: " + p.material));
+        if (p.material_recommendation && p.material_recommendation.reason) {
+          li.appendChild(el("p", "photo-match-note", p.material_recommendation.reason));
+        }
+        if (p.material_recommendation && p.material_recommendation.inference_source) {
+          li.appendChild(el("p", "photo-match-note", p.material_recommendation.inference_source));
+        }
+        li.appendChild(el("p", "photo-match-note", "Guidance, not a guarantee"));
+      }
+      if (p.change_prompt && p.printable) {
+        var change = el("p", "sp-change");
+        change.appendChild(document.createTextNode(p.change_prompt + " "));
+        var sel = el("select");
+        sel.setAttribute("aria-label", "Optional material change");
+        MATERIALS.forEach(function (name) {
+          var opt = el("option", null, name);
+          opt.value = name;
+          if (name === p.material) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.addEventListener("change", function () { applyChoice(wrap, p, sel.value); });
+        change.appendChild(sel);
+        li.appendChild(change);
+      }
       if (p.spec && p.route === "buy_off_the_shelf") li.appendChild(el("p", "sp-spec", "Spec: " + p.spec));
       if (p.file && p.file.license) {
         li.appendChild(el("p", "sp-license", "Licence: " + p.file.license + (p.file.needs_designer_permission ? " (personal use only — designer permission needed)" : "")));
@@ -157,13 +234,12 @@
         cb.checked = !!kitState.selected[p.id];
         cb.addEventListener("change", function () {
           kitState.selected[p.id] = cb.checked;
-          var kitBox = wrap.querySelector(".sp-kit");
-          if (kitBox) renderKit(kitBox);
+          refreshKit(wrap);
         });
         lab.appendChild(cb);
         lab.appendChild(document.createTextNode(" Add to parts kit"));
         li.appendChild(lab);
-        if (p.estimate) li.appendChild(el("p", "photo-match-note", p.estimate.text + " · Estimate, not a quote"));
+        if (p.estimate) li.appendChild(el("p", "photo-match-note sp-estimate", p.estimate.text + " · Estimate, not a quote"));
       }
       list.appendChild(li);
     });

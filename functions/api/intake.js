@@ -781,6 +781,14 @@ async function handleIntake(context, state) {
   if (role === "buyer" && Array.isArray(data.parts) && data.parts.length) {
     payload.parts = sanitizeKitParts(data.parts);
     payload.split_allowed = data.split_allowed !== false;
+    const firstMat = payload.parts.find((part) => part.material);
+    if (firstMat) payload.material = firstMat.material;
+    payload.maker_requirements = {
+      enclosure: payload.parts.some((part) => part.maker_requirements && part.maker_requirements.enclosure),
+      hardened_nozzle: payload.parts.some((part) => part.maker_requirements && part.maker_requirements.hardened_nozzle)
+    };
+    payload.enclosed = payload.maker_requirements.enclosure;
+    payload.hardened_nozzle = payload.maker_requirements.hardened_nozzle;
   }
   if (role === "buyer" && typeof data.chosen_part === "string" && knownPart(data.chosen_part)) {
     const vec = validateLearnedVector(data.learn_vec);

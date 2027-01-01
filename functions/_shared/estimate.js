@@ -6,7 +6,11 @@ export const ESTIMATE = Object.freeze({
   gramsPerHour: 30,       // typical PLA/PETG rate on modern printers
   setupHours: 0.25,       // setup + removal + packing
   extraPartHours: 5 / 60,
-  costPerGram: { default: 0.03, Resin: 0.06, TPU: 0.04 },
+  costPerGram: {
+    default: 0.03, PLA: 0.03, PETG: 0.03, ABS: 0.03, ASA: 0.03,
+    TPU: 0.04, "PA/Nylon": 0.03, Nylon: 0.03, "PA-CF": 0.03,
+    Resin: 0.06, "standard resin": 0.06, "tough resin": 0.06
+  },
   defaultGrams: 20,
   categoryGrams: {
     "appliance-knob": 15, "dishwasher-rack-wheel": 8, "drawer-shelf-clip": 6, "battery-cover": 12,

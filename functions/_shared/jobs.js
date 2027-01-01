@@ -6,6 +6,7 @@ import { checkSafety } from "./safety.js";
 import { PARTS, partUrl, homePrintOnlyPayload } from "./parts-catalog.js";
 import { makerCanMake, requestNeeds } from "./printers.js";
 import { priceEstimate } from "./estimate.js";
+import { materialSummary } from "./materials.js";
 import { sendWebPush } from "./webpush.js";
 import { loadPayment, paymentLines } from "./payments.js";
 
@@ -278,6 +279,7 @@ export function jobEmail({ id, payload, area, claimUrl, stopUrl, makerUrl, photo
     "Part: " + part,
     ...(p.mesh ? ["Measured file: " + p.mesh.size_mm.join(" x ") + " mm, about " + p.mesh.grams + " g PLA per part" + (p.mesh.watertight ? "" : " (mesh may need repair)")] : []),
     "Estimate: " + est.text + " (non-binding; no payments on EmitRun)",
+    ...materialSummary(p).map((lineText) => "Material: " + lineText),
     "Needed: " + urgency(p),
     "Rough area: " + rough,
     "Reference: " + id
@@ -285,6 +287,7 @@ export function jobEmail({ id, payload, area, claimUrl, stopUrl, makerUrl, photo
   const html = ["<h2>New job near you on EmitRun</h2>",
     "<p><strong>Part:</strong> " + escapeHtml(part) +
     "<br><strong>Estimate:</strong> " + escapeHtml(est.text) + " (non-binding)" +
+    (materialSummary(p).length ? "<br><strong>Material:</strong> " + escapeHtml(materialSummary(p).join("; ")) : "") +
     "<br><strong>Needed:</strong> " + escapeHtml(urgency(p)) +
     "<br><strong>Rough area:</strong> " + escapeHtml(rough) + "<br><strong>Reference:</strong> " + escapeHtml(id) + "</p>"];
   if (photo) {

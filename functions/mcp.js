@@ -78,7 +78,7 @@ const TOOLS = [
   {
     name: "identify_parts",
     title: "Identify parts in a photo",
-    description: "Looks at one photo and returns the product, visible parts with routes, suggested printable files, and confidence. Each part has one route: printable_file_found, buy_off_the_shelf, needs_designer, or not_printable. Photos are checked in memory and not stored. Use dry_run to preview the JSON shape without a vision call. Repeat the same idempotency_key to get the same result. Early access pilot. Estimate, not a quote.",
+    description: "Looks at one photo and returns the product, visible parts with routes, suggested printable files, and confidence. Each part has one route plus an inferred material_recommendation, risk badge and maker_requirements. Use is inferred from the product and part; the buyer is not asked questions. Photos are checked in memory and not stored. Use dry_run to preview the JSON shape without a vision call. Repeat the same idempotency_key to get the same result. Early access pilot. Estimate, not a quote. Guidance, not a guarantee.",
     inputSchema: {
       type: "object",
       properties: {

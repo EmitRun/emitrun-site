@@ -31,7 +31,7 @@ The previous estimate charged the maker's full hourly rate for every hour the pr
 | Machine rate | $3/h of unattended printing |
 | Print rate | 30 g per hour (planning average for PLA/PETG, also used for other materials) |
 | Fixed fee | $2 |
-| Material cost | $0.03/g; TPU $0.04/g; resin $0.06/g |
+| Material cost | $0.03/g; TPU $0.04/g; resin $0.06/g. Named snap-parts materials use the same rates: PLA, PETG, ABS, ASA, PA and PA-CF at the default rate. |
 | Size to grams | bounding box × 25% effective fill × 1.24 g/cm³ |
 | Range | 85% to 125% of the cost, rounded outward to whole dollars; low end at least $5 |
 | Category grams | appliance knob 15, dishwasher rack wheel 8, drawer/shelf clip 6, battery cover 12, cable/hose clip 5, cable protector or charger cord saver 5, small gear or bracket 25, other 20 |

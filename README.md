@@ -70,7 +70,7 @@ claude mcp add --transport http emitrun https://emitrun.com/mcp
 | `request_part` | Write | Sends a text-only request to nearby makers and returns a reference number. Ask the user first. |
 | `check_request_status` | Read-only | Checks a request by its reference number and returns its status and next steps. |
 | `cancel_request` | Write | Cancels a request by its reference number. Ask the user first. |
-| `identify_parts` | Read-only | Looks at one photo and returns the product, parts with a route, suggested files and confidence. Photos are not stored. |
+| `identify_parts` | Read-only | Looks at one photo and returns the product, parts with a route, inferred material, risk, suggested files and confidence. Photos are not stored. |
 
 #### Example prompts
 - Use EmitRun to find a replacement wheel for my dishwasher rack.
