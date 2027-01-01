@@ -39,10 +39,18 @@
       range_usd: [low, high]
     };
   }
-  function estimate(slug) {
-    var b = breakdown(grams(slug));
-    var text = b.minimumApplied && b.low === b.high ? "$" + b.low + " (minimum job price)" : "about $" + b.low + "\u2013" + b.high;
-    return { text: text, label: LABEL, breakdown: b };
+  function gramsFromSize(size) {
+    if (!size || size.length !== 3) return 0;
+    return Math.max(2, Math.round((size[0] * size[1] * size[2]) / 1000 * 0.25 * 1.24));
+  }
+  function estimate(input) {
+    var slug = typeof input === "string" ? input : input && input.slug;
+    var size = input && typeof input === "object" ? input.size_mm : null;
+    var g = input && typeof input === "object" && typeof input.grams === "number" ? input.grams : (size ? gramsFromSize(size) : grams(slug));
+    var b = breakdown(g);
+    var hours = b.machine_time && b.machine_time.hours;
+    var text = b.minimumApplied ? "$" + b.low + " minimum job price" : "about $" + b.low + "\u2013" + b.high;
+    return { text: text, label: LABEL, breakdown: b, grams: g, hours: hours, minimumApplied: !!b.minimumApplied };
   }
   function html(slug) {
     var e = estimate(slug);

@@ -242,7 +242,7 @@
   backdrop.addEventListener("click", closeSheet);
   document.body.appendChild(backdrop);
 
-  var reopen = action("Show results", "hero-text-link buyer-reopen", function () {
+  var reopen = action("Your last snap", "hero-text-link buyer-reopen", function () {
     sheetClosed = false;
     showVisual();
   });

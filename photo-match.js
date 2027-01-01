@@ -250,17 +250,17 @@
     }
     return "";
   }
+  function licenceAllowsMesh(m) {
+    if (!m || m.licence === "home-print-only") return false;
+    var license = String(m.model && m.model.license || m.license || "");
+    if (m.model && m.model.commercial_ok === false) return false;
+    return !license || /cc0|cc by|public domain|mit/i.test(license);
+  }
   function normalizedPreview(parsed) {
     if (!parsed || !parsed.rawTris || !parsed.rawTris.length) throw new Error("model");
-    var size = Math.max(parsed.dims[0], parsed.dims[1], parsed.dims[2]);
-    if (!isFinite(size) || size <= 0) throw new Error("model");
-    var scale = 145 / size;
-    return {
-      rawTris: parsed.rawTris.map(function (t) { return t.map(function (q) { return [q[0] * scale, q[1] * scale, q[2] * scale]; }); }),
-      min: parsed.min.map(function (v) { return v * scale; }),
-      max: parsed.max.map(function (v) { return v * scale; }),
-      dims: parsed.dims.map(function (v) { return v * scale; })
-    };
+    var oriented = window.EmitRunMeshOrient ? window.EmitRunMeshOrient.orientMesh(parsed) : parsed;
+    if (!oriented || !oriented.rawTris || !oriented.rawTris.length) throw new Error("model");
+    return oriented;
   }
   function parsePreview(buf) {
     return normalizedPreview(window.EmitRunParseStl && window.EmitRunParseStl(buf));
@@ -277,10 +277,29 @@
     return modelCache[source];
   }
 
+  function photoCrop(m) {
+    var wrap = el("div", "buyer-photo-crop");
+    if (!photoUrl) return wrap;
+    var img = el("img", "buyer-match-photo");
+    img.src = photoUrl;
+    img.alt = "Your photo";
+    wrap.appendChild(img);
+    var box = m && m.box;
+    if (box) {
+      var mark = el("span", "buyer-photo-box");
+      mark.style.left = (box.x * 100) + "%";
+      mark.style.top = (box.y * 100) + "%";
+      mark.style.width = (box.w * 100) + "%";
+      mark.style.height = (box.h * 100) + "%";
+      wrap.appendChild(mark);
+    }
+    return wrap;
+  }
+
   function partVisual(m) {
     var visual = el("div", "buyer-match-visual");
     var disposed = false, frame = 0, viewer = null;
-    var source = matchModel(m);
+    var source = licenceAllowsMesh(m) ? matchModel(m) : "";
     var entry = { visual: visual, seen: false, release: release };
     previews.push(entry);
     function release() {
@@ -291,17 +310,27 @@
       viewer = null;
       previews = previews.filter(function (v) { return v !== entry; });
     }
-    function attachPhoto() {
-      if (photoUrl) {
-        var thumb = el("img", "buyer-match-photo");
-        thumb.src = photoUrl; thumb.alt = "Your photo";
-        if (!visual.querySelector(".buyer-match-photo")) visual.appendChild(thumb);
+    function showFallback() {
+      visual.innerHTML = "";
+      visual.dataset.preview = "photo";
+      var thumbUrl = m && (m.thumbnail || (m.model && m.model.thumbnail));
+      if (thumbUrl) {
+        var img = el("img", "buyer-source-thumb");
+        img.src = "/api/part-thumb?u=" + encodeURIComponent(thumbUrl);
+        img.alt = (m.model && m.model.title) || m.title || "Part image";
+        img.addEventListener("error", function () {
+          visual.innerHTML = "";
+          visual.appendChild(photoCrop(m));
+        });
+        visual.appendChild(img);
+        var credit = el("span", "buyer-preview-credit", "Image from " + ((m.model && m.model.source) || "the source"));
+        visual.appendChild(credit);
+        return;
       }
+      visual.appendChild(photoCrop(m));
     }
-    function start(parsed, procedural) {
-      var shape = procedural && window.EmitRunPartShapes ? window.EmitRunPartShapes.make(m) : null;
-      var mesh = shape ? shape.mesh : parsed;
-      visual.dataset.preview = shape ? shape.type : "model";
+    function start(parsed) {
+      visual.dataset.preview = "model";
       function attempt() {
         if (disposed) return;
         if (visual.isConnected) entry.seen = true;
@@ -312,49 +341,38 @@
           return;
         }
         visual.innerHTML = "";
-        if (!mesh || !window.EmitRunViewer3D) {
-          visual.appendChild(partIcon(m));
-          attachPhoto();
-          return;
-        }
+        if (!parsed || !window.EmitRunViewer3D) { showFallback(); return; }
         var c = el("canvas");
         c.setAttribute("role", "img");
-        c.setAttribute("aria-label", (shape ? "Shape preview: " : "3D model: ") + (m.title || "part") + ". Drag to rotate.");
+        c.setAttribute("aria-label", "3D model: " + (m.title || "part") + ". Drag to rotate.");
         visual.appendChild(c);
-        viewer = window.EmitRunViewer3D.create(c, {
-          cardPreview: true,
-          color: shape ? shape.color : [0.96, 0.53, 0.20]
-        });
-        if (!viewer) return;
+        viewer = window.EmitRunViewer3D.create(c, { cardPreview: true, color: [0.96, 0.53, 0.20] });
+        if (!viewer) { showFallback(); return; }
         c._buyerViewer = viewer;
         viewer.setShowOverhangs(false);
         viewer.setShowOpenEdges(false);
-        viewer.setMesh(mesh);
+        viewer.setMesh(parsed);
         viewer.redraw();
         frame = requestAnimationFrame(function () { if (!disposed && viewer) viewer.redraw(); });
-
-        if (shape) visual.appendChild(el("span", "buyer-shape-label", "Shape preview"));
-        else if (typeof source === "string" && new URL(source).pathname.indexOf("/demo-models/") === 0) {
+        if (typeof source === "string" && source.indexOf("/demo-models/") >= 0) {
           var credit = el("span", "buyer-preview-credit");
           credit.appendChild(document.createTextNode("Ivan Marchand · "));
           var license = el("a", null, "CC BY 4.0");
           license.href = "https://creativecommons.org/licenses/by/4.0/";
-          license.target = "_blank"; license.rel = "noopener";
+          license.target = "_blank"; license.rel = "noopener noreferrer";
           credit.appendChild(license);
           visual.appendChild(credit);
         }
-        attachPhoto();
       }
       frame = requestAnimationFrame(attempt);
     }
     if (source && window.EmitRunViewer3D) {
       loadPreview(source).then(function (parsed) {
-        if (!disposed) start(parsed, false);
+        if (!disposed) start(parsed);
       }).catch(function () {
-        if (!disposed) start(null, true);
+        if (!disposed) showFallback();
       });
-    } else start(null, true);
-    attachPhoto();
+    } else showFallback();
     return visual;
   }
 
@@ -370,13 +388,24 @@
   }
 
   function estimate(m) {
+    if (m && (m.price_label || m.licence === "home-print-only" || (m.model && m.model.commercial_ok === false))) {
+      var free = el("p", "buyer-estimate");
+      free.appendChild(el("strong", null, "Free to print yourself"));
+      free.appendChild(el("small", null, "Early access pilot"));
+      return free;
+    }
     if (!window.EmitRunEstimate) return el("div");
-    var e = window.EmitRunEstimate.estimate(m && m.slug);
+    var e = m && m.estimate ? m.estimate : window.EmitRunEstimate.estimate(m || {});
     var p = el("p", "buyer-estimate");
-    p.title = e.label;
-    p.setAttribute("aria-label", e.text + ". " + e.label);
-    p.appendChild(el("strong", null, e.text));
-    p.appendChild(el("small", null, e.label));
+    p.title = e.label || "Estimate, not a quote";
+    p.setAttribute("aria-label", (e.text || "") + ". Estimate, not a quote");
+    p.appendChild(el("strong", null, e.text || "Estimate, not a quote"));
+    var grams = e.grams != null ? e.grams : (e.breakdown && e.breakdown.material && e.breakdown.material.grams);
+    var hours = e.hours != null ? e.hours : (e.breakdown && e.breakdown.machine_time && e.breakdown.machine_time.hours);
+    var detail = [];
+    if (grams != null) detail.push(grams + " g");
+    if (hours != null) detail.push(Math.max(1, Math.round(hours * 60)) + " min print");
+    p.appendChild(el("small", null, (detail.length ? detail.join(" · ") + " · " : "") + "Estimate, not a quote"));
     return p;
   }
 
@@ -384,9 +413,8 @@
     var carousel = el("div", "buyer-carousel");
     carousel.tabIndex = 0;
     carousel.setAttribute("role", "region");
-    carousel.setAttribute("aria-label", "Is it this one?");
+    carousel.setAttribute("aria-label", "Best match");
     var slide = el("div", "buyer-slide");
-    carousel.appendChild(el("p", "buyer-question", "Is it this one?"));
     carousel.appendChild(slide);
     var nav = el("div", "buyer-carousel-nav");
     var dots = el("div", "buyer-dots");
@@ -405,24 +433,30 @@
       slide.appendChild(partVisual(m));
       var details = el("div", "buyer-match-details");
       var title = el("a", "pm-card-title buyer-match-title", m.title);
-      title.href = m.url;
+      title.href = m.url || "/#intake-buyer";
       details.appendChild(title);
+      if (m.related) details.appendChild(el("p", "photo-match-note", "Related, not the same part"));
+      if (m.slug === "no-exact-file") details.appendChild(el("p", "pm-card-model", m.summary || "A designer can model this from the photo and a measurement."));
       var meta = el("div", "buyer-match-meta");
       meta.appendChild(sourceBadge(m));
-      if (m.licence !== "home-print-only") meta.appendChild(estimate(m));
+      meta.appendChild(estimate(m));
       details.appendChild(meta);
       if (m.licence === "home-print-only") details.appendChild(el("p", "pm-card-model", m.message || "This part is for home printing only."));
       else if (m.model) {
         var credit = el("p", "buyer-model-credit");
         var link = el("a", null, m.model.title);
-        link.href = m.model.url; link.target = "_blank"; link.rel = "nofollow noopener";
+        link.href = m.model.url; link.target = "_blank"; link.rel = "noopener noreferrer";
         credit.appendChild(link);
         credit.appendChild(document.createTextNode(" by " + m.model.designer));
         details.appendChild(credit);
       }
       slide.appendChild(details);
       var actions = el("div", "buyer-match-actions");
-      if (m.licence === "home-print-only") actions.appendChild(printYourselfLink(m));
+      if (m.licence === "home-print-only" || (m.model && m.model.commercial_ok === false)) actions.appendChild(printYourselfLink(m));
+      else if (m.slug === "no-exact-file") actions.appendChild(smallButton("Ask a designer to model it", "btn-primary pm-make", function () {
+        dispose();
+        finalStep(null, index);
+      }));
       else actions.appendChild(smallButton("Yes, this one", "btn-primary pm-make", function () {
         dispose();
         finalStep(m, index);
@@ -522,11 +556,26 @@
     results.appendChild(card);
   }
 
+  function deepLink(url) {
+    try {
+      var u = new URL(url, location.origin);
+      var path = u.pathname.replace(/\/+$/, "");
+      if (!path || path === "") return "";
+      if (/miele\.com$/i.test(u.hostname) && path.split("/").filter(Boolean).length < 3) return "";
+      return u.href;
+    } catch (e) { return ""; }
+  }
+
   function printYourselfLink(u) {
+    var href = deepLink(u.print_yourself_url || (u.model && u.model.url) || "");
+    if (!href) {
+      var note = el("p", "pm-card-model", "Official file from " + ((u.model && u.model.designer) || "the brand") + ", home printing only. Search: " + (u.title || u.name || "the official file"));
+      return note;
+    }
     var a = el("a", "btn-primary pm-make", "Print it yourself");
-    a.href = u.print_yourself_url;
+    a.href = href;
     a.target = "_blank";
-    a.rel = "noopener";
+    a.rel = "noopener noreferrer";
     a.style.background = "#F6821F";
     a.style.color = "#06060E";
     return a;
@@ -601,48 +650,14 @@
 
     var cards = list.length ? renderMatches(list, data, matches.length) : el("div", "pm-cards");
     if (list.length) results.appendChild(cards);
-    if (data.clarify && data.clarify.options && data.clarify.options.length > 1 && !data._clarified) {
-      var box = el("div", "pm-card pm-clarify");
-      box.setAttribute("role", "group");
-      box.setAttribute("aria-label", "One quick question");
-      box.appendChild(el("p", "pm-final-title", data.clarify.question));
-      var source = data.voice ? "voice" : "photo";
-      function report(kind, label) {
-        try {
-          var fd = new FormData();
-          fd.append("kind", kind);
-          fd.append("source", source);
-          fd.append("label", String(label || "").slice(0, 80));
-          fetch("/api/match-outcome", { method: "POST", body: fd });
-        } catch (e) {}
-      }
-      data.clarify.options.forEach(function (o) {
-        var b = el("button", "btn-ghost", o.label);
-        b.type = "button";
-        b.addEventListener("click", function () {
-          report("clarify_chosen", o.label || o.slug);
-          var copy = {};
-          for (var k in data) copy[k] = data[k];
-          var pool = (data.matches && data.matches.length ? data.matches : data.closest) || [];
-          var chosen = pool.filter(function (m) { return m.slug === o.slug; });
-          var rest = pool.filter(function (m) { return m.slug !== o.slug; });
-          copy.matches = chosen.concat(rest);
-          copy.closest = [];
-          copy._clarified = true;
-          copy.clarify = null;
-          show(copy);
-        });
-        box.appendChild(b);
-      });
-      var noneBtn = el("button", "btn-ghost", data.clarify.none || "None of these");
-      noneBtn.type = "button";
-      noneBtn.addEventListener("click", function () {
-        report("clarify_none", data.description || "");
-        box.remove();
-      });
-      box.appendChild(noneBtn);
-      results.appendChild(box);
-    }
+    var again = el("button", "btn-ghost pm-again", "Wrong part? Snap again");
+    again.type = "button";
+    again.addEventListener("click", function () {
+      results.innerHTML = "";
+      say("");
+      if (input) input.click();
+    });
+    results.appendChild(again);
 
     var none = el("button", matches.length ? "btn-ghost pm-none" : "btn-primary pm-none", data.voice ? "None of these \u2014 request this part" : "None of these \u2014 request with my photo");
     none.type = "button";
@@ -654,6 +669,29 @@
     }
     if (data.emailed) results.appendChild(el("p", "photo-match-note", "We also emailed these matches to you."));
     if (photoUrl && data.parts && window.EmitRunSnapParts) window.EmitRunSnapParts.mount(results, data, photoUrl);
+    persistSnap(data);
+  }
+
+  function persistSnap(data) {
+    try {
+      var id = data.snap_id || ("s" + Date.now().toString(36));
+      data.snap_id = id;
+      sessionStorage.setItem("emitrun-snap", JSON.stringify({ id: id, card: matchIndex, photoUrl: photoUrl, data: data }));
+      var hash = "#snap=" + encodeURIComponent(id) + "&card=" + matchIndex;
+      if (location.hash !== hash) history.replaceState(null, "", hash);
+    } catch (e) {}
+  }
+
+  function restoreSnap() {
+    try {
+      var saved = JSON.parse(sessionStorage.getItem("emitrun-snap") || "null");
+      var hash = new URLSearchParams(String(location.hash || "").replace(/^#/, ""));
+      if (!saved || !saved.data) return;
+      if (hash.get("snap") && hash.get("snap") !== saved.id) return;
+      photoUrl = saved.photoUrl || photoUrl;
+      matchIndex = Number(hash.get("card") || saved.card || 0) || 0;
+      show(saved.data, true);
+    } catch (e) {}
   }
 
   /* Steps 3-5: inline final step */
@@ -972,4 +1010,6 @@
     var field = document.getElementById("buyerProject");
     if (part && field && !field.value) field.value = part.slice(0, 160);
   } catch (e) {}
+  restoreSnap();
+  window.addEventListener("hashchange", restoreSnap);
 })();

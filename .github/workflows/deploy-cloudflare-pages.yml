@@ -43,6 +43,7 @@ jobs:
             echo "Running $f"
             node "$f"
           done
+          node scripts/check-outbound-links.mjs --live
 
       - name: Stage static site (exclude git and workflow metadata)
         run: |

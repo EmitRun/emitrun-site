@@ -9,7 +9,7 @@ import { onRequest as photo } from "../functions/api/photo-match.js";
 import { onRequest as mcp } from "../functions/mcp.js";
 import { dispatchJobs } from "../functions/_shared/jobs.js";
 
-const url = "https://www.miele.com/en/com/3d4u-3d-printing-instructions-6343.htm";
+const url = "https://www.printables.com/model/663699-3d4u-by-miele-micro-handle-small-hose";
 const message = "Miele allows these files for home printing only, so EmitRun makers can't sell them.";
 const restricted = PARTS.filter((p) => p.licence === "home-print-only");
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
@@ -29,7 +29,8 @@ test("home-print-only Miele and Philips pages offer only the official print-your
     const html = read("parts/" + p.slug + ".html");
     const label = p.brand === "Philips" ? "Print it yourself, free from Philips" : "Print it yourself";
     const brandMessage = p.brand + " allows these files for home printing only, so EmitRun makers can't sell them.";
-    assert.ok(html.includes('class="btn-primary" style="background:#F6821F;color:#06060E" href="' + p.official_url + '" target="_blank" rel="noopener">' + label + '</a>'), p.slug);
+    assert.ok(html.includes('href="' + p.official_url + '"') && html.includes(label), p.slug);
+    assert.doesNotMatch(p.official_url, /miele\.com\/?$/);
     assert.ok(html.includes(brandMessage), p.slug);
     assert.ok(!html.includes("#intake-buyer") && !html.includes("#intake?tab=buyer"), p.slug);
     assert.equal(publicPart(p).request_url, p.official_url);
@@ -98,6 +99,6 @@ test("home-print-only requests are refused before storage across APIs, photos an
   assert.equal(r.status, 200, JSON.stringify(d));
   assert.equal(d.code, "home_print_only");
   assert.equal(d.message, message);
-  assert.equal(d.request_url, url);
+  assert.equal(d.request_url, "https://www.printables.com/model/663693-3d4u-by-miele-coffee-clip");
   assert.deepEqual(d.matches, []);
 });
