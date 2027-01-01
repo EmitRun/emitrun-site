@@ -5,6 +5,7 @@
   "printers": [
     {
       "id": "bambu-a1-mini",
+      "slug": "bambu_a1_mini",
       "brand": "Bambu Lab",
       "model": "A1 mini",
       "label": "Bambu Lab A1 mini",
@@ -30,6 +31,7 @@
     },
     {
       "id": "bambu-a1",
+      "slug": "bambu_a1",
       "brand": "Bambu Lab",
       "model": "A1",
       "label": "Bambu Lab A1",
@@ -55,6 +57,7 @@
     },
     {
       "id": "bambu-p1s",
+      "slug": "bambu_p1s",
       "brand": "Bambu Lab",
       "model": "P1S",
       "label": "Bambu Lab P1S",
@@ -82,6 +85,7 @@
     },
     {
       "id": "bambu-p2s",
+      "slug": "bambu_p2s",
       "brand": "Bambu Lab",
       "model": "P2S",
       "label": "Bambu Lab P2S",
@@ -109,6 +113,7 @@
     },
     {
       "id": "bambu-x1c",
+      "slug": "bambu_x1c",
       "brand": "Bambu Lab",
       "model": "X1C",
       "label": "Bambu Lab X1C",
@@ -136,6 +141,7 @@
     },
     {
       "id": "bambu-h2d",
+      "slug": "bambu_h2d",
       "brand": "Bambu Lab",
       "model": "H2D",
       "label": "Bambu Lab H2D",
@@ -163,6 +169,7 @@
     },
     {
       "id": "prusa-mk4s",
+      "slug": "prusa_mk4s",
       "brand": "Prusa",
       "model": "MK4S",
       "label": "Prusa MK4S",
@@ -188,6 +195,7 @@
     },
     {
       "id": "prusa-core-one",
+      "slug": "prusa_core_one",
       "brand": "Prusa",
       "model": "Core One",
       "label": "Prusa Core One",
@@ -215,6 +223,7 @@
     },
     {
       "id": "prusa-mini",
+      "slug": "prusa_mini",
       "brand": "Prusa",
       "model": "Mini+",
       "label": "Prusa Mini+",
@@ -240,6 +249,7 @@
     },
     {
       "id": "creality-ender3",
+      "slug": "creality_ender3",
       "brand": "Creality",
       "model": "Ender-3",
       "label": "Creality Ender-3",
@@ -265,6 +275,7 @@
     },
     {
       "id": "creality-ender3-v3",
+      "slug": "creality_ender3_v3",
       "brand": "Creality",
       "model": "Ender-3 V3",
       "label": "Creality Ender-3 V3",
@@ -290,9 +301,10 @@
     },
     {
       "id": "creality-k1",
+      "slug": "creality_k1",
       "brand": "Creality",
-      "model": "K1 / K1C",
-      "label": "Creality K1 / K1C",
+      "model": "K1",
+      "label": "Creality K1",
       "kind": "fdm",
       "build": [
         220,
@@ -317,6 +329,7 @@
     },
     {
       "id": "creality-k2-plus",
+      "slug": "creality_k2_plus",
       "brand": "Creality",
       "model": "K2 Plus",
       "label": "Creality K2 Plus",
@@ -344,6 +357,7 @@
     },
     {
       "id": "elegoo-neptune-4-pro",
+      "slug": "elegoo_neptune_4_pro",
       "brand": "Elegoo",
       "model": "Neptune 4 Pro",
       "label": "Elegoo Neptune 4 Pro",
@@ -369,6 +383,7 @@
     },
     {
       "id": "elegoo-centauri-carbon",
+      "slug": "elegoo_centauri_carbon",
       "brand": "Elegoo",
       "model": "Centauri Carbon",
       "label": "Elegoo Centauri Carbon",
@@ -396,6 +411,7 @@
     },
     {
       "id": "elegoo-mars-5-ultra",
+      "slug": "elegoo_mars_5_ultra",
       "brand": "Elegoo",
       "model": "Mars 5 Ultra (resin)",
       "label": "Elegoo Mars 5 Ultra (resin)",
@@ -419,6 +435,7 @@
     },
     {
       "id": "anycubic-kobra-3",
+      "slug": "anycubic_kobra_3",
       "brand": "Anycubic",
       "model": "Kobra 3",
       "label": "Anycubic Kobra 3",
@@ -444,6 +461,7 @@
     },
     {
       "id": "anycubic-photon-mono-4",
+      "slug": "anycubic_photon_mono_4",
       "brand": "Anycubic",
       "model": "Photon Mono 4 (resin)",
       "label": "Anycubic Photon Mono 4 (resin)",
@@ -467,6 +485,7 @@
     },
     {
       "id": "resin-other",
+      "slug": "resin_other",
       "brand": "Other",
       "model": "resin printer",
       "label": "Other resin printer",
@@ -486,6 +505,7 @@
     },
     {
       "id": "bambu-p1p",
+      "slug": "bambu_p1p",
       "brand": "Bambu Lab",
       "model": "P1P",
       "label": "Bambu Lab P1P",
@@ -511,6 +531,7 @@
     },
     {
       "id": "bambu-x1e",
+      "slug": "bambu_x1e",
       "brand": "Bambu Lab",
       "model": "X1E",
       "label": "Bambu Lab X1E",
@@ -538,6 +559,7 @@
     },
     {
       "id": "bambu-h2s",
+      "slug": "bambu_h2s",
       "brand": "Bambu Lab",
       "model": "H2S",
       "label": "Bambu Lab H2S",
@@ -565,6 +587,7 @@
     },
     {
       "id": "bambu-x1",
+      "slug": "bambu_x1",
       "brand": "Bambu Lab",
       "model": "X1",
       "label": "Bambu Lab X1",
@@ -592,6 +615,7 @@
     },
     {
       "id": "prusa-mk4",
+      "slug": "prusa_mk4",
       "brand": "Prusa",
       "model": "MK4",
       "label": "Prusa MK4",
@@ -617,6 +641,7 @@
     },
     {
       "id": "prusa-mk3s",
+      "slug": "prusa_mk3s",
       "brand": "Prusa",
       "model": "MK3S+",
       "label": "Prusa MK3S+",
@@ -642,6 +667,7 @@
     },
     {
       "id": "prusa-xl",
+      "slug": "prusa_xl",
       "brand": "Prusa",
       "model": "XL",
       "label": "Prusa XL",
@@ -669,6 +695,7 @@
     },
     {
       "id": "creality-ender3-v3-se",
+      "slug": "creality_ender3_v3_se",
       "brand": "Creality",
       "model": "Ender-3 V3 SE",
       "label": "Creality Ender-3 V3 SE",
@@ -694,6 +721,7 @@
     },
     {
       "id": "creality-ender3-v3-ke",
+      "slug": "creality_ender3_v3_ke",
       "brand": "Creality",
       "model": "Ender-3 V3 KE",
       "label": "Creality Ender-3 V3 KE",
@@ -719,6 +747,7 @@
     },
     {
       "id": "creality-ender3-s1",
+      "slug": "creality_ender3_s1",
       "brand": "Creality",
       "model": "Ender-3 S1",
       "label": "Creality Ender-3 S1",
@@ -744,6 +773,7 @@
     },
     {
       "id": "creality-ender3-v2",
+      "slug": "creality_ender3_v2",
       "brand": "Creality",
       "model": "Ender-3 V2",
       "label": "Creality Ender-3 V2",
@@ -769,6 +799,7 @@
     },
     {
       "id": "creality-k1-max",
+      "slug": "creality_k1_max",
       "brand": "Creality",
       "model": "K1 Max",
       "label": "Creality K1 Max",
@@ -796,6 +827,7 @@
     },
     {
       "id": "creality-k1c",
+      "slug": "creality_k1c",
       "brand": "Creality",
       "model": "K1C",
       "label": "Creality K1C",
@@ -823,6 +855,7 @@
     },
     {
       "id": "creality-hi",
+      "slug": "creality_hi",
       "brand": "Creality",
       "model": "Hi",
       "label": "Creality Hi",
@@ -848,6 +881,7 @@
     },
     {
       "id": "creality-ender5-s1",
+      "slug": "creality_ender5_s1",
       "brand": "Creality",
       "model": "Ender-5 S1",
       "label": "Creality Ender-5 S1",
@@ -873,6 +907,7 @@
     },
     {
       "id": "creality-cr10-se",
+      "slug": "creality_cr10_se",
       "brand": "Creality",
       "model": "CR-10 SE",
       "label": "Creality CR-10 SE",
@@ -898,6 +933,7 @@
     },
     {
       "id": "elegoo-neptune-4",
+      "slug": "elegoo_neptune_4",
       "brand": "Elegoo",
       "model": "Neptune 4",
       "label": "Elegoo Neptune 4",
@@ -923,6 +959,7 @@
     },
     {
       "id": "elegoo-neptune-4-max",
+      "slug": "elegoo_neptune_4_max",
       "brand": "Elegoo",
       "model": "Neptune 4 Max",
       "label": "Elegoo Neptune 4 Max",
@@ -948,6 +985,7 @@
     },
     {
       "id": "elegoo-neptune-3-pro",
+      "slug": "elegoo_neptune_3_pro",
       "brand": "Elegoo",
       "model": "Neptune 3 Pro",
       "label": "Elegoo Neptune 3 Pro",
@@ -973,6 +1011,7 @@
     },
     {
       "id": "elegoo-saturn-4-ultra",
+      "slug": "elegoo_saturn_4_ultra",
       "brand": "Elegoo",
       "model": "Saturn 4 Ultra",
       "label": "Elegoo Saturn 4 Ultra",
@@ -996,6 +1035,7 @@
     },
     {
       "id": "elegoo-mars-4",
+      "slug": "elegoo_mars_4",
       "brand": "Elegoo",
       "model": "Mars 4",
       "label": "Elegoo Mars 4",
@@ -1019,6 +1059,7 @@
     },
     {
       "id": "anycubic-kobra-2",
+      "slug": "anycubic_kobra_2",
       "brand": "Anycubic",
       "model": "Kobra 2",
       "label": "Anycubic Kobra 2",
@@ -1044,6 +1085,7 @@
     },
     {
       "id": "anycubic-kobra-s1",
+      "slug": "anycubic_kobra_s1",
       "brand": "Anycubic",
       "model": "Kobra S1",
       "label": "Anycubic Kobra S1",
@@ -1071,6 +1113,7 @@
     },
     {
       "id": "anycubic-kobra-3-max",
+      "slug": "anycubic_kobra_3_max",
       "brand": "Anycubic",
       "model": "Kobra 3 Max",
       "label": "Anycubic Kobra 3 Max",
@@ -1096,6 +1139,7 @@
     },
     {
       "id": "anycubic-photon-mono-m5s",
+      "slug": "anycubic_photon_mono_m5s",
       "brand": "Anycubic",
       "model": "Photon Mono M5s",
       "label": "Anycubic Photon Mono M5s",
@@ -1119,6 +1163,7 @@
     },
     {
       "id": "anycubic-photon-mono-2",
+      "slug": "anycubic_photon_mono_2",
       "brand": "Anycubic",
       "model": "Photon Mono 2",
       "label": "Anycubic Photon Mono 2",
@@ -1142,6 +1187,7 @@
     },
     {
       "id": "sovol-sv06",
+      "slug": "sovol_sv06",
       "brand": "Sovol",
       "model": "SV06",
       "label": "Sovol SV06",
@@ -1167,6 +1213,7 @@
     },
     {
       "id": "sovol-sv06-plus",
+      "slug": "sovol_sv06_plus",
       "brand": "Sovol",
       "model": "SV06 Plus",
       "label": "Sovol SV06 Plus",
@@ -1192,6 +1239,7 @@
     },
     {
       "id": "sovol-sv07",
+      "slug": "sovol_sv07",
       "brand": "Sovol",
       "model": "SV07",
       "label": "Sovol SV07",
@@ -1217,6 +1265,7 @@
     },
     {
       "id": "sovol-sv08",
+      "slug": "sovol_sv08",
       "brand": "Sovol",
       "model": "SV08",
       "label": "Sovol SV08",
@@ -1244,6 +1293,7 @@
     },
     {
       "id": "qidi-q1-pro",
+      "slug": "qidi_q1_pro",
       "brand": "QIDI",
       "model": "Q1 Pro",
       "label": "QIDI Q1 Pro",
@@ -1271,6 +1321,7 @@
     },
     {
       "id": "qidi-plus-4",
+      "slug": "qidi_plus_4",
       "brand": "QIDI",
       "model": "Plus 4",
       "label": "QIDI Plus 4",
@@ -1298,6 +1349,7 @@
     },
     {
       "id": "qidi-x-plus-3",
+      "slug": "qidi_x_plus_3",
       "brand": "QIDI",
       "model": "X-Plus 3",
       "label": "QIDI X-Plus 3",
@@ -1325,6 +1377,7 @@
     },
     {
       "id": "qidi-x-max-3",
+      "slug": "qidi_x_max_3",
       "brand": "QIDI",
       "model": "X-Max 3",
       "label": "QIDI X-Max 3",
@@ -1352,6 +1405,7 @@
     },
     {
       "id": "flashforge-adventurer-5m",
+      "slug": "flashforge_adventurer_5m",
       "brand": "Flashforge",
       "model": "Adventurer 5M",
       "label": "Flashforge Adventurer 5M",
@@ -1377,6 +1431,7 @@
     },
     {
       "id": "flashforge-adventurer-5m-pro",
+      "slug": "flashforge_adventurer_5m_pro",
       "brand": "Flashforge",
       "model": "Adventurer 5M Pro",
       "label": "Flashforge Adventurer 5M Pro",
@@ -1404,6 +1459,7 @@
     },
     {
       "id": "flashforge-ad5x",
+      "slug": "flashforge_ad5x",
       "brand": "Flashforge",
       "model": "AD5X",
       "label": "Flashforge AD5X",
@@ -1429,6 +1485,7 @@
     },
     {
       "id": "formlabs-form-4",
+      "slug": "formlabs_form_4",
       "brand": "Formlabs",
       "model": "Form 4",
       "label": "Formlabs Form 4",
@@ -1452,6 +1509,7 @@
     },
     {
       "id": "formlabs-form-3",
+      "slug": "formlabs_form_3",
       "brand": "Formlabs",
       "model": "Form 3",
       "label": "Formlabs Form 3",
@@ -1475,6 +1533,7 @@
     },
     {
       "id": "formlabs-form-4l",
+      "slug": "formlabs_form_4l",
       "brand": "Formlabs",
       "model": "Form 4L",
       "label": "Formlabs Form 4L",
@@ -1498,6 +1557,7 @@
     },
     {
       "id": "ultimaker-s5",
+      "slug": "ultimaker_s5",
       "brand": "UltiMaker",
       "model": "S5",
       "label": "UltiMaker S5",
@@ -1525,6 +1585,7 @@
     },
     {
       "id": "ultimaker-s3",
+      "slug": "ultimaker_s3",
       "brand": "UltiMaker",
       "model": "S3",
       "label": "UltiMaker S3",

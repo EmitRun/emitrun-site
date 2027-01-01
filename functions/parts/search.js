@@ -122,7 +122,7 @@ ${extra.clarify.options.map((o) => `      <li><a href="/parts/search?q=${qParam}
   <div>
     <strong>EmitRun</strong>
     <p>Local, on-demand manufacturing network. Early access.</p>
-    <p class="footer-notice"><strong>Early-Stage Pilot Notice:</strong> EmitRun is an invite-only, unpaid early-access pilot. All estimates are illustrative and non-binding; no orders or payments are processed yet.</p>
+    <p class="footer-notice"><strong>Early-Stage Pilot Notice:</strong> EmitRun is an Early access pilot. All estimates are illustrative and non-binding; no orders or payments are processed yet.</p>
   </div>
   <div class="footer-links">
     <a href="/">Home</a>

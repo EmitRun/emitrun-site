@@ -1,5 +1,5 @@
 {
-  "name": "Creality K1 / K1C",
+  "name": "Creality K1",
   "firmware": "klipper",
   "bed_size": [
     220,
