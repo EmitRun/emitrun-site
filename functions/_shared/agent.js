@@ -8,10 +8,10 @@ import { captureLocation, dispatchJobsLater } from "./jobs.js";
 export const AGENT_LIMITS = Object.freeze({ perVisitorPerDay: 5, globalPerDay: 500, maxBodyBytes: 4 * 1024 });
 
 export const PILOT_TERMS = Object.freeze({
-  status: "US pilot",
+  status: "invite-only pilot, opening city by city",
   paid: false,
   order_placed: false,
-  note: "EmitRun is a US pilot. Nearby makers are alerted automatically when a request is sent. A request is not a confirmed order; the maker confirms the final price, and the buyer pays the maker directly. EmitRun takes no payment.",
+  note: "EmitRun is an invite-only pilot, opening city by city. Nearby makers are alerted automatically when a request is sent, and the team confirms the match during the pilot. A request is not a confirmed order. The buyer sees the full price upfront. EmitRun takes a percentage platform fee; the rest goes to the maker. Payments (card via Stripe, Apple Pay, Google Pay, PayPal) open at launch. During the invite-only pilot nothing is charged yet.",
   terms_url: "https://emitrun.com/terms"
 });
 
@@ -411,7 +411,7 @@ export function estimateForAgent(args = {}) {
     size_mm: size,
     area: typeof args.area === "string" ? args.area.slice(0, 120) : (typeof args.postal === "string" ? args.postal.slice(0, 120) : null),
     country: typeof args.country === "string" ? args.country.slice(0, 40) : null,
-    estimate: { low: est.low, high: est.high, text: est.text, currency: "USD", label: "Illustrative estimate. The maker confirms the final price, and the buyer pays the maker directly at handover. EmitRun does not take payment." },
+    estimate: { low: est.low, high: est.high, text: est.text, currency: "USD", label: "Illustrative estimate. The buyer sees the full price upfront. EmitRun takes a percentage platform fee; the rest goes to the maker. Payments open at launch. During the invite-only pilot nothing is charged yet." },
     note: "Postal area and country do not change the estimate. They are used later to match a nearby maker."
   };
 }

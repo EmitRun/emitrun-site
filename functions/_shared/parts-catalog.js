@@ -1,7 +1,7 @@
 // EmitRun parts catalog: the single source for /parts/ pages and GET /api/agent/parts.
 // data/parts.json is generated from this file (see tests/ai-answer.test.mjs).
 export const PILOT_NOTE =
-  "EmitRun is an invite-only, unpaid early-access pilot. A request is an expression of interest only: no order is placed, nothing is printed or charged, and every request gets a human feasibility review.";
+  "EmitRun is an invite-only, unpaid early-access pilot, opening city by city. A request is an expression of interest only: no order is placed, nothing is printed or charged. Nearby makers are alerted automatically, and the team confirms the match during the pilot.";
 
 import { EXTRA_PARTS } from "./parts-catalog-extra.js";
 import { OFFICIAL_PARTS } from "./parts-catalog-official.js";

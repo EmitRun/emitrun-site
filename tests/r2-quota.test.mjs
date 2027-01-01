@@ -37,7 +37,7 @@ function setup() {
 
 const buyer = () => ({
   role: "buyer", contact: "buyer@example.com", pilot_terms_accepted: true,
-  data: { project: "Broken bracket", file_details: "Original description of the part", region: "Area 1234", needed_within: "24h", fulfillment: "Local pickup" }
+  data: { project: "Broken bracket", file_details: "Original description of the part", region: "Area 1234", needed_within: "24h", fulfillment: "Local pickup", design_license: "own" }
 });
 
 async function upload(env, { ip = "192.0.2.10", bytes = stl, token, stream = false } = {}) {

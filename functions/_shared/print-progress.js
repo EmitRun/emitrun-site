@@ -103,7 +103,7 @@ export async function changePrint(context, v, req, form, now = Date.now()) {
         "Ready for pickup: your maker marked " + part + " as finished.",
         "Reference: " + v.requestId + ".",
         ...(token ? ["View your part: https://emitrun.com/status?r=" + encodeURIComponent(v.requestId) + "&t=" + token] : []),
-        "Arrange pickup with your maker. You pay the maker directly at handover. EmitRun does not take payment.",
+        "Arrange pickup with your maker. The buyer sees the full price upfront. EmitRun takes a percentage platform fee; the rest goes to the maker. Payments open at launch. During the invite-only pilot nothing is charged yet.",
         "EmitRun"
       ];
       const task = sendMail(env, true, {

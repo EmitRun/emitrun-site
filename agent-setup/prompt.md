@@ -41,7 +41,7 @@ A practical handoff path for agents that design hardware. Everything below is lo
 3. **Save the EmitRun Day-1 Job Card.** Click **Download Day-1 Job Card (.md)**. It is generated in the browser (no upload) and lists the part, geometry, DFM hints, compatible machines, and the pilot checklist: manual start only after a bed-clear photo, then 3-angle verification photos before handoff.
 4. **Hand off to a human.** Point the user to https://emitrun.com/#intake?tab=buyer. Only the human submits the pilot quote request, after adding city or postal area, choosing local pickup or local shipping, and accepting the pilot terms. An optional broken-part photo stays in the browser. A human reviews feasibility when the request is reviewed.
 
-**Honest status:** EmitRun is an invite-only, early-access **unpaid pilot**, opening city by city wherever makers join. There is **no live order, routing or quoting API**; do not claim that a job was submitted, routed, produced or paid. Nothing on emitrun.com takes payment. Show the full price upfront. Do not promise “printed in X hours” until a local maker confirms availability. At launch, buyers are planned to pay with card (via Stripe), Apple Pay, Google Pay, or PayPal.
+**Honest status:** EmitRun is an invite-only marketplace pilot, opening city by city wherever makers join. Nearby makers are alerted automatically when a request is sent, and the team confirms the match. There is **no live paid order API**; do not claim that a paid order, payment or maker acceptance happened. Nothing is charged yet. Show the full price upfront. EmitRun takes a percentage platform fee at launch; the rest goes to the maker. Do not promise “printed in X hours” until a local maker confirms availability. At launch, buyers are planned to pay with card (via Stripe), Apple Pay, Google Pay, or PayPal.
 
 ### Why local and photo-verified (pilot design)
 Overseas fabrication often means a 7–10 day shipping wait, few or no mid-run photos, and problems discovered only on arrival. EmitRun's pilot is **designed for** splitting multi-part jobs across nearby enclosed printers and idle local CNC shops (one public shop-floor study measured about 27% actual CNC metal-cutting time versus 65% perceived), with manual starts after a bed-clear photo and 3-angle verification photos before handoff. These are pilot design targets, not a live service.
@@ -116,10 +116,10 @@ Fields marked optional may be omitted when unknown. Keep `status` as `instant_es
 - Updates on X: https://x.com/EmitRun
 - Email: hello@emitrun.com
 
-## 8. Pilot legal guardrails (pilot_legal_guardrails · pilot-v0.3)
+## 8. Pilot legal guardrails (pilot_legal_guardrails · pilot-v0.4)
 
-- **Status:** EmitRun is an early-stage experimental pilot and an unpaid expression-of-interest service. It is not verified production.
-- **No orders:** Nothing on emitrun.com places an order, routes a real job, prints, ships, charges or pays. Never tell a user that an order, booking, payment or maker acceptance happened.
+- **Status:** EmitRun is an invite-only marketplace pilot, opening city by city. During the pilot, requests are unpaid expressions of interest. It is not verified production.
+- **No paid orders yet:** Nothing on emitrun.com charges or pays during the pilot. Nearby makers are alerted automatically, and the team confirms the match. Never tell a user that a paid order, booking, payment or maker acceptance happened.
 - **Estimates only:** Treat every price, payout, split and timeline as an illustrative estimate, not a binding quote or a promise of income.
 - **Human acceptance required:** Only a human can submit the maker or buyer form, and only after reading and ticking acceptance of the Early-Access Pilot Terms (https://emitrun.com/terms) and Privacy Notice (https://emitrun.com/privacy). Do not submit forms on a user's behalf without their explicit instruction.
 - **Prohibited parts — refuse and explain:** weapons, firearms and firearm parts, ammunition and explosives; medical, dental, implant, prosthetic or protective-equipment devices; food-, drink-, medicine- or cosmetics-contact items; children's toys and childcare articles; safety-critical aerospace, automotive, lifting, climbing, pressure, gas or high-voltage parts; lock-bypass, skimming or other illegal items; export-controlled designs; and designs that infringe someone else's IP.

@@ -1201,7 +1201,14 @@ html:not([data-theme="light"]) .compare-new .compare-kicker{color:#FDBA74}
 }
 .buyer-way-lead{margin:0 0 8px;font-size:14.5px;color:var(--dark)}
 .optional-block{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--soft)}
-.optional-block summary{cursor:pointer;font-weight:700;color:var(--dark);min-height:44px;display:flex;align-items:center}
+.hero-photo-next{margin:8px 0 0;font-size:14px;line-height:1.45;color:var(--muted)}
+.dz-advanced,.home-extra{margin:12px 0;border:1px solid var(--line);border-radius:14px;padding:8px 14px;background:var(--soft)}
+.dz-advanced>summary,.home-extra>summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.home-extra .section-head{margin-top:12px}
+.optional-block summary{cursor:pointer;font-weight:700;color:var(--dark);min-height:44px;display:flex;align-items:center;gap:8px}
+.optional-block summary::before,.dz-advanced>summary::before,.home-extra>summary::before{content:"▸";flex:none}
+.optional-block[open] summary::before,.dz-advanced[open]>summary::before,.home-extra[open]>summary::before{content:"▾"}
+.dz-advanced>summary,.home-extra>summary{gap:8px}
 .optional-grid{display:grid;gap:12px;margin-top:12px}
 .money-row{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:8px}
 .money-row input,.currency-field{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--field-bg);padding:10px 12px;font:inherit;font-size:16px;color:var(--field-ink)}

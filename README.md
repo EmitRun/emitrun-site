@@ -2,7 +2,7 @@
 
 Source for [https://emitrun.com](https://emitrun.com). EmitRun connects people who need a broken or missing part with local makers who have 3D printers.
 
-EmitRun is a US pilot. Nearby makers are alerted automatically when a request is sent. A request is not a confirmed order; the maker confirms the final price, and the buyer pays the maker directly. The site opens in dark mode and has a light mode switch.
+EmitRun is an invite-only pilot, opening city by city. Nearby makers are alerted automatically when a request is sent, and the team confirms the match. A request is not a confirmed paid order. The buyer sees the full price upfront. Nothing is charged yet; payments open at launch. The site opens in dark mode and has a light mode switch.
 
 ## What is live
 
@@ -42,7 +42,7 @@ The homepage also has a 3D workbench that inspects and repairs mesh files entire
 
 The public EmitRun MCP server is **https://emitrun.com/mcp**. It uses Streamable HTTP and needs no API key or sign-in.
 
-Find replacement parts for broken household items, get a USD price estimate, and send a request to nearby makers. US pilot; no API key needed. The buyer pays the maker directly.
+Find replacement parts for broken household items, get a USD price estimate, and send a request to nearby makers. Invite-only pilot, opening city by city; no API key needed. Nearby makers are alerted automatically, and the team confirms the match. Nothing is charged yet.
 
 Add it to an MCP client. Clients differ slightly; if one asks for a transport, choose Streamable HTTP.
 
@@ -81,7 +81,7 @@ claude mcp add --transport http emitrun https://emitrun.com/mcp
 - Always ask the user before sending or cancelling a request.
 - Send a city or postal area only, never a street address.
 - The MCP server takes text only. To describe a photo, the agent can write what it sees.
-- This is a US pilot. Prices are illustrative until the maker confirms them. The buyer pays the maker directly; EmitRun takes no payment.
+- This is an invite-only pilot, opening city by city. Prices are illustrative. The buyer sees the full price upfront. EmitRun takes a percentage platform fee; the rest goes to the maker. Payments open at launch. During the pilot nothing is charged yet.
 - Some models are for home printing only and cannot be requested from a maker.
 
 See [connection guide](https://emitrun.com/connect), [llms.txt](https://emitrun.com/llms.txt), the [EmitRun protocol](https://github.com/EmitRun/protocol) (MIT) and the [Privacy Notice](https://emitrun.com/privacy). Contact: hello@emitrun.com.
@@ -95,7 +95,7 @@ See [connection guide](https://emitrun.com/connect), [llms.txt](https://emitrun.
 - Missed searches and matching outcomes are counted as short anonymous labels.
 - No tracking cookies. Visitors can ask for their data to be deleted.
 
-Full details: [Privacy Notice](https://emitrun.com/privacy) (**privacy-v0.16**).
+Full details: [Privacy Notice](https://emitrun.com/privacy) (**privacy-v0.21**).
 
 ## Free-tier limits
 

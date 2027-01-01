@@ -1,5 +1,6 @@
-// Direct buyer-to-maker payment details for a claimed job.
-// EmitRun never holds or processes money. The payment handle is shown only to the buyer of that job.
+// Claimed-job price details. During the invite-only pilot nothing is charged yet.
+// At launch, EmitRun takes a platform fee and pays the rest to the maker.
+// Any payment handle a maker records is shown only to the buyer of that job.
 import { priceEstimate } from "./estimate.js";
 import { requestNeeds } from "./printers.js";
 
@@ -82,10 +83,10 @@ export async function loadPayment(db, requestId) {
 
 export function paymentLines(pay, { includeHandle = true } = {}) {
   if (!pay) return [];
-  const lines = ["Final price: " + formatPrice(pay.price_cents, pay.currency) + ", paid to the maker directly at handover."];
+  const lines = ["Final price: " + formatPrice(pay.price_cents, pay.currency) + ". The buyer sees the full price upfront."];
   const labels = methodLabels(pay.methods);
   if (labels.length) lines.push("Payment methods: " + labels.join(", ") + ".");
   if (includeHandle && pay.handle) lines.push("Payment details from the maker: " + pay.handle);
-  lines.push("EmitRun does not take payment and charges no fee during the pilot.");
+  lines.push("EmitRun takes a percentage platform fee; the rest goes to the maker. Card via Stripe, Apple Pay, Google Pay and PayPal open at launch. During the invite-only pilot nothing is charged yet.");
   return lines;
 }

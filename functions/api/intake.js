@@ -12,7 +12,7 @@ import { statusToken } from "../_shared/status-link.js";
 import { validateLearnedVector, knownPart, plausibleForPart, saveLearnedVector } from "../_shared/learned.js";
 
 const MAX_BYTES = 12 * 1024; // includes room for the carried photo fingerprint (about 2 KB)
-const PILOT_TERMS_VERSION = "pilot-v0.3";
+const PILOT_TERMS_VERSION = "pilot-v0.4";
 const UPLOAD_UNVERIFIED = "We couldn't verify this upload (security check). Your request is saved without the file. Please try again from your browser, or describe the part.";
 
 const MAKER_CATEGORIES = [
@@ -28,6 +28,8 @@ const SUPPLIER_WAIT = ["same_day", "1-3_days", "1-2_weeks", "3+_weeks", "discont
 const BUYER_TYPES = ["business", "homeowner", "hobby"];
 const CURRENCIES = ["USD", "EUR", "GBP"];
 const PHOTO_META_KEYS = ["name", "type", "size_bytes", "width", "height", "stored"];
+const ALLOWED_DESIGN_LICENSES = ["own", "cc0", "cc-by", "cc-by-sa", "permission"];
+const REJECTED_DESIGN_LICENSES = ["cc-by-nc", "cc-by-nc-sa", "cc-by-nc-nd", "unsure"];
 
 // Optional 3D file upload (STL / 3MF / STEP, max 25 MB), stored privately in R2 through the FILES binding.
 // If FILES is not bound, the submission is still saved and only the file metadata is recorded.
@@ -270,6 +272,34 @@ function photoMeta(raw) {
   };
 }
 
+function normalizeDesignLicense(v) {
+  return clean(v, 40).toLowerCase().replace(/[_\s]+/g, "-");
+}
+
+function needsDesignLicense(data, upload) {
+  if (upload && !upload.photo) return true;
+  const details = String((data && data.file_details) || "");
+  return /https?:\/\//i.test(details) || /\.(stl|3mf|step|stp)\b/i.test(details);
+}
+
+export function checkDesignLicense(data, upload) {
+  const value = normalizeDesignLicense(data && data.design_license);
+  if (REJECTED_DESIGN_LICENSES.includes(value) || /^cc-by-nc/.test(value)) {
+    return { ok: false, error: "CC BY-NC and unsure licences cannot be used. Choose Own design, CC0, CC BY, CC BY-SA, or explicit permission." };
+  }
+  if (!needsDesignLicense(data, upload)) {
+    if (!value) return { ok: true, value: null };
+    if (!ALLOWED_DESIGN_LICENSES.includes(value)) {
+      return { ok: false, error: "Choose the design licence: Own design, CC0, CC BY, CC BY-SA, or explicit permission." };
+    }
+    return { ok: true, value };
+  }
+  if (!ALLOWED_DESIGN_LICENSES.includes(value)) {
+    return { ok: false, error: "Choose the design licence: Own design, CC0, CC BY, CC BY-SA, or explicit permission." };
+  }
+  return { ok: true, value };
+}
+
 function moneyAmount(v) {
   if (v == null || v === "") return { ok: true, value: null };
   const n = Number(v);
@@ -297,7 +327,7 @@ const MAKER_FORM_FIELDS = ["models", "materials", "region", "hourly_rate", "loca
 const BUYER_FORM_FIELDS = [
   "project", "quantity", "process", "region", "timeline", "needed_within", "file_details",
   "part_number", "fulfillment", "supplier_quote_amount", "supplier_quote_currency",
-  "supplier_wait", "max_pay_amount", "max_pay_currency", "buyer_type"
+  "supplier_wait", "max_pay_amount", "max_pay_currency", "buyer_type", "design_license"
 ];
 
 function hasUploadedContent(value) {
@@ -683,6 +713,9 @@ async function handleIntake(context, state) {
     payload.region = region;
     payload.timeline = clean(data.timeline, 80) || neededWithin;
     payload.file_details = fileDetails;
+    const license = checkDesignLicense(data, upload);
+    if (!license.ok) return json({ ok: false, error: license.error }, 400);
+    if (license.value) payload.design_license = license.value;
     const fulfillment = clean(data.fulfillment, 40);
     if (fulfillment) {
       if (!BUYER_FULFILLMENT.includes(fulfillment)) return json({ ok: false, error: "Choose local pickup or local shipping." }, 400);

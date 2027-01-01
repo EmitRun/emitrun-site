@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>EmitRun — Local Manufacturing, Dispatched by Your AI Agent</title>
-<meta name="description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. US pilot. Nearby makers are alerted automatically; pay the maker directly." />
+<meta name="description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Invite-only pilot, opening city by city. Nearby makers are alerted automatically." />
 <meta name="color-scheme" content="dark light" />
 <meta name="theme-color" content="#06060E" />
 <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png?v=20261230-20" />
@@ -18,7 +18,7 @@
 <link rel="alternate" type="text/markdown" href="/llms.txt" title="EmitRun for AI agents" />
 <link rel="service-desc" type="application/openapi+json" href="/openapi.json" />
 <meta property="og:title" content="EmitRun — Local Manufacturing, Dispatched by Your AI Agent" />
-<meta property="og:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. US pilot. Nearby makers are alerted automatically; pay the maker directly." />
+<meta property="og:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Invite-only pilot, opening city by city. Nearby makers are alerted automatically." />
 <meta property="og:url" content="https://emitrun.com/" />
 <meta property="og:type" content="website" />
 <meta property="og:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
@@ -26,9 +26,9 @@
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="EmitRun — Local Manufacturing, Dispatched by Your AI Agent" />
-<meta name="twitter:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. US pilot. Nearby makers are alerted automatically; pay the maker directly." />
+<meta name="twitter:description" content="EmitRun local manufacturing: snap a photo or drop a 3D file, or let your AI agent dispatch it. See the full price upfront and get it made nearby. Invite-only pilot, opening city by city. Nearby makers are alerted automatically." />
 <meta name="twitter:image" content="https://emitrun.com/og-preview.png?v=20261230-20" />
-<link rel="stylesheet" href="/styles.css?v=20261231-steps" />
+<link rel="stylesheet" href="/styles.css?v=20270101-pilot" />
 <script src="/theme.js?v=20261230-23"></script>
 <script type="application/ld+json">
 {
@@ -39,7 +39,7 @@
       "@id": "https://emitrun.com/#organization",
       "name": "EmitRun",
       "url": "https://emitrun.com/",
-      "description": "EmitRun is a US pilot network for local, on-demand manufacturing. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
+      "description": "EmitRun is an invite-only marketplace for local, on-demand manufacturing, opening city by city. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
       "logo": {
         "@type": "ImageObject",
         "url": "https://emitrun.com/apple-touch-icon.png",
@@ -56,7 +56,7 @@
       "@id": "https://emitrun.com/#website",
       "name": "EmitRun",
       "url": "https://emitrun.com/",
-      "description": "EmitRun is a US pilot network for local, on-demand manufacturing. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
+      "description": "EmitRun is an invite-only marketplace for local, on-demand manufacturing, opening city by city. Submit a photo or a 3D file, or let your AI agent dispatch it, to request parts made nearby.",
       "inLanguage": "en",
       "publisher": {
         "@id": "https://emitrun.com/#organization"
@@ -95,13 +95,13 @@
   <nav class="nav-links" aria-label="Primary">
     <a href="#bits-to-atoms">How it works</a>
     <a href="#quote">Quote</a>
-    <a href="/printers">Makers</a>
+    <a href="/#intake?tab=maker">Makers</a>
     <a href="#intake" data-intake-tab="buyer">Early access</a>
     <a href="/agents">Agents</a>
   </nav>
   <div class="header-actions">
     <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode" title="Switch to light mode"><span class="theme-icon" aria-hidden="true">&#9728;</span><span class="theme-label">Light</span></button>
-    <a class="nav-cta" href="#quote">Get a quote</a>
+    <a class="nav-cta" href="#intake" data-intake-tab="buyer">Request a part</a>
   </div>
 </header>
 
@@ -114,7 +114,7 @@
       <button type="button" class="hero-side-tab" role="tab" id="sideMaker" aria-controls="makerSnap" aria-selected="false" tabindex="-1">Have a printer</button>
     </div>
     <div class="hero-panel" id="heroPartPanel" role="tabpanel" aria-labelledby="sidePart">
-    <p class="hero-kicker">US pilot · pay the maker directly</p>
+    <p class="hero-kicker">Invite-only · opening city by city</p>
     <h1 id="heroTitle">Broken? Snap it. <br class="hero-mobile-break">Get the part <br class="hero-mobile-break">made nearby.</h1>
     <div class="hero-snap">
       <p class="hero-snap-prompt" id="heroSnapPrompt" hidden>Take a photo of the broken part or upload one from your phone.</p>
@@ -124,6 +124,7 @@
       <input type="file" id="photoMatchInput" accept="image/*" hidden />
     </div>
     <p class="hero-photo-notice" id="heroPhotoNotice">AI checks your photo. It's only saved if you send a request, then deleted after 30 days. Location data is removed. Please keep faces and personal details out of the photo. <a href="/privacy">Privacy</a></p>
+    <p class="hero-photo-next">After you send a photo, a maker or the team checks the part and confirms measurements before quoting. EmitRun does not turn photos into 3D files automatically.</p>
     <p class="hero-alt-links">
       <button type="button" class="hero-text-link" id="heroDescribeToggle" aria-expanded="false" aria-controls="heroDescribeBox">No photo? Describe it</button>
       <button type="button" class="hero-text-link hero-phone-link" id="heroPhone" hidden aria-expanded="false" aria-controls="heroPhonePanel">Open on your phone</button>
@@ -148,10 +149,10 @@
     <noscript><p class="hero-describe"><a href="#intake" data-intake-tab="buyer">No JavaScript? Use the request form instead</a></p></noscript>
     <p class="photo-match-status" id="photoMatchStatus" role="status" aria-live="polite"></p>
     <div class="photo-match-results" id="photoMatchResults" aria-live="polite"></div>
-    <p class="pay-note">You pay the maker directly at pickup or delivery. EmitRun does not take payment.</p>
+    <p class="pay-note">The buyer sees the full price upfront. EmitRun takes a percentage platform fee; the rest goes to the maker. Payments open at launch. During the invite-only pilot nothing is charged yet.</p>
     </div>
     <div class="hero-panel maker-snap" id="makerSnap" role="tabpanel" aria-labelledby="sideMaker" hidden>
-    <p class="hero-kicker">US pilot · for makers</p>
+    <p class="hero-kicker">Invite-only · for makers</p>
     <h2 class="maker-snap-title" id="makerSnapTitle">Got a 3D printer? <br class="hero-mobile-break">Snap it. Earn from <br class="hero-mobile-break">jobs nearby.</h2>
     <div class="hero-snap">
       <div class="hero-photo-buttons">
@@ -164,7 +165,7 @@
       <a class="hero-text-link" id="makerPickList" href="/printers">Pick it from a list instead</a>
       <a class="hero-text-link" href="#intake" data-intake-tab="maker">Join as a maker</a>
     </p>
-    <p class="pay-note maker-pay-note">You get paid directly at pickup or delivery. EmitRun does not take payment.</p>
+    <p class="pay-note maker-pay-note">The buyer sees the full price upfront. EmitRun takes a percentage platform fee; the rest goes to you. Payments open at launch. During the invite-only pilot nothing is charged yet.</p>
     <div id="makerSnapTurnstile"></div>
     <p class="photo-match-status" id="makerSnapStatus" role="status" aria-live="polite"></p>
     <div class="photo-match-results" id="makerSnapResults" aria-live="polite"></div>
@@ -204,200 +205,27 @@
     <p class="hero-lead">Broken knob, clip, bracket, gear, or housing. Pickup or delivery. Opening city by city wherever makers join.</p>
   </div>
 
-  <section class="section" id="bits-to-atoms">
-    <div class="section-head">
-      <p class="eyebrow">How it works</p>
-      <h2>One flow: file in, price upfront, printed near you</h2>
-    </div>
-    <ol class="how-steps" aria-label="How EmitRun works">
-      <li class="how-step">
-        <span class="how-icon" aria-hidden="true">📷</span>
-        <div class="how-text"><h3>Snap it</h3><p>Photo, voice, text or 3D file.</p></div>
-      </li>
-      <li class="how-step how-step-link">
-        <a class="how-link" href="#quote" aria-label="Fix the mesh: optional auto-repair for holes. Go to the 3D file panel.">
-        <span class="how-icon" aria-hidden="true">🧩</span>
-        <div class="how-text"><h3>Fix the mesh</h3><p>Optional auto-repair for holes.</p></div>
-        </a>
-      </li>
-      <li class="how-step">
-        <span class="how-icon" aria-hidden="true">💲</span>
-        <div class="how-text"><h3>See the price</h3><p>Get an instant estimate.</p></div>
-      </li>
-      <li class="how-step">
-        <span class="how-icon" aria-hidden="true">🛠</span>
-        <div class="how-text"><h3>Made nearby</h3><p>The first nearby maker claims it.</p></div>
-      </li>
-      <li class="how-step">
-        <span class="how-icon" aria-hidden="true">🤝</span>
-        <div class="how-text"><h3>Pay at pickup</h3><p>You pay the maker directly.</p></div>
-      </li>
-    </ol>
-    <div class="section-cta dual-cta">
-      <a class="btn-primary" href="#quote">Get an instant quote</a>
-      <a class="btn-ghost" href="#intake" data-intake-tab="maker">Join as a maker</a>
-    </div>
-  </section>
-
-  <section class="section" id="quote">
-    <div class="section-head">
-      <p class="eyebrow">Instant estimate · private in your browser</p>
-      <h2>Drop a 3D file for a local price</h2>
-      <p class="intake-lead">No 3D file yet? <a href="#intake" data-intake-tab="buyer">Request a part with a photo</a>.</p>
-    </div>
-
-    <div class="quote-grid">
-      <div class="dropzone dz-workbench" id="dropzone" aria-label="Live 3D STL viewer and file dropzone">
-        <input type="file" id="fileInput" accept=".stl,.3mf,.step,.stp" hidden />
-        <div class="dz-bar">
-          <div class="dz-bar-info">
-            <span class="dz-live-dot" aria-hidden="true"></span>
-            <span class="dz-file-label" id="viewerFileLabel">sensor-enclosure-4-part-hybrid.stl</span>
-            <span class="dz-badge-local">100% local · nothing uploaded</span>
-          </div>
-          <button type="button" class="btn-primary dz-upload-btn" id="browseBtn">Upload your 3D file</button>
-        </div>
-
-        <div class="dz-stage" id="viewerStage">
-          <canvas id="dropViewerCanvas" class="dz-canvas" width="760" height="420" aria-label="Interactive spinning 3D model viewer with build-plate grid and DFM X-Ray overlays"></canvas>
-
-          <div class="dz-hud-top">
-            <span class="dz-plate-pill" id="viewerPlatePill">Bambu 256 · Fits</span>
-            <span class="dz-legend-pill" id="viewerLegendPill">
-              <span class="leg-dot leg-over" aria-hidden="true"></span>Overhangs
-              <span class="leg-dot leg-edge" aria-hidden="true"></span>Open edges
-              <span id="viewerFixedLegend" class="hidden"><span class="leg-dot leg-fixed" aria-hidden="true"></span>Fixed</span>
-            </span>
-          </div>
-
-          <div class="dz-hud-hint" aria-hidden="true">Drag to orbit · Scroll to zoom · Drop any .stl here</div>
-
-          <div class="dz-drag-overlay" aria-hidden="true">
-            <div class="dz-drag-box">
-              <strong>Drop your 3D file to inspect &amp; spin</strong>
-              <span>Binary &amp; ASCII .stl · .3mf · .step / .stp — one file, up to 25 MB per file</span>
-            </div>
-          </div>
-
-          <div class="dz-scan-overlay hidden" id="viewerScanOverlay" aria-live="polite">
-            <div class="dz-scan-line" aria-hidden="true"></div>
-            <div class="dz-scan-card">
-              <div class="dz-scan-step" id="viewerScanStep">Reading geometry…</div>
-              <div class="dz-scan-track"><div class="dz-scan-fill" id="viewerScanFill"></div></div>
-            </div>
-          </div>
-
-          <div class="dz-nonstl-overlay hidden" id="viewerNonStlNote">
-            <div class="dz-nonstl-box">
-              <strong id="viewerNonStlTitle">CAD / archive loaded locally</strong>
-              <p>The 3D preview and mesh repair are available for <b>.stl</b> files. Your file's price and details are below.</p>
-              <button type="button" class="btn-ghost dz-reupload-btn" id="nonStlUploadBtn">Drop or choose an .stl</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="uq-repair hidden" id="viewerRepair">
-          <button type="button" class="btn-primary" id="repairMeshBtn">Fix the mesh</button>
-          <button type="button" class="btn-primary hidden" id="downloadRepairedBtn">Download fixed file</button>
-          <div class="uq-toggle hidden" id="repairToggle" role="group" aria-label="Show original or fixed model">
-            <button type="button" class="dz-pill" id="viewOriginalBtn" aria-pressed="false">Original</button>
-            <button type="button" class="dz-pill" id="viewFixedBtn" aria-pressed="true">Fixed</button>
-          </div>
-          <span class="uq-status" id="repairStatus" role="status" aria-live="polite"></span>
-        </div>
-        <div class="uq-chips hidden" id="quoteChips" aria-label="Summary of your file"></div>
-        <div class="plan-card" id="planCard">
-          <div class="plan-empty" id="planEmpty">
-            <p class="plan-empty-text">Drop a file to see an instant price. Estimates are not orders.</p>
-          </div>
-          <div class="plan-body hidden" id="planBody"></div>
-        </div>
-        <div class="dz-toolbar" role="toolbar" aria-label="3D viewer controls">
-          <div class="dz-tool-group" role="group" aria-label="Printer build plate">
-            <span class="dz-tool-label">Plate</span>
-            <button type="button" class="dz-pill active" data-plate="bambu" aria-pressed="true">Bambu 256</button>
-            <button type="button" class="dz-pill" data-plate="voron" aria-pressed="false">Voron 350</button>
-            <button type="button" class="dz-pill" data-plate="prusa" aria-pressed="false">Prusa XL 360</button>
-            <button type="button" class="dz-pill" data-plate="cnc" aria-pressed="false">CNC 300×200</button>
-          </div>
-          <div class="dz-tool-group" role="group" aria-label="X-Ray overlays and playback">
-            <button type="button" class="dz-pill dz-xray active" id="toggleOverhangsBtn" aria-pressed="true"><span class="leg-dot leg-over" aria-hidden="true"></span>Overhangs</button>
-            <button type="button" class="dz-pill dz-xray active" id="toggleOpenEdgesBtn" aria-pressed="true"><span class="leg-dot leg-edge" aria-hidden="true"></span>Open edges</button>
-            <button type="button" class="dz-pill" id="toggleSpinBtn" aria-pressed="true">Pause</button>
-            <button type="button" class="dz-pill" id="resetViewBtn">Reset view</button>
-          </div>
-        </div>
-        <details class="dfm-card hidden" id="dfmCard">
-          <summary>Details</summary>
-          <div id="dfmBody"></div>
-          <div class="uq-agent">
-            <button type="button" class="btn-ghost" id="copyDispatchBtn">Copy for AI agent</button>
-          </div>
-        </details>
-        <div class="dz-note">Supported: <b>.stl</b> (3D preview and repair) · .3mf · .step / .stp — one file, up to 25 MB per file.</div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="stage">
-    <div class="section-head">
-      <p class="eyebrow">Demo</p>
-      <h2>A multi-part job, split across nearby printers</h2>
-    </div>
-    <div class="swarm-stage-card demo-card" id="kitDemo">
-      <div class="demo-kits" role="tablist" aria-label="Choose a demo kit">
-        <button type="button" class="demo-kit-tab active" role="tab" data-kit="philips" aria-selected="true">Philips Fixables kit · 5 parts</button>
-        <button type="button" class="demo-kit-tab" role="tab" data-kit="screw" aria-selected="false">Screw organizer kit · 4 parts</button>
-      </div>
-      <div class="demo-steps" role="tablist" aria-label="Demo steps">
-        <button type="button" class="demo-step" role="tab" data-step="0" aria-selected="true" aria-label="The object"><span aria-hidden="true">①</span> <span class="demo-step-full">The object</span><span class="demo-step-short">Object</span></button>
-        <button type="button" class="demo-step" role="tab" data-step="1" aria-selected="false" aria-label="It splits into parts"><span aria-hidden="true">②</span> <span class="demo-step-full">It splits into parts</span><span class="demo-step-short">Parts</span></button>
-        <button type="button" class="demo-step" role="tab" data-step="2" aria-selected="false" aria-label="Each part goes to a printer nearby"><span aria-hidden="true">③</span> <span class="demo-step-full">Each part goes to a printer nearby</span><span class="demo-step-short">Printers</span></button>
-        <button type="button" class="demo-step" role="tab" data-step="3" aria-selected="false" aria-label="It comes back together"><span aria-hidden="true">④</span> <span class="demo-step-full">It comes back together</span><span class="demo-step-short">Together</span></button>
-      </div>
-      <p class="demo-caption" id="demoCaption" aria-live="polite">The Philips Fixables kit: 5 real parts from our catalog. Tap a part to see details.</p>
-      <div class="stage-viewport-wrap demo-viewport">
-        <canvas id="kitCanvas" class="swarm-canvas" width="960" height="440" aria-label="Demo of the Philips Fixables kit. Drag to rotate, tap a part for details."></canvas>
-        <p class="demo-hint">Drag to rotate · Tap a part</p>
-        <div class="demo-sheet" id="demoSheet" role="dialog" aria-modal="false" aria-labelledby="demoSheetName" hidden></div>
-      </div>
-      <div class="demo-parts" id="demoParts" aria-label="Parts in this kit"></div>
-      <div class="demo-nav">
-        <button type="button" class="btn-ghost" id="demoPrev">← Back</button>
-        <span class="demo-count" id="demoCount">Step 1 of 4</span>
-        <button type="button" class="btn-primary demo-next" id="demoNext">Next →</button>
-      </div>
-      <p class="demo-time" id="demoTime"></p>
-      <p class="demo-note">Demo only. The shapes are simple stand-ins labelled with the real Philips part names; the catalog links go to the real parts. Philips Fixables files are published by Philips; EmitRun does not host them.</p>
-      <p class="demo-maker-links">
-        <a href="#makerSnap">Got a 3D printer? Snap it →</a>
-      </p>
-      <noscript><p>Turn on JavaScript to see the demo, or <a href="/parts">browse the parts catalog</a>.</p></noscript>
-    </div>
-  </section>
-
-
   <section class="section intake" id="intake">
     <span id="join" class="anchor-alias" aria-hidden="true"></span>
     <div class="section-head">
-      <p class="eyebrow">US pilot</p>
-      <h2>Join the first EmitRun runs</h2>
-      <p class="intake-lead">Join as a maker or request a part. Nearby makers are alerted automatically, and the buyer pays the maker directly.</p>
+      <p class="eyebrow">Invite-only · opening city by city</p>
+      <h2>Request a part or join as a maker</h2>
+      <p class="intake-lead">Nearby makers are alerted automatically, and the team confirms the match during the pilot. The buyer sees the full price upfront. Nothing is charged yet.</p>
     </div>
 
     <div class="intake-card">
       <div class="intake-tabs" role="tablist" aria-label="Choose how to join">
-        <button type="button" class="intake-tab active" role="tab" id="tabMaker" aria-controls="formMaker" aria-selected="true" data-tab="maker">
+        <button type="button" class="intake-tab active" role="tab" id="tabBuyer" aria-controls="formBuyer" aria-selected="true" data-tab="buyer">
+          <span class="intake-tab-kicker">Make a part</span>
+          <span class="intake-tab-sub">Photo, file or part number</span>
+        </button>
+        <button type="button" class="intake-tab" role="tab" id="tabMaker" aria-controls="formMaker" aria-selected="false" tabindex="-1" data-tab="maker">
           <span class="intake-tab-kicker">Register machine</span>
           <span class="intake-tab-sub">Founding Maker</span>
         </button>
-        <button type="button" class="intake-tab" role="tab" id="tabBuyer" aria-controls="formBuyer" aria-selected="false" tabindex="-1" data-tab="buyer">
-          <span class="intake-tab-kicker">Make a part</span>
-          <span class="intake-tab-sub">Unpaid expression of interest</span>
-        </button>
       </div>
 
-      <form class="intake-form" id="formMaker" role="tabpanel" aria-labelledby="tabMaker" data-role="maker" action="/api/intake" method="post" enctype="multipart/form-data" novalidate>
+      <form class="intake-form hidden" id="formMaker" role="tabpanel" aria-labelledby="tabMaker" data-role="maker" action="/api/intake" method="post" enctype="multipart/form-data" novalidate>
         <input type="hidden" name="role" value="maker" />
         <noscript><h3 class="field-full">Register a machine</h3></noscript>
         <fieldset class="field field-full">
@@ -420,21 +248,11 @@
         </fieldset>
 
         <div class="field">
-          <label for="makerMaterials">Materials</label>
-          <input type="text" id="makerMaterials" name="materials" maxlength="200" placeholder="PETG-CF, ASA, 6061 Aluminum" />
-        </div>
-
-        <div class="field">
           <label for="makerRegion">City / postal area <span class="req" aria-hidden="true">*</span></label>
           <input type="text" id="makerRegion" name="region" maxlength="120" placeholder="Austin 78701 · Berlin 10115" required aria-describedby="makerRegionHelp errMakerRegion" autocomplete="postal-code" />
           <p class="field-help" id="makerRegionHelp">Used to plan nearby matching. Please do not include a street address.</p>
           <p class="field-help" id="makerJobMailHelp">If you sign up with an email address, we email you when a buyer near you requests a part. Every job email has a &ldquo;Stop job emails&rdquo; link.</p>
           <p class="field-err" id="errMakerRegion" hidden></p>
-        </div>
-
-        <div class="field">
-          <label for="makerRate">Target hourly rate <span class="opt">(optional)</span></label>
-          <input type="text" id="makerRate" name="hourly_rate" maxlength="40" placeholder="$45/hr" inputmode="decimal" />
         </div>
 
         <fieldset class="field field-full">
@@ -456,6 +274,19 @@
           <p class="field-help">Typical window once a job is accepted. This is a planning preference for the unpaid pilot, not a live SLA.</p>
           <p class="field-err" id="errMakerTurnaround" hidden></p>
         </fieldset>
+
+        <details class="field field-full optional-block">
+          <summary>Optional maker details</summary>
+          <div class="optional-grid">
+        <div class="field">
+          <label for="makerMaterials">Materials</label>
+          <input type="text" id="makerMaterials" name="materials" maxlength="200" placeholder="PETG-CF, ASA, 6061 Aluminum" />
+        </div>
+
+        <div class="field">
+          <label for="makerRate">Target hourly rate <span class="opt">(optional)</span></label>
+          <input type="text" id="makerRate" name="hourly_rate" maxlength="40" placeholder="$45/hr" inputmode="decimal" />
+        </div>
 
         <div class="field field-full terms-field">
           <label class="terms-check" for="makerWebhook">
@@ -487,6 +318,8 @@
             <label class="pill-check"><input type="radio" name="walk_in_pickup" value="no" /><span>No walk-in pickup</span></label>
           </fieldset>
         </fieldset>
+          </div>
+        </details>
 
         <div class="field field-full">
           <label for="makerContact">Contact <span class="req" aria-hidden="true">*</span></label>
@@ -513,11 +346,11 @@
         </div>
       </form>
 
-      <form class="intake-form hidden" id="formBuyer" role="tabpanel" aria-labelledby="tabBuyer" data-role="buyer" action="/api/intake" method="post" enctype="multipart/form-data" novalidate>
+      <form class="intake-form" id="formBuyer" role="tabpanel" aria-labelledby="tabBuyer" data-role="buyer" action="/api/intake" method="post" enctype="multipart/form-data" novalidate>
         <input type="hidden" name="role" value="buyer" />
         <noscript><h3 class="field-full">Make a part</h3></noscript>
         <p class="intake-value field-full">Two ways in: upload a ready-made 3D file or paste a link, or send a photo or part number. We check whether a maker nearby can make it. This is not automatic photo-to-3D.</p>
-        <p class="intake-eoi field-full"><strong>Unpaid expression of interest.</strong> A pilot request is not a binding order: nothing is ordered, produced, shipped or charged. Jobs are paid to the maker directly. EmitRun only matches and never holds the money. Some parts are never accepted — see the <a href="/terms#prohibited">Prohibited &amp; Excluded Parts</a> list.</p>
+        <p class="intake-eoi field-full"><strong>Unpaid expression of interest.</strong> A pilot request is not a binding order: nothing is ordered, produced, shipped or charged. The buyer sees the full price upfront. EmitRun takes a percentage platform fee at launch; the rest goes to the maker. Some parts are never accepted — see the <a href="/terms#prohibited">Prohibited &amp; Excluded Parts</a> list.</p>
 
         <input type="hidden" name="process" value="3D Print" />
         <div class="field field-full buyer-way">
@@ -536,7 +369,7 @@
           <label for="buyerFile">Or paste a file link</label>
           <textarea id="buyerFile" name="file_details" rows="2" maxlength="1000" aria-describedby="buyerFileHelp" placeholder="https://… STL, 3MF, or STEP. Dropping a file in the quote preview fills this in."></textarea>
           <p class="field-help" id="buyerFileHelp">A link or file name is enough. Do not paste a street address.</p>
-          <p class="field-hint" id="buyerFileHint" hidden>Pre-filled from the production plan above. Your file itself stays in your browser and is never uploaded.</p>
+          <p class="field-hint" id="buyerFileHint" hidden>Pre-filled from the production plan above. The quote preview file stays in your browser. Upload the file below if you want it stored privately with your request.</p>
         </div>
 
         <div class="field field-full buyer-way">
@@ -554,8 +387,25 @@
             </div>
           </div>
           <p class="field-help">The photo stays in your browser. We only store file name, type, size, and pixel dimensions.</p>
+          <p class="field-help">After you send a photo, a maker or the team checks the part and confirms measurements before quoting. EmitRun does not turn photos into 3D files automatically.</p>
           <p class="field-err" id="errBuyerPhoto" hidden></p>
         </div>
+
+
+        <fieldset class="field field-full" id="buyerLicense">
+          <legend>Design licence <span class="opt">(required for a 3D file or downloaded design)</span></legend>
+          <p class="field-help">If the design is not your own, choose the licence. CC BY-NC and unsure are not accepted.</p>
+          <div class="pill-checks" id="buyerLicensePills">
+            <label class="pill-check"><input type="radio" name="design_license" value="own" /><span>Own design</span></label>
+            <label class="pill-check"><input type="radio" name="design_license" value="cc0" /><span>CC0</span></label>
+            <label class="pill-check"><input type="radio" name="design_license" value="cc-by" /><span>CC BY</span></label>
+            <label class="pill-check"><input type="radio" name="design_license" value="cc-by-sa" /><span>CC BY-SA</span></label>
+            <label class="pill-check"><input type="radio" name="design_license" value="permission" /><span>Explicit permission</span></label>
+            <label class="pill-check"><input type="radio" name="design_license" value="cc-by-nc" /><span>CC BY-NC</span></label>
+            <label class="pill-check"><input type="radio" name="design_license" value="unsure" /><span>Unsure</span></label>
+          </div>
+          <p class="field-err" id="errBuyerLicense" hidden></p>
+        </fieldset>
 
         <div class="field field-full">
           <label for="buyerProject">Part name or manufacturer part number</label>
@@ -656,7 +506,7 @@
           <p class="field-err" id="errBuyerTerms" hidden></p>
         </div>
 
-        <p class="trust-line field-full">Material and fit noted per part. Free reprint if it doesn't fit. Not for safety-critical parts (brakes, gas, electrical safety, medical, etc.). US pilot — you pay the maker directly; EmitRun does not take payment.</p>
+        <p class="trust-line field-full">Material and fit noted per part. Free reprint if it doesn't fit. Not for safety-critical parts (brakes, gas, electrical safety, medical, etc.). Invite-only pilot — nothing is charged yet; payments open at launch.</p>
 
         <div class="hp" hidden aria-hidden="true">
           <label for="buyerWebsite">Website</label>
@@ -686,6 +536,185 @@
     </div>
   </section>
 
+  <section class="section" id="bits-to-atoms">
+    <div class="section-head">
+      <p class="eyebrow">How it works</p>
+      <h2>One flow: file in, price upfront, printed near you</h2>
+    </div>
+    <ol class="how-steps" aria-label="How EmitRun works">
+      <li class="how-step">
+        <span class="how-icon" aria-hidden="true">📷</span>
+        <div class="how-text"><h3>Snap it</h3><p>Photo, voice, text or 3D file.</p></div>
+      </li>
+      <li class="how-step how-step-link">
+        <a class="how-link" href="#quote" aria-label="Fix the mesh: optional auto-repair for holes. Go to the 3D file panel.">
+        <span class="how-icon" aria-hidden="true">🧩</span>
+        <div class="how-text"><h3>Fix the mesh</h3><p>Optional auto-repair for holes.</p></div>
+        </a>
+      </li>
+      <li class="how-step">
+        <span class="how-icon" aria-hidden="true">💲</span>
+        <div class="how-text"><h3>See the price</h3><p>Get an instant estimate.</p></div>
+      </li>
+      <li class="how-step">
+        <span class="how-icon" aria-hidden="true">🛠</span>
+        <div class="how-text"><h3>Made nearby</h3><p>Nearby makers are alerted; the team confirms the match.</p></div>
+      </li>
+      <li class="how-step">
+        <span class="how-icon" aria-hidden="true">🤝</span>
+        <div class="how-text"><h3>Price upfront</h3><p>Full price shown first. Nothing charged during the pilot.</p></div>
+      </li>
+    </ol>
+    <div class="section-cta dual-cta">
+      <a class="btn-primary" href="#quote">Get an instant quote</a>
+      <a class="btn-ghost" href="#intake" data-intake-tab="maker">Join as a maker</a>
+    </div>
+  </section>
+
+  <section class="section" id="quote">
+    <div class="section-head">
+      <p class="eyebrow">Instant estimate · quote preview stays in your browser</p>
+      <h2>Drop a 3D file for a local price</h2>
+      <p class="intake-lead">No 3D file yet? <a href="#intake" data-intake-tab="buyer">Request a part with a photo</a>.</p>
+    </div>
+
+    <div class="quote-grid">
+      <div class="dropzone dz-workbench" id="dropzone" aria-label="Live 3D STL viewer and file dropzone">
+        <input type="file" id="fileInput" accept=".stl,.3mf,.step,.stp" hidden />
+        <div class="dz-bar">
+          <div class="dz-bar-info">
+            <span class="dz-live-dot" aria-hidden="true"></span>
+            <span class="dz-file-label" id="viewerFileLabel">sensor-enclosure-4-part-hybrid.stl</span>
+            <span class="dz-badge-local">100% local · nothing uploaded</span>
+          </div>
+          <button type="button" class="btn-primary dz-upload-btn" id="browseBtn">Upload your 3D file</button>
+        </div>
+
+        <div class="dz-stage" id="viewerStage">
+          <canvas id="dropViewerCanvas" class="dz-canvas" width="760" height="420" aria-label="Interactive spinning 3D model viewer with build-plate grid and DFM X-Ray overlays"></canvas>
+
+          <div class="dz-hud-top">
+            <span class="dz-plate-pill" id="viewerPlatePill">Bambu 256 · Fits</span>
+            <span class="dz-legend-pill" id="viewerLegendPill">
+              <span class="leg-dot leg-over" aria-hidden="true"></span>Overhangs
+              <span class="leg-dot leg-edge" aria-hidden="true"></span>Open edges
+              <span id="viewerFixedLegend" class="hidden"><span class="leg-dot leg-fixed" aria-hidden="true"></span>Fixed</span>
+            </span>
+          </div>
+
+          <div class="dz-hud-hint" aria-hidden="true">Drag to orbit · Scroll to zoom · Drop any .stl here</div>
+
+          <div class="dz-drag-overlay" aria-hidden="true">
+            <div class="dz-drag-box">
+              <strong>Drop your 3D file to inspect &amp; spin</strong>
+              <span>Binary &amp; ASCII .stl · .3mf · .step / .stp — one file, up to 25 MB per file</span>
+            </div>
+          </div>
+
+          <div class="dz-scan-overlay hidden" id="viewerScanOverlay" aria-live="polite">
+            <div class="dz-scan-line" aria-hidden="true"></div>
+            <div class="dz-scan-card">
+              <div class="dz-scan-step" id="viewerScanStep">Reading geometry…</div>
+              <div class="dz-scan-track"><div class="dz-scan-fill" id="viewerScanFill"></div></div>
+            </div>
+          </div>
+
+          <div class="dz-nonstl-overlay hidden" id="viewerNonStlNote">
+            <div class="dz-nonstl-box">
+              <strong id="viewerNonStlTitle">CAD / archive loaded locally</strong>
+              <p>The 3D preview and mesh repair are available for <b>.stl</b> files. Your file's price and details are below.</p>
+              <button type="button" class="btn-ghost dz-reupload-btn" id="nonStlUploadBtn">Drop or choose an .stl</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="uq-repair hidden" id="viewerRepair">
+          <button type="button" class="btn-primary" id="repairMeshBtn">Fix the mesh</button>
+          <button type="button" class="btn-primary hidden" id="downloadRepairedBtn">Download fixed file</button>
+          <div class="uq-toggle hidden" id="repairToggle" role="group" aria-label="Show original or fixed model">
+            <button type="button" class="dz-pill" id="viewOriginalBtn" aria-pressed="false">Original</button>
+            <button type="button" class="dz-pill" id="viewFixedBtn" aria-pressed="true">Fixed</button>
+          </div>
+          <span class="uq-status" id="repairStatus" role="status" aria-live="polite"></span>
+        </div>
+        <div class="uq-chips hidden" id="quoteChips" aria-label="Summary of your file"></div>
+        <div class="plan-card" id="planCard">
+          <div class="plan-empty" id="planEmpty">
+            <p class="plan-empty-text">Drop a file to see an instant price. Estimates are not orders.</p>
+          </div>
+          <div class="plan-body hidden" id="planBody"></div>
+        </div>
+        <details class="dz-advanced">
+          <summary>Advanced viewer, plate and CNC options</summary>
+        <div class="dz-toolbar" role="toolbar" aria-label="3D viewer controls">
+          <div class="dz-tool-group" role="group" aria-label="Printer build plate">
+            <span class="dz-tool-label">Plate</span>
+            <button type="button" class="dz-pill active" data-plate="bambu" aria-pressed="true">Bambu 256</button>
+            <button type="button" class="dz-pill" data-plate="voron" aria-pressed="false">Voron 350</button>
+            <button type="button" class="dz-pill" data-plate="prusa" aria-pressed="false">Prusa XL 360</button>
+            <button type="button" class="dz-pill" data-plate="cnc" aria-pressed="false">CNC 300×200</button>
+          </div>
+          <div class="dz-tool-group" role="group" aria-label="X-Ray overlays and playback">
+            <button type="button" class="dz-pill dz-xray active" id="toggleOverhangsBtn" aria-pressed="true"><span class="leg-dot leg-over" aria-hidden="true"></span>Overhangs</button>
+            <button type="button" class="dz-pill dz-xray active" id="toggleOpenEdgesBtn" aria-pressed="true"><span class="leg-dot leg-edge" aria-hidden="true"></span>Open edges</button>
+            <button type="button" class="dz-pill" id="toggleSpinBtn" aria-pressed="true">Pause</button>
+            <button type="button" class="dz-pill" id="resetViewBtn">Reset view</button>
+          </div>
+        </div>
+        </details>
+        <details class="dfm-card hidden" id="dfmCard">
+          <summary>Details</summary>
+          <div id="dfmBody"></div>
+          <div class="uq-agent">
+            <button type="button" class="btn-ghost" id="copyDispatchBtn">Copy for AI agent</button>
+          </div>
+        </details>
+        <div class="dz-note">Supported: <b>.stl</b> (3D preview and repair) · .3mf · .step / .stp — one file, up to 25 MB per file.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="stage">
+    <details class="home-extra">
+      <summary>Demo: a multi-part job, split across nearby printers</summary>
+    <div class="section-head">
+      <p class="eyebrow">Demo</p>
+      <h2>A multi-part job, split across nearby printers</h2>
+    </div>
+    <div class="swarm-stage-card demo-card" id="kitDemo">
+      <div class="demo-kits" role="tablist" aria-label="Choose a demo kit">
+        <button type="button" class="demo-kit-tab active" role="tab" data-kit="philips" aria-selected="true">Philips Fixables kit · 5 parts</button>
+        <button type="button" class="demo-kit-tab" role="tab" data-kit="screw" aria-selected="false">Screw organizer kit · 4 parts</button>
+      </div>
+      <div class="demo-steps" role="tablist" aria-label="Demo steps">
+        <button type="button" class="demo-step" role="tab" data-step="0" aria-selected="true" aria-label="The object"><span aria-hidden="true">①</span> <span class="demo-step-full">The object</span><span class="demo-step-short">Object</span></button>
+        <button type="button" class="demo-step" role="tab" data-step="1" aria-selected="false" aria-label="It splits into parts"><span aria-hidden="true">②</span> <span class="demo-step-full">It splits into parts</span><span class="demo-step-short">Parts</span></button>
+        <button type="button" class="demo-step" role="tab" data-step="2" aria-selected="false" aria-label="Each part goes to a printer nearby"><span aria-hidden="true">③</span> <span class="demo-step-full">Each part goes to a printer nearby</span><span class="demo-step-short">Printers</span></button>
+        <button type="button" class="demo-step" role="tab" data-step="3" aria-selected="false" aria-label="It comes back together"><span aria-hidden="true">④</span> <span class="demo-step-full">It comes back together</span><span class="demo-step-short">Together</span></button>
+      </div>
+      <p class="demo-caption" id="demoCaption" aria-live="polite">The Philips Fixables kit: 5 real parts from our catalog. Tap a part to see details.</p>
+      <div class="stage-viewport-wrap demo-viewport">
+        <canvas id="kitCanvas" class="swarm-canvas" width="960" height="440" aria-label="Demo of the Philips Fixables kit. Drag to rotate, tap a part for details."></canvas>
+        <p class="demo-hint">Drag to rotate · Tap a part</p>
+        <div class="demo-sheet" id="demoSheet" role="dialog" aria-modal="false" aria-labelledby="demoSheetName" hidden></div>
+      </div>
+      <div class="demo-parts" id="demoParts" aria-label="Parts in this kit"></div>
+      <div class="demo-nav">
+        <button type="button" class="btn-ghost" id="demoPrev">← Back</button>
+        <span class="demo-count" id="demoCount">Step 1 of 4</span>
+        <button type="button" class="btn-primary demo-next" id="demoNext">Next →</button>
+      </div>
+      <p class="demo-time" id="demoTime"></p>
+      <p class="demo-note">Demo only. The shapes are simple stand-ins labelled with the real Philips part names; the catalog links go to the real parts. Philips Fixables files are published by Philips; EmitRun does not host them.</p>
+      <p class="demo-maker-links">
+        <a href="#makerSnap">Got a 3D printer? Snap it →</a>
+      </p>
+      <noscript><p>Turn on JavaScript to see the demo, or <a href="/parts">browse the parts catalog</a>.</p></noscript>
+    </div>
+    </details>
+  </section>
+
+
   <section class="section" id="agents">
     <div class="section-head">
       <p class="eyebrow">For AI agents</p>
@@ -699,7 +728,7 @@
         <a class="btn-ghost" href="/agent-setup/prompt.md" target="_blank" rel="noopener">prompt.md</a>
         <a class="btn-ghost" href="/llms.txt" target="_blank" rel="noopener">llms.txt</a>
       </div>
-      <p class="agent-note">Early access — estimates are non-binding and nothing on this site takes payment. A human submits <a href="#intake?tab=buyer" data-intake-tab="buyer">/#intake?tab=buyer</a> after adding city or postal area and choosing local pickup or local shipping.</p>
+      <p class="agent-note">Invite-only pilot — estimates are non-binding and nothing is charged yet. A human submits <a href="#intake?tab=buyer" data-intake-tab="buyer">/#intake?tab=buyer</a> after adding city or postal area and choosing local pickup or local shipping.</p>
     </div>
   </section>
 </main>
@@ -708,7 +737,7 @@
   <div>
     <strong>EmitRun</strong>
     <p>Global marketplace for nearby home 3D printers and print farms. Opening city by city wherever makers join.</p>
-    <p class="footer-notice"><strong>US pilot notice:</strong> EmitRun is an early-stage experimental pilot. Quotes are non-binding estimates, and a request is not a confirmed order. Nearby makers are alerted automatically. The maker confirms the final price, and the buyer pays the maker directly. EmitRun does not take payment. Hours appear only after a local maker confirms availability. See the <a href="/terms">Early-Access Pilot Terms</a> and <a href="/privacy">Privacy Notice</a>.</p>
+    <p class="footer-notice"><strong>Pilot notice:</strong> EmitRun is an invite-only marketplace, opening city by city. Quotes are non-binding estimates, and a request is not a confirmed paid order. Nearby makers are alerted automatically, and the team confirms the match. The buyer sees the full price upfront. Nothing is charged yet; payments open at launch. Hours appear only after a local maker confirms availability. See the <a href="/terms">Early-Access Pilot Terms</a> and <a href="/privacy">Privacy Notice</a>.</p>
   </div>
   <div class="footer-links">
     <a href="#stage">Print demo</a>
@@ -735,9 +764,9 @@
 <script src="/mesh-repair.js?v=20261230-20" defer></script>
 <script src="/viewer3d.js?v=20261231-3dpreview" defer></script>
 <script src="/demo-kit.js?v=4" defer></script>
-<script src="/app.js?v=20261231-buyer3" defer></script>
+<script src="/app.js?v=20270101-pilot" defer></script>
 <script src="/estimate.js?v=2" defer></script>
-<script src="/job-status.js?v=3" defer></script>
+<script src="/job-status.js?v=20270101-pilot" defer></script>
 <script src="/part-shapes.js?v=20261231-3dpreview" defer></script>
 <script src="/photo-match.js?v=20261231-3dpreview" defer></script>
 <script src="/hero-inputs.js?v=20261231-buyer3" defer></script>

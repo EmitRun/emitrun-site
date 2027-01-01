@@ -1,5 +1,12 @@
 # Changelog
 
+## 2027-01-01
+
+- Aligned pilot, payments, matching and privacy wording across the site, Terms, Privacy Notice, agent files and forms.
+- Documented the marketplace platform fee without a percentage, with payments opening at launch and nothing charged during the invite-only city-by-city pilot.
+- Required a design licence for downloaded 3D files and links, and rejected CC BY-NC and unsure.
+- Decluttered the homepage, pointed the Makers nav link at maker sign-up, and ran the full test suite before Cloudflare Pages deploys.
+
 ## 2026-12-31
 
 - Added maker job alerts, one-time claims and job-email opt-out.

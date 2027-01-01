@@ -24,7 +24,7 @@ test("MCP searches default to 10 compact results and enforce a maximum of 25", a
   assert.ok(p.matches[0].models[0].designer);
 });
 
-test("MCP discovery files and descriptions agree with the current US pilot", async () => {
+test("MCP discovery files and descriptions agree with the invite-only city-by-city pilot", async () => {
   const init = await rpc("initialize", { protocolVersion: "2025-11-25" });
   assert.equal(init.protocolVersion, "2025-11-25");
   assert.ok(init.serverInfo.title && init.serverInfo.description && init.serverInfo.websiteUrl);
@@ -34,8 +34,8 @@ test("MCP discovery files and descriptions agree with the current US pilot", asy
   assert.deepEqual([...discovery.tools].sort(), tools.map(t => t.name).sort());
   const texts = [init.instructions, tools.find(t => t.name === "request_part").description, read("llms.txt"), read("README.md"), read(".well-known/mcp.json")];
   for (const t of texts) {
-    assert.ok(!/invite-only|matched by hand/i.test(t));
-    assert.ok(t.includes("US pilot"));
+    assert.ok(/invite-only/i.test(t));
+    assert.ok(!/US pilot|pay the maker directly|matched by hand/i.test(t));
   }
   const server = JSON.parse(read("server.json"));
   assert.equal(server.name, "com.emitrun/emitrun");

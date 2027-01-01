@@ -20,7 +20,7 @@ function fresh({ mail = true, key = true } = {}) {
 
 const buyer = (contact = "buyer+test@example.com") => ({
   role: "buyer", contact, pilot_terms_accepted: true,
-  data: { project: "Broken knob", quantity: 1, process: "3D Print", region: "Berlin, DE", fulfillment: "Local pickup" }
+  data: { project: "Broken knob", quantity: 1, process: "3D Print", region: "Berlin, DE", fulfillment: "Local pickup", design_license: "own" }
 });
 const maker = (contact = "maker@example.com") => ({
   role: "maker", contact, pilot_terms_accepted: true,
@@ -112,7 +112,7 @@ try {
       assert.equal(calls[0].init.headers.Authorization, "Bearer test-key");
       assert.equal(alert.from, "EmitRun <hello@emitrun.com>");
       assert.equal(alert.reply_to, "hello@emitrun.com");
-      assert.deepEqual(alert.to, ["helloemitrun@proton.me"]);
+      assert.deepEqual(alert.to, ["hello@emitrun.com"]);
       assert.equal(alert.subject, "New EmitRun request " + ref + " (" + r.saved.role + ")");
       assert.ok(alert.text.includes(r.saved.created_at));
       assert.ok(alert.text.includes("Berlin, DE"));
@@ -152,7 +152,7 @@ try {
     r = await submit(env, "intake", buyer(contact));
     assert.equal(r.status, 201, contact);
     assert.equal(calls.length, 1, "no confirmation for " + JSON.stringify(contact));
-    assert.deepEqual(calls[0].body.to, ["helloemitrun@proton.me"]);
+    assert.deepEqual(calls[0].body.to, ["hello@emitrun.com"]);
   }
 
   env = fresh();

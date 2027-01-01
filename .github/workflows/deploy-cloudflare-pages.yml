@@ -25,17 +25,16 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Set up Node for intake tests
+      - name: Set up Node for tests
         uses: actions/setup-node@v4
         with:
           node-version: 24
 
-      - name: Test intake and R2 zero-cost guard
+      - name: Run the full test suite
         run: |
-          node tests/intake.test.mjs
-          node tests/intake-files.test.mjs
-          node tests/r2-quota.test.mjs
-          node tests/seo.test.mjs
+          for f in tests/*.test.mjs; do
+            node "$f"
+          done
 
       - name: Stage static site (exclude git and workflow metadata)
         run: |
