@@ -59,7 +59,7 @@ test("route assignment covers all four next steps", () => {
     { name: "dishwasher" }
   );
   const loose = assignRoute(
-    { label: "cup" },
+    { label: "odd plastic clip" },
     [{ title: "Metric set screws, M3 x 6 mm cup point", url: "https://www.step.parts/parts/cup", license: "MIT" }],
     {}
   );
@@ -90,6 +90,8 @@ test("route assignment covers all four next steps", () => {
 
   const food = assignRoute({ label: "kettle spout that touches hot food" }, [], {});
   assert.equal(food.route, "not_printable");
+  const plate = assignRoute({ label: "plate" }, [], {});
+  assert.equal(plate.route, "not_printable");
 
   const electric = assignRoute({ label: "mains wall plug" }, [], {});
   assert.equal(electric.route, "not_printable");

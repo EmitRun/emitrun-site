@@ -267,7 +267,7 @@ export async function runIdentifyVision(ai, bytes, mime) {
 const OFF_SHELF = /\b(?:screws?|bolts?|nuts?|washers?|bearings?|springs?|pcb|circuit boards?|batter(?:y|ies)|aa cells?|aaa cells?|cr2032|standoffs?|dowels?|pins?)\b/i;
 const GLASS = /\b(?:glass|ceramic pane|window pane)\b/i;
 const METAL_LOAD = /\b(?:metal|steel|aluminium|aluminum|iron)\b.*\b(?:load|bracket|hinge|axle|shaft|spring|frame|support)\b|\b(?:load[- ]bearing|structural) (?:metal|steel|bracket|hinge)\b/i;
-const FOOD_HEAT = /\b(?:food[- ]contact|touches food|hot food|kettle|oven|hob|cooker|toaster|microwave|dishwasher interior|heating element)\b/i;
+const FOOD_HEAT = /\b(?:food[- ]contact|touches food|hot food|kettle|oven|hob|cooker|toaster|microwave|dishwasher interior|heating element|cups?|plates?|bowls?|mugs?|spoons?|forks?|knives|knife|cutlery)\b/i;
 
 export function extractSpec(part) {
   const text = [part && part.spec, part && part.label].filter(Boolean).join(" ");
