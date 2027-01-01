@@ -12,7 +12,10 @@
     "request_part",
     "check_request_status",
     "cancel_request",
-    "search_repair_index"
+    "search_repair_index",
+    "discover_makers",
+    "compare_options",
+    "create_request"
   ],
   "server_card": "https://emitrun.com/mcp/server-card"
 }

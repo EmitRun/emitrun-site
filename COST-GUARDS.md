@@ -27,7 +27,7 @@ These limits are mandatory and must not be removed, raised or bypassed without a
 
 ### Private buyer preview reads
 
-The buyer's signed status link can retrieve only that buyer's own STL or 3MF through /api/job-model, within the 30-day retention period. The bucket remains private. Before each R2 read, D1 reserves one read: at most 20 per request per UTC day and 50,000 across the site per UTC month. If either limit is reached or the counter fails, no file is read and the page shows an icon. All other application routes remain unable to read R2.
+The buyer's signed status link can retrieve only that buyer's own STL or 3MF through /api/job-model, within the 30-day retention period. The bucket remains private. A public part passport may read only the finished-part or caliper photos attached to that passport, through `/p/<id>/photo/<evidence>`, with a daily read cap. Passport photos use the `passport/` prefix and are not deleted by the 30-day application cleanup. Before each R2 read, D1 reserves one read: at most 20 per request per UTC day and 50,000 across the site per UTC month. If either limit is reached or the counter fails, no file is read and the page shows an icon. All other application routes remain unable to read R2.
 
 ### Remaining limits
 

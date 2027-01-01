@@ -266,10 +266,6 @@
         printer_fit: resinFit
       };
     }
-    // TODO: Part Passport lives on PR #21 and already has design_sha256. When that lands,
-    // copy source.sha256 onto the passport so a reprint can verify the same file. Do not
-    // write passport records from this branch.
-    out.passport_sha256_todo = "Store source.sha256 as design_sha256 on the Part Passport when PR #21 lands.";
     return out;
   }
 
