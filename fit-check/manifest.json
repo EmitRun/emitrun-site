@@ -1,0 +1,853 @@
+{
+  "version": 1,
+  "units": "mm",
+  "credit": "電子部品 3Dライブラリ / sin1's studio / CC BY 4.0 / https://github.com/sin1n24/electronic-parts-3d",
+  "todo": "TODO: add CC BY-SA parts from Arduino/, Espressif/, KiCad/ and mega2560 in a later version. They are not bundled in v1.",
+  "excluded_licences": [
+    "CC BY-SA 4.0"
+  ],
+  "parts": [
+    {
+      "id": "uno-r3",
+      "name": "Arduino UNO Rev3",
+      "vendor": "Arduino",
+      "dims_mm": [
+        53.34,
+        74.88,
+        14.54
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/uno_r3.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/uno_r3.stl",
+      "file": "/fit-check/parts/uno-r3.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 4306,
+      "bytes": 215384
+    },
+    {
+      "id": "arduino-nano",
+      "name": "Arduino Nano",
+      "vendor": "Arduino",
+      "dims_mm": [
+        18.13,
+        45.1,
+        18.6
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/nano.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/nano.stl",
+      "file": "/fit-check/parts/arduino-nano.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 3600,
+      "bytes": 180084
+    },
+    {
+      "id": "rpi-pico",
+      "name": "Raspberry Pi Pico",
+      "vendor": "Raspberry Pi",
+      "dims_mm": [
+        21.11,
+        52.05,
+        3.41
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/pico.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/pico.stl",
+      "file": "/fit-check/parts/rpi-pico.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 3380,
+      "bytes": 169084
+    },
+    {
+      "id": "rpi-pico-w",
+      "name": "Raspberry Pi Pico W",
+      "vendor": "Raspberry Pi",
+      "dims_mm": [
+        21.11,
+        52.05,
+        3.41
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/picow.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/picow.stl",
+      "file": "/fit-check/parts/rpi-pico-w.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 3450,
+      "bytes": 172584
+    },
+    {
+      "id": "rpi-pico-2",
+      "name": "Raspberry Pi Pico 2",
+      "vendor": "Raspberry Pi",
+      "dims_mm": [
+        21.11,
+        52.05,
+        3.41
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/pico2.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/pico2.stl",
+      "file": "/fit-check/parts/rpi-pico-2.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 3442,
+      "bytes": 172184
+    },
+    {
+      "id": "rpi-pico-2-w",
+      "name": "Raspberry Pi Pico 2 W",
+      "vendor": "Raspberry Pi",
+      "dims_mm": [
+        21.11,
+        52.05,
+        3.41
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/pico2w.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/pico2w.stl",
+      "file": "/fit-check/parts/rpi-pico-2-w.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 3504,
+      "bytes": 175284
+    },
+    {
+      "id": "rpi-4b",
+      "name": "Raspberry Pi 4 Model B",
+      "vendor": "Raspberry Pi",
+      "dims_mm": [
+        88.04,
+        58.53,
+        18.8
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/rpi4b.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/rpi4b.stl",
+      "file": "/fit-check/parts/rpi-4b.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 4112,
+      "bytes": 205684
+    },
+    {
+      "id": "rpi-5",
+      "name": "Raspberry Pi 5",
+      "vendor": "Raspberry Pi",
+      "dims_mm": [
+        88.43,
+        57.6,
+        19.1
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/rpi5.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/rpi5.stl",
+      "file": "/fit-check/parts/rpi-5.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 4062,
+      "bytes": 203184
+    },
+    {
+      "id": "rpi-3b-plus",
+      "name": "Raspberry Pi 3 Model B+",
+      "vendor": "Raspberry Pi",
+      "dims_mm": [
+        87.03,
+        58.53,
+        18.8
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/rpi3bp.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/rpi3bp.stl",
+      "file": "/fit-check/parts/rpi-3b-plus.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 3812,
+      "bytes": 190684
+    },
+    {
+      "id": "rpi-zero-w",
+      "name": "Raspberry Pi Zero W",
+      "vendor": "Raspberry Pi",
+      "dims_mm": [
+        65.0,
+        31.21,
+        4.7
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/pizerow.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/pizerow.stl",
+      "file": "/fit-check/parts/rpi-zero-w.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 3616,
+      "bytes": 180884
+    },
+    {
+      "id": "rpi-zero-2-w",
+      "name": "Raspberry Pi Zero 2 W",
+      "vendor": "Raspberry Pi",
+      "dims_mm": [
+        65.0,
+        31.21,
+        4.7
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/pizero2w.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/pizero2w.stl",
+      "file": "/fit-check/parts/rpi-zero-2-w.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 3538,
+      "bytes": 176984
+    },
+    {
+      "id": "esp32-devkitc",
+      "name": "ESP32-DevKitC-32E",
+      "vendor": "Espressif",
+      "dims_mm": [
+        28.2,
+        55.24,
+        13.25
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/esp32_devkitc.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/esp32_devkitc.stl",
+      "file": "/fit-check/parts/esp32-devkitc.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 4500,
+      "bytes": 225084
+    },
+    {
+      "id": "esp32-wroom-32e",
+      "name": "ESP32-WROOM-32E",
+      "vendor": "Espressif",
+      "dims_mm": [
+        18.0,
+        25.5,
+        3.1
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/esp32_wroom32e.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/esp32_wroom32e.stl",
+      "file": "/fit-check/parts/esp32-wroom-32e.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 4499,
+      "bytes": 225034
+    },
+    {
+      "id": "xiao-esp32c3",
+      "name": "XIAO ESP32C3",
+      "vendor": "Seeed Studio",
+      "dims_mm": [
+        17.8,
+        22.47,
+        4.26
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/xiao_esp32c3.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/xiao_esp32c3.stl",
+      "file": "/fit-check/parts/xiao-esp32c3.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 4330,
+      "bytes": 216584
+    },
+    {
+      "id": "xiao-esp32s3",
+      "name": "XIAO ESP32S3",
+      "vendor": "Seeed Studio",
+      "dims_mm": [
+        17.8,
+        22.59,
+        4.26
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/xiao_esp32s3.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/xiao_esp32s3.stl",
+      "file": "/fit-check/parts/xiao-esp32s3.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 4158,
+      "bytes": 207984
+    },
+    {
+      "id": "xiao-rp2040",
+      "name": "XIAO RP2040",
+      "vendor": "Seeed Studio",
+      "dims_mm": [
+        17.8,
+        22.47,
+        4.26
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/xiao_rp2040.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/xiao_rp2040.stl",
+      "file": "/fit-check/parts/xiao-rp2040.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 3702,
+      "bytes": 185184
+    },
+    {
+      "id": "nodemcu",
+      "name": "NodeMCU DevKit v1.0",
+      "vendor": "NodeMCU",
+      "dims_mm": [
+        25.4,
+        49.46,
+        13.1
+      ],
+      "licence": "MIT",
+      "credit": "NodeMCU Team / sin1's studio",
+      "source": "STL/nodemcu.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/nodemcu.stl",
+      "file": "/fit-check/parts/nodemcu.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 4346,
+      "bytes": 217384
+    },
+    {
+      "id": "nucleo-64",
+      "name": "STM32 Nucleo-64",
+      "vendor": "STMicroelectronics",
+      "dims_mm": [
+        70.0,
+        83.43,
+        18.64
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/nucleo64.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/nucleo64.stl",
+      "file": "/fit-check/parts/nucleo-64.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 6015,
+      "bytes": 300834
+    },
+    {
+      "id": "usb-c-5077",
+      "name": "USB-C receptacle 16-pin",
+      "vendor": "Neltron",
+      "dims_mm": [
+        8.94,
+        7.6,
+        4.16
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/usbc5077.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/usbc5077.stl",
+      "file": "/fit-check/parts/usb-c-5077.stl",
+      "folder": "datasheet",
+      "modified": "Converted to binary STL for the browser fit check; triangle layout unchanged.",
+      "triangles": 1300,
+      "bytes": 65084
+    },
+    {
+      "id": "usb-c-power",
+      "name": "USB-C power connector UJC-HP-3",
+      "vendor": "CUI Devices",
+      "dims_mm": [
+        8.94,
+        6.9,
+        4.26
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/usbcujc.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/usbcujc.stl",
+      "file": "/fit-check/parts/usb-c-power.stl",
+      "folder": "datasheet",
+      "modified": "Converted to binary STL for the browser fit check; triangle layout unchanged.",
+      "triangles": 1110,
+      "bytes": 55584
+    },
+    {
+      "id": "usb-a-receptacle",
+      "name": "USB-A receptacle",
+      "vendor": "Neltron",
+      "dims_mm": [
+        15.77,
+        14.15,
+        11.27
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/usba5075.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/usba5075.stl",
+      "file": "/fit-check/parts/usb-a-receptacle.stl",
+      "folder": "datasheet",
+      "modified": "Converted to binary STL for the browser fit check; triangle layout unchanged.",
+      "triangles": 676,
+      "bytes": 33884
+    },
+    {
+      "id": "usb-micro-b",
+      "name": "USB micro-B receptacle",
+      "vendor": "Hirose",
+      "dims_mm": [
+        8.0,
+        5.6,
+        3.0
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/usbzx62.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/usbzx62.stl",
+      "file": "/fit-check/parts/usb-micro-b.stl",
+      "folder": "datasheet",
+      "modified": "Converted to binary STL for the browser fit check; triangle layout unchanged.",
+      "triangles": 572,
+      "bytes": 28684
+    },
+    {
+      "id": "hc-sr04",
+      "name": "HC-SR04 ultrasonic sensor",
+      "vendor": "ElecFreaks",
+      "dims_mm": [
+        45.2,
+        28.85,
+        16.17
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/hcsr04.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/hcsr04.stl",
+      "file": "/fit-check/parts/hc-sr04.stl",
+      "folder": "datasheet",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 4499,
+      "bytes": 225034
+    },
+    {
+      "id": "dht11",
+      "name": "DHT11 temperature and humidity sensor",
+      "vendor": "Aosong",
+      "dims_mm": [
+        12.5,
+        6.0,
+        23.2
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/dht11.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/dht11.stl",
+      "file": "/fit-check/parts/dht11.stl",
+      "folder": "datasheet",
+      "modified": "Converted to binary STL for the browser fit check; triangle layout unchanged.",
+      "triangles": 644,
+      "bytes": 32284
+    },
+    {
+      "id": "bme280",
+      "name": "BME280 sensor module",
+      "vendor": "Akizuki",
+      "dims_mm": [
+        16.0,
+        10.0,
+        9.23
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/bme280.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/bme280.stl",
+      "file": "/fit-check/parts/bme280.stl",
+      "folder": "datasheet",
+      "modified": "Converted to binary STL for the browser fit check; triangle layout unchanged.",
+      "triangles": 2324,
+      "bytes": 116284
+    },
+    {
+      "id": "oled-096",
+      "name": "0.96 inch OLED 128x64",
+      "vendor": "SUNHOKEY",
+      "dims_mm": [
+        24.74,
+        27.0,
+        11.3
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/oled096.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/oled096.stl",
+      "file": "/fit-check/parts/oled-096.stl",
+      "folder": "datasheet",
+      "modified": "Converted to binary STL for the browser fit check; triangle layout unchanged.",
+      "triangles": 3684,
+      "bytes": 184284
+    },
+    {
+      "id": "sg90",
+      "name": "SG90 micro servo",
+      "vendor": "Tower Pro",
+      "dims_mm": [
+        47.2,
+        11.8,
+        29.9
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/sg90.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/sg90.stl",
+      "file": "/fit-check/parts/sg90.stl",
+      "folder": "datasheet",
+      "modified": "Converted to binary STL for the browser fit check; triangle layout unchanged.",
+      "triangles": 3262,
+      "bytes": 163184
+    },
+    {
+      "id": "battery-18650",
+      "name": "18650 battery holder",
+      "vendor": "Comfortable Electronic",
+      "dims_mm": [
+        101.0,
+        21.0,
+        22.5
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/bhc18650.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/bhc18650.stl",
+      "file": "/fit-check/parts/battery-18650.stl",
+      "folder": "datasheet",
+      "modified": "Converted to binary STL for the browser fit check; triangle layout unchanged.",
+      "triangles": 2768,
+      "bytes": 138484
+    },
+    {
+      "id": "battery-9v",
+      "name": "9V battery holder",
+      "vendor": "Comfortable Electronic",
+      "dims_mm": [
+        69.0,
+        29.6,
+        20.6
+      ],
+      "licence": "CC BY 4.0",
+      "credit": "電子部品 3Dライブラリ / sin1's studio",
+      "source": "STL/bh9v.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/STL/bh9v.stl",
+      "file": "/fit-check/parts/battery-9v.stl",
+      "folder": "datasheet",
+      "modified": "Converted to binary STL for the browser fit check; triangle layout unchanged.",
+      "triangles": 2244,
+      "bytes": 112284
+    },
+    {
+      "id": "m5-core2",
+      "name": "M5Stack Core2 v1.3",
+      "vendor": "M5Stack",
+      "dims_mm": [
+        54.0,
+        54.1,
+        16.53
+      ],
+      "licence": "MIT",
+      "credit": "M5Stack",
+      "source": "M5Stack/STL/m5_core2_v13.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/M5Stack/STL/m5_core2_v13.stl",
+      "file": "/fit-check/parts/m5-core2.stl",
+      "folder": "M5Stack",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 3944,
+      "bytes": 197284
+    },
+    {
+      "id": "m5-cores3-se",
+      "name": "M5Stack CoreS3 SE",
+      "vendor": "M5Stack",
+      "dims_mm": [
+        54.1,
+        54.0,
+        16.53
+      ],
+      "licence": "MIT",
+      "credit": "M5Stack",
+      "source": "M5Stack/STL/m5_cores3_se.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/M5Stack/STL/m5_cores3_se.stl",
+      "file": "/fit-check/parts/m5-cores3-se.stl",
+      "folder": "M5Stack",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 4304,
+      "bytes": 215284
+    },
+    {
+      "id": "m5-stickc-plus",
+      "name": "M5StickC Plus",
+      "vendor": "M5Stack",
+      "dims_mm": [
+        24.0,
+        48.0,
+        13.5
+      ],
+      "licence": "MIT",
+      "credit": "M5Stack",
+      "source": "M5Stack/STL/m5_stickc_plus.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/M5Stack/STL/m5_stickc_plus.stl",
+      "file": "/fit-check/parts/m5-stickc-plus.stl",
+      "folder": "M5Stack",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 3696,
+      "bytes": 184884
+    },
+    {
+      "id": "m5-atom-lite",
+      "name": "M5Stack ATOM Lite",
+      "vendor": "M5Stack",
+      "dims_mm": [
+        24.0,
+        24.0,
+        9.51
+      ],
+      "licence": "MIT",
+      "credit": "M5Stack",
+      "source": "M5Stack/STL/m5_atom_lite.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/M5Stack/STL/m5_atom_lite.stl",
+      "file": "/fit-check/parts/m5-atom-lite.stl",
+      "folder": "M5Stack",
+      "modified": "Converted to binary STL for the browser fit check; triangle layout unchanged.",
+      "triangles": 2926,
+      "bytes": 146384
+    },
+    {
+      "id": "m5-atoms3",
+      "name": "M5Stack AtomS3",
+      "vendor": "M5Stack",
+      "dims_mm": [
+        24.0,
+        24.0,
+        12.9
+      ],
+      "licence": "MIT",
+      "credit": "M5Stack",
+      "source": "M5Stack/STL/m5_atoms3.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/M5Stack/STL/m5_atoms3.stl",
+      "file": "/fit-check/parts/m5-atoms3.stl",
+      "folder": "M5Stack",
+      "modified": "Converted to binary STL for the browser fit check; triangle layout unchanged.",
+      "triangles": 4160,
+      "bytes": 208084
+    },
+    {
+      "id": "m5-stamp-s3",
+      "name": "M5Stamp S3",
+      "vendor": "M5Stack",
+      "dims_mm": [
+        18.0,
+        24.0,
+        4.7
+      ],
+      "licence": "MIT",
+      "credit": "M5Stack",
+      "source": "M5Stack/STL/m5_stamp_s3.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/M5Stack/STL/m5_stamp_s3.stl",
+      "file": "/fit-check/parts/m5-stamp-s3.stl",
+      "folder": "M5Stack",
+      "modified": "Converted to binary STL for the browser fit check; triangle layout unchanged.",
+      "triangles": 3168,
+      "bytes": 158484
+    },
+    {
+      "id": "adafruit-huzzah32",
+      "name": "Adafruit HUZZAH32 ESP32 Feather",
+      "vendor": "Adafruit",
+      "dims_mm": [
+        50.95,
+        22.86,
+        6.1
+      ],
+      "licence": "MIT",
+      "credit": "Adafruit Industries",
+      "source": "Adafruit/STL/ada_3405.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/Adafruit/STL/ada_3405.stl",
+      "file": "/fit-check/parts/adafruit-huzzah32.stl",
+      "folder": "Adafruit",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 4499,
+      "bytes": 225034
+    },
+    {
+      "id": "adafruit-feather-esp32s3",
+      "name": "Adafruit Feather ESP32-S3",
+      "vendor": "Adafruit",
+      "dims_mm": [
+        52.24,
+        22.81,
+        6.37
+      ],
+      "licence": "MIT",
+      "credit": "Adafruit Industries",
+      "source": "Adafruit/STL/ada_5323.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/Adafruit/STL/ada_5323.stl",
+      "file": "/fit-check/parts/adafruit-feather-esp32s3.stl",
+      "folder": "Adafruit",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 4500,
+      "bytes": 225084
+    },
+    {
+      "id": "adafruit-qtpy-rp2040",
+      "name": "Adafruit QT Py RP2040",
+      "vendor": "Adafruit",
+      "dims_mm": [
+        17.23,
+        21.54,
+        5.7
+      ],
+      "licence": "MIT",
+      "credit": "Adafruit Industries",
+      "source": "Adafruit/STL/ada_4900.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/Adafruit/STL/ada_4900.stl",
+      "file": "/fit-check/parts/adafruit-qtpy-rp2040.stl",
+      "folder": "Adafruit",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 4679,
+      "bytes": 234034
+    },
+    {
+      "id": "adafruit-qtpy-esp32s3",
+      "name": "Adafruit QT Py ESP32-S3",
+      "vendor": "Adafruit",
+      "dims_mm": [
+        18.01,
+        21.77,
+        5.85
+      ],
+      "licence": "MIT",
+      "credit": "Adafruit Industries",
+      "source": "Adafruit/STL/ada_5426.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/Adafruit/STL/ada_5426.stl",
+      "file": "/fit-check/parts/adafruit-qtpy-esp32s3.stl",
+      "folder": "Adafruit",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 4499,
+      "bytes": 225034
+    },
+    {
+      "id": "adafruit-feather-nrf52840",
+      "name": "Adafruit Feather nRF52840 Express",
+      "vendor": "Adafruit",
+      "dims_mm": [
+        51.37,
+        22.75,
+        6.99
+      ],
+      "licence": "MIT",
+      "credit": "Adafruit Industries",
+      "source": "Adafruit/STL/ada_4062.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/Adafruit/STL/ada_4062.stl",
+      "file": "/fit-check/parts/adafruit-feather-nrf52840.stl",
+      "folder": "Adafruit",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 4500,
+      "bytes": 225084
+    },
+    {
+      "id": "waveshare-esp32-c3-lcd",
+      "name": "Waveshare ESP32-C3-LCD-1.47",
+      "vendor": "Waveshare",
+      "dims_mm": [
+        22.86,
+        37.62,
+        8.24
+      ],
+      "licence": "Apache-2.0",
+      "credit": "Waveshare",
+      "source": "Waveshare/STL/ws_esp32_c3_lcd_1_47.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/Waveshare/STL/ws_esp32_c3_lcd_1_47.stl",
+      "file": "/fit-check/parts/waveshare-esp32-c3-lcd.stl",
+      "folder": "Waveshare",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 3288,
+      "bytes": 164484
+    },
+    {
+      "id": "waveshare-esp32-c5-zero",
+      "name": "Waveshare ESP32-C5-Zero",
+      "vendor": "Waveshare",
+      "dims_mm": [
+        18.17,
+        29.29,
+        4.85
+      ],
+      "licence": "Apache-2.0",
+      "credit": "Waveshare",
+      "source": "Waveshare/STL/ws_esp32_c5_zero.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/Waveshare/STL/ws_esp32_c5_zero.stl",
+      "file": "/fit-check/parts/waveshare-esp32-c5-zero.stl",
+      "folder": "Waveshare",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 3658,
+      "bytes": 182984
+    },
+    {
+      "id": "lilygo-t-display",
+      "name": "LILYGO T-Display",
+      "vendor": "LILYGO",
+      "dims_mm": [
+        25.8,
+        52.87,
+        12.48
+      ],
+      "licence": "MIT",
+      "credit": "Xinyuan-LilyGO",
+      "source": "LILYGO/STL/lg_t_display.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/LILYGO/STL/lg_t_display.stl",
+      "file": "/fit-check/parts/lilygo-t-display.stl",
+      "folder": "LILYGO",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 4500,
+      "bytes": 225084
+    },
+    {
+      "id": "lilygo-t-display-s3",
+      "name": "LILYGO T-Display-S3",
+      "vendor": "LILYGO",
+      "dims_mm": [
+        26.31,
+        61.98,
+        9.88
+      ],
+      "licence": "MIT",
+      "credit": "Xinyuan-LilyGO",
+      "source": "LILYGO/STL/lg_t_display_s3.stl",
+      "source_url": "https://github.com/sin1n24/electronic-parts-3d/blob/main/LILYGO/STL/lg_t_display_s3.stl",
+      "file": "/fit-check/parts/lilygo-t-display-s3.stl",
+      "folder": "LILYGO",
+      "modified": "Decimated and stored as binary STL for the browser fit check.",
+      "triangles": 4392,
+      "bytes": 219684
+    }
+  ],
+  "sample_case": {
+    "file": "/fit-check/sample-case.stl",
+    "name": "Sample open tray",
+    "note": "Generated open tray for the fit-check demo. Inner size is about 87.6 x 63.6 x 19.8 mm.",
+    "licence": "CC0-1.0"
+  }
+}

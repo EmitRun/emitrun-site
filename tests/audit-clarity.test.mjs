@@ -56,8 +56,9 @@ test("MCP estimate, OpenAPI tools, and agent prompt match Terms and privacy stat
   assert.match(mcp, /nothing is charged yet/i);
   const listed = openapi.paths["/mcp"].post.description;
   for (const name of discovery.tools) assert.match(listed, new RegExp(name));
-  assert.equal(discovery.tools.length, 9);
+  assert.equal(discovery.tools.length, 10);
   assert.match(listed, /discover_makers/);
+  assert.match(listed, /search_repair_index/);
   assert.doesNotMatch(listed, /tools search_parts, request_part and check_request_status/);
   for (const text of [
     "Quote preview",

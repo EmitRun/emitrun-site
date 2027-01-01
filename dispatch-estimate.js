@@ -11,7 +11,8 @@
     layer_height_mm: 0.2,
     layer_height_reason: "Quoted layer height. The gram heuristic uses wall thickness and infill, not layer height.",
     infill_pattern: "gyroid",
-    infill_pattern_reason: "Quoted infill pattern. The gram heuristic uses the 15% infill share, not the pattern shape."
+    infill_pattern_reason: "Quoted infill pattern. The gram heuristic uses the 15% infill share, not the pattern shape.",
+    grams_per_hour: 21.470955652717056
   };
 
   function slugOf(p) {
@@ -81,6 +82,84 @@
       not_fitting: notFitting,
       names_url: "https://emitrun.com/printers",
       verbose: false
+    };
+  }
+
+  function formatPrintTime(hours) {
+    if (typeof hours !== "number" || !isFinite(hours) || hours < 0) return null;
+    var totalMin = Math.max(1, Math.round(hours * 60));
+    var h = Math.floor(totalMin / 60);
+    var m = totalMin % 60;
+    if (h <= 0) return "~" + m + " m";
+    if (m === 0) return "~" + h + " h";
+    return "~" + h + " h " + m + " m";
+  }
+
+  function printerName(p) {
+    if (!p) return "";
+    if (p.id === "bambu-p1s" || p.slug === "bambu_p1s") return "Bambu P1S";
+    return p.label || ((p.brand || "") + " " + (p.model || "")).trim() || slugOf(p);
+  }
+
+  function printerFitText(dims, printers, kind) {
+    if (!dims || !printers || !printers.length) return "Checking printer fit";
+    var fit = [];
+    var seen = {};
+    printers.forEach(function (p) {
+      var slug = slugOf(p);
+      if (!slug || seen[slug]) return;
+      var pKind = p.kind || (p.process === "Resin" ? "resin" : "fdm");
+      if (pKind !== kind) return;
+      seen[slug] = true;
+      if (Array.isArray(p.build) && p.build.length === 3 && fitsBuild(dims, p.build)) fit.push(p);
+    });
+    if (!fit.length) return "Fits 0 printers";
+    var preferred = null;
+    for (var i = 0; i < fit.length; i++) {
+      if (fit[i].id === "bambu-p1s" || fit[i].slug === "bambu_p1s") { preferred = fit[i]; break; }
+    }
+    var named = preferred || fit[0];
+    var more = fit.length - 1;
+    var label = "Fits " + printerName(named);
+    if (more === 1) return label + " + 1 more";
+    if (more > 1) return label + " + " + more + " more";
+    return label;
+  }
+
+  function printFacts(input) {
+    var a = (input && input.file) || {};
+    var plan = (input && input.plan) || {};
+    var mesh = (input && input.mesh) || null;
+    var dfm = (input && input.dfm) || null;
+    var dims = a.dims || (mesh && mesh.size_mm) || null;
+    var kind = processKind(plan.process);
+    var grams = plan.grams;
+    var hours = null;
+    if (input && input.breakdown && input.breakdown.machine_time && typeof input.breakdown.machine_time.hours === "number") {
+      hours = input.breakdown.machine_time.hours;
+    } else if (typeof grams === "number" && isFinite(grams) && grams >= 0) {
+      hours = Math.round((grams / PROFILE.grams_per_hour) * 1000) / 1000;
+    }
+    var supports = dfm && dfm.overhangPct != null ? dfm.overhangPct >= 15 : (plan.supportsLikely == null ? null : !!plan.supportsLikely);
+    var parts = plan.parts || a.parts || 1;
+    var material = kind === "resin" ? "Resin" : "PLA";
+    var rounded = grams != null && isFinite(grams) ? Math.round(grams) : null;
+    return {
+      label: "Estimate, not a quote",
+      print_time_hours: hours,
+      print_time_text: formatPrintTime(hours),
+      parts: parts,
+      parts_text: parts === 1 ? "1 part" : parts + " parts",
+      layer_height_mm: kind === "resin" ? null : PROFILE.layer_height_mm,
+      layer_height_text: kind === "resin" ? "Resin" : PROFILE.layer_height_mm + " mm",
+      nozzle_mm: kind === "resin" ? null : PROFILE.nozzle_mm,
+      nozzle_text: kind === "resin" ? "Resin" : PROFILE.nozzle_mm + " mm",
+      material: material,
+      grams: rounded,
+      grams_text: rounded == null ? "Weight unknown" : rounded + " g",
+      supports: supports,
+      supports_text: supports == null ? "Supports unknown" : (supports ? "Supports yes" : "Supports no"),
+      printer_fit_text: printerFitText(dims, input && input.printers, kind)
     };
   }
 
@@ -174,6 +253,7 @@
         breakdown: input.breakdown || null,
         printer_fit: fit ? { fdm: kind === "fdm" ? fit : fitGroup(dims, input.printers, "fdm"), resin: kind === "resin" ? fit : fitGroup(dims, input.printers, "resin") } : null
       }, feeBlock(plan.cost || null, plan.minimumApplied)),
+      print_facts: printFacts(input),
       note: "Early access pilot. Estimate, not a quote."
     };
     if (fine) {
@@ -196,5 +276,5 @@
     return payload;
   }
 
-  root.EmitRunDispatch = { build: build, read: read, profile: PROFILE, slugOf: slugOf, fitGroup: fitGroup };
+  root.EmitRunDispatch = { build: build, read: read, profile: PROFILE, slugOf: slugOf, fitGroup: fitGroup, printFacts: printFacts, formatPrintTime: formatPrintTime };
 })(typeof window !== "undefined" ? window : globalThis);
