@@ -566,7 +566,7 @@ export function kitFromParts(parts, selectedIds) {
     kit_total: {
       low,
       high,
-      text: lines.length ? "about $" + low + "–" + high : "about $0",
+      text: !lines.length ? "about $0" : (low === high ? "$" + low + " minimum job price" : "about $" + low + "–" + high),
       currency: "USD",
       label: "Early access pilot / Estimate, not a quote"
     },

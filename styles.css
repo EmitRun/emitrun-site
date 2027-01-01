@@ -1341,7 +1341,7 @@ html:not([data-theme="light"]) .legal a:is(.btn-primary,.btn-primary:hover,.btn-
 @media (min-width:720px){.pm-cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .pm-card{display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid var(--accent-soft);border-radius:12px;background:var(--bg);min-width:0}
 .pm-card-title{font-weight:700;color:var(--ink);display:inline-flex;align-items:center;min-height:44px;overflow-wrap:anywhere}
-.pm-card-model{margin:0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.pm-card-model{margin:0;color:var(--muted);font-size:14px;line-height:1.45;overflow-wrap:anywhere}
 .pm-make{margin-top:auto;min-height:44px}
 .pm-none{min-height:44px;width:100%;margin-top:4px}
 .pm-final{display:grid;gap:12px}

@@ -42,7 +42,7 @@
         enclosure: lines.some(function (line) { return line.maker_requirements && line.maker_requirements.enclosure; }),
         hardened_nozzle: lines.some(function (line) { return line.maker_requirements && line.maker_requirements.hardened_nozzle; })
       },
-      kit_total: { low: low, high: high, text: "about $" + low + "–" + high, label: "Early access pilot / Estimate, not a quote" }
+      kit_total: { low: low, high: high, text: low === high ? "$" + low + " minimum job price" : "about $" + low + "–" + high, label: "Early access pilot / Estimate, not a quote" }
     };
   }
 
@@ -128,7 +128,7 @@
     var wrap = el("section", "sp-wrap");
     wrap.setAttribute("aria-label", "Parts in this photo");
     wrap.appendChild(el("p", "sp-kicker", "Early access pilot"));
-    wrap.appendChild(el("h2", "sp-title", "Which part do you need?"));
+    wrap.appendChild(el("h2", "sp-title", "Parts in this photo"));
     var product = data.identify && data.identify.summary ? data.identify.summary : (data.product ? "We think this is " + [data.product.brand, data.product.model, data.product.name].filter(Boolean).join(" ") + "." : "");
     if (product) wrap.appendChild(el("p", "sp-guess", product));
     if (data.identify && typeof data.identify.confidence === "number") {

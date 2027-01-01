@@ -109,6 +109,8 @@ test("kit totals use the pricing breakdown and allow swarm split", () => {
   assert.match(kit.swarm_note, /several makers/);
   assert.equal(kit.kit_total.low, parts[0].estimate.low + parts[1].estimate.low);
   assert.equal(kit.kit_total.high, parts[0].estimate.high + parts[1].estimate.high);
+  if (kit.kit_total.low === kit.kit_total.high) assert.match(kit.kit_total.text, /minimum job price/);
+  else assert.match(kit.kit_total.text, /^about \$/);
   assert.match(kit.pilot, /Estimate, not a quote/);
   const stored = sanitizeKitParts(kit.parts);
   assert.equal(stored[0].route, "needs_designer");
