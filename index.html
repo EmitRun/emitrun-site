@@ -81,7 +81,7 @@
 <link rel="stylesheet" href="/site-announcement.css?v=2" />
 <link rel="stylesheet" href="/job-status.css?v=3" />
 <link rel="stylesheet" href="/demo-kit.css?v=20270101-sim" />
-<link rel="stylesheet" href="/hero-switch.css?v=20270101-printer" />
+<link rel="stylesheet" href="/hero-switch.css?v=20270101-drawer" />
 </head>
 <body>
 <a class="skip" href="#quote">Skip to quote</a>
@@ -166,6 +166,17 @@
     <div id="makerSnapTurnstile"></div>
     <p class="photo-match-status" id="makerSnapStatus" role="status" aria-live="polite"></p>
     <div class="photo-match-results" id="makerSnapResults" aria-live="polite"></div>
+    <div class="maker-idle-mobile" id="makerIdleMobile" hidden>
+      <div class="pv-scene pv-idle-scene">
+        <canvas class="pv-canvas" id="makerIdleCanvasMobile" tabindex="0" role="img" aria-label="Example printer preview. Drag to spin, or tap to snap your printer."></canvas>
+      </div>
+      <p class="hero-visual-caption">Your printer</p>
+      <div class="pv-idle-actions maker-idle-actions">
+        <label class="photo-match-btn hero-snap-btn" for="makerSnapInput">&#128247; Snap your printer</label>
+        <a class="btn-ghost" id="makerIdlePickMobile" href="/printers">Pick from list</a>
+      </div>
+      <p class="hero-visual-credit">Example model · Drag to spin · tap to snap</p>
+    </div>
     </div>
     </div>
     <aside class="hero-visual" id="heroVisual" aria-label="Preview">
@@ -184,10 +195,15 @@
       <div class="hero-visual-result" id="heroVisualResult" hidden></div>
       <div class="hero-visual-maker" id="heroVisualMaker" hidden>
         <div class="hero-maker-idle" id="heroMakerIdle">
-        <div class="hero-scan" aria-hidden="true"><span></span><span></span><span></span><span></span><i></i>
-          <svg viewBox="0 0 120 120" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 14h76v92H22zM22 34h76M52 34v18h16V34M56 52h8l-4 8zM36 78h48M36 90h48M60 64v-4"/></svg>
-        </div>
-        <p class="hero-visual-caption">Snap your printer. We match it to jobs nearby.</p>
+          <div class="pv-scene pv-idle-scene">
+            <canvas class="pv-canvas" id="makerIdleCanvas" tabindex="0" role="img" aria-label="Example printer preview. Drag to spin, or tap to snap your printer."></canvas>
+          </div>
+          <p class="hero-visual-caption">Your printer</p>
+          <div class="pv-idle-actions maker-idle-actions">
+            <label class="photo-match-btn hero-snap-btn" for="makerSnapInput">&#128247; Snap your printer</label>
+            <a class="btn-ghost" id="makerIdlePick" href="/printers">Pick from list</a>
+          </div>
+          <p class="hero-visual-credit">Example model · Drag to spin · tap to snap</p>
         </div>
       </div>
     </aside>
@@ -831,8 +847,8 @@
 <script src="/photo-match.js?v=20261231-3dpreview" defer></script>
 <script src="/hero-inputs.js?v=20261231-buyer3" defer></script>
 <script src="/voice-describe.js?v=20261231-buyer3" defer></script>
-<script src="/printer-volume.js?v=20270101-wire" defer></script>
-<script src="/printer-snap.js?v=20270101-printer" defer></script>
+<script src="/printer-volume.js?v=20270101-drawer" defer></script>
+<script src="/printer-snap.js?v=20270101-drawer" defer></script>
 <script src="/android-photo.js?v=20261231-android" defer></script>
 <script src="/hero-switch.js?v=20270101-copy" defer></script>
 </body>
