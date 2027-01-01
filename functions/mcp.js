@@ -75,11 +75,11 @@ const TOOLS = [
   {
     name: "search_repair_index",
     title: "Search the EmitRun Repair Index",
-    description: "Searches the public Repair Index of Annex II products, spare parts, OEM listings and verified printable-file links. Returns the four answers for each part: buy, print, maker proof and safety. Early access pilot. Estimate, not a quote. Information, not legal advice. Linked files keep their own licences. EmitRun metadata is CC BY 4.0.",
+    description: "Searches the public Repair Index of Annex II products, spare parts, OEM part numbers, OEM listings and verified printable-file links. Part-number search ignores leading zeros, spaces and dashes. Returns the four answers for each part: buy, print, maker proof and safety. Early access pilot. Estimate, not a quote. Information, not legal advice. Linked files keep their own licences. EmitRun metadata is CC BY 4.0.",
     inputSchema: {
       type: "object",
       properties: {
-        q: { type: "string", description: "Brand, model, part name or category." },
+        q: { type: "string", description: "Brand, model, part name, OEM part number or category. Part numbers match exactly after ignoring leading zeros, spaces and dashes." },
         brand: { type: "string" },
         model: { type: "string" },
         category: { type: "string", description: "household_dishwasher, household_washing_machine, refrigerating_appliance, vacuum_cleaner, mobile_phone_or_tablet, household_tumble_dryer or electronic_display." },

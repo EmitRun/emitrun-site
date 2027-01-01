@@ -55,6 +55,16 @@
     article.appendChild(el("h2", "", part.name));
     var product = part.product || {};
     article.appendChild(el("p", "repair-meta", [product.brand, product.model, categoryLabel(product.category)].filter(Boolean).join(" · ")));
+    if (part.part_numbers && part.part_numbers.length) {
+      article.appendChild(el("p", "repair-meta", "Part numbers: " + part.part_numbers.join(", ")));
+    }
+    var fileHint = part.printable_files && part.printable_files[0] && part.printable_files[0].file_material_hint;
+    if (part.material_hint || fileHint) {
+      var mats = [];
+      if (part.material_hint) mats.push("EmitRun: " + part.material_hint);
+      if (fileHint) mats.push("Designer: " + fileHint);
+      article.appendChild(el("p", "repair-meta", mats.join(" · ")));
+    }
     var tags = el("p", "repair-tags");
     tags.appendChild(el("span", "repair-tag", part.route_label || part.route));
     tags.appendChild(el("span", "repair-tag", "Safety: " + safetyLabel(part.safety_class)));
