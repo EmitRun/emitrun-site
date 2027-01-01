@@ -37,6 +37,14 @@ test("parseIdentifyResult reads product, boxes, hidden parts and scale", () => {
   assert.equal(parsed.damaged.part_id, 1);
 });
 
+test("truncated JSON from the vision model is repaired into parts", () => {
+  const parsed = parseIdentifyResult('{"product":{"brand":"Sony","model":"DualShock 4","name":"controller","confidence":0.9},"parts":[{"id":1,"label":"analog stick","box":{"x":0.2,"y":0.3,"w":0.1,"h":0.1}},{"id":2,"label":"face buttons"');
+  assert.equal(parsed.from_json, true);
+  assert.equal(parsed.product.brand, "Sony");
+  assert.ok(parsed.parts.length >= 1);
+  assert.equal(parsed.parts[0].label, "analog stick");
+});
+
 test("keyword fallback still works when vision returns the old comma list", () => {
   const parsed = parseIdentifyResult("unsafe, mains wall plug");
   assert.equal(parsed.from_json, false);
@@ -60,7 +68,10 @@ test("route assignment covers all four next steps", () => {
   assert.match(shelf.route_link, /duckduckgo/);
   assert.match(shelf.route_reason, /does not sell/);
 
-  const designer = assignRoute({ label: "odd plastic drawer handle" }, [{ title: "Search Printables", url: "https://www.printables.com/search/models?q=handle", search_link: true }], {});
+  const designer = assignRoute({ label: "odd plastic drawer handle" }, [
+    { title: "Search Printables", url: "https://www.printables.com/search/models?q=handle", search_link: true },
+    { title: "Drawer track clip", url: "https://www.printables.com/model/357785-drawer-track-clip", license: "CC BY-NC" }
+  ], {});
   assert.equal(designer.route, "needs_designer");
   assert.match(designer.route_reason, /No file yet/);
 

@@ -104,7 +104,7 @@ The site runs within free hosting allowances. Hard daily limits can pause non-es
 
 | Area | Limit |
 | --- | --- |
-| Photo matching and voice | 10 photos and 10 voice descriptions per visitor per day; 300 AI calls per day shared across the site. Snap now asks the same vision model for a parts list, so each photo uses more output tokens on that one call. |
+| Photo matching and voice | 10 photos and 10 voice descriptions per visitor per day; 300 AI calls per day shared across the site. Snap now asks the same vision model for a parts list, so each photo uses more output tokens on that one call (up to 1400). |
 | Email and notifications | Daily caps per maker and across the site; at most 5 makers alerted per search step |
 | File uploads | 25 MB per file and 10 uploads per visitor per day |
 | R2 zero-cost guard | 8 GB of private stored data and 500,000 uploads per month; uploads stop if the quota cannot be checked |

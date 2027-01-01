@@ -59,4 +59,4 @@ Every attempted send is counted before sending, including failed sends. The aler
 
 Homepage Snap still uses the existing Cloudflare Workers AI model `@cf/mistralai/mistral-small-3.1-24b-instruct` plus the picture embedding. No new paid provider was added. The daily caps stay at 10 photos per visitor and 300 AI calls across the site.
 
-The vision reply is now a longer JSON parts list on that same call, so output tokens rose from 60 to at most 700. `identify_parts` uses the same model and counts as one AI call toward the shared daily cap. If the free Workers AI allocation is exceeded, photo checks pause; they do not start paid usage from this code.
+The vision reply is now a longer JSON parts list on that same call, so output tokens rose from 60 to at most 1400. `identify_parts` uses the same model and counts as one AI call toward the shared daily cap. If the free Workers AI allocation is exceeded, photo checks pause; they do not start paid usage from this code.

@@ -7,7 +7,7 @@ import { searchParts, withLicenseFlags } from "./parts-catalog.js";
 import { priceEstimate } from "./estimate.js";
 
 export const VISION_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct";
-export const IDENTIFY_MAX_TOKENS = 700;
+export const IDENTIFY_MAX_TOKENS = 1400;
 export const SCALE_LABEL = "approximate, from photo";
 export const HIDDEN_LABEL = "Hidden internal part — cannot be seen in this photo";
 export const PILOT_NOTE = "Early access pilot. Estimate, not a quote.";
@@ -75,15 +75,42 @@ function parseBox(raw) {
   return { x, y, w: Math.min(w, 1 - x), h: Math.min(h, 1 - y) };
 }
 
+function repairJson(slice) {
+  let s = String(slice || "");
+  let inString = false;
+  let escape = false;
+  const stack = [];
+  for (const ch of s) {
+    if (inString) {
+      if (escape) escape = false;
+      else if (ch === "\\") escape = true;
+      else if (ch === "\"") inString = false;
+      continue;
+    }
+    if (ch === "\"") inString = true;
+    else if (ch === "{") stack.push("}");
+    else if (ch === "[") stack.push("]");
+    else if (ch === "}" || ch === "]") stack.pop();
+  }
+  if (inString) s += "\"";
+  s = s.replace(/,\s*$/, "");
+  while (stack.length) s += stack.pop();
+  try { return JSON.parse(s); } catch (e) { return null; }
+}
+
 function extractJson(text) {
-  const raw = String(text || "").trim();
+  const raw = String(text || "").trim().replace(/^json\s*/i, "");
   if (!raw) return null;
   const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/i);
   const body = fenced ? fenced[1].trim() : raw;
   const start = body.indexOf("{");
-  const end = body.lastIndexOf("}");
-  if (start < 0 || end <= start) return null;
-  try { return JSON.parse(body.slice(start, end + 1)); } catch (e) { return null; }
+  if (start < 0) return null;
+  const slice = body.slice(start);
+  const end = slice.lastIndexOf("}");
+  if (end > 0) {
+    try { return JSON.parse(slice.slice(0, end + 1)); } catch (e) {}
+  }
+  return repairJson(slice);
 }
 
 function confidenceOf(value) {
@@ -278,8 +305,24 @@ export function isOffTheShelf(part) {
   return OFF_SHELF.test(text);
 }
 
-function fileMatch(matches) {
-  return (matches || []).find((m) => m && !m.search_link && m.url && /printables\.com\/model\/|thingiverse\.com\/thing:|step\.parts\/|\/parts\/.+\.(?:stl|step|stp)|media\.githubusercontent\.com/i.test(m.url + " " + (m.step_url || "")));
+const MATCH_STOP = new Set(["the", "and", "for", "with", "part", "parts", "broken", "missing", "replacement", "plastic", "small"]);
+const MATCH_GENERIC = new Set(["drawer", "rack", "door", "front", "cover", "panel", "body"]);
+
+function labelTokens(text) {
+  return String(text || "").toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !MATCH_STOP.has(w));
+}
+
+function relatedMatch(part, match) {
+  const tokens = labelTokens(part && part.label);
+  const specific = tokens.filter((w) => !MATCH_GENERIC.has(w));
+  const want = specific.length ? specific : tokens;
+  if (!want.length) return false;
+  const have = new Set(labelTokens((match && match.title) || ""));
+  return want.some((w) => have.has(w));
+}
+
+function fileMatch(matches, part) {
+  return (matches || []).find((m) => m && !m.search_link && relatedMatch(part, m) && m.url && /printables\.com\/model\/|thingiverse\.com\/thing:|step\.parts\/|\/parts\/.+\.(?:stl|step|stp)|media\.githubusercontent\.com/i.test(m.url + " " + (m.step_url || "")));
 }
 
 function catalogFileMatches(query, limit = 4) {
@@ -407,7 +450,7 @@ export function assignRoute(part, matches, product) {
       printable: false
     };
   }
-  const file = fileMatch(matches);
+  const file = fileMatch(matches, part);
   if (file) {
     return {
       route: "printable_file_found",
