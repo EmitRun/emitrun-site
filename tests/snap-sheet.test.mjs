@@ -84,8 +84,14 @@ test("geometry changes grams and the minimum job price is explicit", () => {
   assert.doesNotMatch(photo, /Is it this one\?/);
   assert.match(photo, /Best match/);
   assert.match(photo, /Compare with my photo/);
+  assert.match(photo, /snap-view-pill/);
+  assert.match(photo, /heldMeshUrl/);
+  assert.match(photo, /prefers-reduced-motion/);
+  assert.doesNotMatch(photo, /files\.printables\.com|getDownloadLink/);
   assert.match(photo, /Help improve EmitRun/);
   assert.match(photo, /We'll have it designed for you/);
+  assert.match(photo, /m\.made_for_you && m\.mesh_url\) return "Yes, this one"/);
+  assert.match(photo, /searching: function \(text\) \{[\s\S]*photoUrl = null/);
   assert.match(photo, /localStorage/);
   assert.match(photo, /persistSnap/);
   assert.doesNotMatch(photo, /Ask a designer/);
@@ -95,4 +101,9 @@ test("geometry changes grams and the minimum job price is explicit", () => {
   const sheet = readFileSync(new URL("../hero-switch.js", import.meta.url), "utf8");
   assert.match(sheet, /Your part:/);
   assert.doesNotMatch(sheet, /results\.innerHTML = ""/);
+  const css = readFileSync(new URL("../hero-switch.css", import.meta.url), "utf8");
+  assert.match(css, /buyer-sheet-open \.snap-preview-stage\{[^}]*flex:1 1 auto/);
+  assert.match(css, /buyer-sheet-open \.snap-preview-stage:has\(\.buyer-source-thumb\)\{[^}]*aspect-ratio:auto/);
+  assert.doesNotMatch(css, /buyer-sheet-open \.snap-preview-stage:has\(\.buyer-source-thumb\)\{[^}]*aspect-ratio:1200\/630/);
+  assert.match(css, /buyer-sheet-open \.snap-sticky-bar/);
 });
