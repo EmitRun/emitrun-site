@@ -486,7 +486,15 @@ export function estimateForAgent(args = {}) {
     shipping_status: "not_quoted",
     estimated_maker_payout_usd: [est.low, est.high],
     estimated_maker_payout_note: "Equal to the estimated unit cost because the platform fee is not set.",
-    note: "Postal area and country do not change the estimate. They are used later to match a nearby maker."
+    note: "Postal area and country do not change the estimate. They are used later to match a nearby maker.",
+    maker_match: {
+      size_mm: size,
+      material: parseMaterial(material) || material || "PLA",
+      grams: Math.round(est.grams),
+      grams_needed: Math.round(est.grams * 1.15 * 10) / 10,
+      enclosure: /^(ASA|ABS|Nylon|PC)$/i.test(parseMaterial(material) || material || ""),
+      hardened_nozzle: /PA-?CF|carbon/i.test(parseMaterial(material) || material || "")
+    }
   };
 }
 
@@ -504,6 +512,10 @@ export function compareOptions(args = {}) {
       process: material === "TPU" ? "fdm" : "fdm",
       estimate_usd: { low: est.low, high: est.high, text: est.text },
       typical_time: hours + " h print time, plus maker lead time",
+      grams: Math.round(est.grams),
+      grams_needed: Math.round(est.grams * 1.15 * 10) / 10,
+      enclosure: material === "ASA" || material === "ABS",
+      hardened_nozzle: false,
       note: "Illustrative estimate. During the pilot nothing is charged yet."
     };
   });
