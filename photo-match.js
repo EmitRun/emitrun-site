@@ -458,6 +458,9 @@
       slide.innerHTML = "";
       var m = list[matchIndex], index = matchIndex;
       slide.appendChild(partVisual(m));
+      var compareOn = document.getElementById("snapComparePhoto");
+      var stage = results.querySelector(".snap-photo-stage");
+      if (compareOn && compareOn.checked && stage) drawGhost(stage, true, m, data);
       var details = el("div", "buyer-match-details");
       details.appendChild(el("p", "snap-option-label", matchIndex === 0 ? "Best match" : "Other options"));
       var title = el("a", "pm-card-title buyer-match-title", m.title);
