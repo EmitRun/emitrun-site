@@ -52,6 +52,10 @@
       grid.innerHTML = "";
       return;
     }
+    if (!state.printers.length) {
+      grid.innerHTML = '<p class="fleet-empty">Add your first printer</p>';
+      return;
+    }
     grid.innerHTML = state.printers.map(function (p) {
       var slots = (p.slots || []).map(function (s) {
         return '<button type="button" class="fleet-slot" data-edit="' + esc(p.printer_id) + '" data-slot="' + s.slot_index + '">' +
@@ -80,6 +84,7 @@
         '<p class="fleet-updated">' + ago(p.updated_at) + "</p>" +
         '<div class="fleet-actions">' +
         '<button type="button" class="btn-primary" data-edit="' + esc(p.printer_id) + '">Edit printer</button>' +
+        '<button type="button" class="btn-ghost" data-remove="' + esc(p.printer_id) + '">Remove printer</button>' +
         '<button type="button" class="btn-ghost fleet-link" disabled>Connect live (EmitRun Link), coming soon</button>' +
         "</div></article>";
     }).join("");
@@ -205,7 +210,24 @@
     if (edit) {
       var printer = state.printers.filter(function (p) { return p.printer_id === edit.getAttribute("data-edit"); })[0];
       openSheet(printer, edit.getAttribute("data-slot"));
+      return;
     }
+    var remove = ev.target.closest("[data-remove]");
+    if (!remove) return;
+    var printerId = remove.getAttribute("data-remove");
+    if (demo) {
+      state.printers = state.printers.filter(function (p) { return p.printer_id !== printerId; });
+      render();
+      return;
+    }
+    fetch("/api/maker/printers" + (token ? "?t=" + encodeURIComponent(token) : ""), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ action: "delete", printer_id: printerId })
+    }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r.ok) { $("fleetMsg").textContent = r.error || "Could not remove the printer."; return; }
+      load();
+    });
   });
   $("fleetAdd").addEventListener("click", function () { openSheet(null, 0); });
   $("fpCatalog").addEventListener("change", fillFromCatalog);

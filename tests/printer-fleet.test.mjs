@@ -121,6 +121,8 @@ test("preview demo dashboard is labelled and production ops still 404s", async (
   assert.match(html, /DEMO DATA/);
   assert.match(html, /maker-printers\.js/);
   assert.match(read("maker-printers.js"), /Connect live \(EmitRun Link\), coming soon/);
+  assert.match(read("maker-printers.js"), /Add your first printer/);
+  assert.match(read("maker-printers.js"), /Remove printer/);
   const api = await printersApi({
     request: new Request("https://cursor-maker-printer-cards-7544.emitrun.pages.dev/api/maker/printers?demo=1"),
     env: {}
