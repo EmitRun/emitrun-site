@@ -54,10 +54,19 @@ export function matchesObject(card, object) {
   return words.every((w) => text.includes(w));
 }
 
+function cableLike(object) {
+  return /\b(cable|cord|wire|charger|earphone|earbud|headphone|lightning|usb)\b/i.test(String(object && (object.type || object.label) || ""));
+}
+
+function cableHelper(card) {
+  return /\b(cable|cord|protector|strain|relief|sleeve|clip|organiser|organizer)\b/.test(cardText(card));
+}
+
 export function closeMatch(card, object) {
   if (!card || card.slug === "no-exact-file") return false;
   if (matchesObject(card, object)) return true;
   const text = cardText(card);
+  if (cableLike(object) && cableHelper(card)) return true;
   if (object && object.type === "vacuum extension tube") {
     if (/\b(crevice|nozzle|handle|clip|brush|end cap|plug|cap|wheel|dock|filter|squeezer|latch|twin)\b/.test(text)) return false;
     return /\b(vacuum|hoover)\b/.test(text) && /\b(adapter|adaptor|hose|wand|tube|extension|coupler|reducer|pipe)\b/.test(text);

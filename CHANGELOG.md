@@ -2,6 +2,7 @@
 
 ## 2027-01-02
 
+- Snap previews show a real model thumbnail, a public mesh, or a parametric cable sleeve. A generic box is not used as a stand-in, and the card camera fits the part.
 - Snap a photo keeps the mobile result on one screen: a small photo and match line, a 3D preview with numbered options, one price line, and a sticky action bar. Closing the sheet keeps the snap as a bottom chip, and refresh restores it. When a cable cannot be printed, the result says a local maker can print a clip, strain relief, or organiser. With no exact file, the route is AI design when that flag is on, otherwise "We'll have it designed for you".
 - Hidden plain-words translator maps everyday descriptions in seven languages to canonical part terms for catalog search, Repair Index search, Printables queries, snap tie-break and MCP search. Buyers still see their own words. Phrase matches log to snap_match_events when 0020 is applied; extra columns in 0022 stay optional.
 - Maker job emails always include a human part name and a way to get the printable file, including photo-only jobs. AI design drafts stay off in production and use a mock provider on preview.

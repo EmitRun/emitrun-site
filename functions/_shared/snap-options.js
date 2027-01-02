@@ -57,7 +57,10 @@ function honestCard(card, object) {
 }
 
 function realPreview(card) {
-  return !!(card && (card.made_for_you || card.mesh_url || card.thumbnail));
+  if (!card) return false;
+  if (card.mesh_url && /[?&]draft=block(?:&|$)/.test(card.mesh_url)) return false;
+  if (card.made_for_you) return !!(card.mesh_url || card.thumbnail);
+  return !!(card.mesh_url || card.thumbnail);
 }
 
 export function buildSnapOptions(ranked, object, description, confidence) {
@@ -75,5 +78,24 @@ export function buildSnapOptions(ranked, object, description, confidence) {
     if (options.length < 4) options.push(madeForYouCard(object, description));
     else options.splice(Math.min(3, options.length), 1, madeForYouCard(object, description));
   }
-  return options.slice(0, 4).map((card) => decorateOption(card, object)).filter(realPreview).map((card, index) => ({ ...card, rank: index + 1, option_id: card.slug + ":" + (index + 1) }));
+  const decorated = options.slice(0, 4).map((card) => decorateOption(card, object)).filter(realPreview);
+  const cable = /\b(cable|cord|earphone|earbud|headphone|charger)\b/i.test(String((object && (object.label || object.type)) || description || ""));
+  const ready = cable ? decorated.filter((card) => !card.made_for_you).concat(decorated.filter((card) => card.made_for_you)).slice(0, 4) : decorated;
+  if (!ready.length) {
+    const honest = decorateOption({
+      slug: "no-exact-file",
+      title: "No exact file yet",
+      name: "No exact file yet",
+      url: "https://emitrun.com/#intake-buyer",
+      model: null,
+      related: false,
+      exact: false,
+      summary: "We'll have it designed for you",
+      description: description || (object && object.label) || "this part"
+    }, object);
+    honest.mesh_url = null;
+    honest.preview = "none";
+    return [{ ...honest, rank: 1, option_id: "no-exact-file:1" }];
+  }
+  return ready.map((card, index) => ({ ...card, rank: index + 1, option_id: card.slug + ":" + (index + 1) }));
 }

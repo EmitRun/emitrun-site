@@ -324,7 +324,8 @@
   function partVisual(m) {
     var visual = el("div", "buyer-match-visual");
     var disposed = false, frame = 0, viewer = null;
-    var source = m && m.mesh_url ? m.mesh_url : (licenceAllowsMesh(m) ? matchModel(m) : "");
+    var meshUrl = m && m.mesh_url && !/[?&]draft=block(?:&|$)/.test(m.mesh_url) ? m.mesh_url : "";
+    var source = meshUrl || (licenceAllowsMesh(m) ? matchModel(m) : "");
     var entry = { visual: visual, seen: false, release: release };
     previews.push(entry);
     function release() {
@@ -344,6 +345,11 @@
       }
       visual.dataset.preview = "photo";
       var thumbUrl = m && (m.thumbnail || (m.model && m.model.thumbnail));
+      if (!thumbUrl && m && (m.slug === "no-exact-file" || m.preview === "none" || (m.made_for_you && !m.mesh_url))) {
+        visual.dataset.preview = "none";
+        visual.appendChild(el("p", "snap-no-file", "No exact file yet"));
+        return;
+      }
       if (thumbUrl) {
         var img = el("img", "buyer-source-thumb");
         img.src = String(thumbUrl).indexOf("/api/part-thumb") === 0 ? thumbUrl : "/api/part-thumb?u=" + encodeURIComponent(thumbUrl);
