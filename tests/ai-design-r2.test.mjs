@@ -52,6 +52,17 @@ test("preview mesh route is hidden on production hash hosts", async () => {
   assert.equal(res.status, 404);
 });
 
+test("preview draft screens fit the whole mesh in the canvas", async () => {
+  const res = await previewGet({
+    request: new Request("https://cursor-ai-design-grok-csg-19.emitrun.pages.dev/jobs/preview?screen=ai-clip"),
+    env: {}
+  });
+  assert.equal(res.status, 200);
+  const html = await res.text();
+  assert.match(html, /fitMesh:true/);
+  assert.match(html, /AI design \(draft\)/);
+});
+
 test("AI draft writes still go through the R2 visitor cap and fail closed", async () => {
   assert.equal(R2_LIMITS.visitorDailyUploads, 10);
   assert.equal(R2_LIMITS.fileBytes, 25 * 1024 * 1024);

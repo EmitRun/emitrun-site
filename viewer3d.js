@@ -506,7 +506,13 @@
 
     function previewDistance(w, h) {
       var modelR = state.model ? Math.max(state.model.radius, 8) : 40;
-      return modelR * 2.35 * Math.max(1, h / Math.max(1, w)) / state.zoom;
+      var fit = opts.fitMesh ? 2.85 : 2.35;
+      return modelR * fit * Math.max(1, h / Math.max(1, w)) / state.zoom;
+    }
+
+    function previewTargetY() {
+      if (opts.fitMesh) return state.model ? state.model.height * 0.5 : 10;
+      return (state.model ? state.model.height * 0.42 : 20) + 22;
     }
 
     function renderWebGL() {
@@ -522,7 +528,7 @@
       var plate = getPlate();
       var plateR = Math.max(plate.w, plate.d) * 0.56;
       var modelR = state.model ? state.model.radius : 80;
-      var targetY = opts.cardPreview ? (state.model ? state.model.height * 0.42 : 20) + 22 : state.model ? state.model.height * (opts.heroClean ? 0.5 : 0.42) : 20;
+      var targetY = opts.cardPreview ? previewTargetY() : state.model ? state.model.height * (opts.heroClean ? 0.5 : 0.42) : 20;
       var dist = opts.cardPreview ? previewDistance(w, h) : (opts.focusModel && state.model ? modelR * 3.5 * Math.max(1, h / w) : Math.max(modelR * 2.35, plateR * 1.42)) / state.zoom;
       var cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
       var eye = [
@@ -632,7 +638,7 @@
       var plate = getPlate();
       var plateR = Math.max(plate.w, plate.d) * 0.56;
       var modelR = state.model ? state.model.radius : 80;
-      var targetY = opts.cardPreview ? (state.model ? state.model.height * 0.42 : 20) + 22 : state.model ? state.model.height * (opts.heroClean ? 0.5 : 0.42) : 20;
+      var targetY = opts.cardPreview ? previewTargetY() : state.model ? state.model.height * (opts.heroClean ? 0.5 : 0.42) : 20;
       var dist = opts.cardPreview ? previewDistance(w, h) : (opts.focusModel && state.model ? modelR * 3.5 : Math.max(modelR * 2.35, plateR * 1.42)) / state.zoom;
       var cy = Math.cos(state.yaw), sy = Math.sin(state.yaw);
       var cp = Math.cos(state.pitch), sp = Math.sin(state.pitch);
