@@ -1,4 +1,4 @@
-// GET /api/part-mesh: a light GLB preview. Catalog meshes are fetched only when the licence allows display.
+// GET /api/part-mesh: a light GLB preview. Catalog meshes are served only from a normal public file link.
 import { PARTS } from "../_shared/parts-catalog.js";
 import { draftMesh, encodeGlb, licensePolicy, modelId, parseStl, PREVIEW_MAX_BYTES } from "../_shared/mesh-preview.js";
 import { R2_LIMITS } from "../_shared/r2-quota.js";
@@ -14,6 +14,14 @@ function findModel(id) {
     }
   }
   return null;
+}
+
+function publicMeshUrl(model) {
+  const link = String(model && (model.file_url || model.mesh_url || model.stl) || "");
+  if (!/^https:\/\//i.test(link)) return "";
+  // Printables downloads sit behind a challenge. Do not fetch those files or undocumented file hosts.
+  if (/printables\.com/i.test(link)) return "";
+  return link;
 }
 
 async function cacheGet(env, key) {
@@ -51,43 +59,14 @@ async function cachePut(env, key, bytes) {
   }
 }
 
-async function fetchPrintablesStl(id) {
-  const headers = {
-    Accept: "application/json",
-    "Content-Type": "application/json",
-    Origin: "https://www.printables.com",
-    Referer: "https://www.printables.com/",
-    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-  };
-  const query = { query: "query($id:ID!){ print(id:$id){ stls { id name filePreviewPath } } }", variables: { id: String(id) } };
-  const meta = await fetch("https://api.printables.com/graphql/", { method: "POST", headers, body: JSON.stringify(query), signal: AbortSignal.timeout(8000) });
-  if (!meta.ok) return null;
-  const body = await meta.json();
-  const stls = body && body.data && body.data.print && body.data.print.stls || [];
-  const stl = stls.find((item) => /\.stl$/i.test(item && item.name || "")) || stls[0];
-  if (!stl || !stl.name) return null;
-  const preview = String(stl.filePreviewPath || "");
-  const folder = preview.includes("/") ? preview.slice(0, preview.lastIndexOf("/")) : "";
-  const candidates = [];
-  if (folder) candidates.push("https://files.printables.com/" + folder + "/" + stl.name);
-  if (stl.id) {
-    const linkQuery = { query: "mutation($id:ID!, $printId:ID!){ getDownloadLink(id:$id, printId:$printId, fileType: stl, source: model_detail){ ok output { link } } }", variables: { id: String(stl.id), printId: String(id) } };
-    try {
-      const linkRes = await fetch("https://api.printables.com/graphql/", { method: "POST", headers, body: JSON.stringify(linkQuery), signal: AbortSignal.timeout(8000) });
-      const linkBody = linkRes.ok ? await linkRes.json() : null;
-      const link = linkBody && linkBody.data && linkBody.data.getDownloadLink && linkBody.data.getDownloadLink.output && linkBody.data.getDownloadLink.output.link;
-      if (link && /^https:\/\//.test(link)) candidates.unshift(link);
-    } catch (e) {}
-  }
-  for (const link of candidates) {
-    try {
-      const file = await fetch(link, { headers: { "User-Agent": headers["User-Agent"] }, signal: AbortSignal.timeout(12000) });
-      if (!file.ok) continue;
-      const buf = new Uint8Array(await file.arrayBuffer());
-      if (buf.byteLength >= 84 && buf.byteLength <= 12 * 1024 * 1024) return buf;
-    } catch (e) {}
-  }
-  return null;
+async function fetchPublicStl(link) {
+  const file = await fetch(link, { signal: AbortSignal.timeout(12000) });
+  if (!file.ok) return null;
+  const type = file.headers.get("content-type") || "";
+  if (/text\/html|application\/json/i.test(type)) return null;
+  const buf = new Uint8Array(await file.arrayBuffer());
+  if (buf.byteLength < 84 || buf.byteLength > 12 * 1024 * 1024) return null;
+  return buf;
 }
 
 function glbResponse(bytes) {
@@ -115,11 +94,13 @@ export async function onRequest(context) {
   if (!found) return json({ ok: false, error: "Unknown model." }, 404);
   const policy = licensePolicy(found.model.license, { homeOnly: found.part.licence === "home-print-only" });
   if (!policy.display) return json({ ok: false, error: policy.reason, preview: "thumb" }, 403);
+  const link = publicMeshUrl(found.model);
+  if (!link) return json({ ok: false, error: "Preview mesh is not available.", preview: "thumb" }, 404);
   const key = "preview-mesh/" + id + ".glb";
   const cached = await cacheGet(env, key);
   if (cached && cached.byteLength > 100 && cached.byteLength <= PREVIEW_MAX_BYTES) return glbResponse(cached);
   let stl = null;
-  try { stl = await fetchPrintablesStl(id); } catch (e) { stl = null; }
+  try { stl = await fetchPublicStl(link); } catch (e) { stl = null; }
   if (!stl) return json({ ok: false, error: "Preview mesh is not available.", preview: "thumb" }, 404);
   let tris;
   try { tris = parseStl(stl); } catch (e) { return json({ ok: false, error: "Preview mesh is not available.", preview: "thumb" }, 404); }

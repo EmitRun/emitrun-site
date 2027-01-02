@@ -33,12 +33,16 @@ test("vacuum extension tube fixture does not lead with nozzle, handle or clip", 
   assert.equal(ranked[0].route, "needs_designer");
   const lead = ranked[0].title.toLowerCase();
   assert.doesNotMatch(lead, /crevice|nozzle|handle|clip/);
-  for (const card of ranked.slice(1)) assert.equal(card.relation, "Related, not the same part");
+  for (const card of ranked.slice(1)) {
+    assert.equal(card.relation, "Related, not the same part");
+    assert.doesNotMatch(String(card.title || "").toLowerCase(), /toothpaste|end cap|cable or hose clip|crevice|nozzle|wand clip/);
+  }
   const { buildSnapOptions } = await import("../functions/_shared/snap-options.js");
   const options = buildSnapOptions(ranked, object, "vacuum extension tube", 0.9);
   assert.equal(options[0].title, "Made for you");
   assert.equal(options[0].summary, "Draft, a designer finalizes it");
-  assert.ok(options.length >= 2 && options.length <= 4);
+  assert.ok(options.length >= 1 && options.length <= 4);
+  assert.ok(options.every((card) => card.mesh_url || card.thumbnail));
   assert.match(options[0].size_line, /32 mm tube/);
 });
 

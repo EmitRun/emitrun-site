@@ -1,5 +1,6 @@
 // Same-origin thumbnail proxy so snap cards can show the source image under CSP img-src 'self'.
-const ALLOWED = [/^https:\/\/(www\.)?printables\.com\//i, /^https:\/\/media\.printables\.com\//i, /^https:\/\/(www\.)?thingiverse\.com\//i, /^https:\/\/cdn\.thingiverse\.com\//i];
+// Only public image CDNs are fetched. Challenged HTML pages and model-file hosts are not used.
+const ALLOWED = [/^https:\/\/media\.printables\.com\//i, /^https:\/\/cdn\.thingiverse\.com\//i];
 
 export async function onRequest(context) {
   const url = new URL(context.request.url);

@@ -340,7 +340,7 @@
       var thumbUrl = m && (m.thumbnail || (m.model && m.model.thumbnail));
       if (thumbUrl) {
         var img = el("img", "buyer-source-thumb");
-        img.src = "/api/part-thumb?u=" + encodeURIComponent(thumbUrl);
+        img.src = String(thumbUrl).indexOf("/api/part-thumb") === 0 ? thumbUrl : "/api/part-thumb?u=" + encodeURIComponent(thumbUrl);
         img.alt = (m.model && m.model.title) || m.title || "Part image";
         img.addEventListener("error", function () {
           visual.innerHTML = "";

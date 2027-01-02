@@ -1,9 +1,9 @@
-// Build the snap option list: best match first, Made for you when needed, at most 4.
+// Build the snap option list: best match first, Made for you when needed, at most 4 honest options.
 import { PARTS } from "./parts-catalog.js";
-import { partCard } from "./picture-match.js";
 import { priceEstimate } from "./estimate.js";
 import { licensePolicy, madeForYouCard, modelId, draftKind, sizeLine } from "./mesh-preview.js";
-import { listedSizeMm } from "./snap-object.js";
+import { listedSizeMm, closeMatch, matchesObject } from "./snap-object.js";
+import { modelThumb } from "./model-thumbs.js";
 
 function displayModel(card) {
   const part = PARTS.find((p) => p.slug === card.slug);
@@ -12,22 +12,32 @@ function displayModel(card) {
   return preferred || null;
 }
 
+function publicMeshUrl(model) {
+  const link = String(model && (model.file_url || model.mesh_url || model.stl) || "");
+  if (!/^https:\/\//i.test(link) || /printables\.com/i.test(link)) return "";
+  return link;
+}
+
 export function decorateOption(card, object) {
   const part = PARTS.find((p) => p.slug === card.slug);
   const model = card.made_for_you ? null : displayModel(card);
   const policy = model ? licensePolicy(model.license, { licence: card.licence, homeOnly: card.licence === "home-print-only" }) : { display: false, display_only: false, maker_print: false };
   const size = card.size_mm || (part ? listedSizeMm(part) : (object && object.type === "vacuum extension tube" ? [object.diameter_mm || 32, object.diameter_mm || 32, 180] : [40, 30, 20]));
-  const kind = draftKind([card.title, card.slug, card.name].filter(Boolean).join(" "));
+  const kind = draftKind([card.title, card.slug, card.name, object && object.label].filter(Boolean).join(" "));
   const id = model ? modelId(model.url) : "";
+  const publicFile = publicMeshUrl(model);
+  const thumb = card.thumbnail || (model && model.thumbnail) || (id ? modelThumb(id) : "");
   const nc = card.licence === "home-print-only" || (model && model.commercial_ok === false) || policy.display_only;
   const priced = priceEstimate({ slug: card.slug === "made-for-you" ? "" : card.slug, size });
+  const canMesh = !!(policy.display && id && publicFile);
   return {
     ...card,
-    model: model ? { title: model.title, designer: model.designer, license: model.license, url: model.url, commercial_ok: !!model.commercial_ok, source: model.source || "Printables" } : card.model,
+    model: model ? { title: model.title, designer: model.designer, license: model.license, url: model.url, commercial_ok: !!model.commercial_ok, source: model.source || "Printables", thumbnail: thumb || undefined } : card.model,
     size_mm: size,
     size_line: card.size_line || sizeLine(kind, size, object && object.diameter_mm),
-    mesh_url: card.mesh_url || (policy.display && id ? "/api/part-mesh?model=" + id : null),
-    preview: card.preview || (policy.display && id ? "mesh" : "thumb"),
+    mesh_url: card.made_for_you ? card.mesh_url : (canMesh ? "/api/part-mesh?model=" + id : null),
+    thumbnail: thumb || null,
+    preview: card.made_for_you ? "draft" : (canMesh ? "mesh" : "thumb"),
     display_only: !!policy.display_only || card.licence === "home-print-only",
     estimate: nc && !card.made_for_you ? null : {
       low: priced.low, high: priced.high, grams: priced.grams,
@@ -40,34 +50,30 @@ export function decorateOption(card, object) {
   };
 }
 
+function honestCard(card, object) {
+  if (!card || card.slug === "no-exact-file") return false;
+  if (card.made_for_you || card.exact) return true;
+  return closeMatch(card, object) || matchesObject(card, object);
+}
+
+function realPreview(card) {
+  return !!(card && (card.made_for_you || card.mesh_url || card.thumbnail));
+}
+
 export function buildSnapOptions(ranked, object, description, confidence) {
-  const list = (ranked || []).filter((card) => card && card.slug !== "no-exact-file");
+  const list = (ranked || []).filter((card) => honestCard(card, object));
   const exact = list.filter((card) => card.exact);
   const needDraft = !(confidence >= 0.8) || !exact.length;
   const options = [];
   if (needDraft && !exact.length) options.push(madeForYouCard(object, description));
-  const pool = exact.length ? exact.concat(list.filter((card) => !card.exact)) : list.slice();
-  if (object && object.type === "vacuum extension tube") {
-    for (const slug of ["vacuum-hose-adapter", "vacuum-crevice-nozzle", "dyson-vacuum-clip", "cable-hose-clip"]) {
-      const part = PARTS.find((p) => p.slug === slug);
-      if (!part || pool.some((card) => card.slug === slug)) continue;
-      pool.push({ ...partCard(part), exact: false, related: true, relation: "Related, not the same part" });
-    }
-  }
-  // Prefer related files whose licence allows a display mesh, so the carousel can show real previews.
-  const displayable = pool.filter((card) => {
-    const model = displayModel(card);
-    return model && licensePolicy(model.license, { licence: card.licence }).display;
-  });
-  const rest = pool.filter((card) => !displayable.includes(card));
-  for (const card of displayable.concat(rest)) {
+  for (const card of list) {
     if (options.length >= 4) break;
     if (options.some((o) => o.slug === card.slug)) continue;
     options.push(card);
   }
-  if (needDraft && exact.length && options.length < 4) options.push(madeForYouCard(object, description));
-  else if (needDraft && exact.length && !options.some((o) => o.made_for_you)) {
-    options.splice(Math.min(3, options.length), 1, madeForYouCard(object, description));
+  if (needDraft && exact.length && !options.some((o) => o.made_for_you)) {
+    if (options.length < 4) options.push(madeForYouCard(object, description));
+    else options.splice(Math.min(3, options.length), 1, madeForYouCard(object, description));
   }
-  return options.slice(0, 4).map((card, index) => ({ ...decorateOption(card, object), rank: index + 1, option_id: card.slug + ":" + (index + 1) }));
+  return options.slice(0, 4).map((card) => decorateOption(card, object)).filter(realPreview).map((card, index) => ({ ...card, rank: index + 1, option_id: card.slug + ":" + (index + 1) }));
 }

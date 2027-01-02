@@ -49,9 +49,23 @@ export function matchesObject(card, object) {
   if (object && object.type === "vacuum extension tube") {
     if (/\b(crevice|nozzle|handle|clip|brush|end cap|plug|cap)\b/.test(text)) return false;
     if (!/\b(vacuum|hoover|dyson|miele)\b/.test(text) && !/\b(wand|extension)\b/.test(text)) return false;
-    return /\b(tube|wand|extension)\b/.test(text) || (/\badapter|adaptor\b/.test(text) && (!object.diameter_mm || text.includes(String(object.diameter_mm))));
+    return /\b(tube|wand|extension)\b/.test(text);
   }
   return words.every((w) => text.includes(w));
+}
+
+export function closeMatch(card, object) {
+  if (!card || card.slug === "no-exact-file") return false;
+  if (matchesObject(card, object)) return true;
+  const text = cardText(card);
+  if (object && object.type === "vacuum extension tube") {
+    if (/\b(crevice|nozzle|handle|clip|brush|end cap|plug|cap|wheel|dock|filter|squeezer|latch|twin)\b/.test(text)) return false;
+    return /\b(vacuum|hoover)\b/.test(text) && /\b(adapter|adaptor|hose|wand|tube|extension|coupler|reducer|pipe)\b/.test(text);
+  }
+  const words = objectWords(object);
+  if (!words.length) return false;
+  const hits = words.filter((w) => text.includes(w)).length;
+  return hits >= Math.max(1, Math.ceil(words.length * 0.6));
 }
 
 export function noExactFileCard(object, description) {
@@ -73,12 +87,27 @@ export function noExactFileCard(object, description) {
 }
 
 export function rankSnapMatches(cards, object, description) {
-  const list = (cards || []).filter(Boolean);
+  const list = [];
+  const seen = new Set();
+  for (const card of cards || []) {
+    if (!card || !card.slug || seen.has(card.slug)) continue;
+    seen.add(card.slug);
+    list.push(card);
+  }
+  for (const part of PARTS) {
+    if (seen.has(part.slug)) continue;
+    const card = partCard(part);
+    if (matchesObject(card, object) || closeMatch(card, object)) {
+      seen.add(part.slug);
+      list.push(card);
+    }
+  }
   const exact = [];
   const related = [];
   for (const card of list) {
+    if (!card || card.slug === "no-exact-file") continue;
     if (matchesObject(card, object) && (card.score == null || card.score >= 0.68)) exact.push({ ...card, exact: true, related: false });
-    else related.push({ ...card, exact: false, related: true, relation: "Related, not the same part" });
+    else if (closeMatch(card, object)) related.push({ ...card, exact: false, related: true, relation: "Related, not the same part" });
   }
   if (!exact.length) return [noExactFileCard(object, description), ...related.slice(0, 3)];
   return exact.concat(related).slice(0, 4);

@@ -41,8 +41,12 @@ test("vacuum options lead with Made for you and the carousel labels stay quiet",
   const options = buildSnapOptions(ranked, object, "vacuum extension tube", 0.9);
   assert.equal(options[0].slug, "made-for-you");
   assert.ok(options[0].mesh_url.includes("draft=tube"));
-  assert.equal(options.length, 4);
-  assert.ok(options.slice(1).every((card) => card.mesh_url && card.mesh_url.includes("/api/part-mesh?model=")));
+  assert.ok(options.length >= 1 && options.length <= 4);
+  assert.ok(options.every((card) => card.mesh_url || card.thumbnail));
+  assert.ok(options.slice(1).every((card) => card.related && card.relation === "Related, not the same part"));
+  assert.ok(options.every((card) => !/toothpaste|end cap|cable or hose clip|crevice|nozzle|wand clip/i.test(card.title)));
+  const meshApi = readFileSync(new URL("../functions/api/part-mesh.js", import.meta.url), "utf8");
+  assert.doesNotMatch(meshApi, /files\.printables\.com|filePreviewPath|getDownloadLink|api\.printables\.com/);
   const photo = readFileSync(new URL("../photo-match.js", import.meta.url), "utf8");
   assert.match(photo, /Best match/);
   assert.match(photo, /Other options/);

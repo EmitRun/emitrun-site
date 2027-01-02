@@ -3,6 +3,7 @@
 ## 2027-01-02
 
 - Snap a photo shows a Best match and Other options carousel with real 3D previews, a Compare with my photo overlay, and a Made for you draft when there is no exact file. Match choices are logged only after migration 0019 is applied.
+- Catalog previews use a public source thumbnail when the model file is not available through a normal public link. The carousel lists exact or close matches only.
 
 ## 2027-01-01
 
