@@ -39,6 +39,12 @@ npx wrangler d1 execute emitrun-intake --remote --file=migrations/0019_maker_pri
 
 A job matches a declared printer when the build volume fits, the loaded material matches or the printer can load it, grams left cover part grams × 1.15, and any required enclosure or hardened nozzle is present. Public maker pages show only an aggregate such as “2 enclosed printers, PETG and ASA loaded”.
 
+## Fit fingerprint
+
+A new printer is Ready for orders immediately and can take everyday parts such as hooks, brackets and organisers. Precision orders are optional. The maker prints the small test card and snaps a photo. Parts that must fit tightly only route to Precision ready printers. Measured millimetre values stay in the job record, dispatch export and admin views. Maker and buyer screens do not show them. Public maker pages may say Precision ready.
+
+Do **not** apply `migrations/0021_printer_fit.sql` to production until the owner asks. Until then calibration controls stay hidden and routing keeps the previous printer match.
+
 ## EmitRun Link (step 2, not live)
 
 Each printer card has a disabled **Connect live (EmitRun Link), coming soon** button. The planned link is a local, outbound-only connector: Bambu LAN MQTT, Moonraker and PrusaLink. Access codes never leave the LAN. EmitRun would receive status the maker chooses to share, not printer credentials.

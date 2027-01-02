@@ -2,6 +2,8 @@
 import { hmacHex } from "./hash.js";
 import { priceEstimate } from "./estimate.js";
 import { requestNeeds } from "./printers.js";
+import { compensationFor } from "./fit-model.js";
+import { loadFleet } from "./printer-fleet.js";
 import { qrSvg } from "./qr.js";
 
 export const JOB_STATES = Object.freeze(["requested", "accepted", "printing", "finished", "shipped", "picked_up", "declined"]);
@@ -118,6 +120,20 @@ export async function markAccepted(env, requestId, makerId, makerEstimate, now =
     "UPDATE fulfilment_jobs SET maker_id = ?2, maker_node_id = ?3, machine = COALESCE(?4, machine), maker_estimate_usd = COALESCE(?5, maker_estimate_usd), accepted_at = COALESCE(accepted_at, ?6), state = CASE WHEN state = 'requested' THEN 'accepted' ELSE state END, updated_at = ?6 WHERE request_id = ?1"
   ).bind(requestId, makerId, node, machine, makerEstimate == null ? null : makerEstimate, at).run();
   try {
+    const fleet = await loadFleet(db, makerId);
+    const printer = (fleet.printers || []).find((p) => p.calibrated_at) || null;
+    const req = await db.prepare("SELECT payload_json FROM requests WHERE id = ?1").bind(requestId).first();
+    let payload = {};
+    try { payload = JSON.parse((req && req.payload_json) || "{}"); } catch (e) { payload = {}; }
+    const needs = requestNeeds(payload);
+    const comp = compensationFor(printer, needs, (printer && (printer.name || printer.model)) || machine);
+    if (comp) {
+      await db.prepare(
+        "UPDATE fulfilment_jobs SET fit_class = ?2, compensation_mm = ?3, compensation_note = ?4 WHERE request_id = ?1"
+      ).bind(requestId, comp.fit_class, comp.compensation_mm, comp.note).run();
+    }
+  } catch (e) {}
+  try {
     await db.prepare(
       "UPDATE job_offers_dash SET decision = 'accepted', maker_estimate_usd = ?3, decided_at = ?4 WHERE request_id = ?1 AND maker_id = ?2"
     ).bind(requestId, makerId, makerEstimate == null ? null : makerEstimate, at).run();
@@ -230,7 +246,7 @@ export function passportDisplay(job, profile, passport) {
     verified: false,
     buyer_fit_confirmed: job.buyer_fit_confirmed || null,
     reprint_history: job.reprint_required ? [{ reason: job.reprint_reason, reprint_job_id: job.reprint_job_id }] : [],
-    fingerprint_note: "A fingerprint proves the record wasn't changed, not the part's strength."
+    fingerprint_note: "A fingerprint proves the record wasn't changed, not the part's strength.",
   };
 }
 
@@ -341,7 +357,7 @@ export async function opsMetrics(db) {
 }
 
 export function jobsCsv(jobs) {
-  const cols = ["job_id", "request_id", "design_sha256", "design_license", "maker_node_id", "machine", "material", "colour", "system_estimate_usd", "maker_estimate_usd", "final_price_usd", "requested_at", "accepted_at", "production_started_at", "finished_at", "delivered_at", "buyer_fit_confirmed", "reprint_required", "reprint_reason", "reprint_job_id", "repeat_buyer", "state"];
+  const cols = ["job_id", "request_id", "design_sha256", "design_license", "maker_node_id", "machine", "material", "colour", "system_estimate_usd", "maker_estimate_usd", "final_price_usd", "requested_at", "accepted_at", "production_started_at", "finished_at", "delivered_at", "buyer_fit_confirmed", "reprint_required", "reprint_reason", "reprint_job_id", "repeat_buyer", "state", "fit_class", "compensation_mm", "compensation_note"];
   const esc = (v) => {
     const s = v == null ? "" : String(v);
     return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;

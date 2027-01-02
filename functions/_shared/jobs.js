@@ -472,6 +472,7 @@ export async function dispatchStep(env, { id, payload, area, contact, photo, sta
     const seen = new Set();
     const needs = requestNeeds(payload);
     const fleets = await loadAllFleets(db);
+    needs.calibration_live = Boolean(fleets && fleets.calibrationReady);
     const makerFits = (makerId, mp) => {
       const fleet = fleets && fleets.get(makerId);
       if (fleet && fleet.length) return fleetCanMake(fleet, needs);

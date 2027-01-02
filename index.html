@@ -342,11 +342,7 @@
         <div class="field">
           <label class="terms-check" for="makerEnclosed"><input type="checkbox" id="makerEnclosed" name="enclosed" value="true" /><span>Enclosed printer</span></label>
         </div>
-        <div class="field">
-          <label for="makerTolerance">Declared tolerance (mm)</label>
-          <input type="text" id="makerTolerance" name="tolerance_mm" maxlength="8" placeholder="0.3" inputmode="decimal" />
-          <p class="field-help">Self-reported. EmitRun does not mark this as verified.</p>
-        </div>
+        <input type="hidden" id="makerTolerance" name="tolerance_mm" value="0.3" />
         <div class="field">
           <label for="makerLead">Lead time (days)</label>
           <input type="text" id="makerLead" name="lead_time_days" maxlength="4" placeholder="2" inputmode="numeric" />

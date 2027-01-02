@@ -33,6 +33,12 @@ html[data-theme="light"] .fleet-card{background:#14141c}
 .fleet-sheet-actions{position:sticky;bottom:0;display:flex;gap:8px;padding-top:10px;background:#12121a}
 .fleet-sheet-card label{display:block;margin:8px 0 4px;font-size:.88rem}
 .fleet-sheet-card input,.fleet-sheet-card select{width:100%;min-height:44px}
+.fleet-fit{margin:0;font-size:.82rem}
+.fleet-precision{font-weight:700}
+.fleet-pegs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.fleet-peg{min-width:52px;min-height:52px;font-size:1.2rem;font-weight:700;border-radius:12px;border:1px solid #2a2a3a;background:#0b0b12;color:inherit}
+.fleet-coupon{margin:0 0 12px;padding:12px;border:1px solid #2a2a3a;border-radius:12px}
+.fleet-coupon h3{margin:0 0 6px;font-size:1rem}
 .fleet-match{margin-top:12px;padding:12px;border:1px solid #2a2a3a;border-radius:12px}
 .fleet-match li{margin:4px 0}
 @media (min-width: 800px){
