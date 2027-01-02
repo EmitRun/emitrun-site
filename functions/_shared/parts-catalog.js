@@ -5,6 +5,7 @@ export const PILOT_NOTE =
 
 import { EXTRA_PARTS } from "./parts-catalog-extra.js";
 import { OFFICIAL_PARTS } from "./parts-catalog-official.js";
+import { expandSearchQuery } from "./part-terms.js";
 
 const BASE_PARTS = [
   {
@@ -2400,9 +2401,7 @@ const STOP_WORDS = new Set([
   "print", "printing", "need", "want", "find", "buy", "new", "one", "that", "this", "from", "have", "has", "was", "are", "not", "any"
 ]);
 
-// Returns catalog matches for a free-text query. A query with no specific part word
-// (for example "where can I get a small plastic part made") returns the whole catalog.
-export function searchParts(query) {
+function scoreCatalog(query) {
   const q = String(query || "").toLowerCase().replace(/[^a-z0-9\s-]/g, " ").trim();
   if (!q) return PARTS.map((p) => ({ part: p, score: 0 }));
   const words = q.split(/\s+/).filter((w) => w.length > 2 && !STOP_WORDS.has(w));
@@ -2416,6 +2415,32 @@ export function searchParts(query) {
     if (score > 0) scored.push({ part, score });
   }
   // Brand/product pages rank first only when the query names their brand; otherwise the general page leads.
+  const brandNamed = (p) => !!p.brand && new RegExp("\\b" + p.brand.toLowerCase() + "\\b").test(q);
+  const group = (p) => (brandNamed(p) ? 0 : p.brand || p.parent ? 2 : 1);
+  scored.sort((a, b) => group(a.part) - group(b.part) || b.score - a.score);
+  return scored;
+}
+
+// Returns catalog matches for a free-text query. A query with no specific part word
+// (for example "where can I get a small plastic part made") returns the whole catalog.
+export function searchParts(query) {
+  const original = String(query || "");
+  const primary = scoreCatalog(original);
+  const expanded = expandSearchQuery(original);
+  if (!expanded || expanded === original.trim()) return primary;
+  const extra = scoreCatalog(expanded);
+  const primaryHits = primary.some((row) => row.score > 0);
+  const extraHits = extra.some((row) => row.score > 0);
+  if (!primaryHits && extraHits) return extra;
+  if (!extraHits) return primary;
+  const bySlug = new Map();
+  for (const row of primary) bySlug.set(row.part.slug, { part: row.part, score: row.score });
+  for (const row of extra) {
+    const prev = bySlug.get(row.part.slug);
+    if (!prev || row.score > prev.score) bySlug.set(row.part.slug, { part: row.part, score: Math.max(row.score, prev ? prev.score : 0) });
+  }
+  const scored = [...bySlug.values()].filter((row) => row.score > 0);
+  const q = expanded.toLowerCase();
   const brandNamed = (p) => !!p.brand && new RegExp("\\b" + p.brand.toLowerCase() + "\\b").test(q);
   const group = (p) => (brandNamed(p) ? 0 : p.brand || p.parent ? 2 : 1);
   scored.sort((a, b) => group(a.part) - group(b.part) || b.score - a.score);

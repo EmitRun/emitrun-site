@@ -4,6 +4,7 @@
 // No Unbolt source is copied here.
 import { checkPhotoSafety, checkSafety, stripUnsafeWord } from "./safety.js";
 import { searchParts, withLicenseFlags } from "./parts-catalog.js";
+import { canonicalSearchText, tieBreakByTerms } from "./part-terms.js";
 import { priceEstimate } from "./estimate.js";
 import { applyMaterialAdvice, kitMakerRequirements, GUIDANCE_NOTE } from "./materials.js";
 import { madeForYouDraft } from "./fit-model.js";
@@ -400,7 +401,7 @@ function hardwareQuery(query) {
 }
 
 export async function suggestedMatches(query, brand, fetchImpl = fetch) {
-  const q = cleanText(query, 120) || "replacement part";
+  const q = cleanText(canonicalSearchText(query), 120) || "replacement part";
   const catalog = catalogFileMatches(q);
   const step = hardwareQuery(q) ? await searchStepParts(q, fetchImpl) : [];
   const seen = new Set();
@@ -592,7 +593,9 @@ export async function routeParts(identify, fetchImpl = fetch) {
   const routed = [];
   for (const part of identify.parts || []) {
     const query = [product.brand, product.model, part.label].filter(Boolean).join(" ");
-    const matches = await suggestedMatches(query || part.label, brand, fetchImpl);
+    const rankedLabels = tieBreakByTerms([part.label, query], [product.name, part.label, part.spec].filter(Boolean).join(" "));
+    const chosen = (rankedLabels[0] && rankedLabels[0].label) || query;
+    const matches = await suggestedMatches(chosen || part.label, brand, fetchImpl);
     const route = assignRoute(part, matches, product);
     const next = withAdvice({
       ...part,

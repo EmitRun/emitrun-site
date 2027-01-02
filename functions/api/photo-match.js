@@ -14,6 +14,8 @@ import { identifySnapObject, rankSnapMatches, listedSizeMm } from "../_shared/sn
 import { priceEstimate } from "../_shared/estimate.js";
 import { buildSnapOptions } from "../_shared/snap-options.js";
 import { aiDesignEnabled } from "../_shared/ai-design.js";
+import { bestPartTerm, tieBreakByTerms } from "../_shared/part-terms.js";
+import { logPhraseTermMatchLater } from "../_shared/part-term-log.js";
 
 export const PHOTO_LIMITS = Object.freeze({ visitorDaily: 10, aiDaily: 300, maxBytes: 3 * 1024 * 1024 });
 export const VISION_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct";
@@ -247,6 +249,12 @@ export async function onRequest(context) {
     logOutcomeLater(context, "miss", "photo", keywords);
   }
   const object = identifySnapObject(keywords, identify);
+  const termHit = bestPartTerm([keywords, object.label, identify && identify.parts && identify.parts.map((p) => p.label).join(" ")].filter(Boolean).join(" "));
+  if (termHit && termHit.confidence >= 0.7) {
+    const ranked = tieBreakByTerms([object.label, termHit.canonical, keywords], keywords);
+    if (ranked[0] && ranked[0].term && ranked[0].term.id === termHit.id) object.type = object.type || termHit.canonical;
+  }
+  logPhraseTermMatchLater(context, { phrase: keywords, source: "snap" });
   const rankedCards = rankSnapMatches(matches.length ? matches : closest, object, keywords);
   matches = rankedCards.filter((card) => card.exact);
   closest = rankedCards;
