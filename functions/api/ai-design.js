@@ -21,6 +21,14 @@ async function photoFrom(request) {
 }
 
 export async function onRequest(context) {
+  try {
+    return await handle(context);
+  } catch (e) {
+    return json({ ok: false, error: "Could not design this part from the photo." }, 502);
+  }
+}
+
+async function handle(context) {
   const { request, env } = context;
   if (!aiDesignEnabled(env, request)) return json({ ok: false, error: "AI design is off." }, 404);
   const url = new URL(request.url);

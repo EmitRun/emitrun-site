@@ -23,7 +23,14 @@ export async function readJobFile(env, key, bucket) {
 
 export async function writeJobFile(env, request, key, bytes, meta) {
   if (!env || !env.FILES) return false;
-  const reserved = await reserveUpload(env, request, key, bytes.byteLength || bytes.length || 0);
+  let reserved;
+  try {
+    reserved = await reserveUpload(env, request, key, bytes.byteLength || bytes.length || 0);
+  } catch (e) {
+    // The same draft key can be written again when status changes from running to ready.
+    if (!/UNIQUE constraint failed: intake_r2_objects\.object_key|PRIMARY KEY constraint failed: intake_r2_objects/i.test(String(e && e.message))) return false;
+    reserved = { ok: true };
+  }
   if (!reserved || reserved.ok !== true) return false;
   try {
     const written = await env.FILES.put(key, bytes, meta);

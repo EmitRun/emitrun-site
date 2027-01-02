@@ -57,3 +57,22 @@ test("AI design stays off on production and the mock draft passes the print chec
   const open = draftMesh("block").rawTris.slice(1);
   assert.equal(dfmCheck(open).ok, false);
 });
+
+test("rewriting the same AI draft key does not crash", async () => {
+  const { writeJobFile } = await import("../functions/_shared/job-file-store.js");
+  const env = {
+    DB: {
+      prepare() {
+        return {
+          bind() { return this; },
+          async run() { return { success: true }; },
+          async first() { throw new Error("UNIQUE constraint failed: intake_r2_objects.object_key"); },
+          async all() { return { success: true, results: [] }; }
+        };
+      }
+    },
+    FILES: { async put() { return {}; }, async delete() {} }
+  };
+  const ok = await writeJobFile(env, new Request("https://preview.emitrun.pages.dev/api/ai-design"), "ai-design/AIABCDEFGHJK/meta.json", new Uint8Array([1, 2, 3, 4]), {});
+  assert.equal(ok, true);
+});
