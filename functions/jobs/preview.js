@@ -44,10 +44,13 @@ export async function onRequestGet(context) {
       makerUrl: "https://emitrun.com/maker?t=preview",
       photo: null
     });
-    return new Response("<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>" + e(msg.subject) + "</title></head><body style=\"margin:16px;background:#fff\">" + msg.html + "</body></html>", {
+    const photo = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="280" height="180"><rect width="280" height="180" fill="#f5ecdc"/><circle cx="140" cy="58" r="32" fill="#e67828"/><rect x="108" y="88" width="64" height="72" rx="16" fill="#e67828"/></svg>');
+    const html = screen === "email-photo" ? msg.html.replace(/src="[^"]*\/jobs\/photo[^"]*"/, 'src="' + photo + '"') : msg.html;
+    return new Response("<!doctype html><html><head><meta charset=\"utf-8\" /><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\" /><title>" + e(msg.subject) + "</title></head><body style=\"margin:16px;background:#fff\">" + html + "</body></html>", {
       headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }
     });
   }
+  const titles = { accept: "Accept this job", job: "Your job", printing: "Printing", proof: "Photo proof", handoff: "Handoff", earnings: "Job done", "buyer-received": "Request received", "buyer-found": "Maker found", "buyer-printing": "Printing", "buyer-shipped": "On the way", carousel: "AI design draft" };
   const render = SCREENS[screen] || SCREENS.accept;
-  return page(screen, render());
+  return page(titles[screen] || "Accept this job", render());
 }
