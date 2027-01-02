@@ -1,0 +1,12 @@
+.job-card{max-width:440px;margin:0 auto;padding:16px;border:1px solid var(--border,#2a2a3a);border-radius:18px;background:var(--card,#101018)}
+.job-steps{display:flex;gap:6px;margin:0 0 14px;padding:0;list-style:none}
+.job-steps li{flex:1;min-height:6px;border-radius:99px;background:#2a2a3a;font-size:11px;text-align:center;color:transparent}
+.job-card .job-steps li{color:inherit;background:transparent;border-bottom:3px solid #2a2a3a;border-radius:0;padding-bottom:4px}
+.job-card .job-steps li.is-done,.job-card .job-steps li.is-now{border-bottom-color:#3ecf8e}
+.job-steps li.is-done,.job-steps li.is-now{background:#3ecf8e}
+.job-photo{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:12px;background:#1a1a24}
+.job-earn{font-size:1.4rem;margin:8px 0}
+.job-meta{opacity:.85;margin:0 0 12px}
+.job-primary{display:block;width:100%;text-align:center;margin-top:12px}
+.job-note{font-size:.9rem;opacity:.8}
+.job-email{font-family:Arial,sans-serif;max-width:440px;color:#111}

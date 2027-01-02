@@ -53,7 +53,9 @@ export async function onRequestPost(context) {
     ...location,
     file_details: fileDetails,
     ...(chosenPart ? { chosen_part: chosenPart } : {}),
-    ...(modelUrl ? { model_url: modelUrl } : {})
+    ...(modelUrl ? { model_url: modelUrl } : {}),
+    ...(typeof body.draft_kind === "string" && /^(tube|adapter|sleeve|knob|clip|block)$/.test(body.draft_kind) ? { draft_kind: body.draft_kind, made_for_you: true } : {}),
+    ...(typeof body.ai_design_id === "string" && /^AI[A-Z0-9]{10}$/.test(body.ai_design_id) ? { ai_design: { id: body.ai_design_id, status: "ready" } } : {})
   };
   await env.DB.prepare(
     "INSERT INTO submissions (id, role, payload_json, contact, region, created_at) VALUES (?1, 'buyer', ?2, '', ?3, ?4)"

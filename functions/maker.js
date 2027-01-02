@@ -127,10 +127,10 @@ async function dashboardHtml(env, makerId, token) {
       } catch (err) {}
     }
     offerBits.push(
-      "<article class=\"maker-card\"><p><strong>" + e(o.request_id) + "</strong> · " + e(o.decision || "open") + "</p>" +
+      "<article class=\"maker-card job-card\"><p><strong>" + e(o.request_id) + "</strong> · " + e(o.decision || "open") + "</p>" +
       (precisionBlocked ? "<p>Unlock precision orders to take jobs like this.</p>" : "") +
       (o.decision || precisionBlocked ? "" : '<p><label>Your price estimate (USD, optional) <input id="est-' + e(o.request_id) + '" inputmode="decimal" /></label></p>' +
-        '<button type="button" class="btn-primary" data-action="accept" data-id="' + e(o.request_id) + '">Accept</button> ' +
+        '<button type="button" class="btn-primary job-primary" data-action="accept" data-id="' + e(o.request_id) + '">Accept</button> ' +
         '<button type="button" class="btn-ghost" data-action="decline" data-id="' + e(o.request_id) + '">Decline</button>') +
       "</article>"
     );
@@ -139,12 +139,13 @@ async function dashboardHtml(env, makerId, token) {
 
   const jobHtml = jobs.length ? jobs.map((j) => {
     const next = j.state === "accepted" ? "printing" : j.state === "printing" ? "finished" : j.state === "finished" ? "shipped" : "";
-    return "<article class=\"maker-card\"><p><strong>" + e(j.request_id) + "</strong> · " + e(j.state) +
+    const action = j.state === "accepted" ? "Start printing" : j.state === "printing" ? "Print finished" : j.state === "finished" ? "Mark handed off" : "";
+    return "<article class=\"maker-card job-card\"><p><strong>" + e(j.request_id) + "</strong> · " + e(j.state === "accepted" ? "Your job" : j.state) +
       (j.passport_id ? ' · <a href="/p/' + e(j.passport_id) + '">Passport</a>' : "") + "</p>" +
       (next ? '<p><label>Final price USD <input id="price-' + e(j.job_id) + '" inputmode="decimal" value="' + e(j.final_price_usd || "") + '" /></label></p>' +
-        '<button type="button" class="btn-primary" data-action="stage" data-job="' + e(j.job_id) + '" data-next="' + next + '">Mark ' + e(next) + "</button>" +
+        '<button type="button" class="btn-primary job-primary" data-action="stage" data-job="' + e(j.job_id) + '" data-next="' + next + '">' + e(action) + "</button>" +
         (j.state === "finished" ? ' <button type="button" class="btn-ghost" data-action="stage" data-job="' + e(j.job_id) + '" data-next="picked_up">Mark picked up</button>' : "") : "") +
-      (j.fit_critical ? "<p>This part must fit tightly. Upload a photo with a caliper before finishing.</p>" : "") +
+      (j.fit_critical ? "<p>This part must fit tightly. Add a close-up photo before finishing.</p>" : "") +
       "</article>";
   }).join("") : "<p>You have no assigned jobs yet.</p>";
 

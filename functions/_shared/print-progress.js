@@ -108,6 +108,7 @@ export async function changePrint(context, v, req, form, now = Date.now()) {
       ];
       const task = sendMail(env, true, {
         to: [req.contact.trim()],
+        html: "<h2>On the way</h2><p>Your EmitRun part " + v.requestId + " is ready for pickup or delivery. The maker will contact you. Early access pilot. Nothing is charged yet.</p>",
         subject: "Ready for pickup: your EmitRun part " + v.requestId,
         text: paragraphs.join("\n\n")
       }).catch(() => {});
@@ -165,15 +166,15 @@ export function printControls(req, token, p, error = "") {
     const estimate = estimatedMinutes(req.payload);
     h += open("start") + time("print-start", "Print time", estimate) +
       (estimate != null ? '<p class="field-help">Prefilled from the estimate. Check it against your slicer.</p>' : "") +
-      '<button type="submit" class="btn-primary">▶ Started printing</button></form>';
+      '<button type="submit" class="btn-primary">Start printing</button></form>';
   } else {
     h += "<p><strong>" + esc(progressLabel(p)) + "</strong></p>" +
       '<details><summary>Update time left (optional)</summary>' + open("update") +
       time("print-left", "Time left", p.remaining_minutes) +
       '<button type="submit" class="btn-ghost">Update time left</button></form></details>';
   }
-  h += open("done") + '<button type="submit" class="btn-primary">✅ Done – ready for pickup</button></form>' +
-    '<p class="field-help">Your buyer sees estimated progress. No camera or extra app is needed.</p></section>';
+  h += open("done") + '<button type="submit" class="btn-primary">Print finished</button></form>' +
+    '<p class="field-help">Next, add a photo of the finished part. Your buyer sees estimated progress.</p></section>';
   return h;
 }
 

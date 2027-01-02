@@ -13,6 +13,7 @@ import { IDENTIFY_PROMPT, IDENTIFY_MAX_TOKENS, parseIdentifyResult, keywordsFrom
 import { identifySnapObject, rankSnapMatches, listedSizeMm } from "../_shared/snap-object.js";
 import { priceEstimate } from "../_shared/estimate.js";
 import { buildSnapOptions } from "../_shared/snap-options.js";
+import { aiDesignEnabled } from "../_shared/ai-design.js";
 
 export const PHOTO_LIMITS = Object.freeze({ visitorDaily: 10, aiDaily: 300, maxBytes: 3 * 1024 * 1024 });
 export const VISION_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct";
@@ -286,7 +287,8 @@ export async function onRequest(context) {
   }
   const looks = object.label + (object.diameter_mm ? ", about " + object.diameter_mm + " mm diameter" : "");
   const snapId = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
-  const body = { ok: true, snap_id: snapId, confidence, description: looks || keywords || "a part we could not describe", object, options, matches: options, closest: [], no_match: !options.some((card) => card.exact), request_url: requestUrl(keywords || "Photo request"), emailed };
+  const noExact = !options.some((card) => card.exact);
+  const body = { ok: true, snap_id: snapId, confidence, description: looks || keywords || "a part we could not describe", object, options, matches: options, closest: [], no_match: noExact, request_url: requestUrl(keywords || "Photo request"), emailed, ai_design: { available: aiDesignEnabled(env, context.request), auto: noExact } };
   if (identify && identify.from_json && identify.parts && identify.parts.length) {
     try {
       const parts = await routeParts(identify);

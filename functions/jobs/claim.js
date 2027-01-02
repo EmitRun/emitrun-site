@@ -2,24 +2,37 @@
 // GET shows the job and a confirm button (so mail scanners cannot claim).
 // POST claims the job once. Buyer contact is ONLY shown after BOTH the buyer submits AND this maker claims.
 import { changePrint, loadProgress, printControls } from "../_shared/print-progress.js";
-import { verifyToken, claimState, claimJob, roughArea, modelLinks, escapeHtml, page } from "../_shared/jobs.js";
+import { verifyToken, claimState, claimJob, roughArea, escapeHtml, page } from "../_shared/jobs.js";
+import { humanPartName, jobFile } from "../_shared/job-file.js";
+import { aiDesignEnabled } from "../_shared/ai-design.js";
 import { PAYMENT_METHODS, defaultPriceUsd, savePayment, loadPayment, formatPrice, methodLabels } from "../_shared/payments.js";
 import { materialSummary, logMaterialChange, MATERIALS } from "../_shared/materials.js";
 
 import { homePrintOnlyPayload, printYourself } from "../_shared/parts-catalog.js";
 const e = escapeHtml;
 
-function summary(req) {
+function steps(now) {
+  const labels = ["Accept", "Print", "Photo", "Handoff", "Done"];
+  return '<ol class="job-steps" aria-label="Job progress">' + labels.map((label, i) =>
+    '<li class="' + (i < now ? "is-done" : i === now ? "is-now" : "") + '"><span class="visually-hidden">' + label + "</span></li>"
+  ).join("") + "</ol>";
+}
+
+function summary(req, token, step) {
   const p = req.payload || {};
-  const links = modelLinks(p);
-  let h = "<p><strong>Part:</strong> " + e(p.project || p.part_description || "Requested part") +
-    "<br><strong>Rough area:</strong> " + e(roughArea(req.region)) + "<br><strong>Reference:</strong> " + e(req.id) + "</p>";
-  if (p.mesh && Array.isArray(p.mesh.size_mm)) h += "<p><strong>Measured file:</strong> " + e(p.mesh.size_mm.join(" × ")) + " mm<br><strong>Estimated material:</strong> " + e(String(p.mesh.grams)) + " g PLA per part" + (p.mesh.watertight ? "" : "<br>The mesh may not be closed and may need repair.") + "</p>";
+  const file = jobFile(p, { claimToken: token });
   const mats = materialSummary(p);
-  if (mats.length) h += "<p><strong>Inferred material:</strong> " + e(mats.join("; ")) + "<br>Guidance, not a guarantee. Confirm this material or suggest another before printing. The estimate is not the final price.</p>";
-  if (links.partPage) h += '<p><a href="' + e(links.partPage) + '">Part page</a></p>';
-  if (links.printables) h += '<p><a href="' + e(links.printables) + '">Matched model on Printables</a>. On that page, pick the file and choose &ldquo;Open in Bambu Studio&rdquo; (Printables may ask you to log in), or download the file and open it in Bambu Studio.</p>';
-  else if (links.otherModel) h += '<p><a href="' + e(links.otherModel) + '">Model link</a></p>';
+  let h = '<link rel="stylesheet" href="/job-flow.css?v=1" /><div class="job-card">' + steps(step || 0);
+  if (file.photoUrl) h += '<img class="job-photo" src="' + e(file.photoUrl) + '" alt="Buyer photo" />';
+  h += "<p><strong>" + e(humanPartName(p)) + "</strong><br><strong>Rough area:</strong> " + e(roughArea(req.region)) +
+    "<br><strong>Reference:</strong> " + e(req.id) + "</p>";
+  if (p.mesh && p.mesh.grams) h += "<p>About " + e(String(p.mesh.grams)) + " g of material.</p>";
+  if (mats.length) h += "<p><strong>Material:</strong> " + e(mats.join("; ")) + ". Confirm this or suggest another before printing.</p>";
+  h += "<p>" + e(file.summary) + "</p>";
+  if (file.partPage) h += '<p><a href="' + e(file.partPage) + '">Part page</a></p>';
+  if (file.printables) h += '<p><a href="' + e(file.printables) + '">Matched model on Printables</a>. On that page, pick the file and choose &ldquo;Open in Bambu Studio&rdquo;, or download the file and open it in Bambu Studio.</p>';
+  if (file.download) h += '<p><a class="btn-primary job-primary" href="' + e(file.download) + '">Download file for Bambu Studio</a></p>';
+  h += "</div>";
   return h;
 }
 
@@ -53,7 +66,7 @@ function priceForm(req, token, pay, error) {
     '<p><label for="handle">Payment handle or note, shown only to this buyer</label><br>' +
     '<input id="handle" name="handle" maxlength="80" value="' + e(pay ? pay.handle : "") + '" placeholder="For example a Venmo or PayPal name" /></p>' +
     '<p>The buyer pays you directly at handover. EmitRun never holds or processes the money.</p>' +
-    '<button type="submit" class="btn-primary">I\'ll take it</button></form>';
+    '<button type="submit" class="btn-primary job-primary">Accept</button></form>';
 }
 
 function termsHtml(pay) {
@@ -65,14 +78,14 @@ function termsHtml(pay) {
   return h;
 }
 
-function won(req, pay) {
-  return "<p>You took this job. Thank you!</p>" + summary(req) +
+function won(req, pay, token) {
+  return "<p>You took this job. Thank you!</p>" + summary(req, token, 1) +
     "<p><strong>Buyer area:</strong> " + e(req.region || "") + "<br><strong>Buyer contact:</strong> " + e(req.contact || "none provided") + "</p>" +
     "<p>Please contact the buyer to arrange Pickup or Delivery.</p>" + termsHtml(pay);
 }
 
-function reserved(req, pay) {
-  return "<p>You reserved this job! Thank you.</p>" + summary(req) +
+function reserved(req, pay, token) {
+  return "<p>You reserved this job! Thank you.</p>" + summary(req, token, 1) +
     "<p>The buyer is still finishing their request. As soon as they submit, we will email you their contact so you can arrange Pickup or Delivery.</p>" +
     "<p>If they do not finish within 10 minutes, the request is cancelled automatically.</p>" + termsHtml(pay);
 }
@@ -150,7 +163,7 @@ async function handle(context) {
         handle: posted.form.get("handle")
       });
       if (!saved.ok) {
-        return page("Take this job?", summary(r.req) + priceForm(r.req, t, null, saved.error), 400);
+        return page("Take this job?", summary(r.req, t, 0) + priceForm(r.req, t, null, saved.error), 400);
       }
       await rememberMaterial(envDb, r.req, posted.form, "maker");
       r = await claimJob(env, v.requestId, v.makerId);
@@ -173,12 +186,13 @@ async function handle(context) {
     const edit = pay ? "" : priceForm(r.req, t, null, "");
     let controls = "";
     try { controls = printControls(r.req, t, await loadProgress(env.DB, v.requestId)); } catch (err) {}
-    return page("You took this job", won(r.req, pay) + controls + edit);
+    const ai = aiDesignEnabled(env, context.request) ? '<p><button type="button" class="btn-ghost" id="aiDesignBtn" data-claim="' + e(t) + '">Let AI design it</button></p><p class="job-note" id="aiDesignMsg"></p><script src="/ai-design.js?v=1" defer></script>' : "";
+    return page("You took this job", won(r.req, pay, t) + controls + ai + edit);
   }
-  if (r.state === "reserved") return page("Job reserved", reserved(r.req, pay));
+  if (r.state === "reserved") return page("Job reserved", reserved(r.req, pay, t));
   if (r.state === "open") {
-    return page("Take this job?", summary(r.req) +
-      "<p>The first maker to accept gets the job. After you accept (and the buyer finishes submitting), you receive the buyer's contact to arrange Pickup or Delivery.</p>" +
+    return page("Take this job?", summary(r.req, t, 0) +
+      "<p>First maker to accept gets the job. After you accept, and the buyer finishes, you get their contact for pickup or delivery.</p>" +
       priceForm(r.req, t, null, ""));
   }
   const m = MESSAGES[r.state] || MESSAGES.missing;

@@ -136,6 +136,58 @@ export function draftMesh(kind, opts = {}) {
   return { ...oriented, kind, diameter, size_line: sizeLine(kind, oriented.dims, kind === "knob" ? 40 : diameter) };
 }
 
+export function encodeStl(tris) {
+  const list = Array.isArray(tris) ? tris : [];
+  const out = new Uint8Array(84 + list.length * 50);
+  const view = new DataView(out.buffer);
+  view.setUint32(80, list.length, true);
+  let o = 84;
+  for (const t of list) {
+    const a = t[0], b = t[1], c = t[2];
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len; ny /= len; nz /= len;
+    view.setFloat32(o, nx, true); view.setFloat32(o + 4, ny, true); view.setFloat32(o + 8, nz, true);
+    o += 12;
+    for (const p of [a, b, c]) {
+      view.setFloat32(o, p[0], true); view.setFloat32(o + 4, p[1], true); view.setFloat32(o + 8, p[2], true);
+      o += 12;
+    }
+    view.setUint16(o, 0, true);
+    o += 2;
+  }
+  return out;
+}
+
+function edgeKey(a, b) {
+  const pa = a.map((n) => Math.round(n * 1000)).join(",");
+  const pb = b.map((n) => Math.round(n * 1000)).join(",");
+  return pa < pb ? pa + "|" + pb : pb + "|" + pa;
+}
+
+export function dfmCheck(tris, bed = [256, 256, 256]) {
+  const list = Array.isArray(tris) ? tris : [];
+  if (list.length < 4) return { ok: false, watertight: false, bed_fit: false, reason: "The draft is too small to print." };
+  const edges = new Map();
+  for (const t of list) {
+    for (let i = 0; i < 3; i++) {
+      const key = edgeKey(t[i], t[(i + 1) % 3]);
+      edges.set(key, (edges.get(key) || 0) + 1);
+    }
+  }
+  let watertight = edges.size > 0;
+  for (const n of edges.values()) if (n !== 2) { watertight = false; break; }
+  const box = bounds(list);
+  const dims = box.dims.slice().sort((a, b) => a - b);
+  const limit = bed.slice().sort((a, b) => a - b);
+  const bedFit = dims.every((n, i) => n > 0.4 && n <= limit[i] + 0.01);
+  if (!watertight) return { ok: false, watertight, bed_fit: bedFit, reason: "The draft is not closed, so it is not offered for printing." };
+  if (!bedFit) return { ok: false, watertight, bed_fit: bedFit, reason: "The draft does not fit a typical home printer." };
+  return { ok: true, watertight: true, bed_fit: true, reason: "Closed and fits a typical home printer." };
+}
+
 export function parseStl(buf) {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);

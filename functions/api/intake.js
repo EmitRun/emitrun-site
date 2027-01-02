@@ -794,6 +794,14 @@ async function handleIntake(context, state) {
   // Carried photo fingerprint from the homepage photo check, only for a confirmed "Make this part" choice.
   let learnCandidate = null;
   if (role === "buyer" && typeof data.chosen_part === "string" && knownPart(data.chosen_part)) payload.chosen_part = data.chosen_part;
+  if (role === "buyer" && typeof data.model_url === "string" && /^https:\/\/(www\.)?(printables\.com\/model\/|thingiverse\.com\/thing:)/i.test(data.model_url.trim())) {
+    payload.model_url = data.model_url.trim().slice(0, 300);
+  }
+  if (role === "buyer" && typeof data.draft_kind === "string" && /^(tube|adapter|sleeve|knob|clip|block)$/.test(data.draft_kind)) payload.draft_kind = data.draft_kind;
+  if (role === "buyer" && data.made_for_you === true) payload.made_for_you = true;
+  if (role === "buyer" && typeof data.ai_design_id === "string" && /^AI[A-Z0-9]{10}$/.test(data.ai_design_id)) {
+    payload.ai_design = { id: data.ai_design_id, status: "ready" };
+  }
   if (role === "buyer" && Array.isArray(data.parts) && data.parts.length) {
     payload.parts = sanitizeKitParts(data.parts);
     payload.split_allowed = data.split_allowed !== false;

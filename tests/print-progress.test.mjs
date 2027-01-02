@@ -64,8 +64,8 @@ const row = f => ({ ...f.env.DB.sql.prepare("SELECT * FROM job_claims WHERE requ
 test("maker starts with an estimated time, updates remaining time, and finishes once", async () => {
   const f = await fixture();
   let html = await (await makerGet({ env: f.env, request: new Request("https://emitrun.com/jobs/claim?t=" + encodeURIComponent(f.maker)) })).text();
-  assert.match(html, /Started printing/);
-  assert.match(html, /Done – ready for pickup/);
+  assert.match(html, /Start printing/);
+  assert.match(html, /Print finished/);
   assert.match(html, /id="print-start-hours"[^>]*value="1"/);
   assert.match(html, /id="print-start-minutes"[^>]*value="10"/);
   assert.equal((await (await read(f)).json()).print, null);

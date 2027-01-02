@@ -467,6 +467,7 @@
       title.href = m.url || "/#intake-buyer";
       details.appendChild(title);
       if (m.size_line) details.appendChild(el("p", "snap-size-line", m.size_line));
+      if (m.slug === "ai-design") details.appendChild(el("p", "pm-card-model", m.progress_label || "AI design (draft)"));
       if (m.made_for_you) details.appendChild(el("p", "pm-card-model", "Draft, a designer finalizes it"));
       if (m.related) details.appendChild(el("p", "photo-match-note", "Related, not the same part"));
       if (m.display_only) details.appendChild(el("p", "photo-match-note", "Display preview only. A maker is not asked to print this file."));
@@ -487,6 +488,12 @@
       slide.appendChild(details);
       var actions = el("div", "buyer-match-actions");
       if (m.licence === "home-print-only" || (m.model && m.model.commercial_ok === false)) actions.appendChild(printYourselfLink(m));
+      else if (m.slug === "ai-design") actions.appendChild(smallButton(m.mesh_url ? "Use this AI draft" : "Designing…", "btn-primary pm-make", function () {
+        if (!m.mesh_url) return;
+        dispose();
+        logMatch(data, "ai-design");
+        finalStep(m, index);
+      }));
       else if (m.slug === "no-exact-file" || m.made_for_you) actions.appendChild(smallButton("Ask a designer to model it", "btn-primary pm-make", function () {
         dispose();
         logMatch(data, m.made_for_you ? "made-for-you" : "designer");
@@ -631,6 +638,27 @@
     results.appendChild(card);
   }
 
+  function startAiDesign(data) {
+    if (!photoBlob || data.ai_started) return;
+    data.ai_started = true;
+    window.__emitrunAiDesignId = "";
+    var fd = new FormData();
+    fd.append("photo", photoBlob, "photo.jpg");
+    fetch("/api/ai-design", { method: "POST", body: fd }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (d) {
+      var card = (data.options || []).find(function (c) { return c.slug === "ai-design"; });
+      if (!card) return;
+      if (d && d.ok && d.status === "ready") {
+        window.__emitrunAiDesignId = d.id;
+        card.mesh_url = d.mesh_url;
+        card.progress_label = "AI design (draft)";
+        card.title = "AI design (draft)";
+      } else {
+        card.progress_label = (d && d.error) || "Could not design this from the photo.";
+      }
+      if (lastData === data) show(data, true);
+    }).catch(function () {});
+  }
+
   function show(data, keepIndex) {
     releaseViewers(results);
     lastData = data;
@@ -655,6 +683,11 @@
     var matches = data.options || data.matches || [];
     var closest = !matches.length && Array.isArray(data.closest) ? data.closest : [];
     var list = matches.length ? matches : closest;
+    if (data.ai_design && data.ai_design.available && data.no_match && !list.some(function (card) { return card.slug === "ai-design"; })) {
+      list = [{ slug: "ai-design", title: "AI design (draft)", made_for_you: false, progress_label: "Designing from your photo…", mesh_url: null, draft_kind: "block" }].concat(list);
+      data.options = list;
+      startAiDesign(data);
+    }
     say(matches.length ? "Found " + matches.length + (matches.length === 1 ? " match" : " matches") : "No exact match yet \u2014 here is the closest we have");
     var head = el("div", "pm-result-head");
     var conf = typeof data.confidence === "number" ? ", Confidence " + Math.round(data.confidence * 100) + "%" : "";
@@ -706,6 +739,12 @@
 
     var cards = list.length ? renderMatches(list, data, matches.length) : el("div", "pm-cards");
     if (list.length) results.appendChild(cards);
+    if (data.ai_design && data.ai_design.available) {
+      results.appendChild(smallButton("Let AI design it", "btn-ghost", function () {
+        data.ai_started = false;
+        startAiDesign(data);
+      }));
+    }
     if (photoStage && list.length) {
       var compare = el("label", "snap-compare");
       var toggle = el("input");
@@ -979,6 +1018,8 @@
           chosen_part: match && match.slug ? match.slug : undefined,
           region: postal.value.trim().slice(0, 120),
           model_url: match && match.model && match.model.url ? match.model.url : undefined,
+          draft_kind: match && match.draft_kind ? match.draft_kind : undefined,
+          ai_design_id: window.__emitrunAiDesignId || undefined,
           file_details: "Early photo request: " + desc0
         })
       }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (d) {
@@ -1054,10 +1095,16 @@
         }
       };
       // Confirmed match: send the photo's fingerprint (not the photo) so the matcher learns this part.
-      if (match && match.slug && lastData && typeof lastData.learn_vec === "string") {
+      if (match && match.slug && match.slug !== "made-for-you" && match.slug !== "ai-design") {
         payload.data.chosen_part = match.slug;
-        payload.data.learn_vec = lastData.learn_vec;
+        if (match.model && match.model.url) payload.data.model_url = match.model.url;
+        if (lastData && typeof lastData.learn_vec === "string") payload.data.learn_vec = lastData.learn_vec;
       }
+      if (!match || match.made_for_you || match.slug === "ai-design") {
+        payload.data.made_for_you = true;
+        payload.data.draft_kind = (match && match.draft_kind) || "block";
+      }
+      if (window.__emitrunAiDesignId) payload.data.ai_design_id = window.__emitrunAiDesignId;
       if (draftState.id && draftState.token) {
         payload.data.draft_id = draftState.id;
         payload.data.draft_token = draftState.token;
@@ -1098,6 +1145,12 @@
         done.appendChild(el("p", null, "We've emailed you a confirmation."));
         if (b.saved === true && b.file && b.file.stored === false) done.appendChild(el("p", "pm-hint", "Your request was saved, but the photo could not be stored this time."));
         done.appendChild(el("p", "pm-hint", "Unpaid early-access pilot: nothing is ordered and nothing is charged."));
+        if (b.status_url && window.__emitrunAiDesignId) {
+          try {
+            var suAi = new URL(b.status_url, location.origin);
+            fetch("/api/ai-design?action=attach", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ design_id: window.__emitrunAiDesignId, request_id: b.id, status_token: suAi.searchParams.get("t") }) }).catch(function () {});
+          } catch (e) {}
+        }
         if (b.status_url && window.EmitRunLiveStatus) {
           try {
             var su = new URL(b.status_url, location.origin);
