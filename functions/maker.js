@@ -41,7 +41,7 @@ function fleetSection(token, demo) {
     '<label><input id="fpCanLoad" type="checkbox" /> Can load this slot</label>' +
     '<p class="fleet-sheet-actions"><button type="submit" class="btn-primary">Save printer</button> <button type="button" class="btn-ghost" id="fpCancel">Cancel</button></p>' +
     "</form></div></section>" +
-    '<link rel="stylesheet" href="/maker-printers.css?v=1" /><script src="/maker-printers.js?v=1" defer></script>';
+    '<link rel="stylesheet" href="/maker-printers.css?v=2" /><script src="/maker-printers.js?v=2" defer></script>';
 }
 
 function demoDashboard() {
