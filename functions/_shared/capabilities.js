@@ -1,6 +1,7 @@
 // Maker capabilities matching emitrun.maker-capabilities.v0-draft.
 // Coarse region only. Never a street address.
 import { PRINTERS, printerById, printerLabel, cleanPrinterIds } from "./printers.js";
+import { fleetCanMake, loadFleet, makerFleetPublic } from "./printer-fleet.js";
 import { looksLikeStreetAddress } from "./agent.js";
 import { parseArea } from "./jobs.js";
 
@@ -209,7 +210,7 @@ export async function saveMakerProfile(db, makerId, cap, emailHash) {
   ).run();
 }
 
-export async function discoverMakers(db, { area, size, material, country } = {}) {
+export async function discoverMakers(db, { area, size, material, country, grams, enclosure, hardened_nozzle } = {}) {
   const empty = {
     ok: true,
     count: 0,
@@ -234,9 +235,14 @@ export async function discoverMakers(db, { area, size, material, country } = {})
     let materials = [];
     try { printers = JSON.parse(row.printers_json || "[]"); } catch (e) {}
     try { materials = JSON.parse(row.materials_json || "[]"); } catch (e) {}
-    if (!bedFits(printers, size)) continue;
-    if (!hasMaterial(materials, material)) continue;
-    matched.push({ row, printers, materials });
+    const fleet = await loadFleet(db, row.maker_id);
+    if (fleet.ready && fleet.printers.length) {
+      if (!fleetCanMake(fleet.printers, { size, material, grams, enclosure, enclosed: enclosure, hardened_nozzle })) continue;
+    } else {
+      if (!bedFits(printers, size)) continue;
+      if (!hasMaterial(materials, material)) continue;
+    }
+    matched.push({ row, printers, materials, fleet });
   }
   if (!matched.length) return empty;
   const place = matched[0].row.coarse_region;
@@ -248,7 +254,11 @@ export async function discoverMakers(db, { area, size, material, country } = {})
     count: matched.length,
     area: area,
     summary,
-    makers: matched.map((m) => capabilitiesPublic(m.row))
+    makers: matched.map((m) => {
+      const pub = capabilitiesPublic(m.row);
+      if (m.fleet && m.fleet.ready && m.fleet.printers.length) Object.assign(pub, makerFleetPublic(m.fleet.printers));
+      return pub;
+    })
   };
 }
 

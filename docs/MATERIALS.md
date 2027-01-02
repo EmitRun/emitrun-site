@@ -48,9 +48,7 @@ The job sent to the maker includes the inferred conditions and the reason. On th
 
 If the material needs an enclosure or a hardened nozzle, the request carries `maker_requirements`, plus `enclosed` (the printer field on main and on PR #21) and `hardened_nozzle`.
 
-PR #21 is not on main. Its profile stores `enclosed` and `nozzle_mm`, not `hardened_nozzle`.
-
-TODO: when PR #21 lands, add `hardened_nozzle` to the maker capability profile and filter maker discovery with the same flags.
+Declared printer cards store `nozzle_type` (`brass` or `hardened`) and `enclosed`. Discovery and job routing use those fields when the maker has saved printers. Until the printer migration is applied, routing keeps the existing picker rules.
 
 ## Part Passport outcome feedback
 

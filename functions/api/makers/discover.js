@@ -41,7 +41,11 @@ export async function onRequest(context) {
     printers: m.printers,
     materials: m.materials,
     lead_time_days: m.lead_time_days,
-    accepting_jobs: m.accepting_jobs
+    accepting_jobs: m.accepting_jobs,
+    capability_summary: m.capability_summary,
+    printer_count: m.printer_count,
+    enclosed_printer_count: m.enclosed_printer_count,
+    loaded_materials: m.loaded_materials
   }));
   return json(result);
 }

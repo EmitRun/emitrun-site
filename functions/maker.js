@@ -2,8 +2,54 @@
 import { verifyMakerToken, getMakerPresence, escapeHtml, page } from "./_shared/jobs.js";
 import { makerFromSession } from "./_shared/maker-auth.js";
 import { PRINTERS, printerLabel } from "./_shared/printers.js";
+import { isPreviewHost } from "./_shared/printer-fleet.js";
 
 const e = escapeHtml;
+
+function fleetSection(token, demo) {
+  const tokenAttr = token ? ' data-token="' + escapeHtml(token) + '"' : "";
+  return '<section class="maker-card fleet-wrap" id="fleetApp"' + tokenAttr + (demo ? ' data-demo="1"' : "") + ">" +
+    '<div class="fleet-head"><h2>Your printers</h2><p class="fleet-count" id="fleetCount">0 printers, 0 printing</p></div>' +
+    '<p class="fleet-soon" id="fleetSoon"' + (demo ? " hidden" : "") + ">Printers coming soon in early access.</p>" +
+    '<p class="fleet-note">Early access pilot. Status is set by you, not a live printer connection. Filament grams stay on this dashboard.</p>' +
+    '<p><button type="button" class="btn-primary fleet-add" id="fleetAdd">Add printer</button></p>' +
+    '<div class="fleet-grid" id="fleetGrid"></div>' +
+    '<div class="fleet-match" id="fleetMatch" hidden></div>' +
+    '<p id="fleetMsg" class="field-help" role="status"></p>' +
+    '<div class="fleet-sheet" id="fleetSheet" hidden><form class="fleet-sheet-card" id="fleetForm">' +
+    "<h3>Add or edit printer</h3>" +
+    '<input type="hidden" id="fpId" /><input type="hidden" id="fpSlotIndex" value="0" />' +
+    '<label for="fpCatalog">Brand and model</label><select id="fpCatalog"></select>' +
+    '<label for="fpName">Printer name</label><input id="fpName" maxlength="60" />' +
+    '<label for="fpBuild">Build volume</label><input id="fpBuild" readonly />' +
+    '<label for="fpNozzle">Nozzle size mm</label><input id="fpNozzle" inputmode="decimal" value="0.4" />' +
+    '<label for="fpNozzleType">Nozzle type</label><select id="fpNozzleType"><option value="brass">Brass</option><option value="hardened">Hardened</option></select>' +
+    '<label><input id="fpEnclosed" type="checkbox" /> Enclosure</label>' +
+    '<label for="fpFeeder">Filament slots</label><select id="fpFeeder"><option value="AMS">AMS</option><option value="CFS">CFS</option><option value="MMU">MMU</option><option value="single">Single spool</option></select>' +
+    '<label for="fpStatus">Status</label><select id="fpStatus"><option value="idle">Idle</option><option value="printing">Printing EmitRun job</option><option value="paused">Paused</option><option value="offline">Offline</option></select>' +
+    '<label for="fpJob">Current EmitRun job</label><input id="fpJob" maxlength="80" />' +
+    '<label for="fpProgress">% done</label><input id="fpProgress" inputmode="decimal" />' +
+    '<label for="fpMinutes">Minutes left</label><input id="fpMinutes" inputmode="numeric" />' +
+    '<label for="fpLayer">Layer</label><input id="fpLayer" inputmode="numeric" />' +
+    '<label for="fpLayers">Total layers</label><input id="fpLayers" inputmode="numeric" />' +
+    "<p>Tap a filament slot on the card, change it, then save. Two taps on a phone.</p>" +
+    '<label for="fpMaterial">Slot material</label><select id="fpMaterial"><option>PLA</option><option>PETG</option><option>TPU</option><option>ASA</option><option>ABS</option><option>Nylon</option><option>PC</option><option>PA-CF</option><option>Resin</option><option value="">Empty</option></select>' +
+    '<label for="fpColour">Colour</label><input id="fpColour" maxlength="40" />' +
+    '<label for="fpHex">Colour swatch</label><input id="fpHex" type="color" value="#888888" />' +
+    '<label for="fpGrams">Grams left</label><input id="fpGrams" inputmode="decimal" />' +
+    '<label for="fpHumidity">Humidity % (optional)</label><input id="fpHumidity" inputmode="decimal" />' +
+    '<label><input id="fpCanLoad" type="checkbox" /> Can load this slot</label>' +
+    '<p class="fleet-sheet-actions"><button type="submit" class="btn-primary">Save printer</button> <button type="button" class="btn-ghost" id="fpCancel">Cancel</button></p>' +
+    "</form></div></section>" +
+    '<link rel="stylesheet" href="/maker-printers.css?v=1" /><script src="/maker-printers.js?v=1" defer></script>';
+}
+
+function demoDashboard() {
+  return '<div class="maker-panel" id="makerDash">' +
+    "<p><strong>DEMO DATA — preview only, not production.</strong> Early access pilot.</p>" +
+    fleetSection("", true) +
+    "</div>";
+}
 
 function loginPage(error) {
   return page("Maker dashboard",
@@ -66,6 +112,7 @@ async function dashboardHtml(env, makerId, token) {
     "<br><strong>Printers:</strong> " + e(payload.models || "Not listed") + "</p>" +
     '<p><button type="button" class="btn-primary" data-action="accepting" data-on="' + (profile && profile.accepting_jobs === 0 ? "0" : "1") + '">' +
     (profile && profile.accepting_jobs === 0 ? "Start accepting jobs" : "Pause new jobs") + "</button></p>" +
+    fleetSection(token, false) +
     '<section class="maker-card"><h2>Capabilities</h2>' +
     '<form id="mdCap">' +
     '<p><label>Country <input id="mdCountry" maxlength="2" value="' + e((profile && profile.country) || "") + '" /></label></p>' +
@@ -104,6 +151,10 @@ export async function onRequestGet(context) {
   const env = context.env || {};
   const url = new URL(context.request.url);
   const t = url.searchParams.get("t") || "";
+
+  if (url.searchParams.get("demo") === "1" && isPreviewHost(context.request)) {
+    return page("Maker dashboard", demoDashboard());
+  }
 
   if (t) {
     const v = env.DB ? await verifyMakerToken(env.JOB_LINK_SECRET, t) : null;
