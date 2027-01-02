@@ -99,4 +99,9 @@ test("geometry changes grams and the minimum job price is explicit", () => {
   const sheet = readFileSync(new URL("../hero-switch.js", import.meta.url), "utf8");
   assert.match(sheet, /Your part:/);
   assert.doesNotMatch(sheet, /results\.innerHTML = ""/);
+  const css = readFileSync(new URL("../hero-switch.css", import.meta.url), "utf8");
+  assert.match(css, /buyer-sheet-open \.snap-preview-stage\{[^}]*flex:1 1 auto/);
+  assert.match(css, /buyer-sheet-open \.snap-preview-stage:has\(\.buyer-source-thumb\)\{[^}]*aspect-ratio:auto/);
+  assert.doesNotMatch(css, /buyer-sheet-open \.snap-preview-stage:has\(\.buyer-source-thumb\)\{[^}]*aspect-ratio:1200\/630/);
+  assert.match(css, /buyer-sheet-open \.snap-sticky-bar/);
 });
