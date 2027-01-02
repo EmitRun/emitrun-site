@@ -63,7 +63,7 @@ test("voice: transcribes with Whisper, returns matches, and stores only counters
     }
     assert.ok(!JSON.stringify(rows).includes("drawer clip"));
   }
-  assert.ok(t.queries.every((q) => /photo_match_(daily|visitor)/.test(q)));
+  assert.ok(t.queries.every((q) => /photo_match_(daily|visitor)|snap_match_events/.test(q)));
 
   const edited = await t.send({ edit: "phone stand" });
   assert.equal(edited.status, 200);

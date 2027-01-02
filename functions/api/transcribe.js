@@ -6,6 +6,7 @@ import { matchKeywords, requestUrl, PHOTO_LIMITS } from "./photo-match.js";
 import { searchParts, findHomePrintOnly, homePrintOnlyResponse } from "../_shared/parts-catalog.js";
 import { notAPart, clarifyingQuestion } from "../_shared/match-quality.js";
 import { logOutcomeLater } from "../_shared/match-outcomes.js";
+import { logPhraseTermMatchLater } from "../_shared/part-term-log.js";
 
 export const VOICE_LIMITS = Object.freeze({ visitorDaily: 10, maxSeconds: 30, maxBytes: 44 + 16000 * 2 * 30 });
 export const WHISPER_MODEL = "@cf/openai/whisper-large-v3-turbo";
@@ -38,6 +39,7 @@ function resultFor(text, context) {
     const hit = scored.find((x) => x.part.slug === m.slug);
     return { ...m, score: hit ? hit.score : 0 };
   });
+  logPhraseTermMatchLater(context, { phrase: shown, source: "describe" });
   if (!matches.length) logOutcomeLater(context, "miss", "voice", shown);
   const clarify = clarifyingQuestion(matches, { lowConfidence: matches.length > 1 && matches[0].score <= 2 });
   if (clarify) logOutcomeLater(context, "clarify_asked", "voice", shown);

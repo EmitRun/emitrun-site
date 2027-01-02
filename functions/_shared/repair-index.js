@@ -1,6 +1,7 @@
 // Repair Index v1: public product -> spare part -> what you can do.
 // Serves the bundled seed. D1 is optional until the owner applies 0017 and the seed.
 import { REPAIR_INDEX } from "./repair-index-data.js";
+import { bestPartTerm } from "./part-terms.js";
 
 export const REPAIR_ROUTES = Object.freeze({
   printable_file_found: "Printable file found",
@@ -142,7 +143,7 @@ function haystack(part) {
     .toLowerCase();
 }
 
-export function searchRepairIndex(params = {}) {
+function searchRepairIndexOnce(params = {}) {
   const q = String(params.q || "").trim().toLowerCase().slice(0, 200);
   const brand = String(params.brand || "").trim().toLowerCase();
   const model = String(params.model || "").trim().toLowerCase();
@@ -182,6 +183,20 @@ export function searchRepairIndex(params = {}) {
     legal: "Information, not legal advice. Directive (EU) 2024/1799, applied from 31 July 2026.",
     matches: matches.slice(0, limit)
   };
+}
+
+export function searchRepairIndex(params = {}) {
+  const originalQ = String(params.q || "");
+  const first = searchRepairIndexOnce(params);
+  if (first.total > 0 || !originalQ.trim() || queryIsPartNumber(originalQ)) return first;
+  const hit = bestPartTerm(originalQ);
+  if (!hit || hit.confidence < 0.7) return first;
+  const brand = (originalQ.match(/\b(bosch|miele|siemens|samsung|lg|beko|whirlpool|electrolux|aeg|dyson|hoover)\b/i) || [])[0] || "";
+  const expanded = [brand, hit.canonical].filter(Boolean).join(" ");
+  if (!expanded || expanded.trim().toLowerCase() === originalQ.trim().toLowerCase()) return first;
+  const second = searchRepairIndexOnce({ ...params, q: expanded });
+  if (!second.total) return first;
+  return { ...second, query: first.query };
 }
 
 export function getRepairPart(id) {

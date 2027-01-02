@@ -1,6 +1,7 @@
 // Fit classes and starting clearances for FDM 0.4 mm nozzles.
 // These numbers are starting defaults only. They are not measured values.
 // A printer calibration overrides them. Buyers never type a tolerance.
+import { termFitClass } from "./part-terms.js";
 
 export const FIT_CLASSES = Object.freeze(["slide", "press", "snap", "thread", "tube_sleeve", "free"]);
 export const FIT_TOLERANCE_MM = 0.1;
@@ -31,6 +32,8 @@ export function inferFitClass(...texts) {
   for (const [fit, re] of RULES) {
     if (re.test(text)) return fit;
   }
+  const fromTerm = termFitClass(text);
+  if (fromTerm && FIT_CLASSES.includes(fromTerm)) return fromTerm;
   return "free";
 }
 
