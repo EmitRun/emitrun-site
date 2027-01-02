@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { draftMesh, encodeGlb, decodeGlb, licensePolicy, orientTris, sizeLine } from "../functions/_shared/mesh-preview.js";
+import { PARTS } from "../functions/_shared/parts-catalog.js";
+import { modelThumb } from "../functions/_shared/model-thumbs.js";
 import { buildSnapOptions } from "../functions/_shared/snap-options.js";
 import { identifySnapObject, rankSnapMatches } from "../functions/_shared/snap-object.js";
 import { matchKeywords } from "../functions/api/photo-match.js";
@@ -44,6 +46,10 @@ test("vacuum options lead with Made for you and the carousel labels stay quiet",
   assert.ok(options.length >= 1 && options.length <= 4);
   assert.ok(options.every((card) => card.mesh_url || card.thumbnail));
   assert.ok(options.slice(1).every((card) => card.related && card.relation === "Related, not the same part"));
+  for (const part of PARTS) for (const model of part.models || []) {
+    const id = ((model.url || "").match(/printables\.com\/model\/(\d+)/i) || [])[1];
+    if (id) assert.match(modelThumb(id), /^https:\/\/media\.printables\.com\//);
+  }
   assert.ok(options.every((card) => !/toothpaste|end cap|cable or hose clip|crevice|nozzle|wand clip/i.test(card.title)));
   const meshApi = readFileSync(new URL("../functions/api/part-mesh.js", import.meta.url), "utf8");
   assert.doesNotMatch(meshApi, /files\.printables\.com|filePreviewPath|getDownloadLink|api\.printables\.com/);
