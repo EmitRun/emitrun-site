@@ -7,6 +7,8 @@ import { searchParts, findHomePrintOnly, homePrintOnlyResponse } from "../_share
 import { notAPart, clarifyingQuestion } from "../_shared/match-quality.js";
 import { logOutcomeLater } from "../_shared/match-outcomes.js";
 import { logPhraseTermMatchLater } from "../_shared/part-term-log.js";
+import { identifySnapObject } from "../_shared/snap-object.js";
+import { decorateOption } from "../_shared/snap-options.js";
 
 export const VOICE_LIMITS = Object.freeze({ visitorDaily: 10, maxSeconds: 30, maxBytes: 44 + 16000 * 2 * 30 });
 export const WHISPER_MODEL = "@cf/openai/whisper-large-v3-turbo";
@@ -43,7 +45,9 @@ function resultFor(text, context) {
   if (!matches.length) logOutcomeLater(context, "miss", "voice", shown);
   const clarify = clarifyingQuestion(matches, { lowConfidence: matches.length > 1 && matches[0].score <= 2 });
   if (clarify) logOutcomeLater(context, "clarify_asked", "voice", shown);
-  const body = { ok: true, voice: true, transcript: shown, description: shown.slice(0, 150), matches, closest: [], request_url: requestUrl(shown) };
+  const object = identifySnapObject(searchable || shown, null);
+  const options = matches.map((card) => decorateOption(card, object)).filter((card) => card.thumbnail || (card.mesh_url && !/[?&]draft=block(?:&|$)/.test(card.mesh_url)));
+  const body = { ok: true, voice: true, transcript: shown, description: shown.slice(0, 150), object, options, matches: options.length ? options : matches, closest: [], request_url: requestUrl(shown) };
   if (clarify) body.clarify = clarify;
   return json(body);
 }

@@ -356,14 +356,22 @@
         img.alt = (m.model && m.model.title) || m.title || "Part image";
         img.addEventListener("error", function () {
           visual.innerHTML = "";
-          visual.appendChild(photoCrop(m));
+          if (photoUrl) visual.appendChild(photoCrop(m));
+          else {
+            visual.dataset.preview = "none";
+            visual.appendChild(el("p", "snap-no-file", "No exact file yet"));
+          }
         });
         visual.appendChild(img);
         var credit = el("span", "buyer-preview-credit", "Image from " + ((m.model && m.model.source) || "the source"));
         visual.appendChild(credit);
         return;
       }
-      visual.appendChild(photoCrop(m));
+      if (photoUrl) visual.appendChild(photoCrop(m));
+      else {
+        visual.dataset.preview = "none";
+        visual.appendChild(el("p", "snap-no-file", "No exact file yet"));
+      }
     }
     function start(parsed) {
       visual.dataset.preview = "model";
