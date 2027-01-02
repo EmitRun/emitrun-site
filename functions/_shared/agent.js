@@ -429,6 +429,7 @@ export async function handleRequestStatusGet(context, reference) {
 }
 
 import { priceEstimate } from "./estimate.js";
+import { fitSpec, inferFitClass, madeForYouDraft } from "./fit-model.js";
 import { parseSize, parseMaterial } from "./printers.js";
 import { loadPayment, formatPrice, methodLabels } from "./payments.js";
 
@@ -493,8 +494,11 @@ export function estimateForAgent(args = {}) {
       grams: Math.round(est.grams),
       grams_needed: Math.round(est.grams * 1.15 * 10) / 10,
       enclosure: /^(ASA|ABS|Nylon|PC)$/i.test(parseMaterial(material) || material || ""),
-      hardened_nozzle: /PA-?CF|carbon/i.test(parseMaterial(material) || material || "")
-    }
+      hardened_nozzle: /PA-?CF|carbon/i.test(parseMaterial(material) || material || ""),
+      fit: fitSpec(inferFitClass(part, args.object, args.description))
+    },
+    fit: fitSpec(inferFitClass(part, args.object, args.description)),
+    made_for_you: madeForYouDraft({ label: part, objectType: args.object || part, diameter_mm: args.diameter_mm })
   };
 }
 
@@ -516,10 +520,11 @@ export function compareOptions(args = {}) {
       grams_needed: Math.round(est.grams * 1.15 * 10) / 10,
       enclosure: material === "ASA" || material === "ABS",
       hardened_nozzle: false,
+      fit: fitSpec(inferFitClass(part, args.object, args.description)),
       note: "Illustrative estimate. During the pilot nothing is charged yet."
     };
   });
-  return { ok: true, part: part || null, size_mm: size, quantity, currency: "USD", options, live: true };
+  return { ok: true, part: part || null, size_mm: size, quantity, currency: "USD", options, fit: fitSpec(inferFitClass(part, args.object, args.description)), live: true };
 }
 
 export async function createApprovalRequest(env, request, args, now = Date.now()) {

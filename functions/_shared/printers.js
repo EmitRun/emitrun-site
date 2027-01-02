@@ -1,3 +1,5 @@
+import { inferFitClass, fitSpec } from "./fit-model.js";
+
 // Printer picker list for the maker form, and printer-fit matching for job alerts.
 // Specs come from the makers' official spec pages / spec sheets (checked 31 Dec 2026).
 // verified: false marks a value we could not confirm on an official page.
@@ -1151,7 +1153,11 @@ export function requestNeeds(payload) {
     enclosure: reqs.enclosure === true || p.enclosed === true || kitEnclosure,
     enclosed: reqs.enclosure === true || p.enclosed === true || kitEnclosure,
     hardened_nozzle: reqs.hardened_nozzle === true || p.hardened_nozzle === true || kitHardened,
-    ...(mesh ? { meshGrams: mesh.grams, grams: mesh.grams } : {})
+    ...(mesh ? { meshGrams: mesh.grams, grams: mesh.grams } : {}),
+    fit_class: p.fit_class || inferFitClass(p.chosen_part, p.part_description, p.project, p.photo_description, p.file_details),
+    required_clearance_mm: p.required_clearance_mm != null ? p.required_clearance_mm : fitSpec(p.fit_class || inferFitClass(p.chosen_part, p.part_description, p.project, p.photo_description)).required_clearance_mm,
+    required_tolerance_mm: p.required_tolerance_mm != null ? p.required_tolerance_mm : fitSpec(p.fit_class || inferFitClass(p.chosen_part, p.part_description, p.project, p.photo_description)).required_tolerance_mm,
+    calibration_live: p.calibration_live === true
   };
 }
 

@@ -2,7 +2,9 @@
 import { verifyMakerToken, getMakerPresence, escapeHtml, page } from "./_shared/jobs.js";
 import { makerFromSession } from "./_shared/maker-auth.js";
 import { PRINTERS, printerLabel } from "./_shared/printers.js";
-import { isPreviewHost } from "./_shared/printer-fleet.js";
+import { isPreviewHost, loadFleet } from "./_shared/printer-fleet.js";
+import { needsCalibration } from "./_shared/fit-model.js";
+import { requestNeeds } from "./_shared/printers.js";
 
 const e = escapeHtml;
 
@@ -12,6 +14,11 @@ function fleetSection(token, demo) {
     '<div class="fleet-head"><h2>Your printers</h2><p class="fleet-count" id="fleetCount">0 printers, 0 printing</p></div>' +
     '<p class="fleet-soon" id="fleetSoon"' + (demo ? " hidden" : "") + ">Printers coming soon in early access.</p>" +
     '<p class="fleet-note">Early access pilot. Status is set by you, not a live printer connection. Filament grams stay on this dashboard.</p>' +
+    '<div class="fleet-coupon" id="fleetCoupon" hidden>' +
+    "<h3>Unlock precision orders</h3>" +
+    "<p>Unlock precision orders: print this small test card (about 15 min) and snap a photo. Precision orders usually pay more.</p>" +
+    '<p><a class="btn-primary" href="/fit-coupon/emitrun-fit-coupon-v1.stl" download>Download test card</a> <a class="btn-ghost" href="/fit-coupon/emitrun-fit-coupon-v1.3mf" download>Download for Bambu</a></p>' +
+    "</div>" +
     '<p><button type="button" class="btn-primary fleet-add" id="fleetAdd">Add printer</button></p>' +
     '<div class="fleet-grid" id="fleetGrid"></div>' +
     '<div class="fleet-match" id="fleetMatch" hidden></div>' +
@@ -40,8 +47,28 @@ function fleetSection(token, demo) {
     '<label for="fpHumidity">Humidity % (optional)</label><input id="fpHumidity" inputmode="decimal" />' +
     '<label><input id="fpCanLoad" type="checkbox" /> Can load this slot</label>' +
     '<p class="fleet-sheet-actions"><button type="submit" class="btn-primary">Save printer</button> <button type="button" class="btn-ghost" id="fpCancel">Cancel</button></p>' +
+    '</form></div>' +
+    '<div class="fleet-sheet" id="fitSheet" hidden><form class="fleet-sheet-card" id="fitForm">' +
+    "<h3>Unlock precision orders</h3>" +
+    "<p>Print this small test card (about 15 min) and snap a photo. Precision orders usually pay more.</p>" +
+    '<p><a href="/fit-coupon/emitrun-fit-coupon-v1.stl" download>Download test card</a> · <a href="/fit-coupon/emitrun-fit-coupon-v1.3mf" download>Download for Bambu</a></p>' +
+    '<input type="hidden" id="fitPrinterId" />' +
+    '<input type="hidden" id="fitSlide" value="3" />' +
+    '<input type="hidden" id="fitPress" value="2" />' +
+    '<label for="fitPhoto">Snap a photo of the test card</label><input id="fitPhoto" type="file" accept="image/*" capture="environment" />' +
+    '<p class="field-help" id="fitPhotoNote">We read the photo for you. Tap Looks right if it matches.</p>' +
+    '<div id="fitRead" hidden><p id="fitReadText"></p></div>' +
+    '<div id="fitPegs" hidden>' +
+    "<p>We could not read the photo clearly. Tap the numbered pegs.</p>" +
+    "<p>Tightest peg that goes in easily</p>" +
+    '<div class="fleet-pegs" id="fitEasyPegs"></div>' +
+    "<p>Tightest peg that needs a firm push</p>" +
+    '<div class="fleet-pegs" id="fitPushPegs"></div>' +
+    "</div>" +
+    '<input type="hidden" id="fitMaterial" value="PLA" />' +
+    '<p class="fleet-sheet-actions"><button type="submit" class="btn-primary" id="fitLooksRight">Looks right</button> <button type="button" class="btn-ghost" id="fitCancel">Cancel</button></p>' +
     "</form></div></section>" +
-    '<link rel="stylesheet" href="/maker-printers.css?v=2" /><script src="/maker-printers.js?v=2" defer></script>';
+    '<link rel="stylesheet" href="/maker-printers.css?v=3" /><script src="/maker-printers.js?v=3" defer></script>';
 }
 
 function demoDashboard() {
@@ -85,13 +112,31 @@ async function dashboardHtml(env, makerId, token) {
     '<label class="pill-check"><input type="checkbox" name="printers" value="' + e(p.id) + '" /><span>' + e(printerLabel(p)) + "</span></label>"
   ).join("");
 
-  const offerHtml = offers.length ? offers.map((o) =>
-    "<article class=\"maker-card\"><p><strong>" + e(o.request_id) + "</strong> · " + e(o.decision || "open") + "</p>" +
-    (o.decision ? "" : '<p><label>Your price estimate (USD, optional) <input id="est-' + e(o.request_id) + '" inputmode="decimal" /></label></p>' +
-      '<button type="button" class="btn-primary" data-action="accept" data-id="' + e(o.request_id) + '">Accept</button> ' +
-      '<button type="button" class="btn-ghost" data-action="decline" data-id="' + e(o.request_id) + '">Decline</button>') +
-    "</article>"
-  ).join("") : "<p>No job requests are routed to you yet.</p>";
+  let precisionReady = false;
+  try {
+    const fleet = await loadFleet(env.DB, makerId);
+    precisionReady = (fleet.printers || []).some((p) => p.calibrated_at);
+  } catch (err) {}
+  const offerBits = [];
+  for (const o of offers) {
+    let precisionBlocked = false;
+    if (!o.decision && !precisionReady) {
+      try {
+        const req = await env.DB.prepare("SELECT payload_json FROM submissions WHERE id = ?1 AND role = 'buyer'").bind(o.request_id).first();
+        const payload = JSON.parse((req && req.payload_json) || "{}");
+        precisionBlocked = needsCalibration(requestNeeds(payload).fit_class);
+      } catch (err) {}
+    }
+    offerBits.push(
+      "<article class=\"maker-card\"><p><strong>" + e(o.request_id) + "</strong> · " + e(o.decision || "open") + "</p>" +
+      (precisionBlocked ? "<p>Unlock precision orders to take jobs like this.</p>" : "") +
+      (o.decision || precisionBlocked ? "" : '<p><label>Your price estimate (USD, optional) <input id="est-' + e(o.request_id) + '" inputmode="decimal" /></label></p>' +
+        '<button type="button" class="btn-primary" data-action="accept" data-id="' + e(o.request_id) + '">Accept</button> ' +
+        '<button type="button" class="btn-ghost" data-action="decline" data-id="' + e(o.request_id) + '">Decline</button>') +
+      "</article>"
+    );
+  }
+  const offerHtml = offerBits.length ? offerBits.join("") : "<p>No job requests are routed to you yet.</p>";
 
   const jobHtml = jobs.length ? jobs.map((j) => {
     const next = j.state === "accepted" ? "printing" : j.state === "printing" ? "finished" : j.state === "finished" ? "shipped" : "";
@@ -100,7 +145,7 @@ async function dashboardHtml(env, makerId, token) {
       (next ? '<p><label>Final price USD <input id="price-' + e(j.job_id) + '" inputmode="decimal" value="' + e(j.final_price_usd || "") + '" /></label></p>' +
         '<button type="button" class="btn-primary" data-action="stage" data-job="' + e(j.job_id) + '" data-next="' + next + '">Mark ' + e(next) + "</button>" +
         (j.state === "finished" ? ' <button type="button" class="btn-ghost" data-action="stage" data-job="' + e(j.job_id) + '" data-next="picked_up">Mark picked up</button>' : "") : "") +
-      (j.fit_critical ? "<p>This part is fit-critical. Upload a caliper photo and enter measured values before finishing.</p>" : "") +
+      (j.fit_critical ? "<p>This part must fit tightly. Upload a photo with a caliper before finishing.</p>" : "") +
       "</article>";
   }).join("") : "<p>You have no assigned jobs yet.</p>";
 
@@ -121,7 +166,7 @@ async function dashboardHtml(env, makerId, token) {
     '<p><label>Colours <input id="mdColours" maxlength="120" /></label></p>' +
     '<p><label>Nozzle mm <input id="mdNozzle" inputmode="decimal" value="0.4" /></label></p>' +
     '<p><label><input id="mdEnclosed" type="checkbox" /> Enclosed printer</label></p>' +
-    '<p><label>Declared tolerance mm <input id="mdTol" inputmode="decimal" value="' + e((profile && profile.tolerance_mm) || "0.3") + '" /></label> <span class="field-help">Self-reported; not verified.</span></p>' +
+    '<input type="hidden" id="mdTol" value="' + e((profile && profile.tolerance_mm) || "0.3") + '" />' +
     '<p><label>Lead time days <input id="mdLead" inputmode="numeric" value="' + e((profile && profile.lead_time_days) || "2") + '" /></label></p>' +
     '<p><label><input id="mdPickup" type="checkbox" checked /> Pickup</label> <label><input id="mdDelivery" type="checkbox" /> Delivery</label></p>' +
     '<div class="pill-checks">' + printerBoxes + "</div>" +

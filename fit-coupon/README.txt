@@ -1,0 +1,1 @@
+EmitRun test card. Original EmitRun design. Print in PLA, about 15 minutes and under 10 g. Snap the numbered pegs off, try them in the numbered holes, then snap a photo. This card helps a printer take parts that must fit tightly.

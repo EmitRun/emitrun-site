@@ -1,6 +1,7 @@
 // Declared maker printers, filament slots, matching, and buyer-safe summaries.
 // Coarse capability only on public surfaces. Never grams, exact status, or location.
 import { PRINTERS, printerById, printerLabel, printerCard } from "./printers.js";
+import { makerMatchReason, pegToClearance, printerFitOk } from "./fit-model.js";
 
 export const FLEET_STATUSES = ["idle", "printing", "paused", "offline"];
 export const FEEDERS = ["AMS", "CFS", "MMU", "single"];
@@ -156,6 +157,8 @@ export function printerCanMake(printer, needs) {
   if ((req.enclosure || req.enclosed) && !printer.enclosed) return { ok: false, reason: "enclosure" };
   if (req.hardened_nozzle && printer.nozzle_type !== "hardened") return { ok: false, reason: "hardened nozzle" };
   const material = req.material;
+  const fit = printerFitOk(printer, req);
+  if (!fit.ok) return fit;
   if (!material) return { ok: true, reason: "fits" };
   const needGrams = typeof req.grams === "number" && Number.isFinite(req.grams) ? req.grams * GRAMS_FACTOR : null;
   const slots = printer.slots || [];
@@ -168,14 +171,17 @@ export function printerCanMake(printer, needs) {
   }
   const canLoad = (printer.can_load || []).some((m) => materialEq(m, material))
     || slots.some((s) => s.can_load && s.material && materialEq(s.material, material));
+  let materialHit = null;
   if (canLoad) {
     const loadedSame = slots.filter((s) => materialEq(s.material, material));
-    if (!loadedSame.length) return { ok: true, reason: "can load" };
-    if (needGrams == null || loadedSame.some((s) => s.grams_left == null || s.grams_left >= needGrams)) {
-      return { ok: true, reason: "can load" };
+    if (!loadedSame.length) materialHit = { ok: true, reason: "can load" };
+    else if (needGrams == null || loadedSame.some((s) => s.grams_left == null || s.grams_left >= needGrams)) {
+      materialHit = { ok: true, reason: "can load" };
     }
   }
-  return { ok: false, reason: "material or grams" };
+  if (!material && !materialHit) materialHit = { ok: true, reason: "fits" };
+  if (!materialHit) return { ok: false, reason: "material or grams" };
+  return materialHit;
 }
 
 export function fleetCanMake(printers, needs) {
@@ -189,19 +195,56 @@ export function matchReport(printers, needs) {
   });
 }
 
+export function makerMatchReport(printers, needs) {
+  return matchReport(printers, needs).map((row) => ({
+    ...row,
+    reason: makerMatchReason(row.reason)
+  }));
+}
+
+export function makerPrinterView(printer) {
+  const p = printer || {};
+  return {
+    printer_id: p.printer_id,
+    catalog_id: p.catalog_id,
+    name: p.name,
+    model: p.model,
+    nozzle_mm: p.nozzle_mm,
+    nozzle_type: p.nozzle_type,
+    enclosed: p.enclosed,
+    build_x: p.build_x,
+    build_y: p.build_y,
+    build_z: p.build_z,
+    feeder: p.feeder,
+    can_load: p.can_load,
+    status: p.status,
+    job_name: p.job_name,
+    progress_pct: p.progress_pct,
+    minutes_left: p.minutes_left,
+    ready_at: p.ready_at,
+    layer_current: p.layer_current,
+    layer_total: p.layer_total,
+    updated_at: p.updated_at,
+    slots: p.slots || [],
+    ready_for_orders: true,
+    precision_ready: Boolean(p.calibrated_at)
+  };
+}
+
 export function publicCapability(printers) {
   const list = printers || [];
   const enclosed = list.filter((p) => p.enclosed).length;
   const loaded = Array.from(new Set(list.flatMap((p) => (p.slots || []).map((s) => s.material).filter(Boolean))));
   const noun = enclosed === 1 ? "enclosed printer" : "enclosed printers";
   const mat = loaded.length ? loaded.join(" and ") + " loaded" : "no filament declared";
+  const fitCalibrated = list.some((p) => p.calibrated_at);
+  const base = list.length ? enclosed + " " + noun + ", " + mat : "No printers declared yet.";
   return {
     printer_count: list.length,
     enclosed_printer_count: enclosed,
     loaded_materials: loaded,
-    summary: list.length
-      ? enclosed + " " + noun + ", " + mat
-      : "No printers declared yet."
+    fit_calibrated: fitCalibrated,
+    summary: fitCalibrated ? base + ". Precision ready" : base
   };
 }
 
@@ -240,6 +283,11 @@ function rowPrinter(row, slots) {
     layer_current: row.layer_current,
     layer_total: row.layer_total,
     updated_at: row.updated_at,
+    slide_clearance_mm: row.slide_clearance_mm == null ? null : Number(row.slide_clearance_mm),
+    press_clearance_mm: row.press_clearance_mm == null ? null : Number(row.press_clearance_mm),
+    calibrated_at: row.calibrated_at || null,
+    coupon_version: row.coupon_version || null,
+    calibration_material: row.calibration_material || null,
     slots: (slots || []).filter((s) => s.printer_id === row.printer_id).map((s) => ({
       slot_id: s.slot_id,
       slot_index: s.slot_index,
@@ -259,6 +307,16 @@ export async function fleetTablesReady(db) {
   try {
     const row = await db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = 'maker_printers'").bind().first();
     return Boolean(row);
+  } catch (e) {
+    return false;
+  }
+}
+
+export async function fitColumnsReady(db) {
+  if (!(await fleetTablesReady(db))) return false;
+  try {
+    const row = await db.prepare("SELECT calibrated_at FROM maker_printers LIMIT 1").bind().first();
+    return row !== undefined;
   } catch (e) {
     return false;
   }
@@ -287,6 +345,7 @@ export async function loadAllFleets(db) {
       list.push(rowPrinter(row, slots));
       map.set(row.maker_id, list);
     }
+    map.calibrationReady = await fitColumnsReady(db);
     return map;
   } catch (e) {
     return null;
@@ -319,6 +378,22 @@ export async function savePrinter(db, makerId, input, now = Date.now()) {
   return { ok: true, printer: p };
 }
 
+export async function saveCalibration(db, makerId, input, now = Date.now()) {
+  if (!(await fitColumnsReady(db))) return { ok: false, error: "Precision orders are not open on this printer yet.", status: 503 };
+  const printerId = clean(input && input.printer_id, 40);
+  const slide = pegToClearance(input && input.slide_peg) ?? num(input && input.slide_clearance_mm, 0, 0.8);
+  const press = pegToClearance(input && input.press_peg) ?? num(input && input.press_clearance_mm, 0, 0.8);
+  const material = MATERIALS.includes(input && input.material) ? input.material : "PLA";
+  if (!printerId || slide == null || press == null) return { ok: false, error: "Pick the numbered pegs from the test card.", status: 400 };
+  const owned = await db.prepare("SELECT printer_id FROM maker_printers WHERE printer_id = ?1 AND maker_id = ?2").bind(printerId, makerId).first();
+  if (!owned) return { ok: false, error: "Printer not found.", status: 404 };
+  const at = new Date(now).toISOString();
+  await db.prepare(
+    "UPDATE maker_printers SET slide_clearance_mm = ?3, press_clearance_mm = ?4, calibrated_at = ?5, coupon_version = ?6, calibration_material = ?7, updated_at = ?5 WHERE printer_id = ?1 AND maker_id = ?2"
+  ).bind(printerId, makerId, slide, press, at, "emitrun-fit-coupon-v1", material).run();
+  return { ok: true };
+}
+
 export async function deletePrinter(db, makerId, printerId) {
   if (!(await fleetTablesReady(db))) return { ok: false, error: "Printer cards are not available until the printer migration is applied.", status: 503 };
   await db.prepare("DELETE FROM printer_slots WHERE printer_id = ?1 AND maker_id = ?2").bind(printerId, makerId).run();
@@ -349,6 +424,11 @@ export function demoFleet(now = Date.now()) {
       layer_current: 148,
       layer_total: 240,
       updated_at: ago,
+      slide_clearance_mm: 0.25,
+      press_clearance_mm: 0.05,
+      calibrated_at: new Date(now - 3 * 86400000).toISOString(),
+      coupon_version: "emitrun-fit-coupon-v1",
+      calibration_material: "PLA",
       slots: [
         { slot_index: 0, material: "PETG", colour: "black", colour_hex: "#1c1c1c", grams_left: 640, humidity_pct: 18, can_load: false },
         { slot_index: 1, material: "ASA", colour: "grey", colour_hex: "#8a8f98", grams_left: 410, humidity_pct: 16, can_load: false },
@@ -375,6 +455,9 @@ export function demoFleet(now = Date.now()) {
       layer_current: null,
       layer_total: null,
       updated_at: ago,
+      slide_clearance_mm: null,
+      press_clearance_mm: null,
+      calibrated_at: null,
       slots: [
         { slot_index: 0, material: "PLA", colour: "orange", colour_hex: "#ff7a1a", grams_left: 180, humidity_pct: null, can_load: true }
       ]
@@ -412,4 +495,26 @@ export const DEMO_MATCH_JOB = Object.freeze({
   grams: 40,
   enclosure: true,
   hardened_nozzle: false
+});
+
+export const DEMO_FIT_JOB = Object.freeze({
+  name: "32.00 mm vacuum tube sleeve",
+  size: [40, 32, 32],
+  material: "PLA",
+  grams: 12,
+  enclosure: false,
+  hardened_nozzle: false,
+  fit_class: "tube_sleeve",
+  required_clearance_mm: 0.25,
+  required_tolerance_mm: 0.1,
+  calibration_live: true
+});
+
+export const DEMO_HOOK_JOB = Object.freeze({
+  name: "Wall hook",
+  size: [40, 20, 10],
+  material: "PLA",
+  grams: 12,
+  fit_class: "free",
+  calibration_live: true
 });

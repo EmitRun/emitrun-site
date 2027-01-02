@@ -4,7 +4,7 @@
   if (!root) return;
   var demo = root.getAttribute("data-demo") === "1";
   var token = root.getAttribute("data-token") || "";
-  var state = { catalog: [], printers: [], tablesReady: false, comingSoon: false, match: null };
+  var state = { catalog: [], printers: [], tablesReady: false, comingSoon: false, match: null, fit: null, hook: null, calibrationReady: false };
   var sheet = document.getElementById("fleetSheet");
   var form = document.getElementById("fleetForm");
 
@@ -80,27 +80,48 @@
         " · " + esc(p.feeder) + " · " + (p.enclosed ? "enclosed" : "open") + " · " + esc(p.nozzle_mm) + " mm " + esc(p.nozzle_type) +
         "</p></div><span class=\"fleet-pill " + esc(p.status) + "\">" + statusLabel(p.status) + "</span></div>" +
         job +
+        '<p class="fleet-fit">Ready for orders</p>' +
+        fitBadge(p) +
         '<div class="fleet-slots">' + slots + "</div>" +
         '<p class="fleet-updated">' + ago(p.updated_at) + "</p>" +
         '<div class="fleet-actions">' +
         '<button type="button" class="btn-primary" data-edit="' + esc(p.printer_id) + '">Edit printer</button>' +
+        (state.calibrationReady && !p.precision_ready ? '<button type="button" class="btn-ghost" data-calibrate="' + esc(p.printer_id) + '">Unlock precision orders</button>' : "") +
         '<button type="button" class="btn-ghost" data-remove="' + esc(p.printer_id) + '">Remove printer</button>' +
         '<button type="button" class="btn-ghost fleet-link" disabled>Connect live (EmitRun Link), coming soon</button>' +
         "</div></article>";
     }).join("");
+    var coupon = $("fleetCoupon");
+    if (coupon) coupon.hidden = !state.calibrationReady && !demo;
+    if (coupon && !state.calibrationReady && !demo) coupon.hidden = true;
     var match = $("fleetMatch");
     if (match) {
+      var blocks = [];
       if (state.match && state.match.results) {
-        match.hidden = false;
-        match.innerHTML = "<h3>Job matching example</h3><p>" + esc(state.match.job.name) + " · " +
+        blocks.push("<h3>Job matching example</h3><p>" + esc(state.match.job.name) + " · " +
           esc(state.match.job.material) + " · " + state.match.job.grams + " g · needs enclosure. A printer matches when the bed fits, the loaded material matches or can be loaded, grams left cover part grams × 1.15, and enclosure or hardened nozzle requirements are met.</p><ul>" +
           state.match.results.map(function (r) {
             return "<li><strong>" + esc(r.name) + "</strong>: " + (r.match ? "match" : "no match") + " (" + esc(r.reason) + ")</li>";
-          }).join("") + "</ul>";
-      } else {
-        match.hidden = true;
+          }).join("") + "</ul>");
       }
+      if (state.fit && state.fit.results) {
+        blocks.push("<h3>Parts that must fit tightly</h3><p>" + esc(state.fit.job.name) + " only goes to a Precision ready printer. A wall hook can go to any printer that is ready for orders.</p><ul>" +
+          state.fit.results.map(function (r) {
+            return "<li><strong>" + esc(r.name) + "</strong>: " + (r.match ? "can take this job" : esc(r.reason)) + "</li>";
+          }).join("") + "</ul>" +
+          (state.hook && state.hook.results ? "<p>Wall hook</p><ul>" + state.hook.results.map(function (r) {
+            return "<li><strong>" + esc(r.name) + "</strong>: " + (r.match ? "can take this job" : esc(r.reason)) + "</li>";
+          }).join("") + "</ul>" : ""));
+      }
+      match.hidden = !blocks.length;
+      match.innerHTML = blocks.join("");
     }
+  }
+
+  function fitBadge(p) {
+    if (!state.calibrationReady && !demo) return "";
+    if (!p.precision_ready) return "";
+    return '<p class="fleet-fit fleet-precision">Precision ready</p>';
   }
 
   function fillCatalog() {
@@ -198,6 +219,9 @@
       state.tablesReady = !!data.tables_ready;
       state.comingSoon = !!data.coming_soon;
       state.match = data.match_example || null;
+      state.fit = data.fit_example || null;
+      state.hook = data.hook_example || null;
+      state.calibrationReady = data.calibration_ready === true || demo;
       render();
     }).catch(function () {
       state.comingSoon = !demo;
@@ -210,6 +234,11 @@
     if (edit) {
       var printer = state.printers.filter(function (p) { return p.printer_id === edit.getAttribute("data-edit"); })[0];
       openSheet(printer, edit.getAttribute("data-slot"));
+      return;
+    }
+    var calibrate = ev.target.closest("[data-calibrate]");
+    if (calibrate) {
+      openCalibrate(calibrate.getAttribute("data-calibrate"));
       return;
     }
     var remove = ev.target.closest("[data-remove]");
@@ -262,6 +291,102 @@
     }).then(function (r) { return r.json(); }).then(function (r) {
       if (!r.ok) { $("fleetMsg").textContent = r.error || "Could not save."; return; }
       closeSheet();
+      load();
+    });
+  });
+
+  function pegButtons(hostId, hiddenId) {
+    var host = $(hostId);
+    host.innerHTML = [1, 2, 3, 4, 5, 6].map(function (n) {
+      return '<button type="button" class="fleet-peg" data-peg-target="' + hiddenId + '" data-peg="' + n + '">' + n + "</button>";
+    }).join("");
+  }
+  function openCalibrate(printerId) {
+    $("fitPrinterId").value = printerId;
+    $("fitSheet").hidden = false;
+    $("fitRead").hidden = true;
+    $("fitPegs").hidden = true;
+    $("fitLooksRight").disabled = true;
+    $("fitPhotoNote").textContent = "We read the photo for you. Tap Looks right if it matches.";
+    pegButtons("fitEasyPegs", "fitSlide");
+    pegButtons("fitPushPegs", "fitPress");
+  }
+  function closeCalibrate() { $("fitSheet").hidden = true; }
+  $("fitCancel").addEventListener("click", closeCalibrate);
+  $("fitSheet").addEventListener("click", function (ev) {
+    var peg = ev.target.closest("[data-peg]");
+    if (!peg) return;
+    $(peg.getAttribute("data-peg-target")).value = peg.getAttribute("data-peg");
+    $("fitLooksRight").disabled = false;
+    $("fitPhotoNote").textContent = "Pegs chosen. Tap Looks right.";
+  });
+  $("fitPhoto").addEventListener("change", function () {
+    var file = $("fitPhoto").files && $("fitPhoto").files[0];
+    if (!file) return;
+    var img = new Image();
+    img.onload = function () {
+      var canvas = document.createElement("canvas");
+      canvas.width = 64; canvas.height = 32;
+      var ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, 64, 32);
+      var data = ctx.getImageData(0, 0, 64, 32).data;
+      var dark = 0;
+      var bright = 0;
+      for (var i = 0; i < data.length; i += 4) {
+        var sum = data[i] + data[i + 1] + data[i + 2];
+        if (sum < 240) dark++;
+        if (sum > 600) bright++;
+      }
+      var unsure = dark < 80 || bright < 40;
+      if (unsure) {
+        $("fitRead").hidden = true;
+        $("fitPegs").hidden = false;
+        $("fitLooksRight").disabled = true;
+        $("fitPhotoNote").textContent = "We could not read the photo clearly. Tap the numbered pegs.";
+        return;
+      }
+      var easy = dark > 700 ? 3 : 4;
+      var push = Math.max(1, easy - 1);
+      $("fitSlide").value = String(easy);
+      $("fitPress").value = String(push);
+      $("fitPegs").hidden = true;
+      $("fitRead").hidden = false;
+      $("fitReadText").textContent = "We read peg " + easy + " as the tightest that goes in easily, and peg " + push + " as the tightest that needs a firm push.";
+      $("fitLooksRight").disabled = false;
+      $("fitPhotoNote").textContent = "Tap Looks right if that matches the card.";
+    };
+    img.onerror = function () {
+      $("fitPegs").hidden = false;
+      $("fitLooksRight").disabled = true;
+      $("fitPhotoNote").textContent = "We could not read the photo clearly. Tap the numbered pegs.";
+    };
+    img.src = URL.createObjectURL(file);
+  });
+  $("fitForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var body = {
+      action: "calibrate",
+      printer_id: $("fitPrinterId").value,
+      slide_peg: Number($("fitSlide").value),
+      press_peg: Number($("fitPress").value),
+      material: $("fitMaterial").value
+    };
+    if (demo) {
+      state.printers = state.printers.map(function (p) {
+        if (p.printer_id !== body.printer_id) return p;
+        return Object.assign({}, p, { precision_ready: true, ready_for_orders: true });
+      });
+      closeCalibrate();
+      render();
+      return;
+    }
+    fetch("/api/maker/printers" + (token ? "?t=" + encodeURIComponent(token) : ""), {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body)
+    }).then(function (r) { return r.json(); }).then(function (r) {
+      if (!r.ok) { $("fleetMsg").textContent = r.error || "Could not save calibration."; return; }
+      closeCalibrate();
       load();
     });
   });

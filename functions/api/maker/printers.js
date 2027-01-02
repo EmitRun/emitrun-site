@@ -1,7 +1,7 @@
 import { makerFromSession, originOk } from "../../_shared/maker-auth.js";
 import { verifyMakerToken } from "../../_shared/jobs.js";
 import {
-  catalogList, deletePrinter, demoFleet, DEMO_MATCH_JOB, isPreviewHost, loadFleet, matchReport, publicCapability, savePrinter
+  catalogList, deletePrinter, demoFleet, DEMO_FIT_JOB, DEMO_HOOK_JOB, DEMO_MATCH_JOB, fitColumnsReady, isPreviewHost, loadFleet, makerMatchReport, makerPrinterView, matchReport, publicCapability, saveCalibration, savePrinter
 } from "../../_shared/printer-fleet.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -33,9 +33,12 @@ export async function onRequest(context) {
         demo: true,
         tables_ready: false,
         catalog: catalogList(),
-        printers,
+        printers: printers.map(makerPrinterView),
         capability: publicCapability(printers),
-        match_example: { job: DEMO_MATCH_JOB, results: matchReport(printers, DEMO_MATCH_JOB) }
+        calibration_ready: true,
+        match_example: { job: { name: "Everyday outdoor bracket" }, results: makerMatchReport(printers, DEMO_MATCH_JOB) },
+        fit_example: { job: { name: "Vacuum tube that must fit tightly" }, results: makerMatchReport(printers, DEMO_FIT_JOB) },
+        hook_example: { job: { name: "Wall hook" }, results: makerMatchReport(printers, DEMO_HOOK_JOB) }
       });
     }
     const maker = await authMaker(env, request, null);
@@ -47,8 +50,9 @@ export async function onRequest(context) {
       tables_ready: fleet.ready,
       coming_soon: !fleet.ready,
       catalog: catalogList(),
-      printers: fleet.printers,
-      capability: publicCapability(fleet.printers)
+      printers: fleet.printers.map(makerPrinterView),
+      capability: publicCapability(fleet.printers),
+      calibration_ready: fleet.ready ? await fitColumnsReady(env.DB) : false
     });
   }
 
@@ -61,6 +65,10 @@ export async function onRequest(context) {
   }
   const maker = await authMaker(env, request, body);
   if (!maker) return json({ ok: false, error: "Sign in required." }, 401);
+  if (body.action === "calibrate") {
+    const result = await saveCalibration(env.DB, maker.makerId, body);
+    return json(result, result.ok ? 200 : (result.status || 400));
+  }
   if (body.action === "delete") {
     const result = await deletePrinter(env.DB, maker.makerId, String(body.printer_id || ""));
     return json(result, result.ok ? 200 : (result.status || 400));

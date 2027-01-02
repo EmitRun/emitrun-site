@@ -6,6 +6,7 @@ import { checkPhotoSafety, checkSafety, stripUnsafeWord } from "./safety.js";
 import { searchParts, withLicenseFlags } from "./parts-catalog.js";
 import { priceEstimate } from "./estimate.js";
 import { applyMaterialAdvice, kitMakerRequirements, GUIDANCE_NOTE } from "./materials.js";
+import { madeForYouDraft } from "./fit-model.js";
 
 export const VISION_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct";
 export const IDENTIFY_MAX_TOKENS = 1400;
@@ -733,6 +734,11 @@ export async function identifyPhoto(env, bytes, mime, options = {}) {
     split_allowed: true,
     swarm_note: SWARM_NOTE,
     pilot: PILOT_NOTE,
-    none_yet: matches.filter((m) => !m.search_link).length === 0
+    none_yet: matches.filter((m) => !m.search_link).length === 0,
+    made_for_you: parts.filter((p) => p.route === "needs_designer").slice(0, 4).map((p) => madeForYouDraft({
+      label: p.label,
+      objectType: (identify.product && (identify.product.name || identify.product.model)) || p.label,
+      diameter_mm: options.diameter_mm
+    }))
   };
 }

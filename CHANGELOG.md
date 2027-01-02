@@ -2,6 +2,8 @@
 
 ## 2027-01-02
 
+- Added printer fit fingerprint under the hood. A new printer is Ready for orders for everyday parts. Precision orders stay optional: print a small test card and snap a photo. Maker and buyer screens do not show millimetre values. Calibration UI stays hidden until the fit migration is applied.
+
 - Added maker printer cards on /maker: catalog model, nozzle, enclosure, filament slots, maker-set status, and job matching from declared printers. Public pages show aggregate capability only. Production stays fail-soft until the printer migration is applied.
 
 ## 2027-01-01
