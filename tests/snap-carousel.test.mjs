@@ -19,6 +19,7 @@ test("draft tube is Z-up, true 32 mm scale, and stays under 300 KB as GLB", () =
   assert.equal(mesh.size_line, "32 mm tube, 180 mm long");
   assert.equal(draftKind("metal connector"), "block");
   assert.equal(draftKind("vacuum extension tube"), "tube");
+  assert.equal(draftKind("USB or Lightning cable protector"), "sleeve");
   const glb = encodeGlb(mesh.rawTris);
   assert.ok(glb.bytes.byteLength < 300 * 1024, String(glb.bytes.byteLength));
   const back = decodeGlb(glb.bytes.buffer);
@@ -37,6 +38,40 @@ test("licence gate allows CC BY display and blocks home-only and ND files", () =
   assert.equal(licensePolicy("CC BY-NC-ND").display, false);
   assert.equal(licensePolicy("CC BY", { homeOnly: true }).display, false);
   assert.equal(licensePolicy("GNU General Public License v2.0").display, false);
+});
+
+test("describe search for a dishwasher rack wheel keeps the Printables thumbnail", async () => {
+  const { onRequest } = await import("../functions/api/transcribe.js");
+  const res = await onRequest({
+    request: new Request("https://emitrun.com/api/transcribe", { method: "POST", body: (() => { const fd = new FormData(); fd.append("text", "dishwasher rack wheel"); return fd; })() }),
+    env: {}
+  });
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  const lead = (body.options || body.matches || [])[0];
+  assert.ok(lead, "describe search should return a preview option");
+  assert.match(String(lead.model && lead.model.designer || ""), /cedarrapidsboy/);
+  assert.ok(lead.thumbnail || lead.mesh_url, "Printables match must carry a thumbnail or mesh");
+  assert.doesNotMatch(String(lead.mesh_url || ""), /draft=block/);
+  const photo = readFileSync(new URL("../photo-match.js", import.meta.url), "utf8");
+  assert.match(photo, /No exact file yet/);
+  assert.match(photo, /buyer-source-thumb/);
+});
+
+test("earphone cable options show a real protector preview, not a generic box", () => {
+  const object = identifySnapObject("earphone cable", { product: { name: "earphone cable", confidence: 0.9 }, parts: [{ label: "cable" }] });
+  const ranked = rankSnapMatches(matchKeywords("earphone cable"), object, "earphone cable");
+  const options = buildSnapOptions(ranked, object, "earphone cable", 0.9);
+  assert.ok(options.length >= 1 && options.length <= 4);
+  assert.equal(options[0].slug, "usb-lightning-cable-protector");
+  assert.ok(options[0].thumbnail || options[0].mesh_url);
+  assert.ok(options.every((card) => !card.mesh_url || !/[?&]draft=block(?:&|$)/.test(card.mesh_url)));
+  assert.ok(options.every((card) => card.thumbnail || (card.mesh_url && !/draft=block/.test(card.mesh_url)) || card.slug === "no-exact-file"));
+  const sleeve = options.find((card) => card.made_for_you);
+  if (sleeve) assert.match(sleeve.mesh_url, /draft=sleeve/);
+  const viewer = readFileSync(new URL("../viewer3d.js", import.meta.url), "utf8");
+  assert.match(viewer, /modelR \* 2\.35/);
+  assert.match(viewer, /!opts\.cardPreview/);
 });
 
 test("vacuum options lead with Made for you and the carousel labels stay quiet", () => {

@@ -40,7 +40,7 @@ test("vacuum extension tube fixture does not lead with nozzle, handle or clip", 
   const { buildSnapOptions } = await import("../functions/_shared/snap-options.js");
   const options = buildSnapOptions(ranked, object, "vacuum extension tube", 0.9);
   assert.equal(options[0].title, "Made for you");
-  assert.equal(options[0].summary, "Draft, a designer finalizes it");
+  assert.equal(options[0].summary, "We'll have it designed for you");
   assert.ok(options.length >= 1 && options.length <= 4);
   assert.ok(options.every((card) => card.mesh_url || card.thumbnail));
   assert.match(options[0].size_line, /32 mm tube/);
@@ -83,10 +83,16 @@ test("geometry changes grams and the minimum job price is explicit", () => {
   assert.doesNotMatch(photo, /Which is closest/);
   assert.doesNotMatch(photo, /Is it this one\?/);
   assert.match(photo, /Best match/);
-  assert.match(photo, /Other options/);
   assert.match(photo, /Compare with my photo/);
   assert.match(photo, /Help improve EmitRun/);
-  assert.match(photo, /Your last snap|persistSnap/);
+  assert.match(photo, /We'll have it designed for you/);
+  assert.match(photo, /localStorage/);
+  assert.match(photo, /persistSnap/);
+  assert.doesNotMatch(photo, /Ask a designer/);
+  assert.doesNotMatch(photo, /We think this is/);
+  assert.match(photo, /We can't print the/);
   assert.match(photo, /noopener noreferrer/);
-  assert.match(readFileSync(new URL("../hero-switch.js", import.meta.url), "utf8"), /Your last snap/);
+  const sheet = readFileSync(new URL("../hero-switch.js", import.meta.url), "utf8");
+  assert.match(sheet, /Your part:/);
+  assert.doesNotMatch(sheet, /results\.innerHTML = ""/);
 });

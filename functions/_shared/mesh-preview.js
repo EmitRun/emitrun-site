@@ -113,6 +113,7 @@ export function draftKind(text) {
   if (/\b(sleeve|bushing)\b/.test(t)) return "sleeve";
   if (/\b(knob|dial)\b/.test(t)) return "knob";
   if (/\b(clip|clamp|latch)\b/.test(t)) return "clip";
+  if (/\b(cable|cord|protector|strain relief|cable saver|earphone|earbud|headphone)\b/.test(t)) return "sleeve";
   return "block";
 }
 
@@ -369,14 +370,14 @@ export function madeForYouCard(object, description) {
     exact: false,
     made_for_you: true,
     draft_kind: kind,
-    summary: "Draft, a designer finalizes it",
+    summary: "We'll have it designed for you",
     description: description || label,
     licence: "",
     estimate_route: "needs_designer",
     size_mm: mesh.dims.map((n) => Math.round(n * 10) / 10),
     size_line: mesh.size_line,
-    mesh_url: "/api/part-mesh?draft=" + encodeURIComponent(kind) + "&d=" + diameter,
-    preview: "draft",
+    mesh_url: kind === "block" ? null : "/api/part-mesh?draft=" + encodeURIComponent(kind) + "&d=" + diameter,
+    preview: kind === "block" ? "none" : "draft",
     diameter_mm: diameter,
     fit_class: fit.fit_class,
     required_clearance_mm: fit.required_clearance_mm,

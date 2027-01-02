@@ -218,9 +218,8 @@ html[data-theme="light"] .pv-label{color:#9A4700}
 .buyer-carousel-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:24px}
 .buyer-counter{font-size:12px;color:var(--muted);font-weight:600}
 .buyer-dots{display:flex;align-items:center;gap:2px}
-.buyer-dot{appearance:none;border:0;padding:0;width:20px;height:24px;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center}
-.buyer-dot::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--line);box-shadow:0 0 0 1px rgba(148,163,184,.5)}
-.buyer-dot.is-active::before{background:#F6821F;box-shadow:none;width:9px;height:9px}
+.buyer-dot{appearance:none;border:1px solid var(--line);padding:0;width:28px;height:28px;border-radius:50%;background:transparent;color:var(--muted);font:inherit;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.buyer-dot.is-active{background:#F6821F;border-color:#F6821F;color:#06060E}
 #photoMatch #heroVisualResult .pm-none{flex:0 0 auto;min-height:36px;width:auto;align-self:center;padding:0 12px;border:0;background:transparent;color:var(--muted);text-decoration:underline;font-size:13px}
 #photoMatch #heroVisualResult .pm-clarify{flex:0 0 auto;display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;padding:8px;background:transparent}
 #photoMatch #heroVisualResult .pm-clarify .pm-final-title{width:100%;margin:0;font-size:13px}
@@ -273,8 +272,8 @@ html[data-theme="light"] .pv-label{color:#9A4700}
  #heroVisualMaker{overflow:auto;overscroll-behavior:contain}
 }
 @media(max-width:959px){
- #photoMatch #heroVisual.buyer-sheet-open{display:block;position:fixed;z-index:801;left:0;right:0;bottom:0;top:auto;width:100%;height:85vh;height:85dvh;max-height:85dvh;border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.4);overflow:hidden;animation:buyerSheetUp .22s ease-out}
- #photoMatch #heroVisual.buyer-sheet-open #heroVisualResult{position:absolute;inset:0;padding:0 16px 16px;height:100%}
+ #photoMatch #heroVisual.buyer-sheet-open{display:block;position:fixed;z-index:801;left:0;right:0;bottom:0;top:0;width:100%;height:100vh;height:100dvh;max-height:100dvh;border-radius:0;box-shadow:none;overflow:hidden;animation:buyerSheetUp .22s ease-out}
+ #photoMatch #heroVisual.buyer-sheet-open #heroVisualResult{position:absolute;inset:0;padding:0 12px 8px;height:100%;overflow:hidden}
  #photoMatch #heroVisual.buyer-sheet-open .buyer-sheet-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;position:sticky;top:0;z-index:6;flex:0 0 auto;min-height:64px;padding:14px 0 4px;background:var(--card);touch-action:none;cursor:grab}
  .buyer-sheet-handle{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:44px;height:5px;border-radius:99px;background:var(--muted);opacity:.65}
  .buyer-sheet-title{grid-column:2;text-align:center;font-size:14px;font-weight:700}
@@ -312,8 +311,20 @@ html[data-theme="light"] .pv-label{color:#9A4700}
 #photoMatch .buyer-estimate small{display:block;margin-top:2px;font-size:12px;color:var(--muted)}
 #photoMatch .buyer-photo-crop .buyer-match-photo{position:static;width:100%;height:100%;max-height:220px;object-fit:contain;border:0;border-radius:0}
 @media(max-width:959px){
- #photoMatch #heroVisualResult .buyer-slide{display:grid;grid-template-rows:minmax(180px,1fr) auto auto}
+ #photoMatch #heroVisual.buyer-sheet-open .buyer-photo-pane,
+ #photoMatch #heroVisual.buyer-sheet-open #photoMatchResults,
+ #photoMatch #heroVisual.buyer-sheet-open .snap-core{height:100%;min-height:0;overflow:hidden}
+ #photoMatch #heroVisual.buyer-sheet-open .buyer-carousel{flex:1 1 auto;min-height:0}
+ #photoMatch #heroVisual.buyer-sheet-open .buyer-slide{display:flex;flex:1 1 auto;min-height:0}
+ #photoMatch #heroVisual.buyer-sheet-open .snap-preview-stage{position:relative;flex:1 1 auto;height:45dvh;min-height:0;max-height:45dvh}
+ #photoMatch #heroVisual.buyer-sheet-open .snap-preview-stage:has(.buyer-source-thumb){flex:0 0 auto;height:auto;max-height:45dvh;aspect-ratio:1200/630}
+ #photoMatch #heroVisual.buyer-sheet-open .buyer-match-visual{height:100%;min-height:0;max-height:none}
+ #photoMatch #heroVisual.buyer-sheet-open .buyer-photo-crop,
+ #photoMatch #heroVisual.buyer-sheet-open .buyer-match-photo{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:contain}
+ #photoMatch #heroVisual.buyer-sheet-open .buyer-source-thumb{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover}
+ #photoMatch #heroVisual.buyer-sheet-open .buyer-dots{justify-content:center;gap:8px}
  #photoMatch #heroVisualResult #photoMatchStatus{padding-right:0}
+ #photoMatch #heroVisualResult #photoMatchStatus:empty{display:none}
 }
 
 #photoMatch #heroVisualResult .buyer-match-visual .buyer-part-icon{position:absolute;inset:0;margin:auto;width:78%;height:78%;max-width:160px;max-height:160px;aspect-ratio:auto;flex:none;filter:none;overflow:visible}
@@ -324,8 +335,31 @@ html[data-theme="light"] #photoMatch #heroVisualResult .buyer-match-visual{backg
 #photoMatch .buyer-match-visual canvas{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;touch-action:none;cursor:grab}
 .snap-option-label{margin:0;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--muted)}
 .snap-size-line{margin:0;font-size:13px;color:var(--ink)}
-.snap-compare{display:flex;align-items:center;gap:8px;margin:4px 0 0;font-size:14px}
-.snap-help{display:flex;align-items:flex-start;gap:8px;margin:4px 0 0;font-size:13px;color:var(--muted)}
+.snap-help{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px 0 0;font-size:11px;line-height:16px;color:var(--muted)}
+.snap-help input{width:14px;height:14px;margin:0}
+.snap-core{display:flex;flex-direction:column;gap:6px;min-height:0;height:100%;overflow:hidden}
+.snap-compact-head{display:flex;align-items:center;gap:8px;min-height:40px;flex:0 0 auto}
+.snap-thumb{width:40px;height:40px;object-fit:cover;border-radius:8px;flex:0 0 auto;background:var(--soft)}
+.snap-match-line{margin:0;font-size:15px;line-height:20px;font-weight:700;color:var(--ink)}
+.snap-help-note{margin:0;font-size:12px;line-height:16px;color:var(--ink);flex:0 0 auto}
+.snap-options{display:flex;flex-direction:column;gap:6px;min-height:0;flex:1 1 auto}
+.snap-option-name,.snap-facts{margin:0;flex:0 0 auto;font-size:13px;line-height:18px}
+.snap-facts{color:var(--muted)}
+.snap-sticky-bar{display:flex;gap:8px;flex:0 0 auto;position:sticky;bottom:0;padding-top:2px;background:var(--card)}
+.snap-sticky-bar>*{flex:1;margin:0;min-height:44px}
+.snap-preview-stage{position:relative;min-width:0}
+.snap-overlay-toggle{position:absolute;right:8px;top:8px;z-index:4;width:36px;height:36px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.55);background:rgba(11,14,23,.82);color:#fff;cursor:pointer}
+.snap-overlay-toggle::before{content:"";display:block;width:16px;height:12px;margin:10px auto 0;border:2px solid currentColor;border-radius:3px;box-shadow:6px -4px 0 -4px currentColor}
+.snap-overlay-toggle.is-on{background:#F6821F;color:#06060E;border-color:#F6821F}
+.snap-overlay-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.42;pointer-events:none;z-index:2}
+.snap-no-file{margin:0;padding:16px;text-align:center;color:var(--muted);font-size:14px;font-weight:700}
+#photoMatch #heroVisualResult .buyer-source-thumb{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#photoMatch #heroVisualResult .snap-preview-stage:has(.buyer-source-thumb){aspect-ratio:1200/630;width:100%}
+.buyer-reopen{position:fixed;left:12px;right:12px;bottom:12px;z-index:790;min-height:48px;border:0;border-radius:14px;background:#F6821F;color:#06060E;font:inherit;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.28);cursor:pointer}
+.buyer-reopen[hidden]{display:none!important}
+body:has(#buyerReopen:not([hidden])){padding-bottom:88px}
+body:has(#buyerReopen:not([hidden])) #heroPartPanel{padding-bottom:88px}
+#photoMatch #heroVisualResult .pm-again{align-self:center;min-height:28px;padding:0;border:0;background:transparent;color:var(--muted);font-size:12px;text-decoration:underline}
 .snap-photo-stage{position:relative;margin:0}
 .snap-photo-stage img{display:block;width:100%;height:auto;border-radius:12px}
 .snap-photo-stage .sp-box{position:absolute;border:2px solid #F6821F;background:transparent;padding:0}

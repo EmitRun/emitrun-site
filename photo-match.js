@@ -152,16 +152,17 @@
   }
   function scanning() {
     results.innerHTML = "";
-    say("");
-    var wrap = scanComponent(photoUrl, ["Looking at your part…", "Searching the catalog…", "Choosing the best matches…"], "Your photo");
+    say("Looking at your part…");
+    var wrap = scanComponent(photoUrl, ["Looking at your part…"], "Your photo");
+    var steps = wrap.querySelector(".pm-steps");
+    if (steps) steps.hidden = true;
     results.appendChild(wrap);
+    var labels = ["Looking at your part…", "Searching the catalog…", "Choosing the best matches…"];
     var index = 0;
     var interval = setInterval(function () {
-      if (!wrap.isConnected || index >= 2) { clearInterval(interval); return; }
+      if (!wrap.isConnected || index >= labels.length - 1) { clearInterval(interval); return; }
       index++;
-      Array.prototype.forEach.call(wrap.querySelectorAll(".pm-steps li"), function (li, i) {
-        li.className = i < index ? "is-done" : i === index ? "is-active" : "";
-      });
+      say(labels[index]);
     }, 700);
     return interval;
   }
@@ -323,7 +324,8 @@
   function partVisual(m) {
     var visual = el("div", "buyer-match-visual");
     var disposed = false, frame = 0, viewer = null;
-    var source = m && m.mesh_url ? m.mesh_url : (licenceAllowsMesh(m) ? matchModel(m) : "");
+    var meshUrl = m && m.mesh_url && !/[?&]draft=block(?:&|$)/.test(m.mesh_url) ? m.mesh_url : "";
+    var source = meshUrl || (licenceAllowsMesh(m) ? matchModel(m) : "");
     var entry = { visual: visual, seen: false, release: release };
     previews.push(entry);
     function release() {
@@ -343,20 +345,33 @@
       }
       visual.dataset.preview = "photo";
       var thumbUrl = m && (m.thumbnail || (m.model && m.model.thumbnail));
+      if (!thumbUrl && m && (m.slug === "no-exact-file" || m.preview === "none" || (m.made_for_you && !m.mesh_url))) {
+        visual.dataset.preview = "none";
+        visual.appendChild(el("p", "snap-no-file", "No exact file yet"));
+        return;
+      }
       if (thumbUrl) {
         var img = el("img", "buyer-source-thumb");
         img.src = String(thumbUrl).indexOf("/api/part-thumb") === 0 ? thumbUrl : "/api/part-thumb?u=" + encodeURIComponent(thumbUrl);
         img.alt = (m.model && m.model.title) || m.title || "Part image";
         img.addEventListener("error", function () {
           visual.innerHTML = "";
-          visual.appendChild(photoCrop(m));
+          if (photoUrl) visual.appendChild(photoCrop(m));
+          else {
+            visual.dataset.preview = "none";
+            visual.appendChild(el("p", "snap-no-file", "No exact file yet"));
+          }
         });
         visual.appendChild(img);
         var credit = el("span", "buyer-preview-credit", "Image from " + ((m.model && m.model.source) || "the source"));
         visual.appendChild(credit);
         return;
       }
-      visual.appendChild(photoCrop(m));
+      if (photoUrl) visual.appendChild(photoCrop(m));
+      else {
+        visual.dataset.preview = "none";
+        visual.appendChild(el("p", "snap-no-file", "No exact file yet"));
+      }
     }
     function start(parsed) {
       visual.dataset.preview = "model";
@@ -440,17 +455,44 @@
     return p;
   }
 
+  function optionTitle(m) {
+    var title = String((m && m.title) || "Match");
+    if (m && m.slug === "ai-design") return "AI design (draft)";
+    return title;
+  }
+  function factsLine(m) {
+    if (m && (m.price_label || m.licence === "home-print-only" || (m.model && m.model.commercial_ok === false))) {
+      return "Free to print yourself · home printing";
+    }
+    var e = m && m.estimate ? m.estimate : (window.EmitRunEstimate ? window.EmitRunEstimate.estimate(m || {}) : null);
+    var price = (e && e.text) || "Estimate, not a quote";
+    var material = (m && (m.material || (m.estimate && m.estimate.material))) || "PETG";
+    var hours = e && (e.hours != null ? e.hours : (e.breakdown && e.breakdown.machine_time && e.breakdown.machine_time.hours));
+    var time = hours != null ? Math.max(1, Math.round(hours * 60)) + " min" : "";
+    return [price, material, time].filter(Boolean).join(" · ");
+  }
+  function primaryLabel(m) {
+    if (!m) return "We'll have it designed for you";
+    if (m.licence === "home-print-only" || (m.model && m.model.commercial_ok === false)) return "Print it yourself";
+    if (m.slug === "ai-design") return m.mesh_url ? "Use this AI draft" : "We'll have it designed for you";
+    if (m.slug === "no-exact-file" || m.made_for_you) return "We'll have it designed for you";
+    return "Yes, this one";
+  }
+
   function renderMatches(list, data, fullMatches) {
+    var wrap = el("div", "snap-options");
     var carousel = el("div", "buyer-carousel");
     carousel.tabIndex = 0;
     carousel.setAttribute("role", "region");
     carousel.setAttribute("aria-label", "Best match");
     var slide = el("div", "buyer-slide");
     carousel.appendChild(slide);
-    var nav = el("div", "buyer-carousel-nav");
     var dots = el("div", "buyer-dots");
-    var counter = el("span", "buyer-counter");
-    counter.setAttribute("aria-live", "polite");
+    dots.setAttribute("role", "tablist");
+    var facts = el("p", "snap-facts");
+    var optionName = el("p", "snap-option-name");
+    var bar = el("div", "snap-sticky-bar");
+    var overlayOn = false;
     function dispose() { releaseViewers(slide); }
     function go(next) {
       if (!list.length) return;
@@ -459,75 +501,71 @@
       render();
       persistSnap(data);
     }
+    function paintOverlay(stage, m) {
+      Array.prototype.forEach.call(stage.querySelectorAll(".snap-overlay-photo, .snap-ghost"), function (node) { node.remove(); });
+      if (!overlayOn || !photoUrl) return;
+      var img = el("img", "snap-overlay-photo");
+      img.src = photoUrl;
+      img.alt = "";
+      stage.appendChild(img);
+      drawGhost(stage, true, m, data);
+    }
     function render() {
       slide.innerHTML = "";
+      bar.innerHTML = "";
       var m = list[matchIndex], index = matchIndex;
-      slide.appendChild(partVisual(m));
-      var compareOn = document.getElementById("snapComparePhoto");
-      var stage = results.querySelector(".snap-photo-stage");
-      if (compareOn && compareOn.checked && stage) drawGhost(stage, true, m, data);
-      var details = el("div", "buyer-match-details");
-      details.appendChild(el("p", "snap-option-label", matchIndex === 0 ? "Best match" : "Other options"));
-      var title = el("a", "pm-card-title buyer-match-title", m.title);
-      title.href = m.url || "/#intake-buyer";
-      details.appendChild(title);
-      if (m.size_line) details.appendChild(el("p", "snap-size-line", m.size_line));
-      if (m.slug === "ai-design") details.appendChild(el("p", "pm-card-model", m.progress_label || "AI design (draft)"));
-      if (m.made_for_you) details.appendChild(el("p", "pm-card-model", "Draft, a designer finalizes it"));
-      if (m.related) details.appendChild(el("p", "photo-match-note", "Related, not the same part"));
-      if (m.display_only) details.appendChild(el("p", "photo-match-note", "Display preview only. A maker is not asked to print this file."));
-      if (m.slug === "no-exact-file") details.appendChild(el("p", "pm-card-model", m.summary || "A designer can model this from the photo and a measurement."));
-      var meta = el("div", "buyer-match-meta");
-      meta.appendChild(sourceBadge(m));
-      meta.appendChild(estimate(m));
-      details.appendChild(meta);
-      if (m.licence === "home-print-only") details.appendChild(el("p", "pm-card-model", m.message || "This part is for home printing only."));
-      else if (m.model) {
-        var credit = el("p", "buyer-model-credit");
-        var link = el("a", null, m.model.title);
-        link.href = m.model.url; link.target = "_blank"; link.rel = "noopener noreferrer";
-        credit.appendChild(link);
-        credit.appendChild(document.createTextNode(" by " + m.model.designer));
-        details.appendChild(credit);
-      }
-      slide.appendChild(details);
-      var actions = el("div", "buyer-match-actions");
-      if (m.licence === "home-print-only" || (m.model && m.model.commercial_ok === false)) actions.appendChild(printYourselfLink(m));
-      else if (m.slug === "ai-design") actions.appendChild(smallButton(m.mesh_url ? "Use this AI draft" : "Designing…", "btn-primary pm-make", function () {
-        if (!m.mesh_url) return;
+      var stage = el("div", "snap-preview-stage");
+      var visual = partVisual(m);
+      var toggle = smallButton("", "snap-overlay-toggle", function () {
+        overlayOn = !overlayOn;
+        toggle.setAttribute("aria-pressed", overlayOn ? "true" : "false");
+        toggle.classList.toggle("is-on", overlayOn);
+        paintOverlay(stage, m);
+      });
+      toggle.setAttribute("aria-label", "Compare with my photo");
+      toggle.setAttribute("aria-pressed", overlayOn ? "true" : "false");
+      if (overlayOn) toggle.classList.add("is-on");
+      toggle.title = "Compare with my photo";
+      stage.appendChild(visual);
+      stage.appendChild(toggle);
+      slide.appendChild(stage);
+      if (overlayOn) paintOverlay(stage, m);
+      visual._onMesh = function () { if (overlayOn) paintOverlay(stage, m); };
+      var title = optionTitle(m);
+      optionName.textContent = (matchIndex === 0 ? "Best match · " : "Other options · ") + title;
+      if (m.related) optionName.textContent += " · Related, not the same part";
+      facts.textContent = factsLine(m);
+      facts.title = "Estimate, not a quote";
+      var primary;
+      if (m.licence === "home-print-only" || (m.model && m.model.commercial_ok === false)) primary = printYourselfLink(m);
+      else primary = smallButton(primaryLabel(m), "btn-primary pm-make", function () {
+        if (m.slug === "ai-design" && !m.mesh_url) {
+          dispose();
+          logMatch(data, "made-for-you");
+          finalStep(null, index);
+          return;
+        }
         dispose();
-        logMatch(data, "ai-design");
-        finalStep(m, index);
-      }));
-      else if (m.slug === "no-exact-file" || m.made_for_you) actions.appendChild(smallButton("Ask a designer to model it", "btn-primary pm-make", function () {
-        dispose();
-        logMatch(data, m.made_for_you ? "made-for-you" : "designer");
-        finalStep(null, index);
-      }));
-      else actions.appendChild(smallButton("Yes, this one", "btn-primary pm-make", function () {
-        dispose();
-        logMatch(data, m.option_id || m.slug);
-        finalStep(m, index);
-      }));
-      if (list.length > 1) actions.appendChild(smallButton("Next →", "btn-ghost buyer-next", function () { go(matchIndex + 1); }));
-      slide.appendChild(actions);
-      counter.textContent = (matchIndex + 1) + " of " + list.length;
+        logMatch(data, m.slug === "ai-design" ? "ai-design" : (m.made_for_you || m.slug === "no-exact-file" ? "made-for-you" : (m.option_id || m.slug)));
+        finalStep(m.slug === "ai-design" || !(m.made_for_you || m.slug === "no-exact-file") ? m : null, index);
+      });
+      bar.appendChild(primary);
+      if (list.length > 1) bar.appendChild(smallButton("Next", "btn-ghost buyer-next", function () { go(matchIndex + 1); }));
       Array.prototype.forEach.call(dots.children, function (dot, i) {
         dot.classList.toggle("is-active", i === matchIndex);
         dot.setAttribute("aria-current", i === matchIndex ? "true" : "false");
       });
     }
     list.forEach(function (m, i) {
-      var dot = smallButton("", "buyer-dot", function () { go(i); });
-      dot.setAttribute("aria-label", "Show match " + (i + 1));
+      var dot = smallButton(String(i + 1), "buyer-dot", function () { go(i); });
+      dot.setAttribute("aria-label", "Show option " + (i + 1));
       dots.appendChild(dot);
     });
-    nav.appendChild(counter); nav.appendChild(dots);
-    carousel.appendChild(nav);
+    carousel.appendChild(dots);
 
     var touch = null;
     slide.addEventListener("touchstart", function (e) {
-      if (e.target.closest("canvas") || e.touches.length !== 1) { touch = null; return; }
+      if (e.target.closest("canvas,button") || e.touches.length !== 1) { touch = null; return; }
       touch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
     }, { passive: true });
     slide.addEventListener("touchend", function (e) {
@@ -540,9 +578,15 @@
       }
     }, { passive: false });
     carousel._go = go;
+    wrap._go = go;
     if (matchIndex >= list.length) matchIndex = 0;
+    wrap.appendChild(carousel);
+    wrap.appendChild(optionName);
+    wrap.appendChild(facts);
+    wrap.appendChild(bar);
+    wrap._go = go;
     render();
-    return carousel;
+    return wrap;
   }
 
   document.addEventListener("keydown", function (e) {
@@ -550,7 +594,7 @@
     var t = e.target;
     if (t && t.closest && t.closest("input,textarea,select,[contenteditable=true],[role=tablist],canvas")) return;
     var carousel = results.querySelector(".buyer-carousel");
-    if (!carousel || !carousel.getClientRects().length) return;
+    if (!carousel || !carousel.getClientRects().length || !carousel._go) return;
     e.preventDefault();
     carousel._go(matchIndex + (e.key === "ArrowRight" ? 1 : -1));
   });
@@ -656,7 +700,7 @@
         window.__emitrunAiDesignId = d.id;
         card.mesh_url = d.mesh_url;
         card.print_url = d.print_url;
-        card.progress_label = "AI design (draft)";
+        card.progress_label = "";
         card.title = "AI design (draft)";
       } else {
         card.progress_label = (d && d.error) || "Could not design this from the photo.";
@@ -690,45 +734,23 @@
     var closest = !matches.length && Array.isArray(data.closest) ? data.closest : [];
     var list = matches.length ? matches : closest;
     if (data.ai_design && data.ai_design.available && data.no_match && !list.some(function (card) { return card.slug === "ai-design"; })) {
-      list = [{ slug: "ai-design", title: "AI design (draft)", made_for_you: false, progress_label: "Designing from your photo…", mesh_url: null, draft_kind: "block" }].concat(list);
+      list = [{ slug: "ai-design", title: "AI design (draft)", made_for_you: false, progress_label: "", mesh_url: null, draft_kind: "block" }].concat(list);
       data.options = list;
       startAiDesign(data);
     }
-    say(matches.length ? "Found " + matches.length + (matches.length === 1 ? " match" : " matches") : "No exact match yet \u2014 here is the closest we have");
-    var head = el("div", "pm-result-head");
-    var conf = typeof data.confidence === "number" ? ", Confidence " + Math.round(data.confidence * 100) + "%" : "";
-    head.appendChild(el("p", "pm-guess", (data.voice ? "You described: " : "Looks like: ") + data.description + conf));
-    results.appendChild(head);
-    var photoStage = null;
+    say("");
+    var core = el("div", "snap-core");
+    var head = el("div", "snap-compact-head");
     if (photoUrl) {
-      photoStage = el("div", "snap-photo-stage");
-      var photoImg = el("img");
-      photoImg.src = photoUrl;
-      photoImg.alt = "Your photo";
-      photoStage.appendChild(photoImg);
-      (data.parts || []).forEach(function (p) {
-        if (!p.box || p.hidden) return;
-        var mark = el("button", "sp-box");
-        mark.type = "button";
-        mark.style.left = (p.box.x * 100) + "%";
-        mark.style.top = (p.box.y * 100) + "%";
-        mark.style.width = (p.box.w * 100) + "%";
-        mark.style.height = (p.box.h * 100) + "%";
-        mark.setAttribute("aria-label", "Part " + p.id + ": " + p.label);
-        mark.appendChild(el("span", "sp-num", String(p.id)));
-        mark.addEventListener("click", function () {
-          selectedPartId = p.id;
-          window.dispatchEvent(new CustomEvent("emitrun-snap-part", { detail: { id: p.id } }));
-        });
-        photoStage.appendChild(mark);
-      });
-      results.appendChild(photoStage);
+      var thumb = el("img", "snap-thumb");
+      thumb.src = photoUrl;
+      thumb.alt = "Your photo";
+      head.appendChild(thumb);
     }
-    if (data.note) results.appendChild(el("p", "photo-match-note", data.note));
-
-    if (!matches.length && closest.length) {
-      results.appendChild(el("p", "pm-guess", "Closest we have"));
-    }
+    head.appendChild(el("p", "snap-match-line", matchLine(data)));
+    core.appendChild(head);
+    var note = helperNote(data);
+    if (note) core.appendChild(el("p", "snap-help-note", note));
 
     var geoBox = el("div", "pm-geo");
     var geoLab = el("label", null, "Your postal / ZIP code (optional — starts searching makers as soon as you pick)");
@@ -740,57 +762,32 @@
     geoInp.addEventListener("input", function () { geoArea = geoInp.value.trim(); });
     geoBox.appendChild(geoLab); geoBox.appendChild(geoInp);
     geoBox.hidden = true;
-    results.appendChild(geoBox);
+    core.appendChild(geoBox);
     loadGeo().then(function (a) { if (a && !geoInp.value) { geoInp.value = a; geoArea = a; } });
 
     var cards = list.length ? renderMatches(list, data, matches.length) : el("div", "pm-cards");
-    if (list.length) results.appendChild(cards);
-    var aiCard = (data.options || []).find(function (card) { return card.slug === "ai-design"; });
-    if (data.ai_design && data.ai_design.available && aiCard && aiCard.mesh_url) {
-      results.appendChild(smallButton("Try another design", "btn-ghost", function () {
-        data.ai_started = false;
-        startAiDesign(data);
-      }));
-    }
-    if (photoStage && list.length) {
-      var compare = el("label", "snap-compare");
-      var toggle = el("input");
-      toggle.type = "checkbox";
-      toggle.id = "snapComparePhoto";
-      compare.appendChild(toggle);
-      compare.appendChild(document.createTextNode("Compare with my photo"));
-      toggle.addEventListener("change", function () { drawGhost(photoStage, toggle.checked, list[matchIndex], data); });
-      results.appendChild(compare);
-    }
+    if (list.length) core.appendChild(cards);
     var help = el("label", "snap-help");
     var helpBox = el("input");
     helpBox.type = "checkbox";
     helpBox.id = "snapHelpImprove";
     help.appendChild(helpBox);
     help.appendChild(document.createTextNode("Help improve EmitRun"));
-    results.appendChild(help);
-    snapOpenedAt = Date.now();
-    logMatch(data, list[0] ? (list[0].option_id || list[0].slug) : "none", true);
-    var again = el("button", "btn-ghost pm-again", "Wrong part? Snap again");
+    core.appendChild(help);
+    var again = el("button", "btn-ghost pm-again", "Snap again");
     again.type = "button";
     again.addEventListener("click", function () {
+      clearSnap();
       results.innerHTML = "";
       say("");
       if (input) input.click();
     });
-    results.appendChild(again);
-
-    var none = el("button", matches.length ? "btn-ghost pm-none" : "btn-primary pm-none", data.voice ? "None of these \u2014 request this part" : "None of these \u2014 request with my photo");
-    none.type = "button";
-    none.textContent = "None of these";
-    none.addEventListener("click", function () { logMatch(data, "none"); noneOfThese(data); });
-    results.appendChild(none);
-    if (!matches.length) {
-      results.appendChild(el("p", "photo-match-note", data.voice ? "A local maker can model this from your description." : "A local maker can model this from your photo."));
-    }
-    if (data.emailed) results.appendChild(el("p", "photo-match-note", "We also emailed these matches to you."));
-    if (photoUrl && data.parts && window.EmitRunSnapParts) window.EmitRunSnapParts.mount(results, data, photoUrl);
+    core.appendChild(again);
+    results.appendChild(core);
+    snapOpenedAt = Date.now();
+    logMatch(data, list[0] ? (list[0].option_id || list[0].slug) : "none", true);
     persistSnap(data);
+    window.dispatchEvent(new CustomEvent("emitrun-snap-shown", { detail: { label: partLabel(data) } }));
   }
 
   var snapOpenedAt = 0;
@@ -909,19 +906,59 @@
     show(next, false);
   });
 
+  function partLabel(data) {
+    var label = (data && data.object && data.object.label) || (data && data.description) || "this part";
+    label = String(label).replace(/^we think this is\s+/i, "").replace(/\.$/, "").trim();
+    if (!label || /^this object$/i.test(label)) label = "this part";
+    return label;
+  }
+  function matchLine(data) {
+    var label = partLabel(data);
+    label = label.charAt(0).toUpperCase() + label.slice(1);
+    var conf = data && typeof data.confidence === "number" ? " · " + Math.round(data.confidence * 100) + "%" : "";
+    return label + conf;
+  }
+  function helperNote(data) {
+    var blob = [partLabel(data), data && data.description, data && data.note].filter(Boolean).join(" ");
+    if (/\b(cable|cord|wire|charger|earphone|earbud|headphone|lightning|usb)\b/i.test(blob)) {
+      var thing = /\b(earphone|earbud|headphone)\b/i.test(blob) ? "earphone cable" : partLabel(data);
+      return "We can't print the " + thing + ". A local maker can print a clip, strain relief, or organiser that helps it.";
+    }
+    return (data && data.note) || "";
+  }
+  function readSnap() {
+    try {
+      return JSON.parse(sessionStorage.getItem("emitrun-snap") || localStorage.getItem("emitrun-snap") || "null");
+    } catch (e) { return null; }
+  }
+  function clearSnap() {
+    try { sessionStorage.removeItem("emitrun-snap"); } catch (e) {}
+    try { localStorage.removeItem("emitrun-snap"); } catch (e) {}
+    photoUrl = null;
+    photoBlob = null;
+    lastData = null;
+    matchIndex = 0;
+    if (/snap=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search);
+    window.dispatchEvent(new Event("emitrun-snap-cleared"));
+  }
   function persistSnap(data) {
     try {
       var id = data.snap_id || ("s" + Date.now().toString(36));
       data.snap_id = id;
-      sessionStorage.setItem("emitrun-snap", JSON.stringify({ id: id, card: matchIndex, photoUrl: photoUrl, data: data }));
+      var packed = JSON.stringify({ id: id, card: matchIndex, photoUrl: photoUrl, data: data });
+      try { sessionStorage.setItem("emitrun-snap", packed); } catch (e) {}
+      try { localStorage.setItem("emitrun-snap", packed); } catch (e) {}
       var hash = "#snap=" + encodeURIComponent(id) + "&card=" + matchIndex;
-      if (location.hash !== hash) history.replaceState(null, "", hash);
+      if (location.hash !== hash) {
+        if (/snap=/.test(location.hash)) history.replaceState({ emitrunSnap: id }, "", hash);
+        else history.pushState({ emitrunSnap: id }, "", hash);
+      }
     } catch (e) {}
   }
 
   function restoreSnap() {
     try {
-      var saved = JSON.parse(sessionStorage.getItem("emitrun-snap") || "null");
+      var saved = readSnap();
       var hash = new URLSearchParams(String(location.hash || "").replace(/^#/, ""));
       if (!saved || !saved.data) return;
       if (hash.get("snap") && hash.get("snap") !== saved.id) return;
@@ -975,7 +1012,7 @@
       }
     } else {
       info.appendChild(el("p", "pm-final-title", photoUrl ? "Your part, from your photo" : "Your part, from your description"));
-      info.appendChild(el("p", "pm-credit", "We think this is: " + (lastData ? lastData.description : "")));
+      info.appendChild(el("p", "pm-credit", "Identified as " + partLabel(lastData) + "."));
     }
     info.appendChild(el("p", "pm-attached", photoUrl ? "\u2713 Your photo and description are attached. Nothing to retype." : "\u2713 Your description is attached. Nothing to retype."));
     stage.appendChild(info);
@@ -1269,4 +1306,7 @@
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", restoreSnap);
   else restoreSnap();
   window.addEventListener("hashchange", restoreSnap);
+  window.addEventListener("popstate", function () {
+    if (readSnap()) restoreSnap();
+  });
 })();

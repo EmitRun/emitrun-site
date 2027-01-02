@@ -505,7 +505,8 @@
     }
 
     function previewDistance(w, h) {
-      return 440 * Math.max(1, 1.0 * h / Math.max(1, w)) / state.zoom;
+      var modelR = state.model ? Math.max(state.model.radius, 8) : 40;
+      return modelR * 2.35 * Math.max(1, h / Math.max(1, w)) / state.zoom;
     }
 
     function renderWebGL() {
@@ -534,7 +535,7 @@
       var mvp = mat4Mul(proj, view);
 
       /* 1. Draw Build Plate Grid */
-      if (gridVertCount > 0 && !opts.heroClean) {
+      if (gridVertCount > 0 && !opts.heroClean && !opts.cardPreview) {
         gl.useProgram(lineProg);
         gl.uniformMatrix4fv(gl.getUniformLocation(lineProg, "uMVP"), false, mvp);
         var lPos = gl.getAttribLocation(lineProg, "aPos");
@@ -656,7 +657,7 @@
       ctx2d.moveTo(corners[0][0], corners[0][1]);
       for (var c = 1; c < 4; c++) ctx2d.lineTo(corners[c][0], corners[c][1]);
       ctx2d.closePath();
-      if (!opts.heroClean) ctx2d.stroke();
+      if (!opts.heroClean && !opts.cardPreview) ctx2d.stroke();
 
       /* Triangles sorted back-to-front */
       if (state.model && state.model.tris2d) {
