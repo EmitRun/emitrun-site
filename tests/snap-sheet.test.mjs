@@ -44,6 +44,7 @@ test("vacuum extension tube fixture does not lead with nozzle, handle or clip", 
   assert.ok(options.length >= 1 && options.length <= 4);
   assert.ok(options.every((card) => card.mesh_url || card.thumbnail));
   assert.match(options[0].size_line, /32 mm tube/);
+  if (options[1]) assert.match(options[1].size_line, /adapter/i);
 });
 
 test("every catalog part orients upright and matches listed dimensions within 5%", () => {

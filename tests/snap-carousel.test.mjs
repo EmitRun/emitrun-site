@@ -43,6 +43,7 @@ test("vacuum options lead with Made for you and the carousel labels stay quiet",
   const options = buildSnapOptions(ranked, object, "vacuum extension tube", 0.9);
   assert.equal(options[0].slug, "made-for-you");
   assert.ok(options[0].mesh_url.includes("draft=tube"));
+  if (options[1]) assert.match(options[1].size_line, /adapter/i);
   assert.ok(options.length >= 1 && options.length <= 4);
   assert.ok(options.every((card) => card.mesh_url || card.thumbnail));
   assert.ok(options.slice(1).every((card) => card.related && card.relation === "Related, not the same part"));

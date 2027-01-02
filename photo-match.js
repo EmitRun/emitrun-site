@@ -780,7 +780,19 @@
     var ctx = canvas.getContext("2d");
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = "rgba(246,130,31,.85)";
-    if (!mesh || !mesh.rawTris) { ctx.fillRect(w * 0.2, h * 0.35, w * 0.6, h * 0.3); return; }
+    if (!mesh || !mesh.rawTris) {
+      var thumbUrl = option.thumbnail || (option.model && option.model.thumbnail);
+      if (!thumbUrl) return;
+      var ghostImg = new Image();
+      ghostImg.onload = function () {
+        if (!canvas.isConnected) return;
+        ctx.clearRect(0, 0, w, h);
+        ctx.globalAlpha = 0.72;
+        ctx.drawImage(ghostImg, 0, 0, w, h);
+      };
+      ghostImg.src = String(thumbUrl).indexOf("/api/part-thumb") === 0 ? thumbUrl : "/api/part-thumb?u=" + encodeURIComponent(thumbUrl);
+      return;
+    }
     var dims = mesh.dims || [1, 1, 1];
     var sx = (w * 0.86) / Math.max(dims[0], 1), sy = (h * 0.86) / Math.max(dims[2] || dims[1], 1);
     var s = Math.min(sx, sy);

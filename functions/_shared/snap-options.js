@@ -23,7 +23,7 @@ export function decorateOption(card, object) {
   const model = card.made_for_you ? null : displayModel(card);
   const policy = model ? licensePolicy(model.license, { licence: card.licence, homeOnly: card.licence === "home-print-only" }) : { display: false, display_only: false, maker_print: false };
   const size = card.size_mm || (part ? listedSizeMm(part) : (object && object.type === "vacuum extension tube" ? [object.diameter_mm || 32, object.diameter_mm || 32, 180] : [40, 30, 20]));
-  const kind = draftKind([card.title, card.slug, card.name, object && object.label].filter(Boolean).join(" "));
+  const kind = draftKind([card.title, card.slug, card.name, card.made_for_you && object && object.label].filter(Boolean).join(" "));
   const id = model ? modelId(model.url) : "";
   const publicFile = publicMeshUrl(model);
   const thumb = card.thumbnail || (model && model.thumbnail) || (id ? modelThumb(id) : "");
