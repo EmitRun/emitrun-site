@@ -167,11 +167,13 @@ export function printerCanMake(printer, needs) {
     }
   }
   const canLoad = (printer.can_load || []).some((m) => materialEq(m, material))
-    || slots.some((s) => s.can_load && s.material && materialEq(s.material, material));
+    || slots.some((s) => s.can_load && (!s.material || materialEq(s.material, material)));
   if (canLoad) {
-    if (needGrams == null) return { ok: true, reason: "can load" };
-    const spare = slots.some((s) => s.can_load && (s.grams_left == null || s.grams_left >= needGrams));
-    if (spare || slots.every((s) => s.grams_left == null)) return { ok: true, reason: "can load" };
+    const loadedSame = slots.filter((s) => materialEq(s.material, material));
+    if (!loadedSame.length) return { ok: true, reason: "can load" };
+    if (needGrams == null || loadedSame.some((s) => s.grams_left == null || s.grams_left >= needGrams)) {
+      return { ok: true, reason: "can load" };
+    }
   }
   return { ok: false, reason: "material or grams" };
 }

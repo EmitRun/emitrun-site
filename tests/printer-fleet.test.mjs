@@ -75,6 +75,8 @@ test("demo match example separates fitting and non-fitting printers", () => {
   const byName = Object.fromEntries(report.map((r) => [r.name, r]));
   assert.equal(byName["Shop P1S"].match, true);
   assert.equal(byName["Desk A1"].match, false);
+  assert.equal(byName["K1 spare"].match, true);
+  assert.equal(byName["K1 spare"].reason, "can load");
 });
 
 test("saving printers works when the migration is present", async () => {

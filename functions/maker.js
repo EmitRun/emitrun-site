@@ -39,7 +39,7 @@ function fleetSection(token, demo) {
     '<label for="fpGrams">Grams left</label><input id="fpGrams" inputmode="decimal" />' +
     '<label for="fpHumidity">Humidity % (optional)</label><input id="fpHumidity" inputmode="decimal" />' +
     '<label><input id="fpCanLoad" type="checkbox" /> Can load this slot</label>' +
-    '<p><button type="submit" class="btn-primary">Save printer</button> <button type="button" class="btn-ghost" id="fpCancel">Cancel</button></p>' +
+    '<p class="fleet-sheet-actions"><button type="submit" class="btn-primary">Save printer</button> <button type="button" class="btn-ghost" id="fpCancel">Cancel</button></p>' +
     "</form></div></section>" +
     '<link rel="stylesheet" href="/maker-printers.css?v=1" /><script src="/maker-printers.js?v=1" defer></script>';
 }

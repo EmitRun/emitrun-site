@@ -143,7 +143,9 @@
     $("fpHumidity").value = slot.humidity_pct != null ? slot.humidity_pct : "";
     $("fpCanLoad").checked = !!slot.can_load;
     sheet.hidden = false;
-    $("fpMaterial").focus();
+    var card = sheet.querySelector(".fleet-sheet-card");
+    if (card) card.scrollTop = 0;
+    $("fpCatalog").focus();
   }
 
   function closeSheet() { sheet.hidden = true; }
