@@ -60,7 +60,9 @@ test("preview draft screens fit the whole mesh in the canvas", async () => {
   assert.equal(res.status, 200);
   const html = await res.text();
   assert.match(html, /fitMesh:true/);
-  assert.match(html, /AI design \(draft\)/);
+  assert.match(html, /<h1>AI design \(draft\) · cable clip<\/h1>/);
+  assert.doesNotMatch(html, /pm-card-model">AI design \(draft\)/);
+  assert.doesNotMatch(html, /<p>AI design \(draft\)<\/p>/);
 });
 
 test("AI draft writes still go through the R2 visitor cap and fail closed", async () => {

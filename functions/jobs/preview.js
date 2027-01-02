@@ -133,8 +133,7 @@ async function previewAiDesign(context, screen) {
   const meshKind = screen === "ai-clip" ? "clip" : "knob";
   const mesh = "/jobs/preview?mesh=" + meshKind + "&file=glb";
   const print = "/jobs/preview?mesh=" + meshKind + "&file=3mf";
-  const viewer = '<div class="job-file-preview"><canvas id="aiPreview" width="400" height="280" style="width:100%;height:auto;display:block" aria-label="AI design (draft)"></canvas></div>' +
-    '<p>AI design (draft)</p>' +
+  const viewer = '<div class="job-file-preview"><canvas id="aiPreview" width="400" height="280" style="width:100%;height:auto;display:block" aria-label="3D preview"></canvas></div>' +
     '<p><a class="btn-primary" href="' + print + '">Download print file (.3mf)</a></p>' +
     '<script src="/viewer3d.js?v=ai-fit" defer></script>' +
     '<script src="/mesh-orient.js" defer></script>' +
@@ -142,10 +141,10 @@ async function previewAiDesign(context, screen) {
   if (screen === "ai-job") {
     const payload = { project: kind, quantity: 1, ai_design: { id, status: "ready", provider: made.provider } };
     const file = jobFile(payload, { origin: new URL(context.request.url).origin, claimToken: "preview" });
-    return page("Your job", card("Your job", viewer + "<p>Printer: Bambu Lab P1S. Filament: PLA.</p><p>" + escapeHtml(file.summary) + "</p>", 1, false));
+    return page("Your job", card("Your job", viewer + "<p>AI design (draft)</p><p>Printer: Bambu Lab P1S. Filament: PLA.</p><p>" + escapeHtml(file.summary) + "</p>", 1, false));
   }
   const title = screen === "ai-clip" ? "AI design (draft) · cable clip" : "AI design (draft) · knob";
-  return page(title, '<link rel="stylesheet" href="/job-flow.css?v=3" /><div class="job-card"><p class="pm-card-model">AI design (draft)</p>' + viewer + "</div>");
+  return page(title, '<link rel="stylesheet" href="/job-flow.css?v=3" /><div class="job-card">' + viewer + "</div>");
 }
 
 async function previewAiMesh(context, meshKind, file) {
