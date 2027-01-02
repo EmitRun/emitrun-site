@@ -23,8 +23,10 @@ function notFound() {
 }
 
 function isPreview(request) {
-  const host = new URL(request.url).hostname;
-  return host.endsWith(".pages.dev") && host !== "emitrun.pages.dev";
+  const host = new URL(request.url).hostname.toLowerCase();
+  if (!host.endsWith(".pages.dev") || host === "emitrun.pages.dev") return false;
+  if (/^[0-9a-f]{8}\.emitrun\.pages\.dev$/.test(host)) return false;
+  return true;
 }
 
 function demoMetrics() {

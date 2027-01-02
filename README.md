@@ -143,6 +143,7 @@ Other useful commands:
 | `index.html`, `*.js`, `styles.css` | Homepage, request flows and browser scripts |
 | `parts/`, `data/parts.json` | Generated parts catalog pages and data |
 | `functions/` | Cloudflare Pages Functions: API, search, maker pages and MCP |
+| `docs/AI-DESIGN.md` | Functional AI design drafts, Grok CSG engine, secrets and switch-on |
 | `migrations/` | Database migrations |
 | `workers/search-widener/` | Scheduled worker that widens unclaimed searches |
 | `tests/` | Automated tests |
