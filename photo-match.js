@@ -321,11 +321,23 @@
     return wrap;
   }
 
+  function heldMeshUrl(m) {
+    var url = m && m.mesh_url ? String(m.mesh_url) : "";
+    if (!url || /[?&]draft=block(?:&|$)/.test(url) || /printables\.com|thingiverse\.com/i.test(url)) return "";
+    try {
+      var parsed = new URL(url, location.origin);
+      if (parsed.origin !== location.origin) return "";
+      if (parsed.pathname === "/api/part-mesh" || parsed.pathname === "/api/ai-design" || parsed.pathname === "/api/job-model" || parsed.pathname.indexOf("/api/job") === 0) {
+        return parsed.pathname + parsed.search;
+      }
+    } catch (e) {}
+    return "";
+  }
   function partVisual(m) {
     var visual = el("div", "buyer-match-visual");
     var disposed = false, frame = 0, viewer = null;
-    var meshUrl = m && m.mesh_url && !/[?&]draft=block(?:&|$)/.test(m.mesh_url) ? m.mesh_url : "";
-    var source = meshUrl || (licenceAllowsMesh(m) ? matchModel(m) : "");
+    var meshUrl = heldMeshUrl(m);
+    var source = meshUrl;
     var entry = { visual: visual, seen: false, release: release };
     previews.push(entry);
     function release() {
@@ -373,6 +385,60 @@
         visual.appendChild(el("p", "snap-no-file", "No exact file yet"));
       }
     }
+    var viewMode = "photo";
+    var photoLayer = null;
+    function setView(next) {
+      viewMode = next;
+      visual.dataset.view = next;
+      if (photoLayer) photoLayer.classList.toggle("is-out", next === "3d");
+      var canvas = visual.querySelector("canvas");
+      if (canvas) canvas.classList.toggle("is-in", next === "3d");
+      Array.prototype.forEach.call(visual.querySelectorAll(".snap-view-pill button"), function (btn) {
+        btn.setAttribute("aria-pressed", btn.dataset.view === next ? "true" : "false");
+        btn.classList.toggle("is-on", btn.dataset.view === next);
+      });
+    }
+    function addPill() {
+      if (visual.querySelector(".snap-view-pill")) return;
+      var pill = el("div", "snap-view-pill");
+      pill.setAttribute("role", "group");
+      pill.setAttribute("aria-label", "Photo or 3D");
+      ["photo", "3d"].forEach(function (mode) {
+        var btn = smallButton(mode === "photo" ? "Photo" : "3D", "", function () {
+          if (mode === "3d" && !visual.querySelector("canvas") && source) loadHeldMesh();
+          setView(mode);
+        });
+        btn.dataset.view = mode;
+        pill.appendChild(btn);
+      });
+      visual.appendChild(pill);
+      setView(viewMode);
+    }
+    function showPhotoFirst() {
+      visual.innerHTML = "";
+      visual.dataset.preview = "photo";
+      photoLayer = el("div", "snap-photo-layer");
+      var thumbUrl = m && (m.thumbnail || (m.model && m.model.thumbnail));
+      if (thumbUrl) {
+        var img = el("img", "buyer-source-thumb");
+        img.src = String(thumbUrl).indexOf("/api/part-thumb") === 0 ? thumbUrl : "/api/part-thumb?u=" + encodeURIComponent(thumbUrl);
+        img.alt = (m.model && m.model.title) || m.title || "Part image";
+        photoLayer.appendChild(img);
+      } else if (photoUrl) photoLayer.appendChild(photoCrop(m));
+      else photoLayer.appendChild(el("p", "snap-no-file", "Made for you"));
+      visual.appendChild(photoLayer);
+      addPill();
+    }
+    var meshStarted = false;
+    function loadHeldMesh() {
+      if (meshStarted || !source) return;
+      meshStarted = true;
+      loadPreview(source).then(function (parsed) {
+        if (!disposed) start(parsed);
+      }).catch(function () {
+        if (!disposed && viewMode === "3d") showFallback();
+      });
+    }
     function start(parsed) {
       visual.dataset.preview = "model";
       function attempt() {
@@ -384,7 +450,8 @@
           frame = requestAnimationFrame(attempt);
           return;
         }
-        visual.innerHTML = "";
+        var old = visual.querySelector("canvas");
+        if (old) old.remove();
         if (!parsed || !window.EmitRunViewer3D) { showFallback(); return; }
         var c = el("canvas");
         c.setAttribute("role", "img");
@@ -397,7 +464,14 @@
         viewer.setShowOpenEdges(false);
         viewer.setMesh(parsed);
         viewer.redraw();
+        var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (reduced && viewer.setSpinning) viewer.setSpinning(false);
         visual._mesh = parsed;
+        if (viewMode !== "photo") setView("3d");
+        else {
+          var delay = reduced ? 0 : 700;
+          setTimeout(function () { if (!disposed && viewMode === "photo") setView("3d"); }, delay);
+        }
         if (typeof visual._onMesh === "function") visual._onMesh(parsed);
         frame = requestAnimationFrame(function () { if (!disposed && viewer) viewer.redraw(); });
         if (typeof source === "string" && source.indexOf("/demo-models/") >= 0) {
@@ -413,11 +487,9 @@
       frame = requestAnimationFrame(attempt);
     }
     if (source && window.EmitRunViewer3D) {
-      loadPreview(source).then(function (parsed) {
-        if (!disposed) start(parsed);
-      }).catch(function () {
-        if (!disposed) showFallback();
-      });
+      showPhotoFirst();
+      var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 200); };
+      idle(function () { if (!disposed) loadHeldMesh(); });
     } else showFallback();
     return visual;
   }

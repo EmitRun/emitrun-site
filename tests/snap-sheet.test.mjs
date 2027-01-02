@@ -84,6 +84,10 @@ test("geometry changes grams and the minimum job price is explicit", () => {
   assert.doesNotMatch(photo, /Is it this one\?/);
   assert.match(photo, /Best match/);
   assert.match(photo, /Compare with my photo/);
+  assert.match(photo, /snap-view-pill/);
+  assert.match(photo, /heldMeshUrl/);
+  assert.match(photo, /prefers-reduced-motion/);
+  assert.doesNotMatch(photo, /files\.printables\.com|getDownloadLink/);
   assert.match(photo, /Help improve EmitRun/);
   assert.match(photo, /We'll have it designed for you/);
   assert.match(photo, /localStorage/);
