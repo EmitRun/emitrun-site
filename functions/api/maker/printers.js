@@ -36,7 +36,7 @@ export async function onRequest(context) {
         printers: printers.map(makerPrinterView),
         capability: publicCapability(printers),
         calibration_ready: true,
-        match_example: { job: { name: "Everyday outdoor bracket" }, results: makerMatchReport(printers, DEMO_MATCH_JOB) },
+        match_example: { job: { name: "Everyday outdoor bracket", material: DEMO_MATCH_JOB.material, grams: DEMO_MATCH_JOB.grams }, results: makerMatchReport(printers, DEMO_MATCH_JOB) },
         fit_example: { job: { name: "Vacuum tube that must fit tightly" }, results: makerMatchReport(printers, DEMO_FIT_JOB) },
         hook_example: { job: { name: "Wall hook" }, results: makerMatchReport(printers, DEMO_HOOK_JOB) }
       });

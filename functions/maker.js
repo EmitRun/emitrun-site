@@ -59,7 +59,6 @@ function fleetSection(token, demo) {
     '<p class="field-help" id="fitPhotoNote">We read the photo for you. Tap Looks right if it matches.</p>' +
     '<div id="fitRead" hidden><p id="fitReadText"></p></div>' +
     '<div id="fitPegs" hidden>' +
-    "<p>We could not read the photo clearly. Tap the numbered pegs.</p>" +
     "<p>Tightest peg that goes in easily</p>" +
     '<div class="fleet-pegs" id="fitEasyPegs"></div>' +
     "<p>Tightest peg that needs a firm push</p>" +
