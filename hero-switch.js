@@ -36,14 +36,19 @@
     if (!demo) return;
     var hasResult = !!buyerMode;
     maker.hidden = side !== "maker";
-    demo.hidden = side === "maker" || hasResult;
-    result.hidden = side === "maker" || !hasResult;
+    demo.hidden = side === "maker" || (hasResult && !sheetClosed);
+    result.hidden = side === "maker" || !hasResult || sheetClosed;
     var sheet = side === "buyer" && hasResult && !sheetClosed && !window.matchMedia("(min-width: 960px)").matches;
     visual.classList.toggle("buyer-sheet-open", sheet);
     var backdrop = document.getElementById("buyerSheetBackdrop");
     if (backdrop) backdrop.hidden = !sheet;
     var reopen = document.getElementById("buyerReopen");
-    if (reopen) reopen.hidden = !(side === "buyer" && hasResult && sheetClosed && !window.matchMedia("(min-width: 960px)").matches);
+    if (reopen) {
+      reopen.hidden = !(side === "buyer" && hasResult && sheetClosed);
+      reopen.textContent = snapChipLabel();
+    }
+    var title = document.querySelector(".buyer-sheet-title");
+    if (title) title.textContent = snapChipLabel().replace(/^Your part: /, "") || "Your part";
   }
 
   function setSide(next, updateUrl) {
@@ -217,14 +222,7 @@
   close.setAttribute("aria-label", "Close results");
   sheetHead.appendChild(close);
 
-  var desktopClose = action("×", "buyer-desktop-close", function () {
-    restoreFileElements();
-    if (window.EmitRunReleasePartPreviews) window.EmitRunReleasePartPreviews(results);
-    results.innerHTML = "";
-    buyerStatus.textContent = "";
-    buyerMode = "";
-    showVisual();
-  });
+  var desktopClose = action("×", "buyer-desktop-close", closeSheet);
   desktopClose.setAttribute("aria-label", "Close results");
   result.appendChild(desktopClose);
 
@@ -242,13 +240,22 @@
   backdrop.addEventListener("click", closeSheet);
   document.body.appendChild(backdrop);
 
-  var reopen = action("Your last snap", "hero-text-link buyer-reopen", function () {
+  function snapChipLabel() {
+    try {
+      var saved = JSON.parse(sessionStorage.getItem("emitrun-snap") || localStorage.getItem("emitrun-snap") || "null");
+      var label = saved && saved.data && ((saved.data.object && saved.data.object.label) || saved.data.description);
+      label = String(label || "").replace(/^we think this is\s+/i, "").trim();
+      if (label) return "Your part: " + label.charAt(0).toUpperCase() + label.slice(1);
+    } catch (e) {}
+    return "Your part";
+  }
+  var reopen = action("Your part", "buyer-reopen", function () {
     sheetClosed = false;
     showVisual();
   });
   reopen.id = "buyerReopen";
   reopen.hidden = true;
-  partPanel.insertBefore(reopen, partPanel.querySelector(".pay-note"));
+  document.body.appendChild(reopen);
 
   var moved = [];
   function moveInto(e, target) {
@@ -505,6 +512,12 @@
     openMode("photo");
   }
   window.addEventListener("emitrun-snap-restored", reopenRestoredSnap);
+  window.addEventListener("emitrun-snap-shown", showVisual);
+  window.addEventListener("emitrun-snap-cleared", function () {
+    sheetClosed = false;
+    buyerMode = "";
+    showVisual();
+  });
   window.addEventListener("load", reopenRestoredSnap);
   showVisual();
 

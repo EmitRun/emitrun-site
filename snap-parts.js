@@ -129,7 +129,9 @@
     wrap.setAttribute("aria-label", "Parts in this photo");
     wrap.appendChild(el("p", "sp-kicker", "Early access pilot"));
     wrap.appendChild(el("h2", "sp-title", "Parts in this photo"));
-    var product = data.identify && data.identify.summary ? data.identify.summary : (data.product ? "We think this is " + [data.product.brand, data.product.model, data.product.name].filter(Boolean).join(" ") + "." : "");
+    var productName = data.product ? [data.product.brand, data.product.model, data.product.name].filter(Boolean).join(" ") : "";
+    var product = data.identify && data.identify.summary ? data.identify.summary : (productName ? productName : "");
+    if (/^we think this is this object\.?$/i.test(product)) product = productName || "";
     if (product) wrap.appendChild(el("p", "sp-guess", product));
     if (data.identify && typeof data.identify.confidence === "number") {
       wrap.appendChild(el("p", "photo-match-note", "Confidence: " + Math.round(data.identify.confidence * 100) + "%"));

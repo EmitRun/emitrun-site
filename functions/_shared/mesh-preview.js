@@ -369,7 +369,7 @@ export function madeForYouCard(object, description) {
     exact: false,
     made_for_you: true,
     draft_kind: kind,
-    summary: "Draft, a designer finalizes it",
+    summary: "We'll have it designed for you",
     description: description || label,
     licence: "",
     estimate_route: "needs_designer",

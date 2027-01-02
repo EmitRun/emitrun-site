@@ -79,7 +79,7 @@ export function noExactFileCard(object, description) {
     route: "needs_designer",
     related: false,
     exact: false,
-    summary: "A designer can model " + label + " from the photo and a measurement.",
+    summary: "We'll have it designed for you. A local maker can make " + label + " from the photo and a measurement.",
     description: description || label,
     licence: "",
     estimate_route: "needs_designer"
