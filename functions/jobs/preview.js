@@ -4,6 +4,7 @@ import { jobEmail, page, escapeHtml } from "../_shared/jobs.js";
 import { jobFacts, jobFile } from "../_shared/job-file.js";
 import { readJobFile } from "../_shared/job-file-store.js";
 import { loadDesign, loadDesignStl, runProvider, saveDesign } from "../_shared/ai-design.js";
+import { encodeGlb } from "../_shared/mesh-preview.js";
 
 const e = escapeHtml;
 const PHOTO_PAYLOAD = { project: "orange, plastic, figurine, toy", quantity: 1, file: { format: "JPEG", stored: "r2" }, draft: true, await_photo: true };
@@ -70,6 +71,9 @@ export async function onRequestGet(context) {
   if (!isPreviewHost(context.request)) return page("Not found", "<p>This preview is only on the test site.</p>", 404);
   const url = new URL(context.request.url);
   if (url.searchParams.get("photo") === "1") return previewPhoto(context.env || {});
+  if (url.searchParams.get("mesh") === "knob" || url.searchParams.get("mesh") === "clip") {
+    return previewAiMesh(context, url.searchParams.get("mesh"), url.searchParams.get("file") || "glb");
+  }
   const screen = url.searchParams.get("screen") || "accept";
   if (screen === "email" || screen === "email-photo") {
     const payload = screen === "email" ? KNOB_PAYLOAD : PHOTO_PAYLOAD;
@@ -113,22 +117,21 @@ async function previewAiDesign(context, screen) {
   const env = context.env || {};
   const kind = screen === "ai-clip" ? "cable clip" : "dryer knob";
   const id = screen === "ai-clip" ? "AIPREVIEWCLP" : "AIPREVIEWKNB";
+  let made;
+  try {
+    made = await runProvider(env, context.request, previewPhotoBytes(), { label: kind });
+  } catch (e) {
+    return page("AI design preview", "<p>Print file coming</p>", 200);
+  }
+  if (!made || made.pending || !made.tris) return page("AI design preview", "<p>Print file coming</p>", 200);
   const existing = await loadDesign(env, id);
   const existingStl = existing && existing.status === "ready" ? await loadDesignStl(env, id) : null;
   if (!existingStl) {
-    let made;
-    try {
-      made = await runProvider(env, context.request, previewPhotoBytes(), { label: kind });
-    } catch (e) {
-      return page("AI design preview", "<p>Print file coming</p>", 200);
-    }
-    if (!made || made.pending || !made.tris) return page("AI design preview", "<p>Print file coming</p>", 200);
-    if (!(await saveDesign(env, context.request, id, { id, status: "ready", progress: 100, provider: made.provider, dfm: made.dfm }, made.stl, made.threemf))) {
-      return page("AI design preview", "<p>Print file coming</p>", 200);
-    }
+    await saveDesign(env, context.request, id, { id, status: "ready", progress: 100, provider: made.provider, dfm: made.dfm }, made.stl, made.threemf);
   }
-  const mesh = "/api/ai-design?id=" + id + "&file=glb";
-  const print = "/api/ai-design?id=" + id + "&file=3mf";
+  const meshKind = screen === "ai-clip" ? "clip" : "knob";
+  const mesh = "/jobs/preview?mesh=" + meshKind + "&file=glb";
+  const print = "/jobs/preview?mesh=" + meshKind + "&file=3mf";
   const viewer = '<div class="job-file-preview"><canvas id="aiPreview" width="400" height="280" style="width:100%;height:auto;display:block" aria-label="AI design (draft)"></canvas></div>' +
     '<p>AI design (draft)</p>' +
     '<p><a class="btn-primary" href="' + print + '">Download print file (.3mf)</a></p>' +
@@ -142,4 +145,14 @@ async function previewAiDesign(context, screen) {
   }
   const title = screen === "ai-clip" ? "AI design (draft) · cable clip" : "AI design (draft) · knob";
   return page(title, '<link rel="stylesheet" href="/job-flow.css?v=3" /><div class="job-card"><p class="pm-card-model">AI design (draft)</p>' + viewer + "</div>");
+}
+
+async function previewAiMesh(context, meshKind, file) {
+  const made = await runProvider(context.env || {}, context.request, previewPhotoBytes(), { label: meshKind === "clip" ? "cable clip" : "dryer knob" });
+  if (!made || !made.tris) return new Response("Print file coming", { status: 404 });
+  if (file === "3mf") {
+    return new Response(made.threemf, { headers: { "Content-Type": "model/3mf", "Content-Disposition": "attachment; filename=\"emitrun-ai-draft.3mf\"", "Cache-Control": "private, no-store" } });
+  }
+  const glb = encodeGlb(made.tris);
+  return new Response(glb.bytes, { headers: { "Content-Type": "model/gltf-binary", "Cache-Control": "private, no-store" } });
 }

@@ -2,6 +2,7 @@
 import { aiDesignEnabled, checkGenerated, designHintsFrom, designId, loadDesign, loadDesign3mf, loadDesignStl, runProvider, saveDesign } from "../_shared/ai-design.js";
 import { checkStatusToken } from "../_shared/status-link.js";
 import { verifyToken } from "../_shared/jobs.js";
+import { isPreviewHost } from "../_shared/printer-fleet.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
   status, headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "X-Robots-Tag": "noindex" }
@@ -126,7 +127,12 @@ async function handle(context) {
       await saveDesign(env, request, id, { id, status: "failed", progress: 100, provider: made.provider, dfm });
       return json({ ok: false, pending: true, id, status: "failed", error: "Print file coming", dfm }, 422);
     }
-    if (!(await saveDesign(env, request, id, { id, status: "ready", progress: 100, provider: made.provider, dfm, usd: made.usd || 0, rounds: made.rounds || 1, model: made.model || null, spec: made.spec || null }, made.stl, made.threemf))) {
+    const stored = await saveDesign(env, request, id, { id, status: "ready", progress: 100, provider: made.provider, dfm, usd: made.usd || 0, rounds: made.rounds || 1, model: made.model || null, spec: made.spec || null }, made.stl, made.threemf);
+    if (!stored) {
+      if (isPreviewHost(request)) {
+        const meshKind = /clip/i.test(hints.label || "") ? "clip" : "knob";
+        return json({ ok: true, id, status: "ready", label: "AI design (draft)", progress: 100, dfm, mesh_url: "/jobs/preview?mesh=" + meshKind + "&file=glb", print_url: "/jobs/preview?mesh=" + meshKind + "&file=3mf" });
+      }
       return json({ ok: false, id, status: "failed", error: "Could not store the draft." }, 503);
     }
     return json({ ok: true, id, status: "ready", label: "AI design (draft)", progress: 100, dfm, mesh_url: "/api/ai-design?id=" + id + "&file=glb", print_url: "/api/ai-design?id=" + id + "&file=3mf" });
