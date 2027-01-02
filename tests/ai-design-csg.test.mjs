@@ -32,7 +32,7 @@ test("functional labels stay in scope and figurines do not", () => {
 test("recorded knob, cable clip, spacer and bracket make watertight meshes", async () => {
   const expect = {
     knob: [30, 50],
-    cable_clip: [8, 16],
+    cable_clip: [14, 28],
     spacer: [10, 14],
     bracket: [20, 45]
   };

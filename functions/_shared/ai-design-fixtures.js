@@ -11,7 +11,7 @@ export const RECORDED_SPECS = Object.freeze({
     root: "knob",
     nodes: [
       { id: "body", op: "primitive", primitive: "cylinder", dims: { height: 16, radius: 20 }, transform: { translate: [0, 0, 0], rotate_deg: [0, 0, 0], scale: [1, 1, 1] } },
-      { id: "grip", op: "primitive", primitive: "knurl", dims: { radius: 20, height: 16, count: 20, depth: 0.7 }, transform: { translate: [0, 0, 0], rotate_deg: [0, 0, 0], scale: [1, 1, 1] } },
+      { id: "grip", op: "primitive", primitive: "knurl", dims: { radius: 20, height: 16, count: 20, depth: 1.1 }, transform: { translate: [0, 0, 0], rotate_deg: [0, 0, 0], scale: [1, 1, 1] } },
       { id: "shaft", op: "primitive", primitive: "cylinder", dims: { height: 18, radius: 3.2 }, transform: { translate: [0, 0, -1], rotate_deg: [0, 0, 0], scale: [1, 1, 1] } },
       { id: "outer", op: "union", children: ["body", "grip"] },
       { id: "knob", op: "difference", children: ["outer", "shaft"] }
@@ -22,14 +22,16 @@ export const RECORDED_SPECS = Object.freeze({
     part_kind: "cable_clip",
     fit_class: "snap",
     units: "mm",
-    assumptions: ["Cable diameter assumed 6 mm.", "Clip is a snap-on C shape with 1.6 mm walls."],
+    assumptions: ["Cable diameter assumed 6 mm.", "Clip is a snap-on C shape with 1.8 mm walls and a flat mounting tab."],
     root: "clip",
     nodes: [
-      { id: "outer", op: "primitive", primitive: "cylinder", dims: { height: 10, radius: 6.2 }, transform: { translate: [0, 0, 0], rotate_deg: [0, 0, 0], scale: [1, 1, 1] } },
-      { id: "inner", op: "primitive", primitive: "cylinder", dims: { height: 12, radius: 3.2 }, transform: { translate: [0, 0, -1], rotate_deg: [0, 0, 0], scale: [1, 1, 1] } },
-      { id: "mouth", op: "primitive", primitive: "box", dims: { size: [8, 5.2, 12] }, transform: { translate: [5.5, 0, 5], rotate_deg: [0, 0, 0], scale: [1, 1, 1] } },
+      { id: "outer", op: "primitive", primitive: "cylinder", dims: { height: 12, radius: 8 }, transform: { translate: [0, 0, 0], rotate_deg: [0, 0, 0], scale: [1, 1, 1] } },
+      { id: "inner", op: "primitive", primitive: "cylinder", dims: { height: 14, radius: 3.4 }, transform: { translate: [0, 0, -1], rotate_deg: [0, 0, 0], scale: [1, 1, 1] } },
+      { id: "mouth", op: "primitive", primitive: "box", dims: { size: [12, 6.4, 14] }, transform: { translate: [8, 0, 6], rotate_deg: [0, 0, 0], scale: [1, 1, 1] } },
+      { id: "tab", op: "primitive", primitive: "box", dims: { size: [10, 14, 2.4] }, transform: { translate: [-10, 0, 0], rotate_deg: [0, 0, 0], scale: [1, 1, 1] } },
       { id: "tube", op: "difference", children: ["outer", "inner"] },
-      { id: "clip", op: "difference", children: ["tube", "mouth"] }
+      { id: "open", op: "difference", children: ["tube", "mouth"] },
+      { id: "clip", op: "union", children: ["open", "tab"] }
     ]
   },
   clip: {
