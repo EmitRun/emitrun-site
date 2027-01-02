@@ -3,7 +3,7 @@
 // POST claims the job once. Buyer contact is ONLY shown after BOTH the buyer submits AND this maker claims.
 import { changePrint, loadProgress, printControls } from "../_shared/print-progress.js";
 import { verifyToken, claimState, claimJob, roughArea, escapeHtml, page } from "../_shared/jobs.js";
-import { humanPartName, jobFile } from "../_shared/job-file.js";
+import { humanPartName, jobFacts, jobFile } from "../_shared/job-file.js";
 import { aiDesignEnabled } from "../_shared/ai-design.js";
 import { PAYMENT_METHODS, defaultPriceUsd, savePayment, loadPayment, formatPrice, methodLabels } from "../_shared/payments.js";
 import { materialSummary, logMaterialChange, MATERIALS } from "../_shared/materials.js";
@@ -18,20 +18,25 @@ function steps(now) {
   ).join("") + "</ol>";
 }
 
+function partVisual(file, name) {
+  if (file.photoUrl) return '<img class="job-photo" src="' + e(file.photoUrl) + '" alt="Buyer photo" />';
+  if (file.thumbUrl) return '<img class="job-photo" src="' + e(file.thumbUrl) + '" alt="' + e(name) + '" />';
+  return '<div class="job-photo job-photo-fallback">' + e(name) + "</div>";
+}
+
 function summary(req, token, step) {
   const p = req.payload || {};
   const file = jobFile(p, { claimToken: token });
-  const mats = materialSummary(p);
-  let h = '<link rel="stylesheet" href="/job-flow.css?v=1" /><div class="job-card">' + steps(step || 0);
-  if (file.photoUrl) h += '<img class="job-photo" src="' + e(file.photoUrl) + '" alt="Buyer photo" />';
-  h += "<p><strong>" + e(humanPartName(p)) + "</strong><br><strong>Rough area:</strong> " + e(roughArea(req.region)) +
-    "<br><strong>Reference:</strong> " + e(req.id) + "</p>";
-  if (p.mesh && p.mesh.grams) h += "<p>About " + e(String(p.mesh.grams)) + " g of material.</p>";
-  if (mats.length) h += "<p><strong>Material:</strong> " + e(mats.join("; ")) + ". Confirm this or suggest another before printing.</p>";
+  const facts = jobFacts(p);
+  let h = '<link rel="stylesheet" href="/job-flow.css?v=2" /><div class="job-card">' + steps(step || 0);
+  h += partVisual(file, facts.name);
+  h += "<p class=\"job-earn\"><strong>" + e(facts.pay) + "</strong></p>";
+  h += "<p class=\"job-meta\">" + e(roughArea(req.region)) + " · " + e(facts.meta) + "</p>";
+  h += "<p>" + e(facts.name) + "</p>";
   h += "<p>" + e(file.summary) + "</p>";
   if (file.partPage) h += '<p><a href="' + e(file.partPage) + '">Part page</a></p>';
   if (file.printables) h += '<p><a href="' + e(file.printables) + '">Matched model on Printables</a>. On that page, pick the file and choose &ldquo;Open in Bambu Studio&rdquo;, or download the file and open it in Bambu Studio.</p>';
-  if (file.download) h += '<p><a class="btn-primary job-primary" href="' + e(file.download) + '">Download file for Bambu Studio</a></p>';
+  if (step && file.download) h += '<p><a class="btn-primary job-primary" href="' + e(file.download) + '">' + e(file.downloadLabel || "Download print file") + "</a></p>";
   h += "</div>";
   return h;
 }

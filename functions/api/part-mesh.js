@@ -1,6 +1,6 @@
 // GET /api/part-mesh: a light GLB preview. Catalog meshes are served only from a normal public file link.
 import { PARTS } from "../_shared/parts-catalog.js";
-import { draftMesh, encodeGlb, encodeStl, licensePolicy, modelId, parseStl, PREVIEW_MAX_BYTES } from "../_shared/mesh-preview.js";
+import { draftMesh, encode3mf, encodeGlb, encodeStl, licensePolicy, modelId, parseStl, PREVIEW_MAX_BYTES } from "../_shared/mesh-preview.js";
 import { R2_LIMITS } from "../_shared/r2-quota.js";
 
 const json = (body, status = 200) => new Response(JSON.stringify(body), {
@@ -85,6 +85,12 @@ export async function onRequest(context) {
     const kind = ["tube", "adapter", "sleeve", "knob", "clip", "block"].includes(draft) ? draft : "block";
     const diameter = url.searchParams.get("d") === "35" ? 35 : 32;
     const mesh = draftMesh(kind, { diameter, length: kind === "tube" ? 180 : undefined });
+    if (url.searchParams.get("format") === "3mf") {
+      return new Response(encode3mf(mesh.rawTris), {
+        status: 200,
+        headers: { "Content-Type": "model/3mf", "Content-Disposition": "attachment; filename=\"emitrun-draft.3mf\"", "Cache-Control": "public, max-age=86400" }
+      });
+    }
     if (url.searchParams.get("format") === "stl") {
       return new Response(encodeStl(mesh.rawTris), {
         status: 200,

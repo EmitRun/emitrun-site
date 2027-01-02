@@ -336,6 +336,11 @@
     }
     function showFallback() {
       visual.innerHTML = "";
+      if (m && m.slug === "ai-design" && !m.mesh_url) {
+        visual.dataset.preview = "shimmer";
+        visual.appendChild(el("div", "ai-shimmer"));
+        return;
+      }
       visual.dataset.preview = "photo";
       var thumbUrl = m && (m.thumbnail || (m.model && m.model.thumbnail));
       if (thumbUrl) {
@@ -650,6 +655,7 @@
       if (d && d.ok && d.status === "ready") {
         window.__emitrunAiDesignId = d.id;
         card.mesh_url = d.mesh_url;
+        card.print_url = d.print_url;
         card.progress_label = "AI design (draft)";
         card.title = "AI design (draft)";
       } else {
@@ -739,8 +745,9 @@
 
     var cards = list.length ? renderMatches(list, data, matches.length) : el("div", "pm-cards");
     if (list.length) results.appendChild(cards);
-    if (data.ai_design && data.ai_design.available) {
-      results.appendChild(smallButton("Let AI design it", "btn-ghost", function () {
+    var aiCard = (data.options || []).find(function (card) { return card.slug === "ai-design"; });
+    if (data.ai_design && data.ai_design.available && aiCard && aiCard.mesh_url) {
+      results.appendChild(smallButton("Try another design", "btn-ghost", function () {
         data.ai_started = false;
         startAiDesign(data);
       }));
@@ -1020,6 +1027,7 @@
           model_url: match && match.model && match.model.url ? match.model.url : undefined,
           draft_kind: match && match.draft_kind ? match.draft_kind : undefined,
           ai_design_id: window.__emitrunAiDesignId || undefined,
+          await_photo: Boolean(photoUrl),
           file_details: "Early photo request: " + desc0
         })
       }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (d) {

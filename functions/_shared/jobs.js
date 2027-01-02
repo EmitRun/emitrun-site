@@ -10,7 +10,7 @@ import { priceEstimate } from "./estimate.js";
 import { materialSummary } from "./materials.js";
 import { sendWebPush } from "./webpush.js";
 import { loadPayment, paymentLines } from "./payments.js";
-import { fileEmailLines, humanPartName, jobFile } from "./job-file.js";
+import { fileEmailLines, humanPartName, jobFacts, jobFile } from "./job-file.js";
 
 export const JOB_LIMITS = Object.freeze({
   makersPerRequest: 5,
@@ -274,34 +274,40 @@ function claimTokenFrom(claimUrl) {
 
 export function jobEmail({ id, payload, area, claimUrl, stopUrl, makerUrl, photo }) {
   const p = payload || {};
-  const part = humanPartName(p).slice(0, 160);
+  const facts = jobFacts(p);
+  const part = facts.name.slice(0, 160);
   const file = jobFile(p, { claimToken: claimTokenFrom(claimUrl) });
   const rough = roughArea(area);
-  const needs = requestNeeds(p);
-  const est = priceEstimate({ slug: p.chosen_part, size: needs.size, meshGrams: needs.meshGrams, material: needs.material, quantity: p.quantity });
-  const grams = needs.meshGrams || needs.grams || est.grams;
-  const hours = est.breakdown && est.breakdown.machine_time && est.breakdown.machine_time.hours;
-  const mins = hours != null ? Math.max(1, Math.round(hours * 60)) + " min print" : "";
-  const material = materialSummary(p).join("; ") || needs.material || "Material to confirm";
+  const est = facts.estimate;
+  const material = facts.material;
+  const grams = facts.grams;
+  const mins = "about " + facts.minutes + " min print";
   const text = [
     "New job near you on EmitRun",
     "",
     "Part: " + part,
-    "About " + est.text + " (estimate, not a quote)",
+    facts.pay + " (estimate, not a quote)",
     "Material: " + material,
     grams ? "About " + grams + " g" : "",
     mins,
     "Needed: " + urgency(p),
     "Rough area: " + rough,
     "Reference: " + id,
+    "Accept: " + claimUrl,
     ...fileEmailLines(file)
   ].filter(Boolean);
+  const image = file.photoUrl || file.thumbUrl;
+  const visual = image
+    ? '<p><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(file.photoUrl ? "Buyer photo" : part) + '" width="320" style="max-width:100%;border-radius:12px" /></p>'
+    : '<p style="margin:0 0 12px;padding:48px 16px;background:#f4efe6;border-radius:12px;text-align:center;font-weight:700">' + escapeHtml(part) + "</p>";
   const html = ['<div class="job-email">',
     "<h2>New job near you</h2>",
-    file.photoUrl ? '<p><img src="' + escapeHtml(file.photoUrl) + '" alt="Buyer photo" width="280" style="max-width:100%;border-radius:12px" /></p>' : "",
+    visual,
     "<p><strong>" + escapeHtml(part) + "</strong></p>",
-    "<p style=\"font-size:22px;margin:8px 0\"><strong>" + escapeHtml(est.text) + "</strong><br><span>Estimate, not a quote</span></p>",
-    "<p>" + escapeHtml(rough) + " · " + escapeHtml(material) + (grams ? " · about " + escapeHtml(String(grams)) + " g" : "") + (mins ? " · " + escapeHtml(mins) : "") + "</p>",
+    "<p style=\"font-size:22px;margin:8px 0\"><strong>" + escapeHtml(facts.pay) + "</strong><br><span>Estimate, not a quote. Early access pilot.</span></p>",
+    "<p>" + escapeHtml(rough) + " · " + escapeHtml(facts.meta) + "</p>",
+    '<p><a href="' + escapeHtml(claimUrl) + '" style="display:inline-block;padding:16px 22px;background:#f6821f;color:#06060e;text-decoration:none;border-radius:999px;font-weight:700;font-size:18px">Accept</a></p>',
+    "<p>First maker to accept gets the job.</p>",
     "<p>" + escapeHtml(file.summary) + "</p>"];
   if (photo) {
     text.push("The buyer's photo is attached.");
@@ -309,19 +315,18 @@ export function jobEmail({ id, payload, area, claimUrl, stopUrl, makerUrl, photo
   }
   if (file.partPage) html.push('<p><a href="' + escapeHtml(file.partPage) + '">Part page</a></p>');
   if (file.printables) {
-    html.push('<p><a href="' + escapeHtml(file.printables) + '" style="display:inline-block;padding:10px 16px;background:#1f6feb;color:#fff;text-decoration:none;border-radius:6px">Open model on Printables</a></p>');
+    html.push('<p><a href="' + escapeHtml(file.printables) + '">Open model on Printables</a></p>');
   }
   if (file.download) {
-    html.push('<p><a href="' + escapeHtml(file.download) + '">Download the printable file</a></p>');
+    html.push('<p><a href="' + escapeHtml(file.download) + '">' + escapeHtml(file.downloadLabel || "Download print file") + "</a></p>");
   }
   html.push("<p>Open in Bambu Studio: download the file, then open it in Bambu Studio.</p>");
-  text.push("", "Accept this job. The first maker to accept gets it:", claimUrl, "",
-    "This is an unpaid early-access request, not an order. Nothing is charged.",
+  text.push("", "This is an unpaid early-access request, not an order. Nothing is charged.",
     "You get the buyer's contact email only after you accept and the buyer finishes the request.");
   if (makerUrl) text.push("", "Turn on instant phone pop-ups or switch online/offline: " + makerUrl);
   text.push("", "Stop job emails: " + stopUrl, "", "EmitRun");
-  html.push('<p><a href="' + escapeHtml(claimUrl) + '" style="display:inline-block;padding:14px 18px;background:#238636;color:#fff;text-decoration:none;border-radius:8px;font-weight:700">Accept</a></p>',
-    "<p>First maker to accept gets the job. This is an unpaid early-access request, not an order. Nothing is charged. You get the buyer's contact only after you accept and the buyer finishes the request.</p>");
+  html.push(
+    "<p>This is an unpaid early-access request, not an order. Nothing is charged. You get the buyer's contact only after you accept and the buyer finishes the request.</p>");
   if (makerUrl) html.push('<p><a href="' + escapeHtml(makerUrl) + '">Open your Maker page</a></p>');
   html.push('<p style="font-size:12px"><a href="' + escapeHtml(stopUrl) + '">Stop job emails</a></p><p>EmitRun</p></div>');
   const msg = { subject: "New job near you: " + part.slice(0, 80), text: text.join("\n"), html: html.join(""),
@@ -603,12 +608,14 @@ export async function dispatchJobs(env, { id, payload, area, contact, photo, dra
     const faster = await hasFasterTables(env.DB);
     if (faster) {
       const nowIso = new Date(now).toISOString();
-      const nextAt = new Date(now + JOB_LIMITS.step2Minutes * 60000).toISOString();
+      const hold = Boolean(payload && payload.await_photo && !photo);
+      const nextAt = hold ? null : new Date(now + JOB_LIMITS.step2Minutes * 60000).toISOString();
       await env.DB.prepare(
         "INSERT OR IGNORE INTO job_searches (request_id, area, payload_json, stage, started_at, next_step_at, finalized_at) " +
         "VALUES (?1, ?2, ?3, 1, ?4, ?5, ?6)"
       ).bind(id, area, JSON.stringify(payload || {}), nowIso, nextAt, draft ? null : nowIso).run();
     }
+    if (payload && payload.await_photo && !photo) return [];
     return await dispatchStep(env, { id, payload, area, contact, photo, stage: 1, now });
   } catch (e) {
     return [];
@@ -858,6 +865,13 @@ export async function finalizeDraft(env, { id, payload, area, contact, photo, no
     const maker = await db.prepare("SELECT id, contact FROM submissions WHERE id = ?1 AND role = 'maker'").bind(claim.maker_id).first().catch(() => null);
     await sendClaimEmails(env, id, { id, payload, region: area, contact }, maker);
     if (photo) await sendPhotoFollowup(env, { id, payload, area, photo, onlyMaker: claim.maker_id, now });
+    return;
+  }
+  const offered = await db.prepare("SELECT 1 FROM job_offers WHERE request_id = ?1").bind(id).first().catch(() => null);
+  if (!offered) {
+    const nextAt = new Date(now + JOB_LIMITS.step2Minutes * 60000).toISOString();
+    await db.prepare("UPDATE job_searches SET next_step_at = ?2, payload_json = ?3 WHERE request_id = ?1 AND cancelled_at IS NULL").bind(id, nextAt, JSON.stringify(payload || {})).run().catch(() => {});
+    await dispatchStep(env, { id, payload, area, contact, photo, stage: 1, now });
     return;
   }
   if (photo) await sendPhotoFollowup(env, { id, payload, area, photo, now });

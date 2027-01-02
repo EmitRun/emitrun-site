@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { humanPartName, jobFile } from "../functions/_shared/job-file.js";
+import { humanPartName, jobFacts, jobFile } from "../functions/_shared/job-file.js";
 import { jobEmail } from "../functions/_shared/jobs.js";
 import { dfmCheck, draftMesh, encodeStl, parseStl } from "../functions/_shared/mesh-preview.js";
 import { aiDesignEnabled, checkGenerated, runProvider } from "../functions/_shared/ai-design.js";
@@ -8,6 +8,14 @@ import { aiDesignEnabled, checkGenerated, runProvider } from "../functions/_shar
 test("label soup becomes a human part name", () => {
   assert.equal(humanPartName({ project: "orange, plastic, figurine, toy" }), "Orange plastic figurine");
   assert.equal(humanPartName({ project: "Broken Dryer or Oven Knob", chosen_part: "appliance-knob" }), "Broken Dryer or Oven Knob");
+});
+
+test("figurine facts use PLA and one print time", () => {
+  const facts = jobFacts({ project: "orange, plastic, figurine, toy", quantity: 1 });
+  assert.equal(facts.material, "PLA");
+  assert.equal(facts.name, "Orange plastic figurine");
+  assert.ok(facts.minutes > 0);
+  assert.doesNotMatch(facts.pay, /to confirm/);
 });
 
 test("photo-only job email always carries a file path and the human name", () => {
@@ -23,9 +31,13 @@ test("photo-only job email always carries a file path and the human name", () =>
   assert.match(msg.subject, /Orange plastic figurine/);
   assert.doesNotMatch(msg.subject, /orange, plastic, figurine, toy/);
   assert.match(msg.text, /Photo-only job/);
-  assert.match(msg.text, /Download the printable file/);
+  assert.match(msg.text, /Download print file/);
   assert.match(msg.html, /Accept/);
-  assert.match(msg.html, /Download the printable file/);
+  assert.match(msg.html, /Download print file \(\.3mf\)/);
+  assert.match(msg.html, /PLA/);
+  assert.doesNotMatch(msg.html, /Material to confirm/);
+  assert.doesNotMatch(msg.html, /to confirm/);
+  assert.ok(msg.html.indexOf(">Accept<") < msg.html.indexOf("Download print file"));
   const file = jobFile({ project: "orange, plastic, figurine, toy", file: { format: "JPEG", stored: "r2" } }, { claimToken: "abc" });
   assert.equal(file.kind, "photo");
   assert.match(file.download, /\/jobs\/file\?t=abc/);

@@ -1,7 +1,7 @@
 // Printable file for the maker who holds the claim link.
 import { verifyToken } from "../_shared/jobs.js";
 import { jobFile } from "../_shared/job-file.js";
-import { draftMesh, encodeStl } from "../_shared/mesh-preview.js";
+import { draftMesh, encode3mf } from "../_shared/mesh-preview.js";
 import { loadDesignStl } from "../_shared/ai-design.js";
 import { readJobFile } from "../_shared/job-file-store.js";
 
@@ -19,7 +19,10 @@ export async function onRequestGet(context) {
     try { payload = JSON.parse(row.payload_json || "{}"); } catch (e) {}
     if (payload.ai_design && payload.ai_design.id) {
       const stl = await loadDesignStl(env, payload.ai_design.id);
-      if (stl) return new Response(stl, { status: 200, headers: { "Content-Type": "model/stl", "Content-Disposition": "attachment; filename=\"emitrun-ai-draft.stl\"", "Cache-Control": "private, no-store" } });
+      if (stl) {
+        const { parseStl, encode3mf } = await import("../_shared/mesh-preview.js");
+        return new Response(encode3mf(parseStl(stl)), { status: 200, headers: { "Content-Type": "model/3mf", "Content-Disposition": "attachment; filename=\"emitrun-ai-draft.3mf\"", "Cache-Control": "private, no-store" } });
+      }
     }
     const key = payload.file && payload.file.storage_ref;
     if (key && String(key).startsWith("intake/" + v.requestId + "/") && /^(STL|3MF)$/i.test(payload.file.format || "") && env.FILES) {
@@ -32,7 +35,7 @@ export async function onRequestGet(context) {
     if (file.kind === "exact" && file.printables) {
       return Response.redirect(file.printables, 302);
     }
-    return new Response(encodeStl(mesh.rawTris), { status: 200, headers: { "Content-Type": "model/stl", "Content-Disposition": "attachment; filename=\"emitrun-draft.stl\"", "Cache-Control": "private, no-store" } });
+    return new Response(encode3mf(mesh.rawTris), { status: 200, headers: { "Content-Type": "model/3mf", "Content-Disposition": "attachment; filename=\"emitrun-draft.3mf\"", "Cache-Control": "private, no-store" } });
   } catch (e) {
     return missing();
   }

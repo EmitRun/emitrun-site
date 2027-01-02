@@ -37,13 +37,21 @@ async function handle(context) {
     const id = url.searchParams.get("id") || "";
     const design = await loadDesign(env, id);
     if (!design) return json({ ok: false, error: "Design not found." }, 404);
-    if (url.searchParams.get("file") === "stl") {
+    if (url.searchParams.get("file") === "stl" || url.searchParams.get("file") === "glb" || url.searchParams.get("file") === "3mf") {
       if (design.status !== "ready") return json({ ok: false, error: "Design is not ready." }, 409);
       const stl = await loadDesignStl(env, id);
       if (!stl) return json({ ok: false, error: "Design file is missing." }, 404);
+      const { parseStl, encodeGlb, encode3mf } = await import("../_shared/mesh-preview.js");
+      if (url.searchParams.get("file") === "glb") {
+        const glb = encodeGlb(parseStl(stl));
+        return new Response(glb.bytes, { status: 200, headers: { "Content-Type": "model/gltf-binary", "Cache-Control": "private, no-store" } });
+      }
+      if (url.searchParams.get("file") === "3mf") {
+        return new Response(encode3mf(parseStl(stl)), { status: 200, headers: { "Content-Type": "model/3mf", "Content-Disposition": "attachment; filename=\"emitrun-ai-draft.3mf\"", "Cache-Control": "private, no-store" } });
+      }
       return new Response(stl, { status: 200, headers: { "Content-Type": "model/stl", "Content-Disposition": "attachment; filename=\"emitrun-ai-draft.stl\"", "Cache-Control": "private, no-store" } });
     }
-    return json({ ok: true, id, status: design.status, label: "AI design (draft)", progress: design.progress || 0, dfm: design.dfm || null, mesh_url: design.status === "ready" ? "/api/ai-design?id=" + id + "&file=stl" : null });
+    return json({ ok: true, id, status: design.status, label: "AI design (draft)", progress: design.progress || 0, dfm: design.dfm || null, mesh_url: design.status === "ready" ? "/api/ai-design?id=" + id + "&file=glb" : null, print_url: design.status === "ready" ? "/api/ai-design?id=" + id + "&file=3mf" : null });
   }
 
   if (request.method !== "POST") return json({ ok: false, error: "Use POST." }, 405);
@@ -102,7 +110,7 @@ async function handle(context) {
     if (!(await saveDesign(env, request, id, { id, status: "ready", progress: 100, provider: made.provider, dfm }, made.stl))) {
       return json({ ok: false, id, status: "failed", error: "Could not store the draft." }, 503);
     }
-    return json({ ok: true, id, status: "ready", label: "AI design (draft)", progress: 100, dfm, mesh_url: "/api/ai-design?id=" + id + "&file=stl" });
+    return json({ ok: true, id, status: "ready", label: "AI design (draft)", progress: 100, dfm, mesh_url: "/api/ai-design?id=" + id + "&file=glb", print_url: "/api/ai-design?id=" + id + "&file=3mf" });
   } catch (e) {
     await saveDesign(env, request, id, { id, status: "failed", progress: 100, error: "Generation failed." });
     return json({ ok: false, id, status: "failed", error: "Could not design this part from the photo." }, 502);
