@@ -17,8 +17,12 @@ const num = (v, min, max) => {
 
 export function isPreviewHost(request) {
   try {
-    const host = new URL(request.url).hostname;
-    return host.endsWith(".pages.dev") && host !== "emitrun.pages.dev";
+    const host = new URL(request.url).hostname.toLowerCase();
+    if (!host.endsWith(".pages.dev")) return false;
+    if (host === "emitrun.pages.dev") return false;
+    // Deployment hash hosts are production snapshots, including 09a1e82d.emitrun.pages.dev.
+    if (/^[0-9a-f]{8}\.emitrun\.pages\.dev$/.test(host)) return false;
+    return true;
   } catch (e) {
     return false;
   }

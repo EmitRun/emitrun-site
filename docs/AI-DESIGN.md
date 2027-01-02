@@ -2,7 +2,7 @@
 
 When a snap has no exact file, EmitRun can offer an **AI design (draft)** made from the buyer photo. The buyer does nothing extra: generation starts in the background. A maker can tap **Let AI design it** on the job screen, and the buyer can retry.
 
-This stays **off on emitrun.com** unless `AI_DESIGN=on` is set. Preview hosts (`*.pages.dev`, not `emitrun.pages.dev`) use recorded Grok CSG replies when `XAI_API_KEY` is missing, so the carousel and job screens can show a real knob or clip mesh. Figurines and organic shapes stay out of scope and fall back to **Print file coming**.
+This stays **off on emitrun.com** unless `AI_DESIGN=on` is set. Branch preview hosts use recorded Grok CSG replies when `XAI_API_KEY` is missing, so the carousel and job screens can show a real knob or clip mesh. Production hosts, including deployment hashes such as `09a1e82d.emitrun.pages.dev`, are not preview hosts. Preview drafts still go through the R2 caps; if a cap is hit, the preview renders in memory and does not write another file. Production drafts count against the same caps and fail closed. Figurines and organic shapes stay out of scope and fall back to **Print file coming**.
 
 A draft is offered only after a print check: the mesh must be closed, a single body, at least 1.2 mm walls, and it must fit a typical home printer. Overhangs are flagged. If the check fails, the job stays on **Print file coming**.
 

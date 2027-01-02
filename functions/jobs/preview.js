@@ -127,6 +127,7 @@ async function previewAiDesign(context, screen) {
   const existing = await loadDesign(env, id);
   const existingStl = existing && existing.status === "ready" ? await loadDesignStl(env, id) : null;
   if (!existingStl) {
+    // Preview may store only through the same R2 caps. If the cap is hit, the screen still renders in memory.
     await saveDesign(env, context.request, id, { id, status: "ready", progress: 100, provider: made.provider, dfm: made.dfm }, made.stl, made.threemf);
   }
   const meshKind = screen === "ai-clip" ? "clip" : "knob";
