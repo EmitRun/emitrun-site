@@ -167,7 +167,7 @@ export function printerCanMake(printer, needs) {
     }
   }
   const canLoad = (printer.can_load || []).some((m) => materialEq(m, material))
-    || slots.some((s) => s.can_load && (!s.material || materialEq(s.material, material)));
+    || slots.some((s) => s.can_load && s.material && materialEq(s.material, material));
   if (canLoad) {
     const loadedSame = slots.filter((s) => materialEq(s.material, material));
     if (!loadedSame.length) return { ok: true, reason: "can load" };
