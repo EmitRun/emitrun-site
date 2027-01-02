@@ -1,5 +1,6 @@
 // Build the snap option list: best match first, Made for you when needed, at most 4.
 import { PARTS } from "./parts-catalog.js";
+import { partCard } from "./picture-match.js";
 import { priceEstimate } from "./estimate.js";
 import { licensePolicy, madeForYouCard, modelId, draftKind, sizeLine } from "./mesh-preview.js";
 import { listedSizeMm } from "./snap-object.js";
@@ -16,7 +17,7 @@ export function decorateOption(card, object) {
   const model = card.made_for_you ? null : displayModel(card);
   const policy = model ? licensePolicy(model.license, { licence: card.licence, homeOnly: card.licence === "home-print-only" }) : { display: false, display_only: false, maker_print: false };
   const size = card.size_mm || (part ? listedSizeMm(part) : (object && object.type === "vacuum extension tube" ? [object.diameter_mm || 32, object.diameter_mm || 32, 180] : [40, 30, 20]));
-  const kind = draftKind([card.title, card.slug, object && object.label].filter(Boolean).join(" "));
+  const kind = draftKind([card.title, card.slug, card.name].filter(Boolean).join(" "));
   const id = model ? modelId(model.url) : "";
   const nc = card.licence === "home-print-only" || (model && model.commercial_ok === false) || policy.display_only;
   const priced = priceEstimate({ slug: card.slug === "made-for-you" ? "" : card.slug, size });
@@ -45,7 +46,14 @@ export function buildSnapOptions(ranked, object, description, confidence) {
   const needDraft = !(confidence >= 0.8) || !exact.length;
   const options = [];
   if (needDraft && !exact.length) options.push(madeForYouCard(object, description));
-  const pool = exact.length ? exact.concat(list.filter((card) => !card.exact)) : list;
+  const pool = exact.length ? exact.concat(list.filter((card) => !card.exact)) : list.slice();
+  if (object && object.type === "vacuum extension tube") {
+    for (const slug of ["vacuum-hose-adapter", "vacuum-crevice-nozzle", "dyson-vacuum-clip", "cable-hose-clip"]) {
+      const part = PARTS.find((p) => p.slug === slug);
+      if (!part || pool.some((card) => card.slug === slug)) continue;
+      pool.push({ ...partCard(part), exact: false, related: true, relation: "Related, not the same part" });
+    }
+  }
   // Prefer related files whose licence allows a display mesh, so the carousel can show real previews.
   const displayable = pool.filter((card) => {
     const model = displayModel(card);
