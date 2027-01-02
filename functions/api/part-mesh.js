@@ -82,7 +82,7 @@ export async function onRequest(context) {
   const url = new URL(request.url);
   const draft = url.searchParams.get("draft");
   if (draft) {
-    const kind = ["tube", "adapter", "sleeve", "knob", "clip"].includes(draft) ? draft : "tube";
+    const kind = ["tube", "adapter", "sleeve", "knob", "clip", "block"].includes(draft) ? draft : "block";
     const diameter = url.searchParams.get("d") === "35" ? 35 : 32;
     const mesh = draftMesh(kind, { diameter, length: kind === "tube" ? 180 : undefined });
     const glb = encodeGlb(mesh.rawTris);

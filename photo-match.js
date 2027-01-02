@@ -378,6 +378,7 @@
         viewer.setMesh(parsed);
         viewer.redraw();
         visual._mesh = parsed;
+        if (typeof visual._onMesh === "function") visual._onMesh(parsed);
         frame = requestAnimationFrame(function () { if (!disposed && viewer) viewer.redraw(); });
         if (typeof source === "string" && source.indexOf("/demo-models/") >= 0) {
           var credit = el("span", "buyer-preview-credit");
@@ -674,6 +675,7 @@
         mark.setAttribute("aria-label", "Part " + p.id + ": " + p.label);
         mark.appendChild(el("span", "sp-num", String(p.id)));
         mark.addEventListener("click", function () {
+          selectedPartId = p.id;
           window.dispatchEvent(new CustomEvent("emitrun-snap-part", { detail: { id: p.id } }));
         });
         photoStage.appendChild(mark);
@@ -761,48 +763,89 @@
     if (event.help_improve && photoBlob) fd.append("crop", photoBlob, "crop.jpg");
     fetch("/api/snap-match-event", { method: "POST", body: fd }).catch(function () {});
   }
+  var selectedPartId = null;
+  function ghostBox(data) {
+    var parts = (data && data.parts) || [];
+    var chosen = selectedPartId != null ? parts.find(function (p) { return p.id === selectedPartId && p.box; }) : null;
+    if (!chosen) {
+      chosen = parts.filter(function (p) { return p && p.box; }).sort(function (a, b) {
+        return (b.box.w * b.box.h) - (a.box.w * a.box.h);
+      })[0] || null;
+    }
+    return chosen && chosen.box ? chosen.box : { x: 0.15, y: 0.25, w: 0.7, h: 0.5 };
+  }
+  function meshBounds(mesh) {
+    if (mesh && mesh.dims && mesh.min) return mesh;
+    var min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    (mesh && mesh.rawTris || []).forEach(function (t) {
+      t.forEach(function (p) {
+        for (var i = 0; i < 3; i++) {
+          if (p[i] < min[i]) min[i] = p[i];
+          if (p[i] > max[i]) max[i] = p[i];
+        }
+      });
+    });
+    return { rawTris: mesh.rawTris, min: min, max: max, dims: [max[0] - min[0], max[1] - min[1], max[2] - min[2]] };
+  }
   function drawGhost(stage, on, option, data) {
     var old = stage.querySelector(".snap-ghost");
     if (old) old.remove();
-    if (!on || !option) return;
+    if (!on || !option || !stage) return;
     var visual = results.querySelector(".buyer-match-visual");
     var mesh = visual && visual._mesh;
     var canvas = el("canvas", "snap-ghost");
-    var part = (data.parts || []).find(function (p) { return p.box; }) || null;
-    var box = part && part.box ? part.box : { x: 0.15, y: 0.25, w: 0.7, h: 0.5 };
+    var box = ghostBox(data);
     canvas.style.left = (box.x * 100) + "%";
     canvas.style.top = (box.y * 100) + "%";
     canvas.style.width = (box.w * 100) + "%";
     canvas.style.height = (box.h * 100) + "%";
     stage.appendChild(canvas);
-    var w = Math.max(40, Math.round(stage.clientWidth * box.w)), h = Math.max(40, Math.round(stage.clientHeight * box.h));
-    canvas.width = w; canvas.height = h;
-    var ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "rgba(246,130,31,.85)";
-    if (!mesh || !mesh.rawTris) {
-      var thumbUrl = option.thumbnail || (option.model && option.model.thumbnail);
-      if (!thumbUrl) return;
-      var ghostImg = new Image();
-      ghostImg.onload = function () {
-        if (!canvas.isConnected) return;
-        ctx.clearRect(0, 0, w, h);
-        ctx.globalAlpha = 0.72;
-        ctx.drawImage(ghostImg, 0, 0, w, h);
-      };
-      ghostImg.src = String(thumbUrl).indexOf("/api/part-thumb") === 0 ? thumbUrl : "/api/part-thumb?u=" + encodeURIComponent(thumbUrl);
-      return;
+    function paint() {
+      if (!canvas.isConnected) return;
+      var w = Math.max(40, Math.round((stage.clientWidth || 320) * box.w));
+      var h = Math.max(40, Math.round((stage.clientHeight || 240) * box.h));
+      canvas.width = w; canvas.height = h;
+      var ctx = canvas.getContext("2d");
+      ctx.clearRect(0, 0, w, h);
+      var liveMesh = (results.querySelector(".buyer-match-visual") || {})._mesh || mesh;
+      if (!liveMesh || !liveMesh.rawTris || !liveMesh.rawTris.length) {
+        var thumbUrl = option.thumbnail || (option.model && option.model.thumbnail);
+        if (!thumbUrl) return;
+        var ghostImg = new Image();
+        ghostImg.onload = function () {
+          if (!canvas.isConnected) return;
+          ctx.clearRect(0, 0, w, h);
+          ctx.globalAlpha = 0.78;
+          ctx.drawImage(ghostImg, 0, 0, w, h);
+        };
+        ghostImg.src = String(thumbUrl).indexOf("/api/part-thumb") === 0 ? thumbUrl : "/api/part-thumb?u=" + encodeURIComponent(thumbUrl);
+        return;
+      }
+      var fitted = meshBounds(liveMesh);
+      var dims = fitted.dims;
+      var sx = (w * 0.86) / Math.max(dims[0], 1), sy = (h * 0.86) / Math.max(dims[2] || dims[1], 1);
+      var s = Math.min(sx, sy);
+      var cx = ((fitted.min[0] + fitted.max[0]) / 2) || 0;
+      var cz = ((fitted.min[2] + fitted.max[2]) / 2) || 0;
+      ctx.beginPath();
+      fitted.rawTris.forEach(function (t) {
+        ctx.moveTo(w / 2 + (t[0][0] - cx) * s, h / 2 - (t[0][2] - cz) * s);
+        ctx.lineTo(w / 2 + (t[1][0] - cx) * s, h / 2 - (t[1][2] - cz) * s);
+        ctx.lineTo(w / 2 + (t[2][0] - cx) * s, h / 2 - (t[2][2] - cz) * s);
+        ctx.closePath();
+      });
+      ctx.fillStyle = "rgba(246,130,31,.72)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,236,210,.95)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
     }
-    var dims = mesh.dims || [1, 1, 1];
-    var sx = (w * 0.86) / Math.max(dims[0], 1), sy = (h * 0.86) / Math.max(dims[2] || dims[1], 1);
-    var s = Math.min(sx, sy);
-    ctx.beginPath();
-    mesh.rawTris.forEach(function (t) {
-      ctx.moveTo(w / 2 + t[0][0] * s, h / 2 - t[0][2] * s);
-      ctx.lineTo(w / 2 + t[1][0] * s, h / 2 - t[1][2] * s);
-      ctx.lineTo(w / 2 + t[2][0] * s, h / 2 - t[2][2] * s);
-    });
-    ctx.fill();
+    paint();
+    if (visual) visual._onMesh = function () { paint(); };
+    if (!stage.clientHeight) {
+      var img = stage.querySelector("img");
+      if (img) img.addEventListener("load", paint, { once: true });
+    }
   }
   window.addEventListener("emitrun-snap-part", function (ev) {
     if (!lastData || !lastData.parts) return;
@@ -1080,6 +1123,7 @@
     photoBlob = null;
     photoUrl = null;
     lastData = null;
+    selectedPartId = null;
     results.innerHTML = "";
     say("Preparing your photo\u2026");
     shrink(file).then(function (blob) {

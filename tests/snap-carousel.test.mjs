@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { draftMesh, encodeGlb, decodeGlb, licensePolicy, orientTris, sizeLine } from "../functions/_shared/mesh-preview.js";
+import { draftMesh, encodeGlb, decodeGlb, licensePolicy, orientTris, sizeLine, draftKind } from "../functions/_shared/mesh-preview.js";
 import { PARTS } from "../functions/_shared/parts-catalog.js";
 import { modelThumb } from "../functions/_shared/model-thumbs.js";
 import { buildSnapOptions } from "../functions/_shared/snap-options.js";
@@ -17,6 +17,8 @@ test("draft tube is Z-up, true 32 mm scale, and stays under 300 KB as GLB", () =
   assert.ok(Math.abs(mesh.dims[2] - 180) < 1.5, mesh.dims.join("x"));
   assert.equal(Math.round(mesh.min[2]), 0);
   assert.equal(mesh.size_line, "32 mm tube, 180 mm long");
+  assert.equal(draftKind("metal connector"), "block");
+  assert.equal(draftKind("vacuum extension tube"), "tube");
   const glb = encodeGlb(mesh.rawTris);
   assert.ok(glb.bytes.byteLength < 300 * 1024, String(glb.bytes.byteLength));
   const back = decodeGlb(glb.bytes.buffer);

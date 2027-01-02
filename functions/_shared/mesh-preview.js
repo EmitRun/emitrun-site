@@ -68,6 +68,7 @@ export function sizeLine(kind, dims, diameter) {
   if (kind === "adapter") return dia + " mm adapter, " + long + " mm long";
   if (kind === "knob") return dia + " mm knob, " + Math.round(d[2] || long) + " mm tall";
   if (kind === "clip") return d[0] + " × " + d[1] + " × " + d[2] + " mm clip";
+  if (kind === "block") return d[0] + " × " + d[1] + " × " + d[2] + " mm draft";
   return d[0] + " × " + d[1] + " × " + d[2] + " mm";
 }
 
@@ -111,7 +112,7 @@ export function draftKind(text) {
   if (/\b(sleeve|bushing)\b/.test(t)) return "sleeve";
   if (/\b(knob|dial)\b/.test(t)) return "knob";
   if (/\b(clip|clamp|latch)\b/.test(t)) return "clip";
-  return "tube";
+  return "block";
 }
 
 export function draftMesh(kind, opts = {}) {
@@ -125,8 +126,10 @@ export function draftMesh(kind, opts = {}) {
     tris = a.concat(b);
   } else if (kind === "knob") {
     tris = cylinder(20, 16, 24, false).concat(cylinder(6, 10, 16, false).map((t) => t.map((p) => [p[0], p[1], p[2] + 16])));
-  } else {
+  } else if (kind === "clip") {
     tris = box(28, 8, 18).concat(box(8, 16, 10).map((t) => t.map((p) => [p[0] + 10, p[1], p[2] + 8])));
+  } else {
+    tris = box(40, 24, 16);
   }
   const oriented = orientTris(tris);
   return { ...oriented, kind, diameter, size_line: sizeLine(kind, oriented.dims, kind === "knob" ? 40 : diameter) };
