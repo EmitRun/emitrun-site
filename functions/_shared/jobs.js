@@ -319,8 +319,8 @@ export function jobEmail({ id, payload, area, claimUrl, stopUrl, makerUrl, photo
   }
   if (file.download) {
     html.push('<p><a href="' + escapeHtml(file.download) + '">' + escapeHtml(file.downloadLabel || "Download print file") + "</a></p>");
+    html.push("<p>Open in Bambu Studio: download the file, then open it in Bambu Studio.</p>");
   }
-  html.push("<p>Open in Bambu Studio: download the file, then open it in Bambu Studio.</p>");
   text.push("", "This is an unpaid early-access request, not an order. Nothing is charged.",
     "You get the buyer's contact email only after you accept and the buyer finishes the request.");
   if (makerUrl) text.push("", "Turn on instant phone pop-ups or switch online/offline: " + makerUrl);
@@ -736,6 +736,26 @@ function isDraftExpired(searchRow, now) {
   return Number.isFinite(t) && now - t >= JOB_LIMITS.draftMinutes * 60000;
 }
 
+export async function notifyPrintFileReady(env, { id, payload, area, now = Date.now() }) {
+  if (!env || !env.DB || !env.JOB_LINK_SECRET) return;
+  let makers = [];
+  try {
+    makers = (await env.DB.prepare("SELECT maker_id FROM job_offers WHERE request_id = ?1").bind(id).all()).results || [];
+  } catch (e) { return; }
+  const seen = new Set();
+  for (const row of makers) {
+    if (seen.has(row.maker_id)) continue;
+    seen.add(row.maker_id);
+    const maker = await env.DB.prepare("SELECT contact FROM submissions WHERE id = ?1 AND role = 'maker'").bind(row.maker_id).first().catch(() => null);
+    if (!maker || !isEmail(maker.contact)) continue;
+    const claimUrl = SITE + "/jobs/claim?t=" + encodeURIComponent(await signToken(env.JOB_LINK_SECRET, "claim", id, row.maker_id, now));
+    const stopUrl = SITE + "/jobs/stop?t=" + encodeURIComponent(await signToken(env.JOB_LINK_SECRET, "stop", id, row.maker_id, now));
+    const msg = jobEmail({ id, payload, area, claimUrl, stopUrl, makerUrl: await makerPageUrl(env, row.maker_id), photo: null });
+    msg.subject = "Print file ready: " + humanPartName(payload).slice(0, 70);
+    await sendMail(env, true, { to: [maker.contact.trim()], reply_to: "hello@emitrun.com", ...msg });
+  }
+}
+
 async function sendPhotoFollowup(env, { id, payload, area, photo, onlyMaker = null, now = Date.now() }) {
   if (!env || !env.DB || !env.JOB_LINK_SECRET || !photo) return;
   let makers = [];
@@ -776,7 +796,7 @@ async function sendClaimEmails(env, requestId, req, maker) {
     await sendMail(env, true, {
       to: [buyerContact],
       subject: "A nearby maker took your EmitRun request " + requestId,
-      html: "<h2>Maker found</h2><p>A nearby maker accepted your request " + escapeHtml(requestId) + " (" + escapeHtml(part) + "). They will email you about pickup or delivery. You do not need to do anything else.</p><p>Early access pilot. Nothing is charged yet.</p>",
+      html: "<h2>Maker found</h2><p>A nearby maker accepted your request " + escapeHtml(requestId) + " (" + escapeHtml(part) + "). They will email you about pickup or delivery. You do not need to do anything else.</p><p>Expected ready: about " + jobFacts(req.payload).minutes + " min of printing after the maker starts.</p><p>Early access pilot. Nothing is charged yet.</p>",
       text: ["Good news: a nearby maker has accepted your request " + requestId + " (" + part + ").",
         "The maker will contact you from or through the email you gave, to arrange Pickup or Delivery.",
         ...(payText.length ? payText : ["The maker will confirm the final price. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. Early access pilot. Nothing is charged yet."]),

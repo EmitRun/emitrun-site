@@ -36,7 +36,13 @@ function summary(req, token, step) {
   h += "<p>" + e(file.summary) + "</p>";
   if (file.partPage) h += '<p><a href="' + e(file.partPage) + '">Part page</a></p>';
   if (file.printables) h += '<p><a href="' + e(file.printables) + '">Matched model on Printables</a>. On that page, pick the file and choose &ldquo;Open in Bambu Studio&rdquo;, or download the file and open it in Bambu Studio.</p>';
+  if (step && file.photoUrl) {
+    h += '<p class="job-toggle"><button type="button" class="btn-ghost" data-show="photo">Buyer photo</button> <button type="button" class="btn-ghost" data-show="file">Print file</button></p>';
+    h += '<div class="job-file-preview" hidden>' + (file.pending ? '<div class="job-photo job-photo-fallback">Print file coming</div>' : '<img class="job-photo" src="' + e(file.thumbUrl || file.photoUrl) + '" alt="Print file preview" />') + "</div>";
+    h += '<script src="/job-preview.js?v=1" defer></script>';
+  }
   if (step && file.download) h += '<p><a class="btn-primary job-primary" href="' + e(file.download) + '">' + e(file.downloadLabel || "Download print file") + "</a></p>";
+  else if (step && file.pending) h += "<p>Print file coming: we're preparing it. We'll email you when it is ready.</p>";
   h += "</div>";
   return h;
 }

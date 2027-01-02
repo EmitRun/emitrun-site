@@ -78,6 +78,11 @@ async function handle(context) {
     try { payload = JSON.parse(row.payload_json || "{}"); } catch (e) {}
     payload.ai_design = { id: design.id, status: "ready", provider: design.provider };
     await env.DB.prepare("UPDATE submissions SET payload_json = ?1 WHERE id = ?2").bind(JSON.stringify(payload), requestId).run();
+    try {
+      const { notifyPrintFileReady } = await import("../_shared/jobs.js");
+      const sub = await env.DB.prepare("SELECT region FROM submissions WHERE id = ?1").bind(requestId).first();
+      await notifyPrintFileReady(env, { id: requestId, payload, area: (sub && sub.region) || "" });
+    } catch (e) {}
     return json({ ok: true, id: design.id, status: "ready" });
   }
 

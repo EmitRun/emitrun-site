@@ -23,7 +23,7 @@ function photoTag() {
 }
 
 function card(title, body, step, buyer) {
-  return '<link rel="stylesheet" href="/job-flow.css?v=2" /><div class="job-card">' + (buyer ? buyerSteps(step) : makerSteps(step)) + "<h2>" + e(title) + "</h2>" + body + "</div>";
+  return '<link rel="stylesheet" href="/job-flow.css?v=3" /><div class="job-card">' + (buyer ? buyerSteps(step) : makerSteps(step)) + body + "</div>";
 }
 
 function offerBody() {
@@ -38,7 +38,7 @@ function offerBody() {
 
 const SCREENS = {
   accept: () => card("Accept this job", offerBody(), 0, false),
-  job: () => card("Your job", photoTag() + "<p>Printer: Bambu Lab P1S. Filament: orange PLA.</p><p><a class=\"btn-primary job-primary\" href=\"#\">Download print file (.3mf)</a></p><p><button class=\"btn-ghost job-primary\">Let AI design it</button></p>", 1, false),
+  job: () => card("Your job", photoTag() + '<div class="job-file-preview" hidden><div class="job-photo job-photo-fallback">Print file coming</div></div><p class="job-toggle"><button type="button" class="btn-ghost" data-show="photo">Buyer photo</button> <button type="button" class="btn-ghost" data-show="file">Print file</button></p><p>Printer: Bambu Lab P1S. Filament: orange PLA.</p><p>Print file coming: we\'re preparing it. We\'ll email you when it is ready.</p><p><button class="btn-ghost job-primary">Let AI design it</button></p><script src="/job-preview.js?v=1" defer></script>', 1, false),
   printing: () => {
     const facts = jobFacts(PHOTO_PAYLOAD);
     return card("Printing", "<p>About " + facts.minutes + " min. Your buyer can see progress.</p><p><button class=\"btn-primary job-primary\">Print finished</button></p>", 1, false);
@@ -50,7 +50,10 @@ const SCREENS = {
     return card("Job done", '<p class="job-earn"><strong>' + e(facts.pay) + "</strong></p><p>Estimate, not a quote. Early access pilot. Nothing is charged yet.</p>", 4, false);
   },
   "buyer-received": () => card("Request received", "<p>We are asking nearby makers. You do not need to do anything else.</p>", 0, true),
-  "buyer-found": () => card("Maker found", "<p>A nearby maker took your part. They will email you about pickup or delivery.</p>", 1, true),
+  "buyer-found": () => {
+    const facts = jobFacts(PHOTO_PAYLOAD);
+    return card("Maker found", photoTag() + "<p>A nearby maker took your part. They will email you about pickup or delivery.</p><p>Expected ready: about " + facts.minutes + " min of printing after the maker starts.</p>", 1, true);
+  },
   "buyer-printing": () => card("Printing", "<p>Your part is printing.</p>", 2, true),
   "buyer-shipped": () => card("On the way", "<p>Your part is ready for pickup or delivery.</p>", 3, true)
 };

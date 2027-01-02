@@ -30,17 +30,16 @@ test("photo-only job email always carries a file path and the human name", () =>
   });
   assert.match(msg.subject, /Orange plastic figurine/);
   assert.doesNotMatch(msg.subject, /orange, plastic, figurine, toy/);
-  assert.match(msg.text, /Photo-only job/);
-  assert.match(msg.text, /Download print file/);
+  assert.match(msg.text, /Print file coming/);
   assert.match(msg.html, /Accept/);
-  assert.match(msg.html, /Download print file \(\.3mf\)/);
+  assert.doesNotMatch(msg.html, /Download print file/);
   assert.match(msg.html, /PLA/);
   assert.doesNotMatch(msg.html, /Material to confirm/);
   assert.doesNotMatch(msg.html, /to confirm/);
-  assert.ok(msg.html.indexOf(">Accept<") < msg.html.indexOf("Download print file"));
   const file = jobFile({ project: "orange, plastic, figurine, toy", file: { format: "JPEG", stored: "r2" } }, { claimToken: "abc" });
   assert.equal(file.kind, "photo");
-  assert.match(file.download, /\/jobs\/file\?t=abc/);
+  assert.equal(file.download, null);
+  assert.equal(file.pending, true);
   assert.match(file.photoUrl, /\/jobs\/photo\?t=abc/);
 });
 

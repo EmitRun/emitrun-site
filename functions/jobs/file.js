@@ -30,11 +30,13 @@ export async function onRequestGet(context) {
       if (obj) return new Response(obj.body, { status: 200, headers: { "Content-Type": "application/octet-stream", "Content-Disposition": "attachment", "Cache-Control": "private, no-store" } });
     }
     const file = jobFile(payload, { claimToken: t });
-    const kind = payload.draft_kind || "block";
-    const mesh = draftMesh(["tube", "adapter", "sleeve", "knob", "clip", "block"].includes(kind) ? kind : "block");
     if (file.kind === "exact" && file.printables) {
       return Response.redirect(file.printables, 302);
     }
+    if (file.pending || !file.download) return missing();
+    const kind = payload.draft_kind || "";
+    if (!/^(tube|adapter|sleeve|knob|clip)$/.test(kind)) return missing();
+    const mesh = draftMesh(kind);
     return new Response(encode3mf(mesh.rawTris), { status: 200, headers: { "Content-Type": "model/3mf", "Content-Disposition": "attachment; filename=\"emitrun-draft.3mf\"", "Cache-Control": "private, no-store" } });
   } catch (e) {
     return missing();

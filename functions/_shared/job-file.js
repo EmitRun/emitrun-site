@@ -74,33 +74,34 @@ export function jobFile(payload, opts = {}) {
       draftUrl: null
     };
   }
-  if (p.made_for_you || p.draft_kind || (!part && (photoStored || p.draft))) {
+  const shapedDraft = p.made_for_you && /^(tube|adapter|sleeve|knob|clip)$/.test(p.draft_kind || "");
+  if (shapedDraft) {
     return {
-      kind: photoStored || p.draft ? "photo" : "draft",
+      kind: "draft",
       title: humanPartName(p),
-      summary: photoStored
-        ? "Photo-only job: see the buyer photo and draft. Download the draft and open it in Bambu Studio."
-        : "Photo-only job: the buyer photo arrives when they finish the request. A draft file is ready to download.",
+      summary: "A shaped draft is ready. Download it and open it in Bambu Studio.",
       download: fileUrl || (draftUrl + "&format=3mf"),
-      downloadLabel,
+      downloadLabel: "Download print file (.3mf)",
       printables: null,
       partPage: null,
       photoUrl,
       thumbUrl: null,
-      draftUrl
+      draftUrl,
+      pending: false
     };
   }
   return {
-    kind: "draft",
+    kind: photoStored || p.draft ? "photo" : "pending",
     title: humanPartName(p),
-    summary: "Download the draft file and open it in Bambu Studio.",
-    download: fileUrl || (draftUrl + "&format=3mf"),
-    downloadLabel,
+    summary: "Print file coming: we're preparing it.",
+    download: null,
+    downloadLabel: null,
     printables: null,
-    partPage: part ? partUrl(part) : null,
+    partPage: null,
     photoUrl,
     thumbUrl: null,
-    draftUrl
+    draftUrl: null,
+    pending: true
   };
 }
 
@@ -136,6 +137,6 @@ export function fileEmailLines(file) {
   if (file.printables) lines.push("Matched model: " + file.printables);
   if (file.download) lines.push((file.downloadLabel || "Download print file") + ": " + file.download);
   if (file.photoUrl) lines.push("Buyer photo: " + file.photoUrl);
-  lines.push("Open in Bambu Studio: download the file, then open it in Bambu Studio.");
+  if (file.download) lines.push("Open in Bambu Studio: download the file, then open it in Bambu Studio.");
   return lines;
 }
