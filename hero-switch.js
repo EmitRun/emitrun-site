@@ -48,7 +48,7 @@
       reopen.textContent = snapChipLabel();
     }
     var title = document.querySelector(".buyer-sheet-title");
-    if (title) title.textContent = snapChipLabel().replace(/^Your part: /, "") || "Your part";
+    if (title) title.textContent = "Your part";
   }
 
   function setSide(next, updateUrl) {
