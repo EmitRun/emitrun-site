@@ -321,7 +321,16 @@ html[data-theme="light"] .pv-label{color:#9A4700}
 /* Buyer and uploaded-file 3D previews. */
 #photoMatch #heroVisualResult .buyer-match-visual{display:block;position:relative;min-width:0;height:auto;min-height:200px;background:#0B0E17}
 html[data-theme="light"] #photoMatch #heroVisualResult .buyer-match-visual{background:#F4F6FA}
-#photoMatch .buyer-match-visual canvas{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;touch-action:pan-y;cursor:grab}
+#photoMatch .buyer-match-visual canvas{position:absolute;inset:0;display:block;width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;border:0;touch-action:none;cursor:grab}
+.snap-option-label{margin:0;font-size:12px;font-weight:700;letter-spacing:.02em;color:var(--muted)}
+.snap-size-line{margin:0;font-size:13px;color:var(--ink)}
+.snap-compare{display:flex;align-items:center;gap:8px;margin:4px 0 0;font-size:14px}
+.snap-help{display:flex;align-items:flex-start;gap:8px;margin:4px 0 0;font-size:13px;color:var(--muted)}
+.snap-photo-stage{position:relative;margin:0}
+.snap-photo-stage img{display:block;width:100%;height:auto;border-radius:12px}
+.snap-photo-stage .sp-box{position:absolute;border:2px solid #F6821F;background:transparent;padding:0}
+.snap-ghost{position:absolute;pointer-events:none;opacity:.55;mix-blend-mode:screen}
+.snap-part-switch{display:flex;gap:6px;flex-wrap:wrap}
 #photoMatch .buyer-match-visual canvas:active{cursor:grabbing}
 .buyer-home-only .buyer-match-visual{height:220px;min-height:220px}
 .buyer-shape-label,.buyer-preview-credit{position:absolute;left:10px;bottom:8px;margin:0;padding:2px 6px;border-radius:6px;background:rgba(11,14,23,.72);color:#CBD5E1;font-size:10px;line-height:16px}

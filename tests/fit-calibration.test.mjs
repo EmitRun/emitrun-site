@@ -7,6 +7,7 @@ import { compensationFor, fitSpec, inferFitClass, madeForYouDraft, makerMatchRea
 import { demoFleet, DEMO_FIT_JOB, DEMO_HOOK_JOB, makerMatchReport, makerPrinterView, matchReport, printerCanMake, publicCapability, saveCalibration, savePrinter, loadFleet } from "../functions/_shared/printer-fleet.js";
 import { estimateForAgent, compareOptions } from "../functions/_shared/agent.js";
 import { requestNeeds } from "../functions/_shared/printers.js";
+import { madeForYouCard } from "../functions/_shared/mesh-preview.js";
 import { passportHtml } from "../functions/_shared/fulfilment.js";
 
 const read = (p) => readFileSync(new URL("../" + p, import.meta.url), "utf8");
@@ -21,6 +22,10 @@ test("fit defaults are starting values and a vacuum tube is a tube sleeve", () =
   assert.equal(draft.fit_class, "tube_sleeve");
   assert.equal(draft.interface.nominal_mm, 32);
   assert.equal(pegToClearance(3), 0.2);
+  const card = madeForYouCard({ type: "vacuum extension tube", label: "vacuum extension tube", diameter_mm: 32 }, "broken tube");
+  assert.equal(card.diameter_mm, 32);
+  assert.equal(card.fit_class, "tube_sleeve");
+  assert.equal(card.interface.nominal_mm, 32);
 });
 
 test("a new printer takes everyday parts and precision jobs skip printers that are not precision ready", () => {
