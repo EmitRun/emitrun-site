@@ -90,6 +90,8 @@ test("geometry changes grams and the minimum job price is explicit", () => {
   assert.doesNotMatch(photo, /files\.printables\.com|getDownloadLink/);
   assert.match(photo, /Help improve EmitRun/);
   assert.match(photo, /We'll have it designed for you/);
+  assert.match(photo, /m\.made_for_you && m\.mesh_url\) return "Yes, this one"/);
+  assert.match(photo, /searching: function \(text\) \{[\s\S]*photoUrl = null/);
   assert.match(photo, /localStorage/);
   assert.match(photo, /persistSnap/);
   assert.doesNotMatch(photo, /Ask a designer/);

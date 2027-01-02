@@ -469,7 +469,7 @@
         visual._mesh = parsed;
         if (viewMode !== "photo") setView("3d");
         else {
-          var delay = reduced ? 0 : 700;
+          var delay = reduced || !photoUrl ? 0 : 700;
           setTimeout(function () { if (!disposed && viewMode === "photo") setView("3d"); }, delay);
         }
         if (typeof visual._onMesh === "function") visual._onMesh(parsed);
@@ -488,8 +488,11 @@
     }
     if (source && window.EmitRunViewer3D) {
       showPhotoFirst();
-      var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 200); };
-      idle(function () { if (!disposed) loadHeldMesh(); });
+      if (!photoUrl && !(m && (m.thumbnail || (m.model && m.model.thumbnail)))) loadHeldMesh();
+      else {
+        var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 200); };
+        idle(function () { if (!disposed) loadHeldMesh(); });
+      }
     } else showFallback();
     return visual;
   }
@@ -547,6 +550,7 @@
     if (!m) return "We'll have it designed for you";
     if (m.licence === "home-print-only" || (m.model && m.model.commercial_ok === false)) return "Print it yourself";
     if (m.slug === "ai-design") return m.mesh_url ? "Use this AI draft" : "We'll have it designed for you";
+    if (m.made_for_you && m.mesh_url) return "Yes, this one";
     if (m.slug === "no-exact-file" || m.made_for_you) return "We'll have it designed for you";
     return "Yes, this one";
   }
@@ -619,7 +623,7 @@
         }
         dispose();
         logMatch(data, m.slug === "ai-design" ? "ai-design" : (m.made_for_you || m.slug === "no-exact-file" ? "made-for-you" : (m.option_id || m.slug)));
-        finalStep(m.slug === "ai-design" || !(m.made_for_you || m.slug === "no-exact-file") ? m : null, index);
+        finalStep(m.slug === "ai-design" || (m.made_for_you && m.mesh_url) || !(m.made_for_you || m.slug === "no-exact-file") ? m : null, index);
       });
       bar.appendChild(primary);
       if (list.length > 1) bar.appendChild(smallButton("Next", "btn-ghost buyer-next", function () { go(matchIndex + 1); }));
@@ -1342,6 +1346,8 @@
     searching: function (text) {
       stopDescribe();
       ++photoSeq;
+      photoBlob = null;
+      photoUrl = null;
       releaseViewers(results);
       results.innerHTML = "";
       say("");
