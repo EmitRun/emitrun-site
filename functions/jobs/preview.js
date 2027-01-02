@@ -3,7 +3,7 @@ import { isPreviewHost } from "../_shared/printer-fleet.js";
 import { jobEmail, page, escapeHtml } from "../_shared/jobs.js";
 import { jobFacts, jobFile } from "../_shared/job-file.js";
 import { readJobFile } from "../_shared/job-file-store.js";
-import { designId, runProvider, saveDesign } from "../_shared/ai-design.js";
+import { loadDesign, loadDesignStl, runProvider, saveDesign } from "../_shared/ai-design.js";
 
 const e = escapeHtml;
 const PHOTO_PAYLOAD = { project: "orange, plastic, figurine, toy", quantity: 1, file: { format: "JPEG", stored: "r2" }, draft: true, await_photo: true };
@@ -112,15 +112,21 @@ function previewPhotoBytes() {
 async function previewAiDesign(context, screen) {
   const env = context.env || {};
   const kind = screen === "ai-clip" ? "cable clip" : "dryer knob";
-  let made;
-  try {
-    made = await runProvider(env, context.request, previewPhotoBytes(), { label: kind });
-  } catch (e) {
-    return page("AI design preview", "<p>Print file coming</p>", 200);
+  const id = screen === "ai-clip" ? "AIPREVIEWCLP" : "AIPREVIEWKNB";
+  const existing = await loadDesign(env, id);
+  const existingStl = existing && existing.status === "ready" ? await loadDesignStl(env, id) : null;
+  if (!existingStl) {
+    let made;
+    try {
+      made = await runProvider(env, context.request, previewPhotoBytes(), { label: kind });
+    } catch (e) {
+      return page("AI design preview", "<p>Print file coming</p>", 200);
+    }
+    if (!made || made.pending || !made.tris) return page("AI design preview", "<p>Print file coming</p>", 200);
+    if (!(await saveDesign(env, context.request, id, { id, status: "ready", progress: 100, provider: made.provider, dfm: made.dfm }, made.stl, made.threemf))) {
+      return page("AI design preview", "<p>Print file coming</p>", 200);
+    }
   }
-  if (!made || made.pending || !made.tris) return page("AI design preview", "<p>Print file coming</p>", 200);
-  const id = designId();
-  await saveDesign(env, context.request, id, { id, status: "ready", progress: 100, provider: made.provider, dfm: made.dfm }, made.stl, made.threemf);
   const mesh = "/api/ai-design?id=" + id + "&file=glb";
   const print = "/api/ai-design?id=" + id + "&file=3mf";
   const viewer = '<div class="job-file-preview"><canvas id="aiPreview" width="400" height="280" style="width:100%;height:auto;display:block" aria-label="AI design (draft)"></canvas></div>' +
