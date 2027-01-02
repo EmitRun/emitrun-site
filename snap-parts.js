@@ -153,6 +153,7 @@
         mark.setAttribute("aria-label", "Part " + p.id + ": " + p.label);
         mark.appendChild(el("span", "sp-num", String(p.id)));
         mark.addEventListener("click", function () {
+          window.dispatchEvent(new CustomEvent("emitrun-snap-part", { detail: { id: p.id } }));
           var row = wrap.querySelector('[data-part-id="' + p.id + '"]');
           if (row) row.scrollIntoView({ block: "nearest" });
           if (p.printable) {
@@ -258,9 +259,7 @@
     wrap.appendChild(list);
     wrap.appendChild(el("p", "photo-match-note", "AI checks your photo. It's only saved if you send a request, then deleted after 30 days. Location data is removed."));
 
-    var first = container.firstChild;
-    if (first) container.insertBefore(wrap, first);
-    else container.appendChild(wrap);
+    container.appendChild(wrap);
   }
 
   window.EmitRunSnapParts = { mount: mount, kitPayload: kitPayload };
