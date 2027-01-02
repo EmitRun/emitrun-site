@@ -2,7 +2,7 @@
 .fleet-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
 .fleet-head h2{margin:0;font-size:1.1rem}
 .fleet-count{margin:0;opacity:.85}
-.fleet-note,.fleet-soon{margin:0 0 10px;font-size:.92rem;opacity:.9}
+.fleet-note,.fleet-soon,.fleet-empty{margin:0 0 10px;font-size:.92rem;opacity:.9}
 .fleet-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
 .fleet-card{display:flex;flex-direction:column;gap:8px;padding:14px;border:1px solid #2a2a3a;border-radius:14px;background:#101018;color:#f4f4f8;min-width:0}
 html[data-theme="light"] .fleet-card{background:#14141c}
