@@ -251,10 +251,32 @@
     return "";
   }
   function licenceAllowsMesh(m) {
-    if (!m || m.licence === "home-print-only") return false;
+    if (!m) return false;
+    if (m.mesh_url) return true;
+    if (m.licence === "home-print-only") return false;
     var license = String(m.model && m.model.license || m.license || "");
-    if (m.model && m.model.commercial_ok === false) return false;
+    if (/\bnd\b|no-?deriv/i.test(license)) return false;
     return !license || /cc0|cc by|public domain|mit/i.test(license);
+  }
+  function decodeGlb(buf) {
+    var bytes = new Uint8Array(buf), dv = new DataView(buf);
+    if (dv.getUint32(0, true) !== 0x46546c67) throw new Error("glb");
+    var jsonLen = dv.getUint32(12, true);
+    var json = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + jsonLen)));
+    var acc = json.accessors[0], view = json.bufferViews[acc.bufferView];
+    var start = 20 + jsonLen + 8 + (view.byteOffset || 0);
+    var floats = new Float32Array(buf, start, acc.count * 3);
+    var tris = [], min = [Infinity, Infinity, Infinity], max = [-Infinity, -Infinity, -Infinity];
+    for (var i = 0; i < acc.count; i += 3) {
+      var t = [];
+      for (var k = 0; k < 3; k++) {
+        var p = [floats[(i + k) * 3], floats[(i + k) * 3 + 1], floats[(i + k) * 3 + 2]];
+        t.push(p);
+        for (var a = 0; a < 3; a++) { if (p[a] < min[a]) min[a] = p[a]; if (p[a] > max[a]) max[a] = p[a]; }
+      }
+      tris.push(t);
+    }
+    return { rawTris: tris, min: min, max: max, dims: [max[0] - min[0], max[1] - min[1], max[2] - min[2]] };
   }
   function normalizedPreview(parsed) {
     if (!parsed || !parsed.rawTris || !parsed.rawTris.length) throw new Error("model");
@@ -263,10 +285,12 @@
     return oriented;
   }
   function parsePreview(buf) {
+    var bytes = new Uint8Array(buf);
+    if (bytes[0] === 0x67 && bytes[1] === 0x6c && bytes[2] === 0x54 && bytes[3] === 0x46) return decodeGlb(buf);
     return normalizedPreview(window.EmitRunParseStl && window.EmitRunParseStl(buf));
   }
   function loadPreview(source) {
-    if (source.rawTris) return Promise.resolve().then(function () { return normalizedPreview(source); });
+    if (source && source.rawTris) return Promise.resolve().then(function () { return source.dims ? source : normalizedPreview(source); });
     if (typeof source !== "string") return source.arrayBuffer().then(parsePreview);
     if (!modelCache[source]) {
       modelCache[source] = fetch(source).then(function (res) {
@@ -299,7 +323,7 @@
   function partVisual(m) {
     var visual = el("div", "buyer-match-visual");
     var disposed = false, frame = 0, viewer = null;
-    var source = licenceAllowsMesh(m) ? matchModel(m) : "";
+    var source = m && m.mesh_url ? m.mesh_url : (licenceAllowsMesh(m) ? matchModel(m) : "");
     var entry = { visual: visual, seen: false, release: release };
     previews.push(entry);
     function release() {
@@ -353,6 +377,7 @@
         viewer.setShowOpenEdges(false);
         viewer.setMesh(parsed);
         viewer.redraw();
+        visual._mesh = parsed;
         frame = requestAnimationFrame(function () { if (!disposed && viewer) viewer.redraw(); });
         if (typeof source === "string" && source.indexOf("/demo-models/") >= 0) {
           var credit = el("span", "buyer-preview-credit");
@@ -433,10 +458,14 @@
       var m = list[matchIndex], index = matchIndex;
       slide.appendChild(partVisual(m));
       var details = el("div", "buyer-match-details");
+      details.appendChild(el("p", "snap-option-label", matchIndex === 0 ? "Best match" : "Other options"));
       var title = el("a", "pm-card-title buyer-match-title", m.title);
       title.href = m.url || "/#intake-buyer";
       details.appendChild(title);
+      if (m.size_line) details.appendChild(el("p", "snap-size-line", m.size_line));
+      if (m.made_for_you) details.appendChild(el("p", "pm-card-model", "Draft, a designer finalizes it"));
       if (m.related) details.appendChild(el("p", "photo-match-note", "Related, not the same part"));
+      if (m.display_only) details.appendChild(el("p", "photo-match-note", "Display preview only. A maker is not asked to print this file."));
       if (m.slug === "no-exact-file") details.appendChild(el("p", "pm-card-model", m.summary || "A designer can model this from the photo and a measurement."));
       var meta = el("div", "buyer-match-meta");
       meta.appendChild(sourceBadge(m));
@@ -454,12 +483,14 @@
       slide.appendChild(details);
       var actions = el("div", "buyer-match-actions");
       if (m.licence === "home-print-only" || (m.model && m.model.commercial_ok === false)) actions.appendChild(printYourselfLink(m));
-      else if (m.slug === "no-exact-file") actions.appendChild(smallButton("Ask a designer to model it", "btn-primary pm-make", function () {
+      else if (m.slug === "no-exact-file" || m.made_for_you) actions.appendChild(smallButton("Ask a designer to model it", "btn-primary pm-make", function () {
         dispose();
+        logMatch(data, m.made_for_you ? "made-for-you" : "designer");
         finalStep(null, index);
       }));
       else actions.appendChild(smallButton("Yes, this one", "btn-primary pm-make", function () {
         dispose();
+        logMatch(data, m.option_id || m.slug);
         finalStep(m, index);
       }));
       if (list.length > 1) actions.appendChild(smallButton("Next →", "btn-ghost buyer-next", function () { go(matchIndex + 1); }));
@@ -617,19 +648,38 @@
       say("This doesn't look like a broken household part.");
       return;
     }
-    var matches = data.matches || [];
+    var matches = data.options || data.matches || [];
     var closest = !matches.length && Array.isArray(data.closest) ? data.closest : [];
     var list = matches.length ? matches : closest;
     say(matches.length ? "Found " + matches.length + (matches.length === 1 ? " match" : " matches") : "No exact match yet \u2014 here is the closest we have");
     var head = el("div", "pm-result-head");
-    if (photoUrl) {
-      var img = el("img", "pm-thumb pm-thumb-sm");
-      img.src = photoUrl;
-      img.alt = "Your photo";
-      head.appendChild(img);
-    }
-    head.appendChild(el("p", "pm-guess", (data.voice ? "You described: " : "Looks like: ") + data.description));
+    var conf = typeof data.confidence === "number" ? ", Confidence " + Math.round(data.confidence * 100) + "%" : "";
+    head.appendChild(el("p", "pm-guess", (data.voice ? "You described: " : "Looks like: ") + data.description + conf));
     results.appendChild(head);
+    var photoStage = null;
+    if (photoUrl) {
+      photoStage = el("div", "snap-photo-stage");
+      var photoImg = el("img");
+      photoImg.src = photoUrl;
+      photoImg.alt = "Your photo";
+      photoStage.appendChild(photoImg);
+      (data.parts || []).forEach(function (p) {
+        if (!p.box || p.hidden) return;
+        var mark = el("button", "sp-box");
+        mark.type = "button";
+        mark.style.left = (p.box.x * 100) + "%";
+        mark.style.top = (p.box.y * 100) + "%";
+        mark.style.width = (p.box.w * 100) + "%";
+        mark.style.height = (p.box.h * 100) + "%";
+        mark.setAttribute("aria-label", "Part " + p.id + ": " + p.label);
+        mark.appendChild(el("span", "sp-num", String(p.id)));
+        mark.addEventListener("click", function () {
+          window.dispatchEvent(new CustomEvent("emitrun-snap-part", { detail: { id: p.id } }));
+        });
+        photoStage.appendChild(mark);
+      });
+      results.appendChild(photoStage);
+    }
     if (data.note) results.appendChild(el("p", "photo-match-note", data.note));
 
     if (!matches.length && closest.length) {
@@ -651,6 +701,25 @@
 
     var cards = list.length ? renderMatches(list, data, matches.length) : el("div", "pm-cards");
     if (list.length) results.appendChild(cards);
+    if (photoStage && list.length) {
+      var compare = el("label", "snap-compare");
+      var toggle = el("input");
+      toggle.type = "checkbox";
+      toggle.id = "snapComparePhoto";
+      compare.appendChild(toggle);
+      compare.appendChild(document.createTextNode("Compare with my photo"));
+      toggle.addEventListener("change", function () { drawGhost(photoStage, toggle.checked, list[matchIndex], data); });
+      results.appendChild(compare);
+    }
+    var help = el("label", "snap-help");
+    var helpBox = el("input");
+    helpBox.type = "checkbox";
+    helpBox.id = "snapHelpImprove";
+    help.appendChild(helpBox);
+    help.appendChild(document.createTextNode("Help improve EmitRun"));
+    results.appendChild(help);
+    snapOpenedAt = Date.now();
+    logMatch(data, list[0] ? (list[0].option_id || list[0].slug) : "none", true);
     var again = el("button", "btn-ghost pm-again", "Wrong part? Snap again");
     again.type = "button";
     again.addEventListener("click", function () {
@@ -663,7 +732,7 @@
     var none = el("button", matches.length ? "btn-ghost pm-none" : "btn-primary pm-none", data.voice ? "None of these \u2014 request this part" : "None of these \u2014 request with my photo");
     none.type = "button";
     none.textContent = "None of these";
-    none.addEventListener("click", function () { noneOfThese(data); });
+    none.addEventListener("click", function () { logMatch(data, "none"); noneOfThese(data); });
     results.appendChild(none);
     if (!matches.length) {
       results.appendChild(el("p", "photo-match-note", data.voice ? "A local maker can model this from your description." : "A local maker can model this from your photo."));
@@ -672,6 +741,69 @@
     if (photoUrl && data.parts && window.EmitRunSnapParts) window.EmitRunSnapParts.mount(results, data, photoUrl);
     persistSnap(data);
   }
+
+  var snapOpenedAt = 0;
+  function logMatch(data, chosen, opening) {
+    if (!data || !data.snap_id) return;
+    var help = document.getElementById("snapHelpImprove");
+    var event = {
+      snap_id: data.snap_id,
+      identified_type: data.object && data.object.label || data.description,
+      confidence: data.confidence || 0,
+      options: (data.options || data.matches || []).map(function (o, i) { return { id: o.option_id || o.slug, rank: o.rank || (i + 1) }; }),
+      chosen: chosen,
+      dwell_ms: snapOpenedAt ? Date.now() - snapOpenedAt : 0,
+      outcome: chosen === "none" ? "none" : (opening ? "shown" : "chosen"),
+      help_improve: !!(help && help.checked)
+    };
+    var fd = new FormData();
+    fd.append("event", JSON.stringify(event));
+    if (event.help_improve && photoBlob) fd.append("crop", photoBlob, "crop.jpg");
+    fetch("/api/snap-match-event", { method: "POST", body: fd }).catch(function () {});
+  }
+  function drawGhost(stage, on, option, data) {
+    var old = stage.querySelector(".snap-ghost");
+    if (old) old.remove();
+    if (!on || !option) return;
+    var visual = results.querySelector(".buyer-match-visual");
+    var mesh = visual && visual._mesh;
+    var canvas = el("canvas", "snap-ghost");
+    var part = (data.parts || []).find(function (p) { return p.box; }) || null;
+    var box = part && part.box ? part.box : { x: 0.15, y: 0.25, w: 0.7, h: 0.5 };
+    canvas.style.left = (box.x * 100) + "%";
+    canvas.style.top = (box.y * 100) + "%";
+    canvas.style.width = (box.w * 100) + "%";
+    canvas.style.height = (box.h * 100) + "%";
+    stage.appendChild(canvas);
+    var w = Math.max(40, Math.round(stage.clientWidth * box.w)), h = Math.max(40, Math.round(stage.clientHeight * box.h));
+    canvas.width = w; canvas.height = h;
+    var ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "rgba(246,130,31,.85)";
+    if (!mesh || !mesh.rawTris) { ctx.fillRect(w * 0.2, h * 0.35, w * 0.6, h * 0.3); return; }
+    var dims = mesh.dims || [1, 1, 1];
+    var sx = (w * 0.86) / Math.max(dims[0], 1), sy = (h * 0.86) / Math.max(dims[2] || dims[1], 1);
+    var s = Math.min(sx, sy);
+    ctx.beginPath();
+    mesh.rawTris.forEach(function (t) {
+      ctx.moveTo(w / 2 + t[0][0] * s, h / 2 - t[0][2] * s);
+      ctx.lineTo(w / 2 + t[1][0] * s, h / 2 - t[1][2] * s);
+      ctx.lineTo(w / 2 + t[2][0] * s, h / 2 - t[2][2] * s);
+    });
+    ctx.fill();
+  }
+  window.addEventListener("emitrun-snap-part", function (ev) {
+    if (!lastData || !lastData.parts) return;
+    var part = lastData.parts.find(function (p) { return p.id === (ev.detail && ev.detail.id); });
+    if (!part) return;
+    var opts = lastData.part_options && lastData.part_options[part.id];
+    var next = Object.assign({}, lastData, {
+      description: part.label,
+      options: opts && opts.length ? opts : lastData.options,
+      matches: opts && opts.length ? opts : lastData.matches
+    });
+    show(next, false);
+  });
 
   function persistSnap(data) {
     try {

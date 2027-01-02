@@ -12,6 +12,7 @@ import { isEmail, MAIL_LIMITS } from "../_shared/notify.js";
 import { IDENTIFY_PROMPT, IDENTIFY_MAX_TOKENS, parseIdentifyResult, keywordsFromIdentify, routeParts, publicIdentify, kitFromParts, PILOT_NOTE, SWARM_NOTE } from "../_shared/identify-parts.js";
 import { identifySnapObject, rankSnapMatches, listedSizeMm } from "../_shared/snap-object.js";
 import { priceEstimate } from "../_shared/estimate.js";
+import { buildSnapOptions } from "../_shared/snap-options.js";
 
 export const PHOTO_LIMITS = Object.freeze({ visitorDaily: 10, aiDaily: 300, maxBytes: 3 * 1024 * 1024 });
 export const VISION_MODEL = "@cf/mistralai/mistral-small-3.1-24b-instruct";
@@ -268,6 +269,8 @@ export async function onRequest(context) {
   }
   matches = matches.map(decorate);
   closest = closest.map(decorate);
+  const confidence = identify && identify.product && typeof identify.product.confidence === "number" ? identify.product.confidence : (object.confidence || 0);
+  const options = buildSnapOptions(closest.length ? closest : matches, object, keywords, confidence);
   let note = "";
   if (/\b(cable|cord|wire|charger|lightning|usb|usb-c)\b/i.test(keywords)) {
     note = "The cable itself cannot be 3D printed, but a local maker can print a snap-on cable protector or strain relief sleeve.";
@@ -282,12 +285,20 @@ export async function onRequest(context) {
     emailed = await emailMatches(env, email.trim(), keywords, matches.length ? matches : closest);
   }
   const looks = object.label + (object.diameter_mm ? ", about " + object.diameter_mm + " mm diameter" : "");
-  const body = { ok: true, description: looks || keywords || "a part we could not describe", object, matches: matches.length ? matches : closest, closest: [], no_match: !matches.length, request_url: requestUrl(keywords || "Photo request"), emailed };
+  const snapId = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const body = { ok: true, snap_id: snapId, confidence, description: looks || keywords || "a part we could not describe", object, options, matches: options, closest: [], no_match: !options.some((card) => card.exact), request_url: requestUrl(keywords || "Photo request"), emailed };
   if (identify && identify.from_json && identify.parts && identify.parts.length) {
     try {
       const parts = await routeParts(identify);
       body.identify = publicIdentify(identify, parts);
       body.parts = parts;
+      body.part_options = {};
+      for (const part of parts) {
+        const partObject = identifySnapObject(part.label, { product: { name: part.label, confidence: confidence }, parts: [part] });
+        const cards = (part.matches || []).filter((m) => m && m.slug).map((m) => ({ slug: m.slug, title: m.title, url: m.url || ("https://emitrun.com/parts/" + m.slug), model: m.url ? { title: m.title, designer: m.designer, license: m.license, url: m.url, commercial_ok: !!m.commercial_ok } : null, score: 0.8 }));
+        const ranked = rankSnapMatches(cards.length ? cards : closest, partObject, part.label);
+        body.part_options[part.id] = buildSnapOptions(ranked, partObject, part.label, confidence);
+      }
       body.kit = kitFromParts(parts, parts.filter((p) => p.printable && (p.broken || p.missing)).map((p) => p.id));
       body.split_allowed = true;
       body.swarm_note = SWARM_NOTE;

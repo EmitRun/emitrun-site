@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-02
+
+- Snap a photo shows a Best match and Other options carousel with real 3D previews, a Compare with my photo overlay, and a Made for you draft when there is no exact file. Match choices are logged only after migration 0019 is applied.
+
 ## 2027-01-01
 
 - Homepage Snap a photo names a vacuum extension tube from the photo, ranks that object first, and keeps the last snap sheet after reload.

@@ -7,7 +7,7 @@ import { linkProblem, catalogLinks } from "../scripts/check-outbound-links.mjs";
 import { priceEstimate } from "../functions/_shared/estimate.js";
 import "../mesh-orient.js";
 
-test("vacuum extension tube fixture does not lead with nozzle, handle or clip", () => {
+test("vacuum extension tube fixture does not lead with nozzle, handle or clip", async () => {
   // Crop from Wikimedia Commons File:Staubsauger Zubehoer.jpg by Markus Schweiss, CC BY-SA 3.0.
   const fixture = readFileSync(new URL("./fixtures/vacuum-extension-tube.png", import.meta.url));
   assert.ok(fixture.length > 10000, "fixture should be a real tube photo, not a generated bar");
@@ -34,6 +34,12 @@ test("vacuum extension tube fixture does not lead with nozzle, handle or clip", 
   const lead = ranked[0].title.toLowerCase();
   assert.doesNotMatch(lead, /crevice|nozzle|handle|clip/);
   for (const card of ranked.slice(1)) assert.equal(card.relation, "Related, not the same part");
+  const { buildSnapOptions } = await import("../functions/_shared/snap-options.js");
+  const options = buildSnapOptions(ranked, object, "vacuum extension tube", 0.9);
+  assert.equal(options[0].title, "Made for you");
+  assert.equal(options[0].summary, "Draft, a designer finalizes it");
+  assert.ok(options.length >= 2 && options.length <= 4);
+  assert.match(options[0].size_line, /32 mm tube/);
 });
 
 test("every catalog part orients upright and matches listed dimensions within 5%", () => {
@@ -71,6 +77,10 @@ test("geometry changes grams and the minimum job price is explicit", () => {
   assert.doesNotMatch(photo, /Shape preview/);
   assert.doesNotMatch(photo, /Which is closest/);
   assert.doesNotMatch(photo, /Is it this one\?/);
+  assert.match(photo, /Best match/);
+  assert.match(photo, /Other options/);
+  assert.match(photo, /Compare with my photo/);
+  assert.match(photo, /Help improve EmitRun/);
   assert.match(photo, /Your last snap|persistSnap/);
   assert.match(photo, /noopener noreferrer/);
   assert.match(readFileSync(new URL("../hero-switch.js", import.meta.url), "utf8"), /Your last snap/);
