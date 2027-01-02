@@ -693,6 +693,10 @@
     window.__emitrunAiDesignId = "";
     var fd = new FormData();
     fd.append("photo", photoBlob, "photo.jpg");
+    if (data.description) fd.append("label", data.description);
+    if (data.object && data.object.label) fd.append("label", data.object.label);
+    if (data.object && data.object.fit_class) fd.append("fit_class", data.object.fit_class);
+    if (data.object && data.object.diameter_mm) fd.append("scale_hint", String(data.object.diameter_mm) + " mm");
     fetch("/api/ai-design", { method: "POST", body: fd }).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (d) {
       var card = (data.options || []).find(function (c) { return c.slug === "ai-design"; });
       if (!card) return;
@@ -703,7 +707,7 @@
         card.progress_label = "";
         card.title = "AI design (draft)";
       } else {
-        card.progress_label = (d && d.error) || "Could not design this from the photo.";
+        card.progress_label = (d && (d.pending || d.error === "Print file coming")) ? "Print file coming" : ((d && d.error) || "Could not design this from the photo.");
       }
       if (lastData === data) show(data, true);
     }).catch(function () {});

@@ -1,8 +1,9 @@
 // Labelled preview screens for the maker and buyer job flow. Preview hosts only.
 import { isPreviewHost } from "../_shared/printer-fleet.js";
 import { jobEmail, page, escapeHtml } from "../_shared/jobs.js";
-import { jobFacts } from "../_shared/job-file.js";
+import { jobFacts, jobFile } from "../_shared/job-file.js";
 import { readJobFile } from "../_shared/job-file-store.js";
+import { designId, runProvider, saveDesign } from "../_shared/ai-design.js";
 
 const e = escapeHtml;
 const PHOTO_PAYLOAD = { project: "orange, plastic, figurine, toy", quantity: 1, file: { format: "JPEG", stored: "r2" }, draft: true, await_photo: true };
@@ -91,7 +92,43 @@ export async function onRequestGet(context) {
   if (screen === "carousel") {
     return Response.redirect(url.origin + "/#photoMatch", 302);
   }
+  if (screen === "ai-knob" || screen === "ai-clip" || screen === "ai-job" || screen === "ai-carousel") {
+    return previewAiDesign(context, screen);
+  }
   const render = SCREENS[screen] || SCREENS.accept;
   const titles = { accept: "Accept this job", job: "Your job", printing: "Printing", proof: "Photo proof", handoff: "Handoff", earnings: "Job done", "buyer-received": "Request received", "buyer-found": "Maker found", "buyer-printing": "Printing", "buyer-shipped": "On the way" };
   return page(titles[screen] || "Accept this job", render());
+}
+
+function previewPhotoBytes() {
+  // 1x1 JPEG is too small for the API; this is a tiny original JPEG larger than 32 bytes.
+  const b64 = "/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=";
+  const bin = atob(b64);
+  const out = new Uint8Array(Math.max(bin.length, 64));
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function previewAiDesign(context, screen) {
+  const env = context.env || {};
+  const kind = screen === "ai-clip" ? "cable clip" : "dryer knob";
+  const made = await runProvider(env, context.request, previewPhotoBytes(), { label: kind });
+  if (!made || made.pending || !made.tris) return page("AI design preview", "<p>Print file coming</p>", 200);
+  const id = designId();
+  await saveDesign(env, context.request, id, { id, status: "ready", progress: 100, provider: made.provider, dfm: made.dfm }, made.stl, made.threemf);
+  const mesh = "/api/ai-design?id=" + id + "&file=glb";
+  const print = "/api/ai-design?id=" + id + "&file=3mf";
+  const viewer = '<div class="job-file-preview"><canvas id="aiPreview" width="480" height="320" aria-label="AI design (draft)"></canvas></div>' +
+    '<p>AI design (draft)</p>' +
+    '<p><a class="btn-primary" href="' + print + '">Download print file (.3mf)</a></p>' +
+    '<script src="/viewer3d.js?v=ai-csg" defer></script>' +
+    '<script src="/mesh-orient.js" defer></script>' +
+    "<script>window.addEventListener('load',function(){fetch('" + mesh + "').then(function(r){return r.arrayBuffer();}).then(function(buf){var c=document.getElementById('aiPreview');if(!c||!window.EmitRunViewer3D)return;var v=window.EmitRunViewer3D.create(c,{cardPreview:true,color:[0.96,0.53,0.20]});var bytes=new Uint8Array(buf),dv=new DataView(buf),jsonLen=dv.getUint32(12,true),json=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+jsonLen))),acc=json.accessors[0],view=json.bufferViews[acc.bufferView],start=20+jsonLen+8+(view.byteOffset||0),floats=new Float32Array(buf,start,acc.count*3),tris=[],min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(var i=0;i<acc.count;i+=3){var t=[];for(var k=0;k<3;k++){var p=[floats[(i+k)*3],floats[(i+k)*3+1],floats[(i+k)*3+2]];t.push(p);for(var a=0;a<3;a++){if(p[a]<min[a])min[a]=p[a];if(p[a]>max[a])max[a]=p[a];}}tris.push(t);}v.setMesh({rawTris:tris,min:min,max:max,dims:[max[0]-min[0],max[1]-min[1],max[2]-min[2]]});v.redraw();});});</script>";
+  if (screen === "ai-job") {
+    const payload = { project: kind, quantity: 1, ai_design: { id, status: "ready", provider: made.provider } };
+    const file = jobFile(payload, { origin: new URL(context.request.url).origin, claimToken: "preview" });
+    return page("Your job", card("Your job", viewer + "<p>Printer: Bambu Lab P1S. Filament: PLA.</p><p>" + escapeHtml(file.summary) + "</p>", 1, false));
+  }
+  const title = screen === "ai-clip" ? "AI design (draft) · cable clip" : "AI design (draft) · knob";
+  return page(title, '<link rel="stylesheet" href="/job-flow.css?v=3" /><div class="job-card"><p class="pm-card-model">AI design (draft)</p>' + viewer + "</div>");
 }

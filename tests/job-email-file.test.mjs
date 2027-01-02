@@ -56,11 +56,11 @@ test("matched knob email still carries the part page and Printables model", () =
   assert.match(msg.text, /Open in Bambu Studio/);
 });
 
-test("AI design stays off on production and the mock draft passes the print check", async () => {
+test("AI design stays off on production and the preview draft passes the print check", async () => {
   assert.equal(aiDesignEnabled({}, { url: "https://emitrun.com/api/ai-design" }), false);
   assert.equal(aiDesignEnabled({}, { url: "https://job-email-maker-flow-7544.emitrun.pages.dev/api/ai-design" }), true);
   assert.equal(aiDesignEnabled({ AI_DESIGN: "off" }, { url: "https://preview.emitrun.pages.dev/" }), false);
-  const made = await runProvider({}, { url: "https://preview.emitrun.pages.dev/" }, new Uint8Array([1, 2, 3, 4]));
+  const made = await runProvider({}, { url: "https://preview.emitrun.pages.dev/" }, new Uint8Array(64).fill(3), { label: "knob" });
   const dfm = checkGenerated(made.tris);
   assert.equal(dfm.ok, true, dfm.reason);
   const back = parseStl(encodeStl(made.tris));
