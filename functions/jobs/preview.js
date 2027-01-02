@@ -112,7 +112,12 @@ function previewPhotoBytes() {
 async function previewAiDesign(context, screen) {
   const env = context.env || {};
   const kind = screen === "ai-clip" ? "cable clip" : "dryer knob";
-  const made = await runProvider(env, context.request, previewPhotoBytes(), { label: kind });
+  let made;
+  try {
+    made = await runProvider(env, context.request, previewPhotoBytes(), { label: kind });
+  } catch (e) {
+    return page("AI design preview", "<p>Print file coming</p>", 200);
+  }
   if (!made || made.pending || !made.tris) return page("AI design preview", "<p>Print file coming</p>", 200);
   const id = designId();
   await saveDesign(env, context.request, id, { id, status: "ready", progress: 100, provider: made.provider, dfm: made.dfm }, made.stl, made.threemf);

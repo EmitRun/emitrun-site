@@ -9,25 +9,32 @@ async function wasmBinaryNode() {
   return readFileSync(fileURLToPath(new URL("./vendor/manifold/manifold.wasm", import.meta.url)));
 }
 
+async function wasmModule() {
+  try {
+    return (await import("./vendor/manifold/manifold.wasm")).default;
+  } catch (e) {
+    return null;
+  }
+}
+
 export async function loadManifold() {
   if (cached) return cached;
   const Module = (await import("./vendor/manifold/manifold.js")).default;
   const opts = {};
-  if (typeof process !== "undefined" && process.versions && process.versions.node) {
-    opts.wasmBinary = await wasmBinaryNode();
-  } else {
-    const wasm = (await import("./vendor/manifold/manifold.wasm")).default;
+  const wasm = await wasmModule();
+  if (wasm) {
     opts.instantiateWasm = (imports, receive) => {
-      const instance = wasm instanceof WebAssembly.Module
-        ? new WebAssembly.Instance(wasm, imports)
-        : null;
-      if (instance) {
+      const finish = (instance) => {
         receive(instance, wasm);
         return instance.exports;
+      };
+      if (typeof WebAssembly.Module === "function" && wasm instanceof WebAssembly.Module) {
+        return finish(new WebAssembly.Instance(wasm, imports));
       }
-      WebAssembly.instantiate(wasm, imports).then((result) => receive(result.instance || result, wasm));
-      return {};
+      return WebAssembly.instantiate(wasm, imports).then((result) => finish(result.instance || result));
     };
+  } else {
+    opts.wasmBinary = await wasmBinaryNode();
   }
   const manifold = await Module(opts);
   manifold.setup();
