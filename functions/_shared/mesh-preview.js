@@ -136,6 +136,127 @@ export function draftMesh(kind, opts = {}) {
   return { ...oriented, kind, diameter, size_line: sizeLine(kind, oriented.dims, kind === "knob" ? 40 : diameter) };
 }
 
+export function encodeStl(tris) {
+  const list = Array.isArray(tris) ? tris : [];
+  const out = new Uint8Array(84 + list.length * 50);
+  const view = new DataView(out.buffer);
+  view.setUint32(80, list.length, true);
+  let o = 84;
+  for (const t of list) {
+    const a = t[0], b = t[1], c = t[2];
+    const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2];
+    const vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
+    let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
+    const len = Math.hypot(nx, ny, nz) || 1;
+    nx /= len; ny /= len; nz /= len;
+    view.setFloat32(o, nx, true); view.setFloat32(o + 4, ny, true); view.setFloat32(o + 8, nz, true);
+    o += 12;
+    for (const p of [a, b, c]) {
+      view.setFloat32(o, p[0], true); view.setFloat32(o + 4, p[1], true); view.setFloat32(o + 8, p[2], true);
+      o += 12;
+    }
+    view.setUint16(o, 0, true);
+    o += 2;
+  }
+  return out;
+}
+
+function edgeKey(a, b) {
+  const pa = a.map((n) => Math.round(n * 1000)).join(",");
+  const pb = b.map((n) => Math.round(n * 1000)).join(",");
+  return pa < pb ? pa + "|" + pb : pb + "|" + pa;
+}
+
+export function dfmCheck(tris, bed = [256, 256, 256]) {
+  const list = Array.isArray(tris) ? tris : [];
+  if (list.length < 4) return { ok: false, watertight: false, bed_fit: false, reason: "The draft is too small to print." };
+  const edges = new Map();
+  for (const t of list) {
+    for (let i = 0; i < 3; i++) {
+      const key = edgeKey(t[i], t[(i + 1) % 3]);
+      edges.set(key, (edges.get(key) || 0) + 1);
+    }
+  }
+  let watertight = edges.size > 0;
+  for (const n of edges.values()) if (n !== 2) { watertight = false; break; }
+  const box = bounds(list);
+  const dims = box.dims.slice().sort((a, b) => a - b);
+  const limit = bed.slice().sort((a, b) => a - b);
+  const bedFit = dims.every((n, i) => n > 0.4 && n <= limit[i] + 0.01);
+  if (!watertight) return { ok: false, watertight, bed_fit: bedFit, reason: "The draft is not closed, so it is not offered for printing." };
+  if (!bedFit) return { ok: false, watertight, bed_fit: bedFit, reason: "The draft does not fit a typical home printer." };
+  return { ok: true, watertight: true, bed_fit: true, reason: "Closed and fits a typical home printer." };
+}
+
+function crc32(bytes) {
+  let c = ~0;
+  for (let i = 0; i < bytes.length; i++) {
+    c ^= bytes[i];
+    for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+  }
+  return ~c >>> 0;
+}
+
+function zipStore(files) {
+  const enc = new TextEncoder();
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+  for (const file of files) {
+    const name = enc.encode(file.name);
+    const data = typeof file.data === "string" ? enc.encode(file.data) : file.data;
+    const crc = crc32(data);
+    const local = new Uint8Array(30 + name.length + data.length);
+    const lv = new DataView(local.buffer);
+    lv.setUint32(0, 0x04034b50, true); lv.setUint16(8, 0, true); lv.setUint32(14, crc, true);
+    lv.setUint32(18, data.length, true); lv.setUint32(22, data.length, true); lv.setUint16(26, name.length, true);
+    local.set(name, 30); local.set(data, 30 + name.length);
+    const central = new Uint8Array(46 + name.length);
+    const cv = new DataView(central.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(10, 0, true); cv.setUint32(16, crc, true);
+    cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, name.length, true);
+    cv.setUint32(42, offset, true);
+    central.set(name, 46);
+    locals.push(local); centrals.push(central);
+    offset += local.length;
+  }
+  const centralSize = centrals.reduce((n, c) => n + c.length, 0);
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true);
+  const out = new Uint8Array(offset + centralSize + 22);
+  let p = 0;
+  for (const part of locals) { out.set(part, p); p += part.length; }
+  for (const part of centrals) { out.set(part, p); p += part.length; }
+  out.set(end, p);
+  return out;
+}
+
+export function encode3mf(tris) {
+  const verts = [];
+  const faces = [];
+  const index = new Map();
+  const idOf = (p) => {
+    const key = p.map((n) => Math.round(n * 1000)).join(",");
+    if (!index.has(key)) { index.set(key, verts.length); verts.push(p); }
+    return index.get(key);
+  };
+  for (const t of tris || []) faces.push(t.map(idOf));
+  const model = '<?xml version="1.0" encoding="UTF-8"?>' +
+    '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">' +
+    "<resources><object id=\"1\" type=\"model\"><mesh><vertices>" +
+    verts.map((p) => '<vertex x="' + p[0] + '" y="' + p[1] + '" z="' + p[2] + '"/>').join("") +
+    "</vertices><triangles>" +
+    faces.map((f) => '<triangle v1="' + f[0] + '" v2="' + f[1] + '" v3="' + f[2] + '"/>').join("") +
+    "</triangles></mesh></object></resources><build><item objectid=\"1\"/></build></model>";
+  return zipStore([
+    { name: "[Content_Types].xml", data: '<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>' },
+    { name: "_rels/.rels", data: '<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>' },
+    { name: "3D/3dmodel.model", data: model }
+  ]);
+}
+
 export function parseStl(buf) {
   const bytes = buf instanceof Uint8Array ? buf : new Uint8Array(buf);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);

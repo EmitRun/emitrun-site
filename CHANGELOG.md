@@ -2,6 +2,7 @@
 
 ## 2027-01-02
 
+- Maker job emails always include a human part name and a way to get the printable file, including photo-only jobs. AI design drafts stay off in production and use a mock provider on preview.
 - Added printer fit fingerprint under the hood. A new printer is Ready for orders for everyday parts. Precision orders stay optional: print a small test card and snap a photo. Maker and buyer screens do not show millimetre values. Calibration UI stays hidden until the fit migration is applied.
 - Snap a photo shows a Best match and Other options carousel with real 3D previews, a Compare with my photo overlay, and a Made for you draft when there is no exact file. Match choices are logged only after migration 0020 is applied.
 - Catalog previews use a public source thumbnail when the model file is not available through a normal public link. The carousel lists exact or close matches only.

@@ -18,6 +18,7 @@
     var link = "/status?r=" + encodeURIComponent(ref) + "&t=" + encodeURIComponent(token);
     host.classList.add("job-live");
     host.innerHTML =
+      '<ol class="job-steps" aria-label="Request progress"><li class="is-now"></li><li></li><li></li><li></li></ol>' +
       '<div class="jl-radar" aria-hidden="true"><span class="jl-ring"></span><span class="jl-ring jl-ring2"></span><span class="jl-ring jl-ring3"></span><span class="jl-sweep"></span><span class="jl-dot"></span><span class="jl-printer-wrap" hidden>' + ICON + '</span></div>' +
       '<h3 class="jl-title" role="status" aria-live="polite">Searching nearby makers&hellip;</h3>' +
       '<p class="jl-sub">We are asking signed-up makers in your postal area. You can leave this page; we also email you.</p>' +

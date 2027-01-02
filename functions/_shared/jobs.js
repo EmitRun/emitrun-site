@@ -10,6 +10,7 @@ import { priceEstimate } from "./estimate.js";
 import { materialSummary } from "./materials.js";
 import { sendWebPush } from "./webpush.js";
 import { loadPayment, paymentLines } from "./payments.js";
+import { fileEmailLines, humanPartName, jobFacts, jobFile } from "./job-file.js";
 
 export const JOB_LIMITS = Object.freeze({
   makersPerRequest: 5,
@@ -267,56 +268,67 @@ function b64(bytes) {
   return btoa(s);
 }
 
+function claimTokenFrom(claimUrl) {
+  try { return new URL(claimUrl).searchParams.get("t") || ""; } catch (e) { return ""; }
+}
+
 export function jobEmail({ id, payload, area, claimUrl, stopUrl, makerUrl, photo }) {
   const p = payload || {};
-  const part = line(p.project || p.part_description || "Requested part").slice(0, 160);
-  const links = modelLinks(p);
+  const facts = jobFacts(p);
+  const part = facts.name.slice(0, 160);
+  const file = jobFile(p, { claimToken: claimTokenFrom(claimUrl) });
   const rough = roughArea(area);
-  const needs = requestNeeds(p);
-  const est = priceEstimate({ slug: p.chosen_part, size: needs.size, meshGrams: needs.meshGrams, material: needs.material, quantity: p.quantity });
+  const est = facts.estimate;
+  const material = facts.material;
+  const grams = facts.grams;
+  const mins = "about " + facts.minutes + " min print";
   const text = [
     "New job near you on EmitRun",
     "",
     "Part: " + part,
-    ...(p.mesh ? ["Measured file: " + p.mesh.size_mm.join(" x ") + " mm, about " + p.mesh.grams + " g PLA per part" + (p.mesh.watertight ? "" : " (mesh may need repair)")] : []),
-    "Estimate: " + est.text + " (non-binding; no payments on EmitRun)",
-    ...materialSummary(p).map((lineText) => "Material: " + lineText),
+    facts.pay + " (estimate, not a quote)",
+    "Material: " + material,
+    grams ? "About " + grams + " g" : "",
+    mins,
     "Needed: " + urgency(p),
     "Rough area: " + rough,
-    "Reference: " + id
-  ];
-  const html = ["<h2>New job near you on EmitRun</h2>",
-    "<p><strong>Part:</strong> " + escapeHtml(part) +
-    "<br><strong>Estimate:</strong> " + escapeHtml(est.text) + " (non-binding)" +
-    (materialSummary(p).length ? "<br><strong>Material:</strong> " + escapeHtml(materialSummary(p).join("; ")) : "") +
-    "<br><strong>Needed:</strong> " + escapeHtml(urgency(p)) +
-    "<br><strong>Rough area:</strong> " + escapeHtml(rough) + "<br><strong>Reference:</strong> " + escapeHtml(id) + "</p>"];
+    "Reference: " + id,
+    "Accept: " + claimUrl,
+    ...fileEmailLines(file)
+  ].filter(Boolean);
+  const image = file.photoUrl || file.thumbUrl;
+  const visual = image
+    ? '<p><img src="' + escapeHtml(image) + '" alt="' + escapeHtml(file.photoUrl ? "Buyer photo" : part) + '" width="320" style="max-width:100%;border-radius:12px" /></p>'
+    : '<p style="margin:0 0 12px;padding:48px 16px;background:#f4efe6;border-radius:12px;text-align:center;font-weight:700">' + escapeHtml(part) + "</p>";
+  const html = ['<div class="job-email">',
+    "<h2>New job near you</h2>",
+    visual,
+    "<p><strong>" + escapeHtml(part) + "</strong></p>",
+    "<p style=\"font-size:22px;margin:8px 0\"><strong>" + escapeHtml(facts.pay) + "</strong><br><span>Estimate, not a quote. Early access pilot.</span></p>",
+    "<p>" + escapeHtml(rough) + " · " + escapeHtml(facts.meta) + "</p>",
+    '<p><a href="' + escapeHtml(claimUrl) + '" style="display:inline-block;padding:16px 22px;background:#f6821f;color:#06060e;text-decoration:none;border-radius:999px;font-weight:700;font-size:18px">Accept</a></p>',
+    "<p>First maker to accept gets the job.</p>",
+    "<p>" + escapeHtml(file.summary) + "</p>"];
   if (photo) {
     text.push("The buyer's photo is attached.");
     html.push("<p>The buyer's photo is attached.</p>");
   }
-  if (links.partPage) {
-    text.push("Part page: " + links.partPage);
-    html.push('<p>Part page: <a href="' + escapeHtml(links.partPage) + '">' + escapeHtml(links.partPage) + "</a></p>");
+  if (file.partPage) html.push('<p><a href="' + escapeHtml(file.partPage) + '">Part page</a></p>');
+  if (file.printables) {
+    html.push('<p><a href="' + escapeHtml(file.printables) + '">Open model on Printables</a></p>');
   }
-  if (links.printables) {
-    text.push("Matched model on Printables: " + links.printables,
-      "Open in Bambu Studio: open the Printables model page above, pick the file and choose \"Open in Bambu Studio\" (Printables may ask you to log in). Or download the file and open it in Bambu Studio.");
-    html.push('<p><a href="' + escapeHtml(links.printables) + '" style="display:inline-block;padding:10px 16px;background:#1f6feb;color:#fff;text-decoration:none;border-radius:6px">Open model on Printables</a></p>' +
-      "<p><strong>Open in Bambu Studio:</strong> on the Printables model page, pick the file and choose &ldquo;Open in Bambu Studio&rdquo; (Printables may ask you to log in). Or download the file and open it in Bambu Studio.</p>");
-  } else if (links.otherModel) {
-    text.push("Model link: " + links.otherModel);
-    html.push('<p>Model link: <a href="' + escapeHtml(links.otherModel) + '">' + escapeHtml(links.otherModel) + "</a></p>");
+  if (file.download) {
+    html.push('<p><a href="' + escapeHtml(file.download) + '">' + escapeHtml(file.downloadLabel || "Download print file") + "</a></p>");
+    html.push("<p>Open in Bambu Studio: download the file, then open it in Bambu Studio.</p>");
   }
-  text.push("", "Want to make it? First maker to accept gets the job:", claimUrl, "",
-    "This is an unpaid early-access request, not an order. Nothing is charged.",
+  text.push("", "This is an unpaid early-access request, not an order. Nothing is charged.",
     "You get the buyer's contact email only after you accept and the buyer finishes the request.");
   if (makerUrl) text.push("", "Turn on instant phone pop-ups or switch online/offline: " + makerUrl);
   text.push("", "Stop job emails: " + stopUrl, "", "EmitRun");
-  html.push('<p><a href="' + escapeHtml(claimUrl) + '" style="display:inline-block;padding:12px 18px;background:#238636;color:#fff;text-decoration:none;border-radius:6px">I\'ll take it</a></p>',
-    "<p>The first maker to accept gets the job. This is an unpaid early-access request, not an order. Nothing is charged. You get the buyer's contact email only after you accept and the buyer finishes the request.</p>");
-  if (makerUrl) html.push('<p><a href="' + escapeHtml(makerUrl) + '">Open your Maker page (turn on phone pop-ups &amp; online switch)</a></p>');
-  html.push('<p style="font-size:12px"><a href="' + escapeHtml(stopUrl) + '">Stop job emails</a></p><p>EmitRun</p>');
+  html.push(
+    "<p>This is an unpaid early-access request, not an order. Nothing is charged. You get the buyer's contact only after you accept and the buyer finishes the request.</p>");
+  if (makerUrl) html.push('<p><a href="' + escapeHtml(makerUrl) + '">Open your Maker page</a></p>');
+  html.push('<p style="font-size:12px"><a href="' + escapeHtml(stopUrl) + '">Stop job emails</a></p><p>EmitRun</p></div>');
   const msg = { subject: "New job near you: " + part.slice(0, 80), text: text.join("\n"), html: html.join(""),
     headers: { "List-Unsubscribe": "<" + stopUrl + ">", "List-Unsubscribe-Post": "List-Unsubscribe=One-Click" } };
   if (photo) msg.attachments = [{ filename: "part-photo." + (photo.ext || "jpg"), content: b64(photo.bytes) }];
@@ -383,7 +395,7 @@ async function sendMakerPush(env, makerId, { id, payload, claimUrl, day }) {
   if (!subs.length) return false;
   if (!(await reservePushSlot(env.DB, makerId, day))) return false;
   const p = payload || {};
-  const part = line(p.project || p.part_description || "Requested part").slice(0, 70);
+  const part = humanPartName(p).slice(0, 70);
   const needs = requestNeeds(p);
   const est = priceEstimate({ slug: p.chosen_part, size: needs.size, meshGrams: needs.meshGrams, material: needs.material, quantity: p.quantity });
   const pushData = {
@@ -596,12 +608,14 @@ export async function dispatchJobs(env, { id, payload, area, contact, photo, dra
     const faster = await hasFasterTables(env.DB);
     if (faster) {
       const nowIso = new Date(now).toISOString();
-      const nextAt = new Date(now + JOB_LIMITS.step2Minutes * 60000).toISOString();
+      const hold = Boolean(payload && payload.await_photo && !photo);
+      const nextAt = hold ? null : new Date(now + JOB_LIMITS.step2Minutes * 60000).toISOString();
       await env.DB.prepare(
         "INSERT OR IGNORE INTO job_searches (request_id, area, payload_json, stage, started_at, next_step_at, finalized_at) " +
         "VALUES (?1, ?2, ?3, 1, ?4, ?5, ?6)"
       ).bind(id, area, JSON.stringify(payload || {}), nowIso, nextAt, draft ? null : nowIso).run();
     }
+    if (payload && payload.await_photo && !photo) return [];
     return await dispatchStep(env, { id, payload, area, contact, photo, stage: 1, now });
   } catch (e) {
     return [];
@@ -722,9 +736,50 @@ function isDraftExpired(searchRow, now) {
   return Number.isFinite(t) && now - t >= JOB_LIMITS.draftMinutes * 60000;
 }
 
+export async function notifyPrintFileReady(env, { id, payload, area, now = Date.now() }) {
+  if (!env || !env.DB || !env.JOB_LINK_SECRET) return;
+  let makers = [];
+  try {
+    makers = (await env.DB.prepare("SELECT maker_id FROM job_offers WHERE request_id = ?1").bind(id).all()).results || [];
+  } catch (e) { return; }
+  const seen = new Set();
+  for (const row of makers) {
+    if (seen.has(row.maker_id)) continue;
+    seen.add(row.maker_id);
+    const maker = await env.DB.prepare("SELECT contact FROM submissions WHERE id = ?1 AND role = 'maker'").bind(row.maker_id).first().catch(() => null);
+    if (!maker || !isEmail(maker.contact)) continue;
+    const claimUrl = SITE + "/jobs/claim?t=" + encodeURIComponent(await signToken(env.JOB_LINK_SECRET, "claim", id, row.maker_id, now));
+    const stopUrl = SITE + "/jobs/stop?t=" + encodeURIComponent(await signToken(env.JOB_LINK_SECRET, "stop", id, row.maker_id, now));
+    const msg = jobEmail({ id, payload, area, claimUrl, stopUrl, makerUrl: await makerPageUrl(env, row.maker_id), photo: null });
+    msg.subject = "Print file ready: " + humanPartName(payload).slice(0, 70);
+    await sendMail(env, true, { to: [maker.contact.trim()], reply_to: "hello@emitrun.com", ...msg });
+  }
+}
+
+async function sendPhotoFollowup(env, { id, payload, area, photo, onlyMaker = null, now = Date.now() }) {
+  if (!env || !env.DB || !env.JOB_LINK_SECRET || !photo) return;
+  let makers = [];
+  try {
+    makers = (await env.DB.prepare("SELECT maker_id FROM job_offers WHERE request_id = ?1").bind(id).all()).results || [];
+  } catch (e) { return; }
+  const seen = new Set();
+  for (const row of makers) {
+    if (onlyMaker && row.maker_id !== onlyMaker) continue;
+    if (seen.has(row.maker_id)) continue;
+    seen.add(row.maker_id);
+    const maker = await env.DB.prepare("SELECT contact FROM submissions WHERE id = ?1 AND role = 'maker'").bind(row.maker_id).first().catch(() => null);
+    if (!maker || !isEmail(maker.contact)) continue;
+    const claimUrl = SITE + "/jobs/claim?t=" + encodeURIComponent(await signToken(env.JOB_LINK_SECRET, "claim", id, row.maker_id, now));
+    const stopUrl = SITE + "/jobs/stop?t=" + encodeURIComponent(await signToken(env.JOB_LINK_SECRET, "stop", id, row.maker_id, now));
+    const msg = jobEmail({ id, payload, area, claimUrl, stopUrl, makerUrl: await makerPageUrl(env, row.maker_id), photo });
+    msg.subject = "Buyer photo ready: " + humanPartName(payload).slice(0, 70);
+    await sendMail(env, true, { to: [maker.contact.trim()], reply_to: "hello@emitrun.com", ...msg });
+  }
+}
+
 async function sendClaimEmails(env, requestId, req, maker) {
   const buyerContact = line(req.contact);
-  const part = line((req.payload && (req.payload.project || req.payload.part_description)) || "Requested part").slice(0, 160);
+  const part = humanPartName(req.payload).slice(0, 160);
   if (maker && isEmail(maker.contact)) {
     await sendMail(env, false, {
       to: [maker.contact.trim()],
@@ -741,6 +796,7 @@ async function sendClaimEmails(env, requestId, req, maker) {
     await sendMail(env, true, {
       to: [buyerContact],
       subject: "A nearby maker took your EmitRun request " + requestId,
+      html: "<h2>Maker found</h2><p>A nearby maker accepted your request " + escapeHtml(requestId) + " (" + escapeHtml(part) + "). They will email you about pickup or delivery. You do not need to do anything else.</p><p>Expected ready: about " + jobFacts(req.payload).minutes + " min of printing after the maker starts.</p><p>Early access pilot. Nothing is charged yet.</p>",
       text: ["Good news: a nearby maker has accepted your request " + requestId + " (" + part + ").",
         "The maker will contact you from or through the email you gave, to arrange Pickup or Delivery.",
         ...(payText.length ? payText : ["The maker will confirm the final price. You see the full price upfront. EmitRun takes a platform fee and the rest goes to the maker. Early access pilot. Nothing is charged yet."]),
@@ -828,8 +884,17 @@ export async function finalizeDraft(env, { id, payload, area, contact, photo, no
     // A maker already reserved this draft — now that buyer has submitted, share contact with the winning maker & email buyer.
     const maker = await db.prepare("SELECT id, contact FROM submissions WHERE id = ?1 AND role = 'maker'").bind(claim.maker_id).first().catch(() => null);
     await sendClaimEmails(env, id, { id, payload, region: area, contact }, maker);
+    if (photo) await sendPhotoFollowup(env, { id, payload, area, photo, onlyMaker: claim.maker_id, now });
     return;
   }
+  const offered = await db.prepare("SELECT 1 FROM job_offers WHERE request_id = ?1").bind(id).first().catch(() => null);
+  if (!offered) {
+    const nextAt = new Date(now + JOB_LIMITS.step2Minutes * 60000).toISOString();
+    await db.prepare("UPDATE job_searches SET next_step_at = ?2, payload_json = ?3 WHERE request_id = ?1 AND cancelled_at IS NULL").bind(id, nextAt, JSON.stringify(payload || {})).run().catch(() => {});
+    await dispatchStep(env, { id, payload, area, contact, photo, stage: 1, now });
+    return;
+  }
+  if (photo) await sendPhotoFollowup(env, { id, payload, area, photo, now });
   // If buyer changed their postal area before submitting, ping stage 1 for the new area.
   if (prev && !prev.cancelled_at && hasRoutingArea(area) &&
       (parseArea(prev.area).prefix !== parseArea(area).prefix || parseArea(prev.area).country !== parseArea(area).country)) {

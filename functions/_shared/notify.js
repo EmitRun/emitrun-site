@@ -120,7 +120,8 @@ async function notify(env, { id, role, createdAt, payload, area, contact }) {
     to: [contact.trim()],
     subject: "We got your EmitRun request " + id,
     text: paragraphs.join("\n\n") + "\n\nPilot terms: https://emitrun.com/terms\n\nEmitRun",
-    html: paragraphs.map((t) => "<p>" + escapeHtml(t) + "</p>").join("") +
+    html: (role === "buyer" ? "<h2>Request received</h2><p>We are asking nearby makers. You do not need to do anything else.</p>" : "") +
+      paragraphs.map((t) => "<p>" + escapeHtml(t) + "</p>").join("") +
       (mUrl ? '<p><a href="' + escapeHtml(mUrl) + '">Open your Maker page</a></p>' : "") +
       '<p><a href="https://emitrun.com/terms">https://emitrun.com/terms</a></p><p>EmitRun</p>'
   });
