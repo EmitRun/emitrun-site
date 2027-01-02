@@ -1,5 +1,9 @@
 # Changelog
 
+## 2027-01-02
+
+- Added maker printer cards on /maker: catalog model, nozzle, enclosure, filament slots, maker-set status, and job matching from declared printers. Public pages show aggregate capability only. Production stays fail-soft until the printer migration is applied.
+
 ## 2027-01-01
 
 - Homepage Snap a photo names a vacuum extension tube from the photo, ranks that object first, and keeps the last snap sheet after reload.

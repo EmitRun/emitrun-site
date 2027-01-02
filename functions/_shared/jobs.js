@@ -5,6 +5,7 @@ import { isEmail, sendMail } from "./notify.js";
 import { checkSafety } from "./safety.js";
 import { PARTS, partUrl, homePrintOnlyPayload } from "./parts-catalog.js";
 import { makerCanMake, requestNeeds } from "./printers.js";
+import { fleetCanMake, loadAllFleets } from "./printer-fleet.js";
 import { priceEstimate } from "./estimate.js";
 import { materialSummary } from "./materials.js";
 import { sendWebPush } from "./webpush.js";
@@ -470,6 +471,12 @@ export async function dispatchStep(env, { id, payload, area, contact, photo, sta
     const buyerEmail = isEmail(contact) ? contact.trim().toLowerCase() : "";
     const seen = new Set();
     const needs = requestNeeds(payload);
+    const fleets = await loadAllFleets(db);
+    const makerFits = (makerId, mp) => {
+      const fleet = fleets && fleets.get(makerId);
+      if (fleet && fleet.length) return fleetCanMake(fleet, needs);
+      return makerCanMake(mp, needs);
+    };
 
     // No eligible online makers at this step: immediately contact the nearest remaining makers.
     let fallbackTier = 0;
@@ -477,7 +484,7 @@ export async function dispatchStep(env, { id, payload, area, contact, photo, sta
       const eligible = (m) => {
         let mp = {};
         try { mp = JSON.parse(m.payload_json || "{}"); } catch (e) {}
-        if (!makerCanMake(mp, needs)) return false;
+        if (!makerFits(m.id, mp)) return false;
         const email = isEmail(m.contact) ? m.contact.trim().toLowerCase() : "";
         return !email || email !== buyerEmail;
       };
@@ -498,7 +505,7 @@ export async function dispatchStep(env, { id, payload, area, contact, photo, sta
       const reachable = (m) => {
         let mp = {};
         try { mp = JSON.parse(m.payload_json || "{}"); } catch (e) {}
-        if (!makerCanMake(mp, needs)) return false;
+        if (!makerFits(m.id, mp)) return false;
         const email = isEmail(m.contact) ? m.contact.trim().toLowerCase() : "";
         if (email && email === buyerEmail) return false;
         return (onlineSet.has(m.id) && Boolean(env.VAPID_PRIVATE_KEY)) || Boolean(env.RESEND_API_KEY && isEmail(m.contact));
@@ -514,7 +521,7 @@ export async function dispatchStep(env, { id, payload, area, contact, photo, sta
       let xp = {};
       try { xp = JSON.parse(x.payload_json || "{}"); } catch (e) {}
       const xe = isEmail(x.contact) ? x.contact.trim().toLowerCase() : "";
-      return makerCanMake(xp, needs) && (!xe || xe !== buyerEmail) &&
+      return makerFits(x.id, xp) && (!xe || xe !== buyerEmail) &&
         (Boolean(env.VAPID_PRIVATE_KEY) || Boolean(env.RESEND_API_KEY && isEmail(x.contact)));
     });
 
@@ -526,7 +533,7 @@ export async function dispatchStep(env, { id, payload, area, contact, photo, sta
       if (!routingMatch(area, m.region, matchStage)) continue;
       let mp = {};
       try { mp = JSON.parse(m.payload_json || "{}"); } catch (e) {}
-      if (!makerCanMake(mp, needs)) continue;
+      if (!makerFits(m.id, mp)) continue;
       const hasMail = isEmail(m.contact);
       const email = hasMail ? m.contact.trim().toLowerCase() : "";
       if (email && (email === buyerEmail || seen.has(email))) continue;

@@ -1151,7 +1151,7 @@ export function requestNeeds(payload) {
     enclosure: reqs.enclosure === true || p.enclosed === true || kitEnclosure,
     enclosed: reqs.enclosure === true || p.enclosed === true || kitEnclosure,
     hardened_nozzle: reqs.hardened_nozzle === true || p.hardened_nozzle === true || kitHardened,
-    ...(mesh ? { meshGrams: mesh.grams } : {})
+    ...(mesh ? { meshGrams: mesh.grams, grams: mesh.grams } : {})
   };
 }
 

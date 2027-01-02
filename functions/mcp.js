@@ -116,8 +116,8 @@ const TOOLS = [
   {
     name: "discover_makers",
     title: "Discover nearby EmitRun makers",
-    description: "Live. Returns a coarse count and capability summary of approved makers near a city or postal area whose bed fits the part and who have the material. Never returns emails, street addresses or exact locations. If none match, says so honestly.",
-    inputSchema: { type: "object", properties: { area: { type: "string" }, material: { type: "string" }, size: { type: "string" }, country: { type: "string" }, dry_run: { type: "boolean" } }, required: ["area"] },
+    description: "Live. Returns a coarse count and capability summary of approved makers near a city or postal area. When a maker has declared printers, a match needs a fitting build volume, loaded or can-load material, enough grams, and any required enclosure or hardened nozzle. Never returns emails, street addresses, grams or exact printer status. If none match, says so honestly.",
+    inputSchema: { type: "object", properties: { area: { type: "string" }, material: { type: "string" }, size: { type: "string" }, country: { type: "string" }, grams: { type: "number" }, enclosure: { type: "boolean" }, hardened_nozzle: { type: "boolean" }, dry_run: { type: "boolean" } }, required: ["area"] },
     annotations: { title: "Discover nearby EmitRun makers", readOnlyHint: true, destructiveHint: false, openWorldHint: false }
   },
   {
@@ -298,11 +298,16 @@ async function handleOne(msg, context) {
           area,
           size: parseSize(typeof args.size === "string" ? args.size : ""),
           material: parseMaterial(typeof args.material === "string" ? args.material : "") || (typeof args.material === "string" ? args.material : null),
-          country: typeof args.country === "string" ? args.country.slice(0, 2).toUpperCase() : null
+          country: typeof args.country === "string" ? args.country.slice(0, 2).toUpperCase() : null,
+          grams: typeof args.grams === "number" ? args.grams : null,
+          enclosure: args.enclosure === true,
+          hardened_nozzle: args.hardened_nozzle === true
         });
         result.makers = (result.makers || []).map((m) => ({
           handle: m.handle, country: m.country, coarse_region: m.coarse_region, delivery_modes: m.delivery_modes,
-          printers: m.printers, materials: m.materials, lead_time_days: m.lead_time_days
+          printers: m.printers, materials: m.materials, lead_time_days: m.lead_time_days,
+          capability_summary: m.capability_summary, printer_count: m.printer_count,
+          enclosed_printer_count: m.enclosed_printer_count, loaded_materials: m.loaded_materials
         }));
         return rpcResult(id, toolText(result, false));
       }
